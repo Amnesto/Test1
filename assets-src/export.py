@@ -66,6 +66,11 @@ import eracfg as EC, eracfg2 as E2C; from era import clipf,joinp; T0.update(EC.X
 H0=dict(caps=620,capt=760,bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
 H1=dict(caps=170,capt=240,bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
 H2=dict(caps=52,capt=64,bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
+_sh=lambda a,b,t,r=.020:[('shaft',[(a,r),(b,r),(t,.004)],0)]
+_sw=lambda l:[('blade',[(0,.024),(l,.006)],0)]
+WP5=dict(dory=_sh(-1.12,1.24,1.50),framea=_sh(-.85,.95,1.20),lance0=_sh(-1.1,1.5,1.78),jav=_sh(-.58,.66,.89,.017),jis=_sh(-.80,1.04,1.33),pi=_sh(-.95,1.65,2.04),kontos=_sh(-1.35,2.0,2.32,.022),jih=_sh(-.95,1.5,1.80),ji=_sh(-.85,1.25,1.53),
+ pila=[('shaft5',[(-.62,.018),(.42,.022),(.55,.010),(1.09,.004)],1)]+_sw(.56),soli=[('pil',[(-.62,.012),(0,.013),(1.01,.004)],1)]+_sw(.60),gaes=[('shaft5',[(-.62,.015),(.72,.015),(.91,.004)],1)]+_sw(.76),
+ glad=_sw(.62),kopis=_sw(.60),kopisc=_sw(.64),celt=_sw(.76),celtc=_sw(.78),jian=_sw(.74),jianc=_sw(.82),hdao=_sw(.76),hdaoc=_sw(.80),club=[('shaft',[(-.14,.018),(.55,.034),(.70,.02)],0)],sag=[('shaft',[(-.14,.018),(.42,.018),(.47,.07),(.53,.02)],0)])
 def lod3(kind,mounted):
     """最远一级: 手工棱柱 -> parts(颜色按最近点取)"""
     P=[]; J=lambda n:RJ[BI[n]]; U=lambda F:[np.zeros((len(f),2)) for f in F]
@@ -89,6 +94,10 @@ def lod3(kind,mounted):
         V=np.array([(-.17,1.43,-.13),(.17,1.43,-.13),(-.25,.95,-.21),(.25,.95,-.21),(-.29,.58,-.27),(.29,.58,-.27)]); F=[[0,2,3,1],[2,4,5,3],[0,1,3,2],[2,3,5,4]]; P.append(Part('cape',V,F,U(F),one('chest',6),'x'))
     if ec:
         a=ec['arm']; pr={'pike':('shaft',[(-1.06,.024),(1.2,.026),(3.55,.022),(3.75,.004)]),'lance':('shaft',[(-.72,.03),(-.1,.045),(2.4,.022),(2.55,.004)]),'lance0':('shaft',[(-1.0,.02),(1.6,.02),(1.75,.003)]),'macua':('stock',[(-.15,.02),(.15,.045),(.78,.05)]),'xbow':('stock',[(-.30,.035),(.55,.03)]),'bow':('bowst',[(-.70,.012),(0,.022),(.70,.012)]),**{k:v for k,v in E2C.WPR.items() if k not in('msw','scim')}}.get(a)
+        if a in WP5: # 古典兵器：简模一根杆/一片刃；重标枪和短剑各在自己的骨骼上
+            for n5,pp,ex in WP5[a]:
+                V,F=tubeg([(0,y,0) for y,_ in pp],[(r_,r_) for _,r_ in pp],3,False); W=np.zeros((len(V),NB+1)); W[:,NB if ex else BI['weapon']]=1; P.append(Part(n5,V,F,U(F),W if ex else W[:,:NB],'x'))
+            return P
         if pr:
             V,F=tubeg([(0,y,(-.13*(abs(y)/.7)**2 if a=='bow' else -.10*(y/.58)**2 if a=='rbow' else -.12*(y/.92)**2 if a=='lbow' else 0)) for y,_ in pr[1]],[(r_*(1 if a!='macua' else .35),r_) for _,r_ in pr[1]],3,False); P.append(Part(pr[0],V,F,U(F),one('weapon',len(V)),'x'))
             if a=='xbow': V,F=tubeg([(-.33,.42,.01),(0,.50,.01),(.33,.42,.01)],[.012,.02,.012],3,False); P.append(Part('prod',V,F,U(F),one('weapon',len(V)),'x'))
@@ -117,7 +126,10 @@ def horse_parts(kind):
     Zh=z['V']; Nh=normals(Zh,FH); lowy=1.04-.16*np.clip(.5-(Zh[:,2]+.62)/.92,0,1)-.05*np.clip((Zh[:,2]+.62)/.92-.8,0,1); drp={}
     for nm,g,o_ in(('shab',np.max([-.62-Zh[:,2],Zh[:,2]-.30,lowy-Zh[:,1]],axis=0),.022),('saddle',np.max([-.30-Zh[:,2]+.04*np.sin(Zh[:,1]*30),Zh[:,2]-.24-.03*np.sin(Zh[:,1]*30),1.15-Zh[:,1]],axis=0),.042)): # 鞍毯与鞍皮：直接从马身剥一层
         v,f,_,w=clipf(Zh+Nh*o_,FH,[np.zeros((len(a),2)) for a in FH],z['W'],g); drp[nm]=hem(v,f,w,.02)
+    old=kind[:2] in('gk','mk','pe','qn','zo','ro','ca','se','ga','ri','pa','de','ha','xn') # 古典时代没有马镫
     for n,V,F,W in tack_():
+        if old and n in('leather','iron'): continue
+        if kind=='ca_num' and n in('shab','saddle','girth','strapb','br1','br2','br3','br4','rein','valise','cloak'): continue # 努米底亚人骑光背马，不用鞍具笼头
         if n in drp: V,F,W=drp[n]
         x,y,w,h=R.get(n,(.59,.90,.18,.09) if n!='iron' else (.78,.90,.10,.09)); 
         if n in('mane',): q=np.c_[np.clip((V[:,2]-.40)/.95,0,1),np.clip((2.08-V[:,1])/.75,0,1)]
@@ -205,7 +217,7 @@ def main(kind,S):
     d=lambda q:cv2.resize(q.astype(np.float32),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA); c_=cat(0); cv2.imwrite(OUT+f'{kind}_c.webp',(d(c_)[...,::-1]*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); nn=d(cat(1)); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); r,m=d(cat(2)),d(cat(3)); b=np.where(m>.5,.52+.48*r,.48*r); cv2.imwrite(OUT+f'{kind}_n.webp',(np.stack([b,nn[...,1]*.5+.5,nn[...,0]*.5+.5],-1)*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
     lvl=lambda q:np.where(q[...,1]>np.maximum(q[...,0],.22),255,np.where(q[...,0]>.22,145,200)).astype(np.uint8) # 外衣 145 · 不染 200 · 裤子 255：两头带符号，缩小混色时不会串
     if dy: cv2.imwrite(OUT+f'{kind}_d.png',cv2.resize(lvl(np.concatenate(D_,1) if mounted else D_[0]),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA)) # 染色蒙版，skin.py 并进颜色贴图的透明通道
-    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0) if mounted else 1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
+    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in('bow','xbow','rbow','lbow','pila','soli','gaes') else 0) if mounted else 1 if c.get('arm') in('bow','xbow','rbow','lbow','pila','soli','gaes') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
     from scipy.spatial import cKDTree
     refs=[]
     for si_,(P_,TT,o,C_,*_) in enumerate(sets):
@@ -217,7 +229,7 @@ def main(kind,S):
         ch=[]; tn=0
         for si,(P_,TT,o,C_,*_) in enumerate(sets):
             if L<3: src=[(p,TT[L][p.name]) for p in P_ if p.name in TT[L]]
-            else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else lod3h(CFG[kind].get('capar')))]
+            else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else [q for q in lod3h(CFG[kind].get('capar')) if kind!='ca_num' or q.name!='shab'])]
             for p,tg in src:
                 V,N,uv,W,k=dec(p,tg,55 if L<2 else 75); tn+=k
                 if L>=2:

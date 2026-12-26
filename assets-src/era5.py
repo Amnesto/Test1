@@ -1,7 +1,7 @@
 """第五批部件：古典时代（前 5 世纪—公元 2 世纪）的头盔、盾牌、甲衣与兵器。上色在 eracfg5.py"""
 from era2 import *
 from man import normals,bound
-HAT6={'corinth','chalc','phryg','pilosh','pilosf','boeo','monte','gallic','lamh','qinb','heguan','zeh','wubian','suebi','limeh','cone5','tiara5','bareh'}
+HAT6={'corinth','chalc','phryg','pilosh','pilosf','boeo','monte','gallic','lamh','qinb','heguan','zeh','wubian','suebi','limeh','cone5','tiara5','bareh','ibcap','pibian'}
 CK=(0,.92,.3,.08)
 def cheeks(a0=.62,a1=1.50,lo=.135,top=-.018,r=.103,fw=.10,tip=.45,cut=0.):
     """两片护颊：a0/a1 前后缘离正前方的角，lo 下端"""
@@ -47,7 +47,7 @@ def hat6(k,c):
         if k=='gallic': P+=tail3(1.30,-.040,-.078,r=.100,fl=.066,n=14)+cheeks(.50,1.46,.142,cut=.13,tip=.62); t=np.linspace(-1.15,1.15,13); V,F=tubeg([(math.sin(a)*.110*.93,.006,math.cos(a)*.110*1.13) for a in t],[(.004,.013)]*13,6); P.append(Part('nasal',pl(V),F,planar_uv(V,F,'hat',(0,1),sub_=S_),hd_(V),'hat'))
     elif k=='pilosh': P+=dome('hat',[(.100,-.026),(.108,-.034),(.110,-.022),(.103,.012),(.090,.060),(.066,.110),(.034,.150),(0,.166)],24,.92,1.12)
     elif k=='pilosf': P+=hair5()+dome('hat',[(.102,.006),(.108,.0),(.109,.012),(.100,.048),(.076,.088),(.040,.112),(0,.120)],22,.92,1.10)
-    elif k=='boeo': P+=dome('hat',[(.097,-.020),(.103,-.020),(.104,.0),(.101,.045),(.086,.082),(.050,.102),(0,.107)],24,.92,1.12); P+=sheet('brim',lambda u,v:(lambda a,q,d:(math.sin(a)*q*.95,-.018-.030*v**1.2-d*v,math.cos(a)*q*1.10))(u*2*math.pi-math.pi,.102+(.044+.012*math.cos((u*2*math.pi-math.pi)*2))*v,.030*math.sin(u*2*math.pi-math.pi)**2-.006*math.cos(3*(u*2*math.pi-math.pi))),36,4,'hat',BR,hd_,T=pl)
+    elif k=='boeo': P+=dome('hat',[(.097,-.020),(.103,-.020),(.104,.0),(.101,.045),(.088,.084),(.056,.110),(0,.120)],24,.92,1.12); P+=sheet('brim',lambda u,v:(lambda a:(lambda q,d:(math.sin(a)*q*.95,-.018-.020*v**1.3-d*v,math.cos(a)*q*1.10))(.102+(.030+.020*max(0,-math.cos(a))+.006*max(0,math.cos(a)))*v,.034*math.exp(-((abs(a)-1.05)/.38)**2)-.010*math.exp(-((abs(a)-1.62)/.22)**2)+.026*max(0,-math.cos(a))**2-.004*max(0,math.cos(a))))(u*2*math.pi-math.pi),40,4,'hat',BR,hd_,T=pl)
     elif k=='lamh': # 铁片编缀的胄：战国到汉
         P+=dome('hat',[(.094,-.030),(.101,-.028),(.105,.004),(.102,.046),(.086,.084),(.046,.104),(0,.108)],24,.92,1.12); P+=tail3(2.15,-.026,-.135,r=.101,fl=.026,n=22); V,F=tubeg([(0,.100,0),(0,.120,0),(0,.128,0)],[.016,.012,.003],8); P.append(Part('nasal',pl(V),F,planar_uv(V,F,'hat',(0,1),sub_=S_),hd_(V),'hat'))
         if c.get('tuftc'): P+=plume([(0,.118,0),(0,.150,0),(0,.175,-.022),(0,.160,-.055),(0,.115,-.080)],[.006,.017,.019,.014,.004],'crest',SC_,7)
@@ -56,7 +56,7 @@ def hat6(k,c):
     elif k=='zeh': # 赤帻：红布包头，前有高起的颜题，后垂短耳
         P+=dome('hat',[(.094,-.034),(.101,-.034),(.104,-.005),(.103,.030),(.092,.062),(.058,.086),(0,.090)],22,.92,1.12); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; V[:,1]+=.25*np.clip(y-.02,0,1)*(1-np.clip(z*7,-1,1)*-.8)*.5; P[0].V=V; P+=sheet('fold',lambda u,v:(lambda a,q:(math.sin(a)*q*.93,-.020+.072*v*(1-.35*abs(u-.5)*2),math.cos(a)*q*1.13))((u-.5)*3.4,.1055+.004*v),16,3,'hat',(0,.21,1,.10),hd_,T=pl)
     elif k in('wubian','heguan'): # 武弁大冠：赤帻外罩漆纱笼冠；鹖冠再插两根鹖尾
-        P+=dome('hat',[(.094,-.034),(.101,-.034),(.104,-.005),(.103,.030),(.092,.060),(.058,.082),(0,.086)],22,.92,1.12); P+=sheet('gauze',lambda u,v:(lambda a,q:(math.sin(a)*q*.98,-.052*(1-v)*(abs(math.sin(a))**2)+.150*v+.004,math.cos(a)*q*1.08-.018-.010*v))(u*2*math.pi,.1065+.012*math.sin(v*2.2)+.010*v),28,5,'hat',(0,.21,1,.20),hd_,T=pl); V,F=lathe([(.1165,.150),(.10,.156),(0,.158)],28,.98,1.08); V[:,2]-=.028; P.append(Part('gauze',pl(V),F,planar_uv(V,F,'hat',(0,2),sub_=(0,.21,.2,.18)),hd_(V),'hat'))
+        P+=dome('hat',[(.094,-.034),(.101,-.034),(.104,-.005),(.103,.030),(.092,.060),(.058,.082),(0,.086)],22,.92,1.12); P+=sheet('gauze',lambda u,v:(lambda a,q:(math.sin(a)*q*.98,-.052*(1-v)*(abs(math.sin(a))**2)+.122*v+.004,math.cos(a)*q*1.08-.018-.010*v))(u*2*math.pi,.1065+.012*math.sin(v*2.2)+.010*v),28,5,'hat',(0,.21,1,.20),hd_,T=pl); V,F=lathe([(.1165,.122),(.10,.128),(0,.130)],28,.98,1.08); V[:,2]-=.028; P.append(Part('gauze',pl(V),F,planar_uv(V,F,'hat',(0,2),sub_=(0,.21,.2,.18)),hd_(V),'hat'))
         if k=='heguan':
             for sx in(1,-1): P+=plume([(sx*.108,.04,-.01),(sx*.122,.15,-.015),(sx*.128,.27,-.035),(sx*.122,.345,-.075)],[(.004,.004),(.007,.016),(.008,.020),(.003,.005)],'crest',SC_,6)
     elif k=='suebi': # 苏维汇髻：头发拢到右边打个结
@@ -64,6 +64,9 @@ def hat6(k,c):
     elif k=='limeh': # 石灰水抹硬、往后梳的刺猬头
         P+=dome('hair5',[(.082,-.130),(.104,-.065),(.110,-.01),(.110,.045),(.098,.090),(.066,.122),(.028,.134),(0,.130)],20); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; m=(z>.03)&(y<.040); V[m,2]-=.085; V[m,0]*=.55; a=np.arctan2(V[:,0],z); V[:,2]-=.45*np.clip(y-.03,0,1); V+=normals(V,P[0].F)*(.010*np.sin(a*11)*np.clip(y*9,0,1))[:,None]; P[0].V=V; P+=plume([(0,-.02,-.115),(0,-.075,-.142),(.004,-.14,-.150),(.0,-.18,-.140)],[(.062,.020),(.058,.022),(.040,.016),(.012,.006)],'bun',SP_,9)
     elif k=='bareh': P+=hair5()
+    elif k=='pibian': # 秦骑兵的小皮弁，系在颔下
+        P+=hair5()+dome('hat',[(.080,.036),(.086,.032),(.088,.044),(.082,.074),(.060,.100),(.030,.112),(0,.115)],22,.94,1.12)
+    elif k=='ibcap': P+=dome('hat',[(.097,-.036),(.103,-.036),(.104,-.005),(.102,.040),(.090,.076),(.056,.100),(0,.107)],24,.92,1.12)
     elif k=='cone5': # 帕提亚、萨尔马提亚的尖顶盔，护颈鳞片
         P+=dome('hat',[(.096,-.034),(.103,-.034),(.105,-.006),(.100,.040),(.080,.090),(.046,.136),(.014,.166),(.006,.186),(0,.188)],24,.92,1.13); P+=tail3(2.05,-.030,-.150,r=.102,fl=.036,n=22)+cheeks(.60,1.30,.110)
     elif k=='tiara5': # 波斯软毡帽：包住两颊和下巴，帽尖软塌
@@ -75,15 +78,19 @@ def hat6(k,c):
     if cr=='feath': P+=feathers3()
     if cr=='horn2': # 盔侧两根羽
         for sx in(1,-1): P+=plume([(sx*.100,.02,.02),(sx*.116,.12,.016),(sx*.126,.24,.0),(sx*.124,.31,-.02)],[(.003,.003),(.005,.013),(.005,.016),(.002,.004)],'crest',SC_,6)
+    if any(p.name=='hat' for p in P): # 盔下露出的头发另占一块贴图
+        for p in P:
+            if p.name=='hair5': k_=1-.09*np.clip((p.V[:,1]-HC[1]+.02)/.03,0,1); p.V=np.c_[p.V[:,0]*k_,HC[1]+(p.V[:,1]-HC[1])*np.where(p.V[:,1]>HC[1],.90,1.),HC[2]+(p.V[:,2]-HC[2])*k_]; u=np.concatenate([np.asarray(q) for q in p.UV]); lo,hi=u.min(0),u.max(0); R=sub_rect('misc',(.005,.365,.27,.32)); p.UV=[np.c_[R[0]+(np.asarray(q)[:,0]-lo[0])/(hi[0]-lo[0])*R[2],R[1]+(np.asarray(q)[:,1]-lo[1])/(hi[1]-lo[1])*R[3]] for q in p.UV]
     return joinp(P)
 # ---------- 盾：名字 → (半宽, 上高, 下高, 鼓起, 离手距离, 形状, 弯法) ----------
-SH={'hop':(.45,.45,.45,.115,.035,'o','ball'),'sar':(.31,.31,.31,.075,.05,'o','ball'),'pel':(.30,.24,.34,.045,.045,'pel','ball'),'spa':(.27,.66,.74,.03,.055,'box','cyl'),'thu':(.29,.56,.58,.035,.050,'o','cyl'),'scu':(.34,.60,.62,.145,.055,'sq2','cyl'),'scr':(.33,.50,.54,.165,.055,'box','cyl'),'hex':(.27,.54,.56,.020,.050,'hex','cyl'),'han':(.24,.36,.38,.050,.045,'han','ridge'),'rpar':(.37,.37,.37,.055,.045,'o','ball'),'num':(.30,.30,.30,.030,.045,'o','ball'),'ide':(.29,.44,.46,.030,.050,'o','cyl')}
-def shield5(kind):
-    r,H,dn,cur,off,sh,be=SH[kind]; c0,up,fd,n=lhand(); up=np.array([0,1.,0])*.75+up*.25; up=up-n*(n@up); up/=np.linalg.norm(up); x=np.cross(up,n); C=c0+n*(off+.012+(.04 if be=='cyl' and cur>.1 else 0))-fd*.06
+SH={'hop':(.45,.45,.45,.115,.035,'o','ball'),'sar':(.31,.31,.31,.075,.05,'o','ball'),'pel':(.30,.24,.34,.045,.045,'pel','ball'),'spa':(.27,.66,.74,.03,.055,'box','cyl'),'thu':(.29,.56,.58,.035,.050,'o','cyl'),'scu':(.34,.60,.62,.145,.055,'sq2','cyl'),'scr':(.33,.50,.54,.165,.055,'box','cyl'),'hex':(.27,.54,.56,.020,.050,'hex','cyl'),'han':(.24,.36,.38,.050,.045,'han','ridge'),'rpar':(.37,.37,.37,.055,.045,'o','ball'),'num':(.30,.30,.30,.030,.045,'o','ball'),'ide':(.29,.44,.46,.030,.050,'o','cyl'),'dip':(.27,.42,.46,.050,.050,'dip','ball')}
+def shield5(kind,tilt=0.,yaw=0.):
+    r,H,dn,cur,off,sh,be=SH[kind]; c0,up,fd,n=lhand(); up=np.array([0,1.,0])*.75+up*.25; up=up-n*(n@up); up/=np.linalg.norm(up); t_=math.radians(tilt); up=up*math.cos(t_)-np.cross(up,n)*math.sin(t_); x=np.cross(up,n); y_=math.radians(yaw); n=n*math.cos(y_)+x*math.sin(y_); x=np.cross(up,n); C=c0-up*(.10 if yaw else 0)+n*(off+.012+(.04 if be=='cyl' and cur>.1 else 0))-fd*.06
     def edge(a):
         s,c=math.sin(a),math.cos(a); Q=H if c>0 else dn
         if sh=='o': return s*r,c*Q
         if sh=='sq2': q=(abs(s)**2.7+abs(c)**2.7)**(-1/2.7); return s*q*r,c*q*Q                                    # 共和国长盾：两头圆的长椭圆
+        if sh=='dip': return s*r*(1-.34*math.exp(-(c/.26)**2)),c*Q
         if sh=='box': q=(abs(s)**14+abs(c)**14)**(-1/14); return s*q*r,c*q*Q
         if sh=='hex': q=min(1/max(abs(s),1e-6),1/max(abs(c)+.42*abs(s),1e-6)); return s*q*r,c*q*Q
         if sh=='pel': return s*r*1.10,(c*Q*(1 if c<0 else 1-.0)-(.17*math.exp(-(s/.42)**2) if c>0 else 0))
@@ -120,6 +127,11 @@ def slung(kind='sar'):
     P=shield5(kind); c0,up,fd,n=lhand(); a=RJ[BI['farmL']]; b=RJ[BI['handL']]; d=(b-a)/np.linalg.norm(b-a); o=np.array([1.,0,.35]); o=o-d*(o@d); o/=np.linalg.norm(o); t=a+d*.13+o*.075; up2=np.array([0,1.,0])-o*o[1]; up2/=np.linalg.norm(up2); U=np.array([0,1.,0])*.75+up*.25; U=U-n*(n@U); U/=np.linalg.norm(U); X0=np.cross(U,n); X1=np.cross(up2,o); R=np.outer(X1,X0)+np.outer(up2,U)+np.outer(o,n); C=c0+n*.05-fd*.06
     for p in P: p.V=(p.V-C)@R.T+t; p.W=one('farmL',len(p.V)); 
     return P
+def sidesh(kind):
+    """骑兵的盾挂在身体左侧，不挡在胸前"""
+    P=shield5(kind); c0,up,fd,n=lhand(); U=np.array([0,1.,0])*.75+up*.25; U=U-n*(n@U); U/=np.linalg.norm(U); X0=np.cross(U,n); o=np.array([.95,.10,.30]); o/=np.linalg.norm(o); u2=np.array([0,1.,0])-o*o[1]; u2/=np.linalg.norm(u2); R=np.outer(np.cross(u2,o),X0)+np.outer(u2,U)+np.outer(o,n); C=c0+n*.05-fd*.06; t=np.array([.335,1.17 if SH[kind][1]<.42 else 1.20,.075])
+    for p in P: p.V=(p.V-C)@R.T+t; p.W=one('chest',len(p.V))
+    return P
 # ---------- 甲衣 ----------
 def pter(lo=.70,n=22,top=.978,r0=.142,fl=.060,row=0,gap=0.):
     """腰下的皮条裙：一根根分开的宽皮条"""
@@ -143,14 +155,17 @@ def greaves(A,boot=0,nm='greave'):
     for s,sx in(('L',1),('R',-1)):
         k=RJ[BI['shin'+s]]; out+=shell(A,('leg')+s,lambda V,N,k=k:np.max([V[:,1]-(k[1]+.045-.10*np.clip(.02-V[:,2]+k[2]-.05,0,1)),.095-V[:,1],-(V[:,2]-k[2]+.085)*.8+.0],axis=0),.009,nm,'plate',(.0 if sx>0 else .37,0,.36,.9),(0,1),.008,3)
     return joinp(out)
-def epom(A):
-    """亚麻胸甲的肩片：从背后翻过肩头，系在胸前"""
-    P=[]; q=[p for p in A if p.name=='cuirass'][0]; V0_=q.V
+def epom(A,back=-84):
+    """亚麻胸甲的肩片：贴着胸甲和肩头翻过来，系在胸前"""
+    P=[]; Q=np.concatenate([p.V for p in A if p.name in('cuirass','torso')]); c=np.array([1.300,-.004])
+    def rad(X,th):
+        m=np.abs(np.abs(Q[:,0])-X)<.016; q=Q[m][:,1:]-c; a=np.arctan2(q[:,1],q[:,0]); r=np.hypot(q[:,0],q[:,1]); d=np.abs(a-th); k=d<.20; return r[k].max() if k.any() else .13
+    TH=np.radians(np.linspace(back,80,15)); XS=[.046,.066,.086,.106]; R=np.array([[rad(X,t) for t in TH] for X in XS]); R=np.pad(R,1,mode='edge'); R=(R[1:-1,1:-1]*2+R[:-2,1:-1]*.5+R[2:,1:-1]*.5+R[1:-1,:-2]*.75+R[1:-1,2:]*.75)/4.5+.0075
     for sx in(1,-1):
         def fn(u,v):
-            X=sx*(.052+.062*u+.018*(1-v)*0); t=v; th=math.radians(-78+t*156); y=1.300+.125*math.cos(th)-.038*abs(X-.05)*(1 if 1 else 0)*3*math.cos(th); z=-.012+.128*math.sin(th)*(1.02 if th>0 else 1.0); return (X,y,z)
-        P+=sheet('epom',fn,2,10,'misc',(.58 if sx>0 else .70,.36,.11,.34),lambda V:one('chest',len(V)),flip=sx<0,two=.007)
-    V=np.concatenate([V0_]); return P
+            fu=u*(len(XS)-1); i=min(int(fu),len(XS)-2); f=fu-i; fv=v*(len(TH)-1); j=min(int(fv),len(TH)-2); g=fv-j; r=(R[i,j]*(1-g)+R[i,j+1]*g)*(1-f)+(R[i+1,j]*(1-g)+R[i+1,j+1]*g)*f; t=TH[0]+(TH[-1]-TH[0])*v; X=XS[0]+(XS[-1]-XS[0])*u; w=1-.18*np.clip((v-.80)/.2,0,1); return (sx*(.076+(X-.076)*w-.012*v**3),c[0]+r*math.cos(t),c[1]+r*math.sin(t))
+        P+=sheet('epom',fn,3,14,'misc',(.58 if sx>0 else .70,.36,.11,.34),lambda V:one('chest',len(V)),flip=sx<0,two=.006)
+    return P
 def segsh(A):
     """环片甲的护肩：三四道弧片层叠"""
     return pauldrons(A,.150,.022)
@@ -163,8 +178,8 @@ def slim(A,arm=None,leg=0):
     return A
 # ---------- 兵器 ----------
 def tb(P,nm,pts,r,n=6,a=1.,b=0.,wt=None): V,F=tubeg(pts,r,n); P.append(Part(nm,V,F,uvw(V,F,a,b),(wt or wpn)(V),'musket'))
-def dory(lo=-.98,hi=1.22,L=.24,w=.026):
-    P=[shaft(lo,hi,.0125),leaf(hi,L,w)]; tb(P,'phead',[(0,lo+.06,0),(0,lo-.02,0),(0,lo-.05,0),(0,lo-.20,0)],[.013,.0125,.010,.002],6); return joinp(P)
+def dory(lo=-.98,hi=1.22,L=.24,w=.026,r=.0125):
+    P=[shaft(lo,hi,r),leaf(hi,L,w)]; tb(P,'phead',[(0,lo+.06,0),(0,lo-.02,0),(0,lo-.05,0),(0,lo-.20,0)],[.013,.0125,.010,.002],6,1,1.95); return joinp(P)
 def framea(): return joinp([shaft(-.85,1.02,.0120),leaf(1.02,.15,.017)])
 def jav5(L0=-.58,hi=.72): return joinp([shaft(L0,hi,.0085,6),leaf(hi,.13,.014)])
 def rodp(V): return rodw(len(V),np.ones(len(V)))
@@ -172,7 +187,7 @@ def pilum():
     """重标枪：木杆、方块接头、细长铁颈、四棱尖。挂在另一根骨骼上，掷出去就不见"""
     P=[]
     tb(P,'shaft5',[(0,-.62,0),(0,-.20,0),(0,.38,0),(0,.44,0)],[.0105,.0125,.0135,.015],7,.39,0,rodp); tb(P,'pil',[(0,.40,0),(0,.50,0),(0,.56,0),(0,1.02,0),(0,1.03,0),(0,1.06,0),(0,1.10,0)],[(.016,.022),(.016,.022),(.006,.006),(.0042,.0042),(.0085,.0085),(.007,.007),(.001,.001)],6,1,-.2,rodp); return joinp(P)
-def soliferro(): P=[]; tb(P,'pil',[(0,-.62,0),(0,0,0),(0,.90,0),(0,.93,0),(0,1.02,0)],[.0055,.0068,.0055,.010,.001],6,1,-.2,rodp); return joinp(P)
+def soliferro(): P=[]; tb(P,'pil',[(0,-.62,0),(0,0,0),(0,.90,0),(0,.93,0),(0,1.02,0)],[.0055,.0068,.0055,.010,.001],6,1,.25,rodp); return joinp(P)
 def javr(): P=[]; tb(P,'shaft5',[(0,-.62,0),(0,0,0),(0,.74,0)],[.0085,.0098,.0082],6,.39,0,rodp); tb(P,'pil',[(0,.66,0),(0,.76,0),(0,.80,0),(0,.92,0)],[(.0098,.0098),(.008,.008),(.004,.014),(.001,.001)],6,1,-.2,rodp); return joinp(P)
 def gladius(L=.52,w=.0235,leafy=.10,hilt='rom'):
     P=[]; tb(P,'blade',[(0,.05,0),(0,.05+L*.35,0),(0,.05+L*.68,0),(0,.05+L*.84,0),(0,.05+L,0)],[(.0042,w),(.0040,w*(1-leafy)),(.0036,w*(1+leafy*.4)),(.0030,w*.80),(.001,.002)],6,.9,.55); tb(P,'grip',[(0,-.048,0),(0,.040,0)],[.0135,.0135],7,1,-.3)
@@ -193,7 +208,7 @@ def ji5(lo=-.85,hi=1.35):
 def pi5(): P=[shaft(-.95,1.75,.0140)]; tb(P,'phead',[(0,1.60,0),(0,1.76,0),(0,1.78,0),(0,1.92,0),(0,2.05,0)],[(.016,.018),(.014,.017),(.0055,.017),(.0045,.014),(.001,.001)],6,1,-.85); return joinp(P)
 def club5(): P=[]; tb(P,'shaft',[(0,-.14,0),(0,.05,0),(0,.35,0),(0,.58,0),(0,.68,0),(0,.70,0)],[.013,.0145,.022,.034,.030,.010],8,.39,0); return joinp(P)
 def sagaris(): return joinp([shaft(-.14,.52,.0125,rz=1.2),plate_([(-.016,.44),(.012,.435),(.070,.418),(.082,.47),(.076,.52),(.012,.495),(-.016,.49)],.007),plate_([(-.012,.452),(-.085,.442),(-.098,.448),(-.012,.482)],.007)])
-def kontos(): P=lance(-1.25,2.05,0); return P
+def kontos(): return dory(-1.20,1.98,.30,.022,.0165)
 def scab5(L=.55,w=.026,side=1,cl=0):
     """腰侧的剑鞘。side=1 左侧，-1 右侧"""
     d=np.array([.10*side,-1,-.16]); d/=np.linalg.norm(d); p=np.array([.178*side,.985,.0]); V,F=tubeg([p,p+d*L*.5,p+d*L*.95,p+d*L],[(.012,w),(.011,w*.95),(.009,w*.75),(.003,.004)],7); P=[Part('scab',V,F,planar_uv(V,F,'misc',(0,1),sub_=(.30,.36,.09,.34)),legw(V,.95,.35,.6),'misc')]; return P

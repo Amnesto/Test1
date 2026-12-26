@@ -13,12 +13,13 @@ def isle(V,U,cav):
     q=U[(np.abs(V[:,0])<.06)&(V[:,1]>1.50)&(V[:,1]<1.555)&(V[:,2]>.06)&((U[:,0]<.5)|(not cav))]
     if not len(q): return np.ones(len(V),bool)
     c=np.median(q,axis=0); return (np.abs(U[:,0]-c[0])<(.0775 if cav else .155))&(np.abs(U[:,1]-c[1])<.135)
-NEWC=('bx_','bw_','bc_','rs_')
+C5=json.load(open('/home/user/total-war/assets-src/cl.json')) # 古典兵种：露臂露腿的名单由 eracfg5 写出
+NEWC=('bx_','bw_','bc_','rs_','gk_','mk_','pe_','qn_','zo_','ro_','ca_','se_','ga_','ri_','pa_','de_','ha_','xn_')
 def hisle(V,U,cav):
     """只认手的贴图岛：卡其袖口的色相也像皮肤"""
     u=U[:,0]*(2 if cav else 1); return (u>.196)&(u<.324)&(U[:,1]>.722)&(U[:,1]<.848)
 COAT=dict(br_line=.55,fr_line=.22,fr_guard=.22,fr_light=.22,br_guard=.55,br_high=.55,pr_line=.35,pr_land=.25,pr_jag=.1,px_line=.32,px_gren=.32,ge_line=.5,ge_gren=.5,au_line=.12,au_gren=.12,fk_line=.12,fk_guard=.25,fk_gren=.12,fr_yg=.22,br_lite=.55,br_rifle=.1,pr_fus=.1,px_fus=.32,px_jag=.2,au_hun=.12,fk_sui=.4,ge_high=.5); REF={}
-BARE=('az_war','az_bow','zu_ud','zu_vet','zu_gen','vk_bers','es_tlax','zu_gun'); E_=[.94,.875,.78]; TONE={'az_':[.68,.545,.46],'zu_':[.30,.215,.17],'um_':[.80,.69,.60],'ay_':[.84,.74,.65],'ot_':[.88,.79,.71],'mo_':[.88,.79,.68],'tg_':E_,'sg_':E_,'mg_':E_,'qg_':E_,'jp_':E_,'es_tlax':[.68,.545,.46],'fi_afr':[.92,.84,.77]} # 各地肤色
+BARE=('az_war','az_bow','zu_ud','zu_vet','zu_gen','vk_bers','es_tlax','zu_gun')+tuple(C5['bare']); E_=[.94,.875,.78]; TONE={'az_':[.68,.545,.46],'zu_':[.30,.215,.17],'um_':[.80,.69,.60],'ay_':[.84,.74,.65],'ot_':[.88,.79,.71],'mo_':[.88,.79,.68],'tg_':E_,'sg_':E_,'mg_':E_,'qg_':E_,'jp_':E_,'es_tlax':[.68,.545,.46],'fi_afr':[.92,.84,.77],**{q:[.93,.86,.78] for q in('gk_','mk_','se_','ro_','ri_')},**{q:[.84,.74,.65] for q in('pe_','pa_','ca_')},'ca_num':[.54,.43,.36],'ca_jav':[.54,.43,.36],**{q:E_ for q in('qn_','zo_','ha_','xn_')}} # 各地肤色
 PAINT=dict(az_war=('#8e2420','#14100e'),az_bow=('#24407c','#14100e'),es_tlax=('#a8281f','#14100e'),az_cua=('#24407c','#14100e')) # 战士脸上的彩条
 for k in(sys.argv[1:] or ('fr_line','br_line','fr_art','br_art','fr_cuir','br_grey','br_roy','fr_gen','br_gen')):
     J=json.load(open(O+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); im=cv2.imread(R+k+'_c.webp')[...,::-1].astype(float); h,w=im.shape[:2]; cav=w>h; M=np.zeros((h,w),np.float32); P=np.full((h,w,3),9.,np.float32)
@@ -63,8 +64,8 @@ for k in(sys.argv[1:] or ('fr_line','br_line','fr_art','br_art','fr_cuir','br_gr
             for c_,y0,hh,a_ in((PAINT[k][0],1.555,.010,.85),(PAINT[k][1],1.535,.005,.8)): w_=(ed(np.abs(Y-y0)-hh,.002)*(Zz>.03)*reg*a_)[...,None]; o=o*(1-w_)+hx(c_)*w_
     if k in BARE:
         # 赤膊的兵：躯干四肢的肤色对齐到脸
-        B0=np.array([.511,.276,.154]); gain=ref*1.04/B0
-        cw=lambda l:np.exp(-(np.log(np.maximum(l[...,0],1e-4)/np.maximum(l[...,1],1e-4)*B0[1]/B0[0])/.16)**2-(np.log(np.maximum(l[...,1],1e-4)/np.maximum(l[...,2],1e-4)*B0[2]/B0[1])/.20)**2)*np.clip(l.mean(-1)/B0.mean()/.35-.3,0,1)
+        cl5=k in C5['bare']; B0=np.array([.847,.552,.376] if cl5 else [.511,.276,.154]); gain=ref*(max(1,.62/ref[0]) if cl5 else 1)*1.04/B0; s1,s2=(.11,.15) if cl5 else (.16,.20)
+        cw=lambda l:np.exp(-(np.log(np.maximum(l[...,0],1e-4)/np.maximum(l[...,1],1e-4)*B0[1]/B0[0])/s1)**2-(np.log(np.maximum(l[...,1],1e-4)/np.maximum(l[...,2],1e-4)*B0[2]/B0[1])/s2)**2)*np.clip(l.mean(-1)/B0.mean()/.35-.3,0,1)
         l=lin(o); w_=(cw(lin(im))*(1-np.clip(M*1.0,0,1)))[...,None]; o=srgb(l*(1+(gain-1)*w_)); print('  肤色',np.round(B0,3),np.round(ref,3))
         for li,e in enumerate(J['lods']):
             V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3); C=np.frombuffer(bytes(b),'u1',e['C'][1],e['C'][0]).reshape(-1,4).copy(); l=lin(C[:,:3].astype(float)); hd=((V[:,1]>1.40)&(np.abs(V[:,0])<.13))|((np.abs(V[:,0])>.455)&(V[:,1]>.4)); w_=(cw(l)*(~hd))[:,None]; C[:,:3]=np.round(srgb(l*(1+(gain-1)*w_))); b[e['C'][0]:e['C'][0]+e['C'][1]]=C.tobytes()

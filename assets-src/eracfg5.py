@@ -25,7 +25,7 @@ DED=(['#6b5a40','#7a6a4e','#5b5344','#8a7a5a','#4e4a3c'],['#6b5a44','#4a4236','#
 PAD=(['#2f6a72','#a83a2a','#c2952a','#6b3a5a','#8a7a4a','#3f5a86'],['#7a3a2a','#2f5a6a','#8a6a2a','#5b3a5a'])
 HAD=(['#8a2a20','#7a2a22','#5b3a2a','#94352a'],['#4a4236','#5b4a3a'])
 XND=(['#6b4a30','#5b5a44','#7a3a26','#4a5a6b','#8a7352','#3f3a34'],['#5b4a34','#4a4236','#6b3a26'])
-gk=C_(B5,beard=1); mk=C_(B5); pe=C_(B5,beard=1,legs5='trou',arm5=9,shoe5='shoe',hair='#1a120d'); qn=C_(B5,legs5='trou',arm5=9,shoe5='cloth',hair='#120e0c',tone=2,wrap5='#8a7a6a',stache=1); zo=C_(qn,legs5='trou'); ro=C_(B5,hair='#33241a'); ca=C_(B5,beard=1,hair='#1a120d'); se=C_(B5); ga=C_(B5,hair='#a87a3e',legs5='trou',shoe5='shoe',arm5=.12,stache=1,torc='#b08a3a'); ri=C_(B5,shoe5='caliga',hair='#33241a',focale='#a8442f'); pa=C_(pe,shoe5='boot',boot=1); de=C_(B5,hair='#a8854e',legs5='trou',shoe5='shoe',arm5=9,beard=1); ha=C_(qn,hair='#120e0c'); xn=C_(B5,hair='#120e0c',legs5='trou',arm5=9,boot=1,tone=2,stache=1,shoe5='boot')
+gk=C_(B5,beard=1); mk=C_(B5); pe=C_(B5,beard=1,legs5='trou',arm5=9,shoe5='shoe',hair='#1a120d'); qn=C_(B5,bron=1,legs5='trou',arm5=9,shoe5='cloth',hair='#120e0c',tone=2,wrap5='#8a7a6a',stache=1); zo=C_(qn,bron=0,legs5='trou'); ro=C_(B5,hair='#33241a'); ca=C_(B5,beard=1,hair='#1a120d'); se=C_(B5); ga=C_(B5,hair='#a87a3e',legs5='trou',shoe5='shoe',arm5=.12,stache=1,torc='#b08a3a'); ri=C_(B5,shoe5='caliga',hair='#33241a',focale='#a8442f'); pa=C_(pe,shoe5='boot',boot=1); de=C_(B5,hair='#a8854e',legs5='trou',shoe5='shoe',arm5=9,beard=1); ha=C_(qn,bron=0,hair='#120e0c'); xn=C_(B5,hair='#120e0c',legs5='trou',arm5=9,boot=1,tone=2,stache=1,shoe5='boot')
 LINO=D(cuir=1,body5='lino',pter='#ddd2b4',epom=1,skirt=(.56,0,0)); MUSC=D(cuir=1,body5='musc',pter='#ddd2b4',slv=1,skirt=(.58,0,0)); GRV=D(greave=BZ); SEG=D(cuir=1,body5='seg',paul5=1,skirt=(.54,0,0)); MAIL=D(body='mail',mailsk=.74,skirt=(.56,0,0))
 N={}
 # ======== 希腊城邦 ========
@@ -58,8 +58,8 @@ N['qn_ji']=f(qn,'#4a7a52','qinb','ji',trou='#7a4a5a',skirt=(.56,.20,.12),skb='cl
 N['qn_pi']=f(qn,'#7a3f7a','qinb','pi',trou='#4a5a7a',skirt=(.56,.20,.12),dye=QND,trim='#c98a7a',**QL)
 N['qn_xb']=f(qn,'#3f6a8a','qinb','xbow',trou='#8a7a5a',skirt=(.50,.20,.12),prodw='wood',quiver=2,dye=QND,trim='#a83a2e',lapelx=1,wrap5='#a89a84')
 N['qn_rui']=f(qn,'#a83a2e','zeh','jian',hatc='#7a3428',shield='han',dev='cloud',devc='#e0d8c2',trou='#3f6a8a',shc5='#2f5a5a',skirt=(.56,.20,.12),dye=(QND[0],['#2f5a5a','#3f6a8a','#5b3a5a']),**QL)
-N['qn_cav']=h(qn,'#4a7a52','wubian','rbow',guan=1,hatc='#5b3a2a',trou='#7a4a5a',quiver=2,skirt=(.62,.20,.26),shab='#a83a2e',horse='#5b2f16',boot=1,shoe5='boot',dye=QND,**C_(QL,paul=0))
-N['qn_gen']=h(qn,'#5b3a6a','heguan','jianc',hatc='#1c1816',trou='#3f6a5a',skirt=(.50,.20,.26),cape='#1f1d24',gild=1,trim='#c2a23f',shab='#1f1d24',horse='#17110e',boot=1,shoe5='boot',**C_(QL,lamc='#6b5648',lams=1.,lacec='#c2a23f'))
+N['qn_cav']=h(qn,'#4a7a52','pibian','rbow',guan=1,hatc='#5b3a2a',trou='#7a4a5a',quiver=2,skirt=(.62,.20,.26),shab='#a83a2e',horse='#5b2f16',boot=1,shoe5='boot',dye=QND,**C_(QL,paul=0))
+N['qn_gen']=h(qn,'#5b3a6a','heguan','jianc',hatc='#1c1816',trou='#3f6a5a',skirt=(.50,.20,.26),cape='#1f1d24',gild=1,trim='#c2a23f',shab='#1f1d24',horse='#17110e',boot=1,shoe5='boot',**C_(QL,paul=0,lamc='#6b5648',lams=1.,lacec='#8a2f26'))
 # ======== 赵 ========
 ZL=D(body='lam',lamc='#6b6a66',lacec='#3a2a24',arms='cloth',paul=1,paulk='lam',skb='lam')
 N['zo_ji']=f(zo,'#8a2f26','lamh','ji',trou='#4a4a5a',skirt=(.62,.20,.20),dye=ZOD,**ZL)
@@ -67,7 +67,7 @@ N['zo_dun']=f(zo,'#8a2f26','lamh','jian',shield='han',dev='cloud',devc='#c9b88a'
 N['zo_xb']=f(zo,'#6b5a3a','fut','xbow',hatc='#2c2420',trou='#4a4a5a',skirt=(.54,.16,.20),prodw='wood',quiver=2,lapelx=1,trim='#8a2f26',dye=ZOD)
 N['zo_ha']=h(zo,'#a8562a','furcap','rbow',hatc='#8a2f26',furc='#4a3424',trou='#4a4a5a',quiver=2,lapelx=1,trim='#c2a23f',shab='#6b3a26',horse='#7a5230',boot=1,shoe5='boot',skirt=(.66,.20,.28),dye=ZOD)
 N['zo_lan']=h(zo,'#8a2f26','lamh','lance0',trou='#4a4a5a',tuftc='#a8281f',shab='#3a2a24',horse='#4a2412',boot=1,shoe5='boot',skirt=(.66,.20,.28),dye=ZOD,**C_(ZL,skb='cloth'))
-N['zo_gen']=h(zo,'#8a2f26','heguan','jianc',hatc='#1c1816',trou='#3a2a24',cape='#8a2f26',gild=1,trim='#c2a23f',shab='#c2a23f',horse='#c9c2ae',grey=1,boot=1,shoe5='boot',skirt=(.52,.20,.28),**C_(ZL,lamc='#8f9092',lacec='#a8281f',skb='cloth'))
+N['zo_gen']=h(zo,'#8a2f26','heguan','jianc',hatc='#1c1816',trou='#3a2a24',cape='#8a2f26',gild=1,trim='#c2a23f',shab='#c2a23f',horse='#c9c2ae',grey=1,boot=1,shoe5='boot',skirt=(.52,.20,.28),**C_(ZL,paul=0,lamc='#8f9092',lacec='#a8281f',skb='cloth'))
 # ======== 罗马共和国 ========
 SC=D(shield='scu',dev='rwing',devc='#d8c48a',rimc='#8a6a3a')
 N['ro_vel']=f(ro,'#d8ccb0','wolf','jav',shield='rpar',dev='ringd',devc='#8a2a20',trou='#c9b88a',skirt=(.62,0,0),dye=(ROD_[0],['#c9b88a','#a88450','#8a2a20']))
@@ -81,22 +81,22 @@ N['ro_gen']=h(ro,'#e0d8c2','chalc','glad',crest='comb',crestc='#8a1f1c',cape='#9
 N['ca_lib']=f(ca,'#a8442f','phryg','dory',shield='hop',dev='cres',devc='#e6dcc0',rimc=BZ,lincol='#ddd4bc',linb='#26406b',dye=CAD,**LINO,**GRV)
 N['ca_sac']=f(ca,'#e0d8c2','chalc','dory',crest='comb',crestc='#e0d8c2',shield='hop',dev='palm',devc='#a8752e',trou='#e6e0d0',rimc=BZ,**MUSC,**GRV)
 N['ca_ibe']=f(C_(ca,beard=0,hair='#241812'),'#e6e0d0','ibcap','soli',shield='thu',dev='rings',devc='#e6dcc0',trou='#8a2a20',belt='#b08544',bbelt=1,trim='#7a1f3a',trimw=1,skirt=(.64,0,0),dye=(['#e6e0d0'],['#8a2a20','#26313c','#a8752e','#5b2a1c']),boot5='#7a5a34',sword5='kopis')
-N['ca_jav']=f(C_(ca,sk='#8a5a3c'),'#cfc09a','bareh','jav',shield='num',dev='hide',devc='#6b4a2c',trou='#b89a64',skirt=(.66,0,0),barefoot=1,dye=(['#cfc09a','#a88450','#e0d8c2','#8f6b3e'],['#b89a64','#8a6a44','#ddd4bc']))
-N['ca_num']=h(C_(ca,sk='#7a4e34'),'#cfc09a','bareh','jav',shield='num',dev='hide',devc='#6b4a2c',trou='#b89a64',noshab=1,shab='#8a6a44',horse='#8a8a86',grey=1,barefoot=1,skirt=(.72,.10,.24),dye=(['#cfc09a','#e0d8c2','#a88450'],['#b89a64','#8a6a44','#ddd4bc']))
+N['ca_jav']=f(ca,'#cfc09a','bareh','jav',shield='num',dev='hide',devc='#6b4a2c',trou='#b89a64',skirt=(.66,0,0),barefoot=1,dye=(['#cfc09a','#a88450','#e0d8c2','#8f6b3e'],['#b89a64','#8a6a44','#ddd4bc']))
+N['ca_num']=h(ca,'#cfc09a','bareh','jav',shield='num',dev='hide',devc='#6b4a2c',trou='#b89a64',noshab=1,shab='#8a6a44',horse='#8a8a86',grey=1,barefoot=1,skirt=(.72,.10,.24),dye=(['#cfc09a','#e0d8c2','#a88450'],['#b89a64','#8a6a44','#ddd4bc']))
 N['ca_cav']=h(ca,'#e0d8c2','monte','lance0',crest='tail',crestc='#8a1f1c',shield='num',dev='cres',devc='#e6dcc0',trou='#26406b',cape='#26406b',shab='#a8442f',horse='#3a1f12',body='mail',shoe5='boot',boot5='#5b3a20',skirt=(.62,.14,.28),dye=CAD)
 N['ca_gen']=h(ca,'#7a1f3a','chalc','kopisc',crest='comb',crestc='#7a1f3a',cape='#5b1f4a',capeb='#c2a23f',gild=1,shab='#5b1f4a',shabt=1,horse='#17110e',shoe5='boot',boot5='#5b3a20',**C_(MUSC,skirt=(.62,.14,.28)))
 # ======== 塞琉古 ========
 N['se_pha']=f(se,'#5b6a86','pilosf','pike',shield='sar',slung=1,dev='cresr',devc='#e6c67a',trou=BZ,shmet=1,lincol='#ddd4bc',linb='#26406b',dye=(['#5b6a86','#8a3a6a','#a8442f','#cfc09a'],['#a8752e','#b88a3c']),**LINO,**GRV)
 N['se_arg']=f(se,'#8a2a5a','phryg','pike',hmet='#b9bcc0',crest='horn2',crestc='#8a2a5a',shield='sar',slung=1,dev='star',devc='#e6dcc0',trou='#b9bcc0',shmet=1,lincol='#8a2a5a',linb='#e0d8c2',**LINO,**D(greave='#b9bcc0'))
 N['se_tho']=f(se,'#a8442f','pilosf','dory',hmet=IR,shield='thu',dev='bolt',devc='#e6dcc0',trou='#c9b88a',greave=BZ,dye=(['#a8442f','#5b6a86','#cfc09a','#6b7a4a'],['#c9b88a','#ddd4bc','#8a2a20','#26406b']),**MAIL)
-N['se_cat']=h(se,'#8a2a5a','chalc','kontos',hmet='#b9bcc0',maskf=1,crest='comb',crestc='#8a2a5a',body='scale',scalec='#a8a9aa',arms='segarm',legs5='segleg',shab='#8a2a5a',horse='#3a1f12',bard=1,bardk='lam',skirt=(.64,.16,.28),skb='scale',shoe5='boot',boot5='#5b3a20')
+N['se_cat']=h(se,'#8a2a5a','chalc','kontos',hmet='#b9bcc0',maskf=1,crest='comb',crestc='#8a2a5a',body='scale',scalec='#a8a9aa',arms='segarm',legs5='segleg',shab='#8a2a5a',horse='#3a1f12',bard=1,bardk='lam',lamc='#a8a9aa',skirt=(.64,.16,.28),skb='scale',shoe5='boot',boot5='#5b3a20')
 N['se_aga']=h(se,'#26406b','boeo','lance0',hmet='#b9bcc0',crest='tail',crestc='#e0d8c2',cape='#26406b',capeb='#c2a23f',shab='#c2952a',horse='#c9c2ae',grey=1,shoe5='boot',boot5='#7a5a34',**C_(MUSC,skirt=(.62,.14,.28)))
 N['se_gen']=h(se,'#5b1f4a','boeo','kopisc',crest='horn2',crestc='#e0d8c2',cape='#5b1f4a',capeb='#c2a23f',gild=1,shab='#c2a23f',shabt=1,horse='#17110e',shoe5='boot',boot5='#7a5a34',**C_(MUSC,skirt=(.62,.14,.28)))
 # ======== 高卢 ========
 TH=D(shield='thu',dev='swirl',devc='#e0cf9a')
 N['ga_sw']=f(ga,'#7a5a34','limeh','celt',trou='#8a4a2a',plaid=1,ctk=1,skirt=(.72,0,0),scab=1,dye=GAD,**TH)
-N['ga_nak']=f(ga,'#8a4a2a','limeh','gaes',body='nude',arms='bare',trou='#8a4a2a',plaid=1,nudesk=1,skirt=None,sword5='celt',scab=1,armlet=1,dye=GAD,**{**TH,'dev':'tri'})
-N['ga_sp']=f(ga,'#5b7a4a','bareh','framea',trou='#3f5a7a',plaid=1,skirt=(.68,0,0),dye=GAD,**{**TH,'dev':'spine2'})
+N['ga_nak']=f(ga,'#8a4a2a','limeh','gaes',body='nude',arms='bare',trou='#8a4a2a',plaid=1,nudesk=1,skirt=None,sword5='celt',scab=1,armlet=1,dye=GAD,**{**TH,'dev':'spine2'})
+N['ga_sp']=f(ga,'#5b7a4a','bareh','framea',trou='#3f5a7a',plaid=1,skirt=(.68,0,0),dye=GAD,**{**TH,'dev':'bands'})
 N['ga_jav']=f(C_(ga,stache=0,torc=None),'#c2a24a','bareh','jav',trou='#7a2a2a',plaid=1,skirt=(.70,0,0),shield='ide',dev='plain',devc='#e0cf9a',dye=GAD)
 N['ga_cav']=h(ga,'#4a6a8a','monte','lance0',crest='tail',crestc='#8a2a20',body='mail',shield='ide',dev='swirl',devc='#e0cf9a',trou='#8a4a2a',plaid=1,shab='#6b7a3a',horse='#5b2f16',skirt=(.66,.16,.30),dye=GAD)
 N['ga_gen']=h(ga,'#8a3a2a','monte','celtc',crest='horn2',crestc='#1c1a19',body='mail',trou='#3f5a7a',plaid=1,cape='#5b7a4a',capeb='#c2a23f',gild=1,shab='#8a3a2a',horse='#c9c2ae',grey=1,skirt=(.66,.16,.30))
@@ -109,7 +109,7 @@ N['ri_arc']=f(C_(ri,beard=1,hair='#1a120d'),'#7a8a5a','cone5','rbow',hmet=BZ,qui
 N['ri_cav']=h(ri,'#8f3022','gallic','lance0',hmet=IR,hmet2=BZ,shield='ide',dev='auxr',devc='#e0d8c2',trou='#2f5a4a',capri='#5b3a2a',body='mail',shab='#8a2a20',horse='#5b2f16',skirt=(.64,.14,.28),dye=(['#8f3022','#cfc09a','#6b7a52'],['#2f5a4a','#8a2a20','#2f4a6b']))
 N['ri_gen']=h(ri,'#e0d8c2','chalc','glad',crest='comb',crestc='#9a1f1c',cape='#7a1f3a',gild=1,shab='#8a1f1c',shabt=1,horse='#c9c2ae',grey=1,shoe5='boot',boot5='#8a2a20',trim='#7a1f3a',**C_(MUSC,skirt=(.62,.14,.28)))
 # ======== 帕提亚 ========
-N['pa_cat']=h(pa,'#8a2f26','cone5','kontos',hmet=IR,body='scale',scalec='#8f9296',arms='segarm',legs5='trou',trou='#6a6d70',legsc='scale',skb='scale',avc5=1,shab='#8a2f26',horse='#3a1f12',bard=1,bardk='lam',skirt=(.62,.20,.28))
+N['pa_cat']=h(pa,'#8a2f26','cone5','kontos',hmet=IR,body='scale',scalec='#8f9296',arms='segarm',legs5='trou',trou='#6a6d70',legsc='scale',skb='scale',avc5=1,shab='#8a2f26',horse='#3a1f12',bard=1,bardk='lam',lamc='#8f9296',skirt=(.62,.20,.28))
 N['pa_ha']=h(pa,'#2f6a72','bareh','rbow',band='#e0d8c2',quiver=2,lapelx=1,trou='#8a6a2a',slvb='#c2952a',trim='#c2952a',shab='#7a3a2a',horse='#7a5230',dye=PAD,skirt=(.64,.20,.28))
 N['pa_inf']=f(C_(pa,boot=0,shoe5='shoe'),'#6b5a3a','tiara5','dory',hatc='#8a7a5a',shield='spa',dev='hide2',devc='#5b3a20',trou='#7a3a2a',skirt=(.56,0,0),dye=PAD,trim='#c2952a')
 N['pa_arc']=f(C_(pa,boot=0,shoe5='shoe'),'#8a7a4a','bareh','rbow',band='#a83a2a',quiver=2,trou='#5b3a5a',skirt=(.56,0,0),dye=PAD,trim='#a83a2a')
@@ -129,7 +129,7 @@ N['ha_xb']=f(ha,'#8a2a20','zeh','xbow',hatc='#a83026',trou='#5b4a3a',skirt=(.52,
 N['ha_dao']=f(ha,'#8a2a20','lamh','hdao',shield='han',dev='beast',devc='#c2a23f',trou='#8a2a20',shc5='#8a2a20',skirt=(.56,.20,.14),dye=(HAD[0],['#8a2a20','#26201e']),**HL)
 N['ha_cav']=h(ha,'#8a2a20','wubian','jih',hatc='#a83026',trou='#4a4236',shab='#26201e',horse='#5b2f16',boot=1,shoe5='boot',skirt=(.62,.20,.28),dye=HAD,**HL)
 N['ha_ha']=h(ha,'#8a2a20','zeh','rbow',hatc='#a83026',quiver=2,lapelx=1,trim='#26201e',trou='#4a4236',shab='#7a2a20',horse='#7a4a26',boot=1,shoe5='boot',skirt=(.60,.20,.28),dye=HAD)
-N['ha_gen']=h(ha,'#5b1f2c','heguan','hdaoc',hatc='#a83026',trou='#26201e',cape='#8a1f1c',gild=1,trim='#c2a23f',shab='#c2a23f',horse='#17110e',boot=1,shoe5='boot',skirt=(.52,.20,.28),**C_(HL,lamc='#7a7c80',lams=.8,lacec='#c2a23f'))
+N['ha_gen']=h(ha,'#5b1f2c','heguan','hdaoc',hatc='#a83026',trou='#26201e',cape='#8a1f1c',gild=1,trim='#c2a23f',shab='#c2a23f',horse='#17110e',boot=1,shoe5='boot',skirt=(.52,.20,.28),**C_(HL,paul=0,lamc='#7a7c80',lams=.9,lacec='#8a2a20'))
 # ======== 匈奴 ========
 N['xn_ha']=h(xn,'#6b4a30','furcap','rbow',hatc='#5b3a26',furc='#7a5a3a',quiver=2,lapelx=1,trim='#b08a3a',trou='#5b4a34',shab='#5b3a26',horse='#7a5230',dye=XND)
 N['xn_gd']=h(xn,'#7a3a26','furcap','rbow',hatc='#7a2a22',furc='#2c2018',quiver=2,lapelx=1,trim='#c2a23f',trou='#3f3a34',body='lam',lamc='#6b4a34',lacec='#2c1c14',arms='cloth',shab='#7a2a22',horse='#17110e',dye=XND)
@@ -150,7 +150,7 @@ def apply(C,G):
         if c.get('mount') and c['legs5']=='bare' and not c.get('boot'): c.setdefault('skirt',(.66,.14,.28))
     C.update(N); G['NEW5']=list(N); Z=1024
     json.dump(dict(bare=[k for k,c in N.items() if c['legs5']=='bare' or c.get('body5')=='nude' or c.get('arm5',9)<1 or c.get('arms5')=='bare'],beard={k:c['hair'] for k,c in N.items() if c.get('beard')}),open(os.path.dirname(os.path.abspath(__file__))+'/cl.json','w')) if not os.path.exists(os.path.dirname(os.path.abspath(__file__))+'/cl.json') or os.environ.get('CLJ') else 0
-HATD5={'corinth':(.19,.13),'chalc':(.18,.12),'phryg':(.22,.12),'pilosh':(.23,.12),'pilosf':(.18,.12),'boeo':(.17,.15),'monte':(.20,.12),'gallic':(.17,.13),'lamh':(.18,.12),'qinb':(.18,.10),'heguan':(.24,.13),'zeh':(.15,.12),'wubian':(.22,.13),'suebi':(.12,.11),'limeh':(.16,.12),'cone5':(.25,.12),'tiara5':(.17,.13),'bareh':(.10,.10),'ibcap':(.14,.12)}
+HATD5={'corinth':(.19,.13),'chalc':(.18,.12),'phryg':(.22,.12),'pilosh':(.23,.12),'pilosf':(.18,.12),'boeo':(.17,.15),'monte':(.20,.12),'gallic':(.17,.13),'lamh':(.18,.12),'qinb':(.18,.10),'heguan':(.24,.13),'zeh':(.15,.12),'wubian':(.22,.13),'suebi':(.12,.11),'limeh':(.16,.12),'cone5':(.25,.12),'tiara5':(.17,.13),'bareh':(.10,.10),'ibcap':(.14,.12),'pibian':(.14,.11)}
 # ---------- 组装 ----------
 def extra(A,c):
     """build2 里在下摆之后调用：收细裸臂裸腿、皮条裙、胫甲、肩片、剑鞘"""
@@ -163,18 +163,23 @@ def extra(A,c):
     if c.get('greave'): A+=[p for p in E.greaves(A)] if not c.get('grv1') else [p for p in E.greaves([q for q in A if q.name!='legR']+[q for q in A if q.name=='legR'])]
     if c.get('pter'): A+=E.pter(c.get('pterl',.735 if not c.get('mount') else .77))
     if c.get('slv'): A+=E.sleevep()
-    if c.get('epom'): A+=E.epom(A)
+    if c.get('epom'): A+=E.epom(A,-84 if not c.get('cape') else -22)
     if c.get('paul5'): A+=E.segsh(A)
     if c.get('scab'): A+=E.scab5(.72,.024,-1)
     elif c['arm'] in('pila','soli','gaes','dory','jav') and c.get('sword5')!='celt' and not c.get('mount') and c.get('body5')!='nude' and (c['arm'] in('pila',) or c.get('greave')): A+=E.scab5(.50,.026,-1 if c['arm']=='pila' else 1)
     return A
 def weap(c):
     import era5 as E,era2 as E2; a=c['arm']; sw={'kopis':lambda:E.kopis(),'celt':lambda:E.gladius(.72,.024,0,'cel')}.get(c.get('sword5'),lambda:E.gladius())
-    J=E.joinp; M={'dory':lambda:E.dory(),'framea':E.framea,'jav':E.jav5,'jis':lambda:E.ji5(-.80,1.15),'pila':lambda:J(E.pilum()+sw()),'soli':lambda:J(E.soliferro()+sw()),'gaes':lambda:J(E.javr()+sw()),'glad':lambda:E.gladius(),'kopis':E.kopis,'kopisc':lambda:E.kopis(.60),'celt':lambda:E.gladius(.72,.024,0,'cel'),'celtc':lambda:E.gladius(.74,.024,0,'cel'),'jian':lambda:E.gladius(.70,.018,0,'jian'),'jianc':lambda:E.gladius(.78,.018,0,'jian'),'hdao':lambda:E.gladius(.72,.017,-.02,'ring'),'hdaoc':lambda:E.gladius(.76,.017,-.02,'ring'),'club':E.club5,'sag':E.sagaris,'pi':E.pi5,'ji':lambda:E.ji5(),'kontos':E.kontos,'jih':lambda:E.ji5(-.95,1.62)}
+    J=E.joinp; M={'dory':lambda:E.dory(),'framea':E.framea,'lance0':lambda:E.dory(-.98,1.52,.22,.022,.0125),'jav':E.jav5,'jis':lambda:E.ji5(-.80,1.15),'pila':lambda:J(E.pilum()+sw()),'soli':lambda:J(E.soliferro()+sw()),'gaes':lambda:J(E.javr()+sw()),'glad':lambda:E.gladius(),'kopis':E.kopis,'kopisc':lambda:E.kopis(.60),'celt':lambda:E.gladius(.72,.024,0,'cel'),'celtc':lambda:E.gladius(.74,.024,0,'cel'),'jian':lambda:E.gladius(.70,.018,0,'jian'),'jianc':lambda:E.gladius(.78,.018,0,'jian'),'hdao':lambda:E.gladius(.72,.017,-.02,'ring'),'hdaoc':lambda:E.gladius(.76,.017,-.02,'ring'),'club':E.club5,'sag':E.sagaris,'pi':E.pi5,'ji':lambda:E.ji5(),'kontos':E.kontos,'jih':lambda:E.ji5(-.95,1.62)}
     if a=='glad' and c.get('mount') and c['hair']!='#33241a': return E.gladius(.62,.021,0,'gre')
     return M[a]() if a in M else None
 # ---------- 上色 ----------
 def gear5_(g,c):
+    gear5b_(g,c)
+    if os.environ.get('DBGP'):
+        import colorsys
+        for i,n in enumerate(sorted({p.name for p in g['parts']})): h_=(i*.381966)%1; col=np.array(colorsys.hsv_to_rgb(h_,.9 if i%2 else .55,1. if i%3 else .6)); g['put'](g['mk'](n),col,1.); print(n,(col*255).astype(int))
+def gear5b_(g,c):
     from eracfg import skinhex; from eracfg2 import fab
     mk,put,ed,cloth,hx,ss,dots,seg,fbm=[g[k] for k in('mk','put','ed','cloth','hx','ss','dots','seg','fbm')]; x,y,z,P,N,H,ax,fr,mid,fine,big,xx,yy,parts=[g[k] for k in('x','y','z','P','N','H','ax','fr','mid','fine','big','xx','yy','parts')]; S1=lambda a:a[...,None]; T=mk('torso'); lg=mk('legL','legR'); sh=mk('shoeL','shoeR'); gold=hx('#b8923f'); scr=S1(1+.06*fine+.14*big+.12*mid); sk=hx(skinhex(c.get('sk5','#b98668')))
     SK=lambda m,a=1.,k=1.:put(m,sk*k*S1(1+.05*fine+.09*mid),a,rough=.56,metal=0)
@@ -188,13 +193,15 @@ def gear5_(g,c):
     uT=np.arctan2(x,z+.01)*.15
     # ---- 躯干 ----
     b5=c.get('body5'); cu=mk('cuirass'); nk,_=g['neckm'](T,x,y,z); SK(nk) if not c.get('focale') and not c.get('lapelx') else 0
-    if c.get('focale'): fo=np.sin(y*520+x*60); put(nk|(T&(y>1.365)&(np.hypot(x,z-.018)<.105)),hx(c['focale'])*S1(1+.14*fo+.08*mid),1.,rough=.93,h=1.4)
+    if c.get('focale'): fo=np.sin(y*520+x*60); put(nk|(T&(y>1.365)&(np.hypot(x,z-.018)<.088)),hx(c['focale'])*S1(1+.14*fo+.08*mid),1.,rough=.93,h=1.4)
     if b5 is None and c['type']=='med' and c.get('body')=='cloth' and not c.get('lapelx') and not c.get('cuir'): # 圆领口略敞
         SK(T&(np.hypot(x*1.05,(y-1.43)*1.0)<.080)&fr&(y>1.355))
+    if c.get('trim') and c['legs5']=='bare' and c.get('body')=='cloth' and not c.get('cuir') and b5 is None: put(T&fr&(ax<.030)&(y>1.20)&(y<1.352),cloth(c['coat']),1.,rough=.93)
     if b5=='nude':
         m=T|((lg)&(y>.93)); SK(T); t_=T&fr; dk=sk*.60; put(t_,dk,np.clip(np.exp(-(ax/.0055)**2)*(y>1.04)*(y<1.33)*.45+np.exp(-((y-1.243+.33*np.clip(ax-.03,0,1))/.009)**2)*(ax<.125)*(ax>.008)*.5,0,1),rough=.56,h=-.8); put(t_,dk,np.clip(sum(np.exp(-((y-b)/.0065)**2) for b in(1.185,1.135,1.085))*(ax<.055)*.30+np.exp(-((ax-.062)/.008)**2)*(y>1.04)*(y<1.21)*.28,0,1),h=-.6); put(t_,sk*.52,ed(np.hypot(ax-.078,y-1.266)-.0085,.004)*.7); put(t_,sk*.35,ed(np.hypot(x,y-1.058)-.0055,.003)*.8); put(T&~fr,dk,np.exp(-(ax/.007)**2)*(y<1.36)*.4,h=-.8)
         put(T,cloth(c['trou']),ed(y-.995,.003),rough=.93,h=1.); put(T,hx(c['belt'])*S1(1+.2*mid),ed(np.abs(y-1.002)-.014,.002),rough=.6,h=1.8); put(T&fr,gold,ed(np.maximum(ax-.018,np.abs(y-1.002)-.013),.0015),rough=.35,metal=1.,h=1.2)
     if b5=='scale': scale(T,uT,1.45-y,c['scalec'],1.25); put(T,hx(c['belt'])*S1(1+.2*mid),ed(np.abs(y-1.010)-.0145,.002),rough=.6,metal=0,h=1.8); put(T&fr,gold,ed(np.abs(np.hypot(x-.02,y-1.010)-.013)-.003,.0012),rough=.35,metal=1.,h=1.2)
+    if c.get('body')=='mail' and c.get('mailsk'): fab(g,T&(y<1.03),'mail','#000000',uT*1.13,1.-y,c); put(T,hx(c['belt'])*S1(1+.2*mid),ed(np.abs(y-1.012)-.0145,.002),rough=.6,metal=0,h=1.8); put(T&fr,gold,ed(np.abs(np.hypot(x-.01,y-1.012)-.014)-.003,.0012),rough=.35,metal=1.,h=2.)
     if c.get('body')=='mail': # 锁甲肩部加厚的一层，前面一副搭扣
         e=np.maximum(np.abs(ax-.075)-.040,1.262-y); m=T&(y<1.42)&((fr)|(y>1.30)); put(T,hx('#6b4a2c'),ed(np.abs(e)-.0035,.0015)*m*(c.get('mount') is None or 1),rough=.7,metal=0,h=1.); put(T&fr,gold,ed(np.maximum(ax-.045,np.abs(y-1.287)-.0045),.0015)+ed(np.hypot(ax-.046,y-1.287)-.008,.0015),rough=.35,metal=1.,h=2.)
     if b5=='lino':
@@ -202,8 +209,8 @@ def gear5_(g,c):
         for y0,w in((1.004,.010),(1.112,.006),(1.150,.006)): put(cu,bd,ed(np.abs(y-y0)-w,.0015),rough=.85,h=.6)
         kx=np.abs(((uT*26)%1)-.5); put(cu,bd,ed(np.minimum(np.maximum(np.abs(y-1.131)-.0095,np.abs(kx-.25)-.10),np.maximum(np.abs(y-1.131)-.0025,kx-.5)),.02 if 0 else .003)*(np.abs(y-1.131)<.011)); scm=cu&(y>1.030)&(y<1.100); scale(scm,uT,1.1-y,c.get('linm',BZ),.95) if not c.get('nosc') else 0
         put(cu,hx('#6b4a2c'),ed(np.abs(y-1.203)-.004,.0015)*fr,rough=.7,h=1.5); put(cu&fr,hx('#6b4a2c'),ed(np.minimum(np.abs(x-.012-.6*(y-1.203)),np.abs(x+.012+.6*(y-1.203)))-.0028,.0012)*(y>1.16)*(y<1.225),h=1.5)
-        eu=uv('epom'); 
-        if eu: ep=mk('epom'); put(ep,bd,ed(np.minimum(eu[0],1-eu[0])-.085,.02)+ed(np.minimum(eu[1],1-eu[1])-.035,.01),rough=.85,h=.6); put(ep,hx(BZ),ed(np.hypot((eu[0]-.5)*.7,(eu[1]-.90)*2.6)-.13,.03),rough=.35,metal=1.,h=1.6)
+        ep=mk('epom')
+        for p_ in [q for q in parts if q.name=='epom']: X_,Y_,w_,h__=p_.rect; eu=((xx-X_)/w_,(yy-Y_)/h__); ep=mk('epom')&(eu[0]>-.02)&(eu[0]<1.02); put(ep,bd,ed(np.minimum(eu[0],1-eu[0])-.085,.02)+ed(np.minimum(eu[1],1-eu[1])-.035,.01),rough=.85,h=.6); put(ep,hx(BZ),ed(np.hypot((eu[0]-.5)*.7,(eu[1]-.90)*2.6)-.13,.03),rough=.35,metal=1.,h=1.6)
     if b5=='musc':
         mc=c.get('muscol',BZ if not c.get('gild') else '#c2a04e'); met(cu,mc); d=np.zeros_like(x); F_=cu&fr; ln=lambda q,w:np.exp(-(q/w)**2)
         pec=ln(y-1.232+.42*np.clip(ax-.02,0,1)**1.0-.10*np.clip(.05-ax,0,1),.0075)*(ax<.13); mid_=ln(ax,.0055)*(y>1.02)*(y<1.335); ab=sum(ln(y-b-.10*ax,.0055) for b in(1.183,1.136,1.090))*(ax<.058); sd=ln(ax-.064-.10*np.clip(1.15-y,0,1),.007)*(y>1.02)*(y<1.215); il=ln(y-1.030-1.0*np.clip(ax-.045,0,1),.007)*(ax>.035)*(ax<.12); L_=np.clip(pec+mid_*.8+ab*.7+sd*.7+il*.8,0,1); put(F_,hx(mc)*.30,L_*.62,h=-2.4); put(F_,hx(mc)*1.25,np.clip(np.exp(-(np.hypot(ax-.066,y-1.285)/.034)**2)+sum(np.exp(-(np.hypot(ax-.030,y-b)/.017)**2) for b in(1.207,1.159,1.112,1.066)),0,1)*.35,h=1.4); put(F_,hx(mc)*.5,ed(np.hypot(ax-.082,y-1.262)-.006,.002),h=1.6); put(F_,hx(mc)*.25,ed(np.hypot(x,y-1.050)-.005,.002),h=-2.)
@@ -212,6 +219,7 @@ def gear5_(g,c):
     if b5=='seg':
         ir=c.get('segc',IR); met(cu,ir); v=(y-1.0)/.0365; f_=v%1; bn=cu&(y<1.225); put(bn,hx(ir)*1.12,np.clip(f_-.55,0,1)*.9,h=0); put(bn,hx('#0d0d0e'),ed(np.minimum(f_,1-f_)*.0365-.0016,.0012),rough=.6,h=-2.6); H[:]=H+bn*(1-f_)*2.6; put(bn,hx('#0d0d0e'),ed(ax-.0016,.001)*fr,h=-2.); put(bn&fr,gold,ed(np.maximum(np.abs(ax-.017)-.0085,np.abs(f_-.5)*.0365-.006),.0012),rough=.4,metal=1.,h=1.6)
         up=cu&(y>=1.225); put(up,hx('#0d0d0e'),ed(np.minimum(ax,np.abs(y-1.300))-.0014,.001)+ed(np.abs(y-1.225)-.0022,.001),h=-2.4); put(up&fr,gold,ed(dots(x,y,[(s*q,b) for s in(-1,1) for q in(.022,.082) for b in(1.245,1.283,1.322)],.0075)-1,.15)+ed(np.maximum(ax-.020,np.abs(y-1.262)-.007),.0012),rough=.38,metal=1.,h=1.8)
+        up=T&(y>1.01)&((np.hypot(x,z-.018)>.090)|(y<1.34)); met(up,ir); put(up,hx('#0d0d0e'),ed(np.abs(((np.abs(z+.01)/.052)%1)-.5)*.052-.0016,.001)+ed(np.abs(ax-.108)-.0016,.001),h=-2.4)
         pl=mk('paul'); met(pl,ir)
         for s in 'LR': q=RJ[BI['uarm'+s]]; e_=RJ[BI['farm'+s]]; d_=(e_-q)/np.linalg.norm(e_-q); t=((P-q)@d_+.10)/.043; f2=t%1; m=pl&(x*(1 if s=='L' else -1)>0); put(m,hx('#0d0d0e'),ed(np.minimum(f2,1-f2)*.043-.0017,.0012),rough=.6,h=-2.6); H[:]=H+m*(1-f2)*2.4; put(m,gold,ed(np.hypot((f2-.5)*.043,z-q[2]-.055)-.0055,.0015),rough=.38,metal=1.,h=1.6)
     if b5 in('pect','pect3'): # 护心镜
@@ -243,10 +251,13 @@ def gear5_(g,c):
         elif c.get('slvb'): b_=cloth(c['slvb']); put(a,b_,ed(np.abs(t-(L+Lf-.028))-.018,.002),rough=.88,h=.6); put(a,b_,ed(np.abs(np.abs(an-1.2)-.0)-.16,.03)*(t<L+Lf-.05),rough=.88,h=.5)
         if c.get('armlet') and ar!=9 or c.get('armlet'): put(a,gold,ed(np.abs(t-.12)-.007,.0015)+ed(np.abs(t-(L+Lf-.02))-.007,.0015),rough=.32,metal=1.,h=2.5)
         if c.get('exomis') and s=='R': SK(a)
+    if (c.get('body')=='mail' and c.get('arms')!='mail') or (b5=='scale' and not c.get('paul')): 
+        lim=.176-.05*np.clip((1.36-y)/.12,0,1)*0; out=T&(ax>lim)&(y>1.20); put(out,cloth(c['coat'] if ar<9 or not c.get('armc') else c['armc']),1.,rough=.93,metal=0); am=mk('armL','armR')&(ax<=lim)&(y>1.27)
+        (scale(am,uT,1.45-y,c['scalec'],1.25) if b5=='scale' else fab(g,am,'mail','#000000',uT*1.13,1.-y,c)); put(T|mk('armL','armR'),hx('#6b4a2c'),ed(np.abs(ax-lim)-.0035,.0015)*(y>1.24),rough=.7,metal=0,h=1.2)
     # ---- 腿 ----
     hem=c['skirt'][0] if c.get('skirt') else 1.; L5=c['legs5']; al=np.arctan2(x-np.sign(x)*.095,z)
     if L5=='bare':
-        m=lg&(y<hem+.045) if not c.get('mount') else lg&(y<.93); SK(m); put(m,sk*.62,np.clip(np.exp(-((y-.468)/.010)**2)*.35+np.exp(-((y-.520)/.012)**2)*.22,0,1)*(z>.02),h=-.4); put(m,hx('#7a6448'),ss(.30,.05,y)*.28*(.6+.8*fbm(xx*90,yy*90,3,s=23)),rough=.9)
+        m=lg&(y<hem+.045) if not c.get('mount') else lg&(y<.715); SK(m); put(lg&(y>.715),cloth(c['skc']),1.,rough=.93,metal=0); put(lg,cloth(c.get('trim') or c['skc'])*(1. if c.get('trim') else .7),ed(np.abs(y-.722)-.009,.002),rough=.9,h=.8); put(m,sk*.62,np.clip(np.exp(-((y-.468)/.010)**2)*.35+np.exp(-((y-.520)/.012)**2)*.22,0,1)*(z>.02),h=-.4); put(m,hx('#7a6448'),ss(.30,.05,y)*.28*(.6+.8*fbm(xx*90,yy*90,3,s=23)),rough=.9)
         if c.get('mount') and c.get('skirt'): sx=np.where(x>0,1,-1); m_=lg&(y>max(.74,hem+.02))&(N[...,0]*sx-.45*np.clip(N[...,2],0,1)>.10); put(m_,cloth(c['skc']),1.,rough=.93,metal=0); put(lg&(y>.93),cloth(c['skc']),1.,rough=.93,metal=0)
     elif L5=='segleg': f_=(y/.034)%1; met(lg,c.get('scalec',IR)); put(lg,hx('#101011'),ed(np.minimum(f_,1-f_)*.034-.0016,.001),h=-2.4); H[:]=H+lg*f_*2.2
     else:
@@ -260,6 +271,15 @@ def gear5_(g,c):
             if c.get('wrap5') and not c.get('boot'): w=(y*15+al/(2*np.pi))%1; m2=lg&(y<.455)&(y>.07); put(m2,cloth(c['wrap5']),1.,rough=.95); put(m2,hx(c['wrap5'])*.5,ed(w-.10,.06),h=-1.6); put(lg,hx('#6b3a30'),ed(np.abs(y-.448)-.009,.002)+ed(np.abs(y-.10)-.008,.002),h=1.)
             if c.get('mount') and c.get('skirt'): sx=np.where(x>0,1,-1); m_=lg&(y>max(.74,hem+.02))&(N[...,0]*sx-.45*np.clip(N[...,2],0,1)>.28); put(m_,cloth(c['skc']),1.,rough=.93,metal=0)
             put(m,hx('#5b4a34'),ss(.34,.05,y)*.35*(.5+.9*fbm(xx*110,yy*110,3,s=23)),rough=.95)
+    hp=lg&(y>.90) if b5!='nude' and not c.get('mount') else lg&(y>2)
+    if hp.any():
+        ub=np.arctan2(x,z+.006)*.17
+        if b5=='scale' or c.get('sksc'): scale(hp,ub,1.2-y,c['scalec'],1.25)
+        elif c.get('body')=='mail': fab(g,hp,'mail','#000000',ub,1.-y,c)
+        elif c.get('body')=='lam' and c.get('skb')=='lam': fab(g,hp,'lam','#000000',ub,1.-y,c)
+        elif c.get('body')=='lam' and c.get('lams'): put(hp,hx(c['lamc'])*scr*.9,1.,rough=.5,metal=.3)
+        elif c.get('pter'): put(hp,hx(c['pter'])*S1(1+.1*mid),1.,rough=.85,metal=0)
+        else: put(hp,cloth(c['skc']),1.,rough=.93,metal=0)
     # ---- 脚 ----
     s5=c['shoe5']; leat=hx('#5b3a20')*S1(1+.35*mid); fa=lg|sh
     if s5 in('sandal','caliga') or c.get('barefoot'):
@@ -324,6 +344,7 @@ def gear5_(g,c):
         hc=mk('hat','hoodc','bag'); 
         if c.get('furh'): q=fbm(xx*420,yy*90,3,s=91)-.5; put(hc,hx(c['hatc'])*S1(1+1.2*q+.4*mid),1.,rough=.97,metal=0); H[:]=H+hc*q*7
         else: put(hc,cloth(c['hatc']),1.,rough=.95,metal=0); put(ht,cloth(c.get('slvb') or '#8a2a20'),ed(np.abs(hy-.022-.004*np.sin(ah*6))-.009,.002)*(1 if c.get('tup') or c.get('ros') or c.get('gild') else 0),rough=.85,h=1.); (put(ht,gold,ed(np.abs(hy-.022)-.004,.002),rough=.35,metal=1.,h=2.) if c.get('gild') else 0)
+    if k=='pibian': put(ht,hx(c['hatc'])*S1(1+.2*mid+.1*fine),1.,rough=.6,metal=0); put(ht,hx('#e0d4b8'),(np.abs(((ah*7)%1)-.5)<.07)*(np.abs(((hy*70)%1)-.5)<.2)*.7); put(mk('head'),hx('#5b3a2a'),ed(np.abs(ax-.066)-.0055,.0015)*(z>.0)*(z<.06)*(y<1.60)*(y>1.45),rough=.8,h=1.5)
     if k=='ibcap': q=np.abs(np.sin(hy*300)); put(ht,hx('#5b3a24')*S1(1+.25*q+.2*mid),1.,rough=.8,metal=0); H[:]=H+ht*q*1.6; put(ht,hx('#8a2a20'),ed(np.abs(hy+.022)-.008,.002),rough=.85,h=1.)
     if k=='wolf': pass
     cr=mk('crest')
@@ -335,7 +356,11 @@ def gear5_(g,c):
     # ================= 盾 =================
     m_=mk('shield')
     if m_.any() and c.get('shp')=='cl':
-        su,sv=uv('shield'); X,Y=(su-.5)*2.04,(sv-.5)*2.04; r=np.hypot(X,Y); a_=np.arctan2(X,-Y); kd=c['shield']; base=c.get('shc5') if (c.get('shc5') and not c.get('dye')) else c['trou']; asp={'hop':1,'sar':1,'rpar':1,'num':1,'pel':1,'thu':1.96,'scu':1.79,'scr':1.57,'hex':2.04,'ide':1.55,'spa':2.6,'han':1.54,'dip':1.5}[kd]; Yr=Y*asp; R=np.hypot(X,Yr); dv=c.get('dev','plain'); dc=hx(c.get('devc','#e0d8c2')); wd=S1(1+.16*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2+.12*mid); ed2=lambda d,w=.014:ed(d,w)
+        su,sv=uv('shield'); X,Y=(su-.5)*2.04,(sv-.5)*2.04; r=np.hypot(X,Y); a_=np.arctan2(X,-Y); kd=c['shield']; base=c.get('shc5') if (c.get('shc5') and not c.get('dye')) else c['trou']; asp={'hop':1,'sar':1,'rpar':1,'num':1,'pel':1,'thu':1.96,'scu':1.79,'scr':1.57,'hex':2.04,'ide':1.55,'spa':2.6,'han':1.54,'dip':1.5}[kd]; Yr=Y*asp; dv=c.get('dev','plain'); dc=hx(c.get('devc','#e0d8c2')); wd=S1(1+.16*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2+.12*mid); ed2=lambda d,w=.014:ed(d,w)
+        irn=kd in('scu','scr','thu','ide','hex','rpar','num'); bs=mk('boss')
+        if not irn: # 盾心的小圆片跟着盾面图案走
+            import era5 as E; r_,H_,d_=E.SH[kd][:3]; bu_,bv_=uv('boss'); rb=.052 if kd in('hop','sar','pel','spa','han') else .062; X=np.where(bs,(bu_-.5)*2.8*rb/r_,X); Y=np.where(bs,((bv_-.5)*2.8*rb+(H_-d_)/2)/((H_+d_)/2),Y); m_=m_|bs
+        Yr=Y*asp; r=np.hypot(X,Y); a_=np.arctan2(X,-Y); R=np.hypot(X,Yr); wd=S1(1+.16*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2+.12*mid)
         if c.get('shmet'): put(m_,hx(base)*scr,1.,rough=.33,metal=1.)
         else: put(m_,cloth(base)*wd if 0 else hx(base)*wd,1.,rough=.78,metal=0)
         bk=mk('shback'); bu=uv('shback'); put(bk,hx('#7a5a36')*S1(1+.25*mid),1.,rough=.85,metal=0); put(bk,hx('#2a1a10'),ed(np.minimum(np.abs((bu[0]-.5)*2-.25),np.abs((bu[0]-.5)*2+.3))-.05,.02),h=2.)
@@ -368,7 +393,9 @@ def gear5_(g,c):
             if dv=='stripe': DV(np.abs(((Yr*1.3)%1)-.5)*.77-.14)
             if dv=='bolt': DV(np.minimum(seg(X,Yr,(.10,-1.4),(-.22,-.35)),np.minimum(seg(X,Yr,(-.22,-.35),(.22,.35)),seg(X,Yr,(.22,.35),(-.10,1.4))))-.060)
             if dv=='boar':
-                for s_ in(-1,1): py=(Yr-s_*.86); d=np.hypot(X/.42,py/.20)-1; DV(np.minimum(d*.2,np.minimum(seg(X,py,(.30,0),(.52,.07))-.055,np.min([seg(X,py,(q,.10),(q,.30))-.028 for q in(-.28,-.16,.14,.26)],0)))); put(m_,hx(base),ed2(np.hypot(X-.42,py-.02)-.02))
+                cap=lambda px,py,p0,r0,p1,r1:(lambda t:np.hypot(px-p0[0]-(p1[0]-p0[0])*t,py-p0[1]-(p1[1]-p0[1])*t)-r0-(r1-r0)*t)(np.clip(((px-p0[0])*(p1[0]-p0[0])+(py-p0[1])*(p1[1]-p0[1]))/((p1[0]-p0[0])**2+(p1[1]-p0[1])**2),0,1))
+                for s_ in(-1,1):
+                    py=(Yr-s_*.88); d=np.min([cap(X,py,(-.34,.02),.135,(.12,-.02),.170),cap(X,py,(.12,-.01),.150,(.50,.10),.045),cap(X,py,(-.38,.05),.075,(-.44,.34),.026),cap(X,py,(-.26,.08),.070,(-.24,.34),.026),cap(X,py,(.10,.08),.070,(.08,.34),.026),cap(X,py,(.20,.06),.060,(.26,.33),.024),cap(X,py,(-.47,-.04),.020,(-.60,-.12),.016),cap(X,py,(.20,-.13),.030,(.17,-.25),.010)],0); ridge=np.maximum(np.maximum(-(py+.235+.02*np.sin(X*70)),py+.10),np.maximum(X-.10,-.42-X)); DV(np.minimum(d,ridge),.012); put(m_,hx(base),ed2(np.hypot(X-.30,py-.005)-.018)+ed2(cap(X,py,(.40,.07),.010,(.44,-.01),.006))+ed2(np.abs(py+.125)-.007)*(X<.08)*(X>-.40),h=0)
             if dv=='rwing':
                 for s_ in(-1,1):
                     py=Yr*s_-.35; d=np.min([np.maximum(np.abs(np.abs(X)*.9-.10-i*.13-.10*py)-.045,np.maximum(-py,py-.95+i*.20)) for i in range(4)],0); DV(d,.016)
@@ -397,16 +424,11 @@ def gear5_(g,c):
         elif kd in('thu','ide','hex','rpar'): q=(np.abs(X)**2+np.abs(Y)**2)**.5 if kd!='hex' else np.maximum(np.abs(X),np.abs(Y)+.42*np.abs(X)); put(m_,hx('#5b3a20')*S1(1+.2*mid),ed2(.93-q,.012),rough=.7,h=1.4)
         elif kd in('sar',): put(m_,hx(base)*1.15,ed2(.93-R),h=1.6)
         elif kd in('pel','spa','dip'): put(m_,hx('#5b3a20'),ed2((.95 if kd!='pel' else 1.3)-(np.maximum(np.abs(X),np.abs(Y)) if kd=='spa' else r),.012)*(0 if kd=='pel' else 1),rough=.7,h=1.2)
-        bs=mk('boss'); irn=kd in('scu','scr','thu','ide','hex','rpar','num'); 
         if irn: put(bs,hx(BZ if kd in('scr','scu') and c.get('rimc') else IR)*scr,1.,rough=.34,metal=1.)
-        else:
-            if c.get('shmet'): put(bs,hx(base)*scr,1.,rough=.33,metal=1.)
-            else: put(bs,(dc if dv in('star','tri','lambda','rings') and dv in('star','tri') else gold if dv=='beast' else hx(base))*S1(1+.1*mid),1.,rough=.75,metal=0)
-            if c.get('shmet') and dv=='star' or dv in('star','cresr'): put(bs,dc,1.,rough=.6)
-            if dv in('wick','rods'): put(bs,hx('#7a5a36')*S1(1+.2*mid),1.,rough=.8,metal=0)
+        elif dv in('wick','rods'): put(bs,hx('#7a5a36')*S1(1+.2*mid),1.,rough=.8,metal=0)
         sp5=mk('spine5'); put(sp5,(hx('#7a5a36') if kd!='spa' else hx('#8a6a42'))*S1(1+.25*fine+.2*mid),1.,rough=.8,metal=0)
     # ================= 兵器 =================
-    br=c.get('bron',c['hmet']==BZ and k in('corinth','pilosh') or k in('qinb',)); W_=hx('#b08a4e') if br else np.array([.62,.63,.65]); put(mk('blade','ahead'),W_*scr,1.,rough=.26,metal=1.); put(mk('phead'),(np.array([.58,.59,.61]) if not k in('qinb',) else W_)*scr,1.,rough=.3,metal=1.); put(mk('pil'),np.array([.36,.37,.39])*scr,1.,rough=.42,metal=1.)
+    br=c.get('bron',0); W_=hx('#b08a4e') if br else np.array([.62,.63,.65]); put(mk('blade','ahead'),W_*scr,1.,rough=.26,metal=1.); put(mk('phead'),(np.array([.58,.59,.61]) if not k in('qinb',) else W_)*scr,1.,rough=.3,metal=1.); put(mk('pil'),np.array([.36,.37,.39])*scr,1.,rough=.42,metal=1.)
     wood=hx('#8a6840')*S1(1+.30*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine); put(mk('shaft5'),wood,1.,rough=.6,metal=0); put(mk('shaft'),wood if c['arm']!='club' else hx('#5b4028')*S1(1+.5*mid+.3*fine),1.,rough=.62,metal=0)
     if c['arm'] in('ji','jis','jih','pi'): put(mk('shaft'),hx('#5b2a1e')*S1(1+.15*fine),1.,rough=.42,metal=0)
     put(mk('grip'),hx('#c9b48a' if c['arm'] in('pila','glad') else '#3a2418')*S1(1+.2*mid),1.,rough=.6,metal=0); put(mk('hilt'),hx('#8a6034') if c['arm'] in('pila','glad') and not c.get('gild') else gold if c.get('gild') or k in('qinb','zeh','lamh','heguan') else np.array([.42,.42,.43]),1.,rough=.45,metal=0 if c['arm'] in('pila','glad') and not c.get('gild') else 1.)

@@ -15,7 +15,7 @@ export class General{
   // 祖鲁人的牛角阵：两翼的青年团远远绕过去
   if(sim.sc.sides[side].nat==='zu'){const Z=L.filter(u=>u.k.spd>1.1).sort((a,b)=>a.x-b.x);if(Z.length>3)for(let i=0;i<max(1,Z.length>>2);i++){Z[i].ai.horn=-1;Z[Z.length-1-i].ai.horn=1}}
   const A=M.filter(u=>u.cls==='art'),E=sim.units.filter(u=>u.side!==side),g=l=>l.filter(u=>u.cls==='art').reduce((s,u)=>s+worth(u),0);this.gun=g(M)-g(E);this.deep=L.some(u=>!u.k.range);this.wait=A.length&&this.gun>350?130:A.length&&this.gun>=0?55:18;
-  if(!['em','hm','lm','bx'].includes(sim.sc.era))return;
+  if(!['gp','rr','re','em','hm','lm','bx'].includes(sim.sc.era))return;
   // 弓弩明显占优：站住等对方来，别自己往上凑
   const sh=l=>l.reduce((s,u)=>s+(foot(u)&&u.k.proj?worth(u)*(u.k.range/125)**2:0),0),q=sh(M),w=sh(E);if(q>1500&&q>w*1.5)this.wait=max(this.wait,150);
   // 对面只有刀矛、自己有枪炮：站稳了等他们冲过来
@@ -42,7 +42,7 @@ export class General{
   if(this.style==='rush'){for(const u of M)if(u.form!=='garrison'&&u.cls!=='art'&&u.cls!=='gen'&&u.order.t==='hold'){const e=this.near(u,E,ok);if(e)this.hit(u,e.e);else this.go(u,u.x,this.ec.z,this.fd,true)}return}
   for(const u of M){if(foot(u))this.inf(u);else if(u.cls==='cav')this.cav(u);else if(u.cls==='art')this.art(u);else this.gen(u)}}
  threat(u){let b=null,bd=1e9;for(const e of this.E){if(e.cls!=='cav'||e.state!=='ok')continue;const d=D(e,u),tow=cos(wrap(atan2(u.x-e.x,u.z-e.z)-e.dir)),r=e.charge||e.order.target===u.id?165:e.speed>2&&tow>.6?125:62;if(d<r&&d<bd){b=e;bd=d}}return b&&{e:b,d:bd}}
- inf(u){const S=this.s,a=u.ai,E=this.E,f=this.f;if(u.form==='garrison')return;const pk=u.pk,mel=!u.k.range;
+ inf(u){const S=this.s,a=u.ai,E=this.E,f=this.f;if(u.form==='garrison')return;const pk=u.pk,mel=!u.k.range||u.spent;if(u.spent&&a.job==='skirm')a.job='line';
   // 防骑兵
   const c=this.threat(u);
   // 枪阵：停下来，枪尖对准马队；两面都来就结刺猬阵
@@ -101,11 +101,11 @@ export class General{
  room(u){let s=0;for(const m of this.L){if(m===u||abs(m.z-u.z)>26)continue;const d=u.x-m.x,w=(m.hw+u.hw)*.95+3;if(abs(d)<w)s+=(d>0||d===0&&u.id>m.id?1:-1)*(w-abs(d))*.8}return clamp(s,-45,45)}
  // 散兵：保持在射程边上，被逼近就退
  skirm(u,N,v){const S=this.s,a=u.ai,R=u.k.range,f=this.f;const e=this.near(u,this.E,e=>ok(e)&&e.cls!=='gen'&&e.cls!=='cav'&&e.form!=='garrison');if(u.form!=='skirm'&&!(N&&N.d<70))S.cmd(u,{t:'form',form:'skirm'});if(a.back>0){a.back--;return}
-  if(N&&N.d<R*.36&&foot(N.e)&&a.cd<=0){const q=atan2(u.x-N.e.x,u.z-N.e.z);this.go(u,u.x+sin(q)*62,u.z+cos(q)*62,wrap(q+PI),true);a.back=9;a.cd=6;return}
+  if(N&&N.d<R*(u.k.jn?.6:.36)&&foot(N.e)&&a.cd<=0){const q=atan2(u.x-N.e.x,u.z-N.e.z);const m=u.k.jn?36:62;this.go(u,u.x+sin(q)*m,u.z+cos(q)*m,wrap(q+PI),true);a.back=u.k.jn?5:9;a.cd=6;return}
   if(v&&v.d<R*.88){if(u.order.t==='move')S.cmd(u,{t:'halt'});u.want=atan2(v.e.x-u.x,v.e.z-u.z);return}
-  if(this.mode==='hold'){if(e&&e.d<R*1.5&&e.d>R*.85){}else if(hypot(u.x-a.hx,u.z-a.hz)>14&&u.order.t==='hold'&&!(v&&v.d<R))this.go(u,a.hx,a.hz,this.fd,false);return}
-  const ahead=u.z*f-this.zf;if(ahead>95&&(!e||e.d>R*1.6)){if(u.order.t==='move')S.cmd(u,{t:'halt'});return}
-  if(e)this.go(u,e.e.x+(u.x-e.e.x)*(R*.72/max(e.d,1)),e.e.z+(u.z-e.e.z)*(R*.72/max(e.d,1)),atan2(e.e.x-u.x,e.e.z-u.z),ahead<20);else this.go(u,a.lane,(this.zf+55)*f,this.fd,ahead<10)}
+  if(this.mode==='hold'&&!(u.k.jn&&this.role==='meet'&&this.T>4)){if(e&&e.d<R*1.5&&e.d>R*.85){}else if(hypot(u.x-a.hx,u.z-a.hz)>14&&u.order.t==='hold'&&!(v&&v.d<R))this.go(u,a.hx,a.hz,this.fd,false);return}
+  const ahead=u.z*f-this.zf;if(ahead>(u.k.jn?140:95)&&(!e||e.d>R*1.6)){if(u.order.t==='move')S.cmd(u,{t:'halt'});return}
+  if(e)this.go(u,e.e.x+(u.x-e.e.x)*(R*.72/max(e.d,1)),e.e.z+(u.z-e.e.z)*(R*.72/max(e.d,1)),atan2(e.e.x-u.x,e.e.z-u.z),ahead<(u.k.jn?75:20));else this.go(u,a.lane,(this.zf+55)*f,this.fd,ahead<10)}
  storm(u,g){const S=this.s,a=u.ai,R=S.farmRect,d=max(max(R.x0-u.x,u.x-R.x1),max(R.z0-u.z,u.z-R.z1));if(u.order.t==='attack'&&u.charge)return;a.st=(a.st||0)+(d<70?1:0);if(d<75&&a.cd<=0&&(g.morale<54||g.n<g.n0*.65||a.st>70)){this.hit(u,g);a.cd=60;a.st=20;return}if(u.order.t!=='attack')S.cmd(u,{t:'attack',target:g.id});if(d<62&&u.form==='column')S.cmd(u,{t:'form',form:'line'})}
  farm(u){const S=this.s,F=S.farm,g=F.unit;if(g&&g!==u&&g.n>0){if(g.side===this.side||this.T>240||this.E.some(e=>ok(e)&&e.form!=='garrison'&&D(e,u)<110)){u.ai.job='line';return}this.storm(u,g);return}if(u.order.t!=='garrison')S.cmd(u,{t:'garrison',run:true})}
  // 骑射手：绕着步兵射，被追就拉开（规则里自己会退），对方散了才冲

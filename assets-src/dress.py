@@ -32,7 +32,7 @@ if __name__=='__main__':
         a=a[2:]
     S=json.load(open('/tmp/r/sets.json')); C=[]
     for k in a:
-        k,_,s=k.partition(':'); s=s or S.get(k,'inf'); cv=s in('cav','lan','hbw')
+        k,_,s=k.partition(':'); s=s or S.get(k,'inf'); cv=s in('cav','lan','hbw','hjv')
         q=np.concatenate([shot(k,s,clip,y,*((430,560,175,1.42) if cv else (300,560,262,.98))) for y in((.75,math.pi-.6) if cv else (.45,math.pi-.45))],1); cv2.putText(q,k,(8,22),cv2.FONT_HERSHEY_SIMPLEX,.7,(20,20,20),2); C.append(q)
     rows=[];
     for i in range(0,len(C),n): r=C[i:i+n]; rows.append(np.concatenate(r,1))

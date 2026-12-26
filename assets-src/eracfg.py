@@ -99,7 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
-import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals())
+import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5; eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')
@@ -143,6 +143,7 @@ def build2(kind):
     if c.get('avc') and c['hat'] not in('basc','bascop','coif','turbhelm','mam'): A+=E2.avent(-.03,.62,.155,1.385)
     if c.get('skirt'): s=c['skirt']; A+=skirt(s[0],s[1],s[2],fl=.085*min(1,((.985-s[0])/.27)**1.3)) # 短上衣的下摆别撇成裙子
     elif c.get('jskirt'): A+=skirt(.80,.12,.10,fl=.045,pleat=.004,n=30)
+    if c.get('cl'): eracfg5.extra(A,c)
     if c.get('fcol'): A+=fcollar()
     if c.get('ruff'): A+=ruff()
     if c.get('locks'): A+=locks()
@@ -154,14 +155,16 @@ def build2(kind):
     if c.get('flap'): A+=flap()
     if c.get('banner'): A+=banner()
     if c.get('quiver'): A+=quiver() if c['quiver']==1 else E2.quiver2()
-    if c.get('shield') and c.get('shp'): A+=E2.shield2(c['shield'])
+    if c.get('shield') in E5.SH and c.get('cl'): A+=E5.slung(c['shield']) if c.get('slung') else E5.sidesh(c['shield']) if c.get('mount') else E5.shield5(c['shield'],33.)
+    elif c.get('shield') and c.get('shp'): A+=E2.shield2(c['shield'])
     elif c.get('shield'): A+=shield(**dict(steel=dict(r=.29),adarga=dict(r=.31,oval=1.25,cur=.03),chim=dict(r=.27,cur=.028,fr=.62))[c['shield']])
-    if c.get('shield') and not c.get('mount'): # 盾手在动作里摆正了手腕，盾面反向转回原位
+    if c.get('shield') and not c.get('mount') and not c.get('slung'): # 盾手在动作里摆正了手腕，盾面反向转回原位
         from wristfix import DSH; from anim import HAND; pc=HAND['L']['pc']
         for p in A:
-            if p.name in('shield','shback','boss','fringe'): p.V=pc+(p.V-pc)@DSH
-    A+=E2.hat3(c['hat'],c) if c['type'] in('med','c19') or c.get('zulu') or c['hat'] in eracfg3.HAT4 else hat2(c['hat']) if c['hat']!='pot18' else hat2('lobster')[:2]+[p for p in hat2('lobster') if p.name=='brim']
-    A+={'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':lambda:eracfg3.xbow2(c['prodw']) if c.get('prodw') else xbow(),'zwei':eracfg3.zwei,'ddao':eracfg3.ddao,'halb':lambda:E2.polearm('halb'),'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':lambda:E2.mlance(1 if c.get('penn') else 0),'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri'),'martini':lambda:era4.rifle2('martini'),'lee':lambda:era4.rifle2('lee')}[a]()
+            if p.name in('shield','shback','boss','fringe','spine5'): p.V=pc+(p.V-pc)@DSH
+    W5=eracfg5.weap(c) if c.get('cl') else None
+    A+=E5.hat6(c['hat'],c) if c['hat'] in E5.HAT6 or c['hat']=='ibcap' else E2.hat3(c['hat'],c) if c['type'] in('med','c19') or c.get('zulu') or c['hat'] in eracfg3.HAT4 else hat2(c['hat']) if c['hat']!='pot18' else hat2('lobster')[:2]+[p for p in hat2('lobster') if p.name=='brim']
+    A+=W5 if W5 is not None else {'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':lambda:eracfg3.xbow2(c['prodw']) if c.get('prodw') else xbow(),'zwei':eracfg3.zwei,'ddao':eracfg3.ddao,'halb':lambda:E2.polearm('halb'),'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':lambda:E2.mlance(1 if c.get('penn') else 0),'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri'),'martini':lambda:era4.rifle2('martini'),'lee':lambda:era4.rifle2('lee')}[a]()
     c.pop('stache',None)
     if c.get('putt') and not boot: eracfg4.wrapleg(A)
     if c.get('noplume'): A=[p for p in A if p.name!='plume']
@@ -343,6 +346,7 @@ def gear_(g,c):
     if c['arm']=='lance': sh_=mk('shaft'); yy_=(xx*30)%1; put(sh_,cloth(c['shab']),ed(np.abs(yy_-.5)-.24,.03),rough=.6)
     put(mk('obs'),hx('#0d0f10')*S1(1+.8*fine),1.,rough=.12); put(mk('bowst'),hx('#7a4a24')*S1(1+.25*mid),1.,rough=.5); put(mk('strg'),hx('#c9c0a4'),1.,rough=.8); put(mk('bolt'),hx('#b89a64'),1.,rough=.7); put(mk('prod'),np.array([.42,.43,.45])*scr,1.,rough=.35,metal=1.); put(mk('match'),hx('#a89a78')*S1(1+.3*np.sin((xx+yy)*900)),1.,rough=.95)
     gear2_(g,c); eracfg3.gear3_(g,c); eracfg4.gear4_(g,c)
+    if c.get('cl'): eracfg5.gear5_(g,c)
     if c['arm']=='sword': put(mk('hilt'),gold if c.get('gild') or c.get('gold') else np.array([.5,.5,.52]) if c['type']=='plain' else hx('#a8823c'),1.,rough=.35,metal=1.)
     if c['arm']=='macua': put(mk('stock'),hx('#7a4a24')*S1(1+.25*(fbm(xx*30,yy*700,3,s=51)-.5)*2),1.,rough=.55)
 # 每档三角形预算
@@ -350,3 +354,4 @@ X0=D(brim=360,tail2=140,cheek=60,nasal=14,beak=90,ear=24,fang=12,feat=150,knot=2
 X1=D(brim=110,tail2=36,cheek=16,beak=26,feat=60,bag=12,skirt=130,lining=60,tasset=64,paul=50,cop=24,locks=50,queue=12,fcol=50,apost=70,flap=16,bcloth=24,shield=44,shback=20,fringe=22,quiv=12,shaft=18,phead=12,vamp=12,obs=28,bowst=16,bolt=6,prod=16,btop=36,cbox=12,scab=8)
 X2=D(brim=26,tail2=8,beak=8,feat=22,bag=4,skirt=40,tasset=16,paul=14,locks=14,fcol=14,apost=12,flap=4,bcloth=8,shield=14,fringe=6,shaft=8,phead=6,obs=6,bowst=6,prod=6,btop=8)
 X0.update(Y0); X1.update(Y1); X2.update(Y2)
+X0.update(hair5=260,bun=70,gauze=150,fold=60,hoodc=160,pter=380,greave=260,epom=90,spine5=60,shaft5=30,pil=40,blade=60,ahead=60,crest=160,scab=40,boss=40); X1.update(hair5=70,bun=18,gauze=36,fold=14,hoodc=44,pter=90,greave=60,epom=20,spine5=12,shaft5=8,pil=10,crest=44,boss=12); X2.update(hair5=20,bun=4,gauze=10,hoodc=12,pter=24,greave=16,spine5=4,shaft5=4,pil=4,crest=14)

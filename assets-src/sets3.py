@@ -60,6 +60,9 @@ def hjv():
 if __name__=='__main__':
     from animbake import bake,wrists,clean; import json; import horse as HS; from wristfix import DSH
     for n in sys.argv[1:]:
-        M.RDY=g0['RDY']; C=clean({'jav':jav,'leg':leg,'hjv':hjv}[n]()); np.save(f'/home/user/total-war/assets-src/raw/{n}.npy',C,allow_pickle=True)
-        C=wrists(C,DSH if n in('jav','leg') else None); r=np.concatenate([RJ,HS.HR]) if n=='hjv' else np.concatenate([RJ,RJ[WB][None]]) if n=='leg' else np.asarray(RJ)
+        M.RDY=g0['RDY']; C0={'jav':jav,'leg':leg,'hjv':hjv}[n](); Z={k:[(b,np.abs(np.asarray(v[0])[:,b,:3,:3]).sum((1,2))<1e-6) for b in((WB,NB) if n=='leg' else (WB,))] for k,v in C0.items()}; C=clean(C0); np.save(f'/home/user/total-war/assets-src/raw/{n}.npy',C,allow_pickle=True)
+        C=wrists(C,DSH if n in('jav','leg') else None)
+        for k,q in Z.items(): # 平滑和手腕修正会把藏起来的兵器又摆出来，重新藏一遍
+            for b,m in q: C[k][0][m,b,:3,:3]=0
+        r=np.concatenate([RJ,HS.HR]) if n=='hjv' else np.concatenate([RJ,RJ[WB][None]]) if n=='leg' else np.asarray(RJ)
         A,m=bake(C,r); assert len(A)<=2048,A.shape; open(f'/home/user/total-war/game-bin/anim-{n}.bin','wb').write(A.tobytes()); json.dump({n:dict(off=0,frames=len(A),bones=A.shape[1],clips=m)},open(f'/home/user/total-war/game/assets/anim-{n}.json','w'),separators=(',',':')); np.save(f'/tmp/r/{n}.npy',{k:np.asarray(v[0]).astype(np.float32) for k,v in C.items()},allow_pickle=True); print(n,A.shape,round(A.nbytes/1e6,2),flush=True)

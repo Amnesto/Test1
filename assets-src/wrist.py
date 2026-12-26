@@ -13,7 +13,7 @@ def bad(fl,dv,tw): return np.maximum.reduce([fl/80,-fl/70,dv/25,-dv/40,np.abs(tw
 def sets():
     m=json.load(open(A+'anim.json')); b=open(G+'anim.bin','rb').read()
     for k in('inf','cav'): yield k,m[k],b
-    for n in('pik','swd','bow','lan','spr','axe','hbw','rif'):
+    for n in('pik','swd','bow','lan','spr','axe','hbw','rif','jav','leg','hjv'):
         m=json.load(open(A+f'anim-{n}.json')); b=open(G+f'anim-{n}.bin','rb').read()
         for k in m: yield k,m[k],b
 if __name__=='__main__':

@@ -318,7 +318,7 @@ def gear2_(g,c):
     if av.any():
         a_=np.arctan2(x,z-.02)*.12
         if k=='hood': put(ht|av|mk('bag'),cloth(c.get('hoodk','#7a5a34')),1.,rough=.95,metal=0)
-        else: fab(g,av,'mail','#000000',a_,1.6-y,c); t_=uv('avent'); put(mk('avent'),gold if c.get('gild') else hx('#a8823c') if k in('turbhelm','mam') else np.array([.42,.42,.43]),ed(-(t_[1]-.93),.02),rough=.4,metal=1.)
+        else: fab(g,av,'mail','#000000',a_,1.6-y,c); t_=uv('avent') or (xx,xx*0); put(mk('avent'),gold if c.get('gild') else hx('#a8823c') if k in('turbhelm','mam') else np.array([.42,.42,.43]),ed(-(t_[1]-.93),.02),rough=.4,metal=1.)
     if k=='coif': fab(g,ht,'mail','#000000',ah*.11,1.7-y,c); (put(ht,hx('#c2a23f'),ed(np.abs(hy-.036-.012*np.abs(np.sin(ah*5)))-.018,.002),rough=.3,metal=1.,h=3) if c.get('crown') else 0)
     if k in('bare','wolf','zuluh'):
         hc=hx(c['hair']); st=fbm(xx*(500 if k!='zuluh' else 300),yy*(40 if k!='zuluh' else 300),3,s=95)-.5; put(ht,hc*S1(1+.9*st+.2*mid),1.,rough=.72,metal=0); H[:]=H+ht*st*(5 if k!='zuluh' else 9)

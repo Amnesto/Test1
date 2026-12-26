@@ -11,8 +11,8 @@ export const Q={
  high:{name:'精细',px:1.75,sh:3072,msaa:4,terr:1,grassN:380,tuftN:280,cropN:380,treeR:300,smokeN:6500,lod:[34,150,520],sh0:65,sh1:400,corp:1e9},
  ultra:{name:'极致',px:2,sh:4096,msaa:4,terr:1,grassN:460,tuftN:360,cropN:480,treeR:420,smokeN:9000,lod:[60,260,900],sh0:80,sh1:460,corp:1e9}};
 const TYPES={fr_line:'inf',br_line:'inf',br_rifle:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
-const GUN={np_gun:1,kr_gun:1,gat_gun:1,cn_gun:1,mx_gun:1},SETS=['pik','swd','bow','lan','spr','axe','hbw','rif'];
-const CV=s=>s==='cav'||s==='lan'||s==='hbw',setOf=k=>TYPES[k]||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k;
+const GUN={np_gun:1,kr_gun:1,gat_gun:1,cn_gun:1,mx_gun:1},SETS=['pik','swd','bow','lan','spr','axe','hbw','rif','jav','leg','hjv'];
+const CV=s=>s==='cav'||s==='lan'||s==='hbw'||s==='hjv',setOf=k=>TYPES[k]||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k;
 // c 草色 w 强度 nc 不种庄稼 rd 道路留几成 g 草高 t 树留几成 l 晴天的日光、天顶、天边、雾色
 export const BIO={mx:{c:[0,0,0],w:0,nc:0,rd:1,t:1,l:[[3.45,3.02,2.36],[.25,.40,.72],[.56,.56,.56],[.60,.62,.66]]},
  dry:{c:[.215,.160,.088],w:.93,nc:1,rd:.12,g:.05,d:.22,t:.05,l:[[3.55,3.02,2.28],[.30,.44,.70],[.66,.60,.50],[.68,.62,.53]]},
@@ -90,6 +90,7 @@ export class View{
     if(own===1){const q_=wrap(ac.gd-dd);ac.od[i]+=clamp(wrap(q_-ac.od[i]),-G*5,G*5)}else if(own===2)dd=ac.od[i];else if(!isCav&&ac.od[i]){ac.od[i]*=exp(-G*5);if(abs(ac.od[i])<.01)ac.od[i]=0}
     if(!isCav&&!dead)dd+=ac.od[i];if(!dead){X+=ac.ox[i];Z+=ac.oz[i]}
     if(!n)n=ac.man(i,u,now,G,al,i===be);
+    if(u.spent&&set==='leg'&&C.leg[n+'S'])n+='S';
     if(own!==1){X+=j1*jt;Z+=j2*jt}
     const age=dead?max(0,now-s.t0[i]):0;if(dead){const v0=ac.dv[i];if(v0>.6){const m=v0*(isCav?.42:.30)*(1-exp(-age*3.4));X+=sin(dir[i])*m;Z+=cos(dir[i])*m}dd+=j2*(isCav?.5:1.5)*min(1,age*1.1)}else dd+=j1*(own===1?0:isCav?.12:.17);
     ac.play(i,set,n,now,rnd[i]);const sc=isCav?.97+.06*rnd[i]:.955+.085*rnd[i],l=emit(k,X,W.y(X,Z),Z,dd,bl,look+rnd[i]*.98,sc,isCav,u.form!=='garrison',1.6*bl+(dead?1:0));
@@ -100,7 +101,7 @@ export class View{
   tp.end();this.fl.end()}
  hide(u){return this.fog!==false&&this.sim.hidden(u,this.side)}
  // 战场事件 -> 特效
- event(e){this.act?.event(e);const s=this.sim,t=U.uTime.value,W=this.W;if(e.k==='shot'){const i=e.i;let X=s.x[i],Z=s.z[i];if(s.units[e.u].form==='garrison'){if(X>-39&&X<-5&&Z>17.5)Z=27.9;else if(X<-43&&Z>-24&&Z<12)X=-50.6;else if(X>-39&&X<-9&&Z<-30)Z=-39.2;else if(X>1&&(Z>-1&&Z<15||Z<-7.3&&Z>-12.7))X=Z>0?5.6:6.8}const gy=W.y(X,Z);if(e.p){this.fx.arrow(X+sin(e.d)*.3,gy+1.5,Z+cos(e.d)*.3,e.d,e.r,e.p==='bolt',s.t);return}this.fx.musket(X+sin(e.d)*.25,W.y(X,Z)+(s.units[e.u].form==='garrison'?1.75:1.42),Z+cos(e.d)*.25,e.d,t,hypot(X-this.cam.position.x,Z-this.cam.position.z)>220)}
+ event(e){this.act?.event(e);const s=this.sim,t=U.uTime.value,W=this.W;if(e.k==='shot'){const i=e.i;let X=s.x[i],Z=s.z[i];if(s.units[e.u].form==='garrison'){if(X>-39&&X<-5&&Z>17.5)Z=27.9;else if(X<-43&&Z>-24&&Z<12)X=-50.6;else if(X>-39&&X<-9&&Z<-30)Z=-39.2;else if(X>1&&(Z>-1&&Z<15||Z<-7.3&&Z>-12.7))X=Z>0?5.6:6.8}const gy=W.y(X,Z);if(e.p){const j=e.p==='jav'||e.p==='pil';this.fx.arrow(X+sin(e.d)*(j?.6:.3),gy+(s.units[e.u].hs?2.3:j?1.75:1.5),Z+cos(e.d)*(j?.6:.3),e.d,e.r,e.p,s.t);return}this.fx.musket(X+sin(e.d)*.25,W.y(X,Z)+(s.units[e.u].form==='garrison'?1.75:1.42),Z+cos(e.d)*.25,e.d,t,hypot(X-this.cam.position.x,Z-this.cam.position.z)>220)}
   else if(e.k==='cannon'){this.fx.cannon(e.x,e.y,e.z,e.d,t,e.can);const d=hypot(e.x-this.cam.position.x,e.z-this.cam.position.z);this.c.sh=max(this.c.sh,.14*exp(-d/60))}
   else if(e.k==='mg')this.fx.mg(e.x,e.y,e.z,e.d,t);
   else if(e.k==='burst'){this.fx.shell(e.x,e.y,e.z,t);const d=hypot(e.x-this.cam.position.x,e.z-this.cam.position.z);this.c.sh=max(this.c.sh,.10*exp(-d/40))}
