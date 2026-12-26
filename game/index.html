@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>千年战阵</title>
+<meta name="claude:search" content="浏览器里玩的三维即时战术会战游戏，全面战争类，写实风格。四个年代：大航海（1492–1559，西班牙、法兰西、阿兹特克）、三十年战争（瑞典、神圣罗马帝国、西班牙、法国）、七年战争（普鲁士、奥地利、法国、英国）、拿破仑战争（法、英、普）。战役是 1815 年滑铁卢的拉海圣农庄；遭遇战自己配兵，选战场、天气和攻守。长枪方阵、火绳枪、骑枪冲锋、线列齐射。Total War style real-time battle, pike and shot, conquistador, Aztec, Seven Years War, Napoleonic.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#efe9da;--dim:#b9b2a0;--pan:rgba(24,23,19,.82);--ln:rgba(239,233,218,.16);--fr:#3a5fc0;--br:#c43a2e;--ok:#8fae5d;--serif:"Noto Serif SC","Songti SC","STSong",serif;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#14130f;color:var(--ink);font:14px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}.i{width:20px;height:20px;fill:currentColor;flex:none}
+h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.15}
+.scr{position:fixed;inset:0;z-index:30;overflow:auto}
+/* 载入 */
+#load{background:#14130f;display:grid;place-content:center;gap:18px;text-align:center;padding:24px;z-index:50}
+#load h1{font-size:44px;font-weight:900}#load .bar{height:3px;width:min(320px,70vw);margin:auto;background:var(--ln)}#lb{height:100%;width:0;background:var(--ink)}#lt{margin:0;color:var(--dim);max-width:34em}#load.err .bar{display:none}#load.err #lt{color:var(--ink)}
+/* 开始 */
+#menu{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:calc(36px + var(--t)) calc(clamp(18px,4vw,56px) + var(--r)) calc(28px + var(--b)) calc(clamp(18px,4vw,56px) + var(--l));background:linear-gradient(90deg,rgba(16,15,12,.62),rgba(16,15,12,.10) 55%,rgba(16,15,12,0)),linear-gradient(0deg,rgba(16,15,12,.72),rgba(16,15,12,0) 42%)}
+#menu header{max-width:36em}#menu h1{font-size:clamp(44px,8vw,84px);font-weight:900}#menu h2{font-size:clamp(20px,2.6vw,28px);font-weight:600;margin-top:12px}
+#menu header p{font-size:16px;max-width:32em;margin:14px 0 0;color:#ddd6c5}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:860px}
+.side{display:grid;grid-template-rows:auto 1fr auto;gap:8px;text-align:left;padding:18px 20px;color:#fff;min-height:44px;transition:filter .15s}.side:hover{filter:brightness(1.14)}
+.side.f{background:rgba(38,62,128,.93)}.side.e{background:rgba(142,37,30,.93)}.side.k{grid-column:1/-1;background:rgba(74,69,57,.95);grid-template:auto/auto 1fr;align-items:center;gap:4px 22px;padding:14px 20px}.side b{font:600 24px/1.2 var(--serif)}.side span{color:rgba(255,255,255,.86);text-wrap:pretty}.side em{font-style:normal;font-weight:700;border-top:1px solid rgba(255,255,255,.3);padding-top:10px}
+/* 遭遇战设置 */
+#sk{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(300px,348px) minmax(0,1fr) minmax(300px,348px);grid-template-areas:"h h h" "a . b" "a f b";gap:0 12px;overflow:hidden;pointer-events:none;padding:calc(10px + var(--t)) calc(12px + var(--r)) calc(12px + var(--b)) calc(12px + var(--l))}
+#sk>*{pointer-events:auto}#skh{grid-area:h;display:flex;align-items:center;gap:16px;padding:0 4px 8px;justify-self:start;text-shadow:0 1px 6px rgba(0,0,0,.7)}#skh h1{font-size:30px;font-weight:900}#skh .tb{display:none}#ske{background:rgba(24,23,19,.92);text-shadow:none}#ske button{display:grid;gap:1px;padding:5px 16px;min-height:46px;align-content:center;text-align:center}#ske b{font-weight:500;font-size:15px;line-height:1.25}#ske [aria-pressed=true] b{font-weight:700}#ske small{font-size:12px;line-height:1.2;opacity:.72;font-variant-numeric:tabular-nums}
+#sk0{grid-area:a}#sk1{grid-area:b}#skf{grid-area:f;background:rgba(24,23,19,.92);padding:12px 14px 78px}#skb{grid-area:f;align-self:end;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:12px 14px}#skm{margin:0;color:var(--dim);font-size:14px}#skm.bad,.fu b.bad{color:#f0917b}
+#skgo{height:52px;padding:0 34px;background:var(--ink);color:#1a1915;font:600 20px/1 var(--serif);flex:none}#skgo:disabled{opacity:.4;cursor:default}#skgo:not(:disabled):hover{background:#fff}
+.arm{display:flex;flex-direction:column;background:rgba(24,23,19,.94);overflow:hidden}.ah{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 14px;background:var(--c,#3a372e)}.ah h2{font-size:21px;white-space:nowrap}
+.seg{display:flex;gap:2px;background:rgba(0,0,0,.28);padding:2px}.seg button{flex:1 1 auto;min-height:40px;padding:0 12px;white-space:nowrap;font-size:14px}.seg button:hover{background:rgba(255,255,255,.12)}.seg button[aria-pressed=true]{background:var(--ink);color:#1a1915;font-weight:700}
+.fu{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 10px;padding:9px 14px 0;font-variant-numeric:tabular-nums}.fu b{font-size:16px}.fu span{color:var(--dim)}.fu i{grid-column:1/-1;height:5px;background:rgba(255,255,255,.12)}.fu s{display:block;height:100%;background:color-mix(in srgb,var(--c) 62%,#fff);transition:width .2s}
+.pre{display:flex;gap:4px;padding:9px 14px 9px}.pre button{flex:1 1 0;min-height:36px;background:#3a372e;font-size:13px;white-space:nowrap}.pre button:hover{background:#4a4539}
+.li{overflow-y:auto;padding:0 0 8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#5a5547 transparent}.li h3{font:500 13px/1 inherit;font-family:inherit;color:var(--dim);padding:9px 14px 5px}
+.ur{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:0 8px;padding:0 8px 0 0;border-left:4px solid transparent}.ur.on{background:rgba(255,255,255,.07);border-color:color-mix(in srgb,var(--c) 62%,#fff)}.un{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;min-height:48px;padding:4px 0 4px 10px}.un .i{grid-row:1/3;color:var(--dim)}.on .un .i{color:var(--ink)}.un b{font-weight:500;font-size:15px;line-height:1.3}.un small{font-size:13px;line-height:1.3;color:var(--dim)}.un:hover b{text-decoration:underline;text-underline-offset:3px}
+.ur em{font-style:normal;font-variant-numeric:tabular-nums;color:#ddd6c5}.st{display:grid;grid-template-columns:38px 22px 38px;align-items:center}.st button{height:44px;font-size:20px;line-height:1}.st button:hover{background:rgba(255,255,255,.12)}.st button:disabled{opacity:.25;cursor:default}.st button.no{opacity:.35}.st output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:16px}.ur:not(.on) output{color:var(--dim);font-weight:400}
+.de{display:none;grid-column:1/-1;padding:0 8px 10px 40px;font-size:13px}.op1 .de{display:block}.de p{margin:0 0 5px;color:var(--dim)}.ba{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}.ba i{height:6px;background:rgba(255,255,255,.12)}.ba s{display:block;height:100%;background:var(--ink)}
+.fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.fl button{display:grid;gap:4px;text-align:left;font-size:14px;padding:0;min-height:44px;opacity:.72}.fl canvas{width:100%;display:block;outline:2px solid transparent;outline-offset:-2px;background:#4b4a2c}.fl b{font-weight:500}.fl button:hover,.fl [aria-pressed=true]{opacity:1}.fl [aria-pressed=true] canvas{outline-color:#fff;outline-width:3px;outline-offset:-3px}.fl [aria-pressed=true] b{font-weight:700}
+#skw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}#skw span{color:var(--dim);font-size:14px;margin-right:6px}#skw button{min-height:36px;padding:0 14px;background:#3a372e;font-size:14px}#skw button:hover{background:#4a4539}#skw [aria-pressed=true]{outline:2px solid #fff;outline-offset:-2px}
+#skt{margin:8px 0 10px;color:#ddd6c5;min-height:3em;text-wrap:pretty}.ro{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.ro .seg{flex:1 1 auto}.op{display:flex;flex-wrap:wrap;gap:8px 14px;color:var(--dim)}.op label{display:flex;align-items:center;gap:8px}
+@media(max-width:1080px){#sk{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "m" "g";gap:0;padding:calc(6px + var(--t)) var(--r) 0 var(--l)}#skh{justify-self:stretch;padding:0 10px 8px;gap:12px}#skh h1{font-size:22px}#skh{flex-wrap:wrap}#skh .tb{display:flex;margin-left:auto;background:rgba(24,23,19,.8)}#ske{order:3;flex:1 0 100%}#ske button{padding:4px 2px;flex:1 1 0;min-width:0}#sk0,#sk1,#skf{grid-area:m;display:none}#sk[data-tab="0"] #sk0,#sk[data-tab="1"] #sk1{display:flex}#sk[data-tab=f] #skf{display:block;align-self:end;max-height:100%;overflow:auto;padding-bottom:14px}#skb{grid-area:g;background:#14130f;padding:10px 14px calc(10px + var(--b))}.li{flex:1}.fl button{font-size:13px}}
+@media(max-width:480px){#skh h1{display:none}.seg button{padding:0 10px}.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.op{display:grid;grid-template-columns:1fr 1fr}.op label{justify-content:space-between}.op select{padding:0 4px;max-width:112px}#skt{min-height:0}#skgo{padding:0 24px}}
+.opt{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;color:var(--dim);max-width:860px}.opt label{display:flex;gap:8px;align-items:center}
+select{background:#2a2822;border:1px solid var(--ln);height:44px;padding:0 10px;font-size:16px}
+.lnk{text-decoration:underline;text-underline-offset:4px;min-height:44px;color:var(--ink)}
+/* 战场界面 */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}#hud>*{pointer-events:auto}
+#bns{position:absolute;inset:0;z-index:0;isolation:isolate;pointer-events:none!important}#top,#log,#pau,#bot{z-index:2}#box{z-index:1}
+.bn{position:absolute;left:0;top:0;pointer-events:auto;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 4px;padding:2px 6px 5px 4px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);will-change:transform;font-size:13px;line-height:18px;opacity:.93}
+.bn.fr{background:var(--bfr,#31509f)}.bn.br{background:var(--bbr,#a83027)}.bn .i{width:16px;height:16px}.bn b{font-weight:700;font-variant-numeric:tabular-nums}.bn i{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.5)}.bn s{display:block;height:100%}
+.bn.sel{outline:2px solid #fff;opacity:1}.bn.hv{filter:brightness(1.25)}.bn.rt{opacity:.5}
+#top{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr minmax(260px,520px) 1fr;gap:12px;align-items:start;padding:calc(10px + var(--t)) calc(12px + var(--r)) 0 calc(12px + var(--l));pointer-events:none!important}#top>*{pointer-events:auto}
+.pan{background:var(--pan)}
+#time{justify-self:start;padding:6px 12px;display:flex;gap:12px;align-items:baseline}#clk{font:600 22px/1.2 var(--serif);font-variant-numeric:tabular-nums}#time small{font-size:13px;color:var(--dim)}#left{color:var(--ink);font-variant-numeric:tabular-nums}
+#bal{padding:7px 12px 8px}#bal .row{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:0 8px;align-items:center;font-weight:700;font-size:13px}#bal .tr{height:8px;background:rgba(255,255,255,.12);display:flex}#bal .tr.a{justify-content:flex-end}#bal .f{background:var(--lfr,#5b80e0)}#bal .b{background:var(--lbr,#de5546)}#bal .tr div{transition:width .4s}
+#pts{display:flex;justify-content:center;gap:8px;margin-top:6px;font-size:13px}.pt{padding:1px 9px;background:rgba(255,255,255,.1)}.pt small{font-size:13px;margin-left:6px;opacity:.85}.pt.fr{background:var(--fr)}.pt.br{background:var(--br)}
+#hold{margin:6px 0 0;text-align:center;font-weight:700;font-size:13px}
+#ctl{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#sp{display:flex}.ib{width:44px;height:40px;display:grid;place-items:center;font-weight:700;background:var(--pan)}.ib:hover{background:#3a372e}.ib[aria-pressed=true]{background:var(--ink);color:#1a1915}
+#log{position:absolute;left:calc(12px + var(--l));top:calc(64px + var(--t));width:min(300px,56vw);display:grid;gap:4px;justify-items:start;pointer-events:none!important}
+.m{pointer-events:auto;text-align:left;padding:4px 10px;background:var(--pan);font-size:13px;border-left:4px solid var(--dim);transition:opacity 1s;animation:in .25s}.m.good{border-color:var(--ok)}.m.bad{border-color:#e0573f}.m.big{font-weight:700;font-size:15px}.m.go{opacity:0}@keyframes in{from{transform:translateX(-12px);opacity:0}}
+#pau{position:absolute;left:50%;top:30%;transform:translateX(-50%);padding:14px 26px;text-align:center;background:var(--pan)}#pau b{font:600 24px/1.3 var(--serif);display:block}#pau span{color:var(--dim)}#pau .go2,#pau .go3{display:none}#pau.dep{top:calc(84px + var(--t));padding:8px 22px 9px}#pau.dep b{display:inline;font-size:18px;margin-right:10px}#pau.dep #goal{display:inline}#pau.dep .go1{display:none}#pau.dep .lg{color:inherit}#pau.dep .go3{display:block;margin-top:5px;padding:7px 16px;background:var(--ink);color:#1a1915;font-weight:700}#pau.sm{top:calc(80px + var(--t));padding:7px 18px}#pau.sm b,#pau.sm #goal,#pau.sm .go1{display:none}#pau.sm .go2{display:block;color:var(--ink)}#goal{display:block;color:var(--ink)!important;margin:2px 0}
+#bot{position:absolute;left:0;right:0;bottom:0;padding:0 calc(12px + var(--r)) calc(10px + var(--b)) calc(12px + var(--l));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;pointer-events:none!important}#bot>*{pointer-events:auto}#lft{display:grid;gap:6px;pointer-events:none!important}#lft>*{pointer-events:auto}
+#info{justify-self:start;padding:6px 14px 8px;max-width:100%}#in{font:600 17px/1.35 var(--serif)}#is{color:var(--dim);font-size:13px}#id{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px}#id b{font-variant-numeric:tabular-nums}
+#iw{display:flex;flex-wrap:wrap;gap:0 14px;font-size:13px;color:var(--dim)}#iw .d{color:#ef8a73}#iw .u{color:#a9c97a}#iw:empty{display:none}
+#coach{justify-self:start;max-width:min(560px,100%);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 8px 8px 14px;border-left:4px solid var(--ink)}#con{color:var(--dim);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}#cot{margin:0;font-size:15px;line-height:1.45;text-wrap:pretty}#cox{min-height:40px;padding:0 10px;font-size:13px;color:var(--dim);white-space:nowrap}#cox:hover{color:var(--ink)}
+#tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none!important;background:rgba(24,23,19,.92);padding:7px 12px 8px;max-width:min(290px,calc(100vw - 16px));font-size:13px;line-height:1.5}#tip b{display:block;font:600 15px/1.35 var(--serif)}#tip small{display:block;font-size:13px;color:var(--dim)}#tip p{margin:0}#tip .g{color:#b4d684}#tip .n{color:#e6cf9a}#tip .b{color:#f0917b}
+.bn em{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;line-height:18px;padding:0 6px;background:rgba(24,23,19,.88);color:#ffd9a8;opacity:0;transition:opacity .3s;pointer-events:none}.bn em.on{opacity:1}
+#ord{display:flex;gap:4px;justify-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}#ord button{position:relative;display:grid;justify-items:center;gap:2px;padding:7px 4px 5px;width:70px;flex:none;background:var(--pan);font-size:13px;line-height:1.3}#ord button:hover{background:#3a372e}#ord button[aria-pressed=true]{background:var(--ink);color:#1a1915}#ord button:disabled{opacity:.35;cursor:default}
+kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
+#cr{display:flex;gap:6px;align-items:stretch}#cards{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}#cards::-webkit-scrollbar,#ord::-webkit-scrollbar{display:none}
+.cd{position:relative;flex:none;width:78px;padding:6px 6px 8px;display:grid;grid-template-columns:auto 1fr;gap:0 5px;align-items:center;text-align:left;background:var(--pan);border-top:3px solid var(--fr);font-size:13px;line-height:1.35}#hud[data-side="1"] .cd{border-color:var(--br)}.cd:hover{background:#3a372e}.cd .ct{font-weight:700;font-variant-numeric:tabular-nums;order:-1;grid-column:2;grid-row:1}.cd .i{grid-column:1;grid-row:1}.cd .nm{grid-column:1/-1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cd .st{grid-column:1/-1;color:var(--dim);white-space:nowrap}.cd[data-k=x] .st{color:#ef7a63}.cd[data-k=w] .st{color:#f0c56a}.cd .mo{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.5)}.mo s{display:block;height:100%}.cd[aria-pressed=true]{background:#f1ebdc;color:#1a1915}.cd[aria-pressed=true] .st{color:#55503f}.cd.off{opacity:.35}
+#ext{display:grid;gap:4px;align-content:center;flex:none}#ext button{min-height:36px;padding:0 10px;background:var(--pan);font-size:13px;white-space:nowrap}#ext button:hover{background:#3a372e}#ext button[aria-pressed=true]{background:var(--ink);color:#1a1915}#bmul{display:none}
+#mini{width:176px;height:176px;display:block;box-shadow:0 0 0 2px rgba(20,19,15,.85);cursor:crosshair;touch-action:none}
+#box{position:absolute;border:1px solid #fff;background:rgba(255,255,255,.10);pointer-events:none!important}
+.pop{position:fixed;z-index:40;right:calc(12px + var(--r));top:calc(62px + var(--t));width:min(400px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;background:rgba(24,23,19,.96);padding:18px 20px 20px}.pop h3{font-size:20px;margin-bottom:10px}.pop .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:22px}
+#set label{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}#set input[type=range]{width:170px}#set input[type=checkbox]{width:22px;height:22px}#bquit{margin-top:8px;min-height:44px;width:100%;background:#4a4539}
+#help dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:5px 14px;margin:0 0 14px}#help dt{font-weight:700;white-space:nowrap}#help dd{margin:0;color:#d6cfbe}#help p{margin:0 0 8px;color:#d6cfbe}
+/* 结果 */
+#res{display:grid;place-content:center;gap:18px;padding:24px;background:rgba(16,15,12,.66);text-align:center}#rt{font-size:clamp(56px,11vw,104px);font-weight:900}#res.lose #rt{color:#c9c1ae}#rw{font-size:18px;margin:0}#rs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(560px,calc(100vw - 48px));margin:auto}#rs>div{padding:14px 18px;text-align:left}#rs .fr{background:rgba(38,62,128,.93)}#rs .br{background:rgba(142,37,30,.93)}#rs h3{font-size:18px;margin-bottom:6px}#rs dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:2px 10px}#rs dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}#res p{margin:0}
+.act{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.act button,#back{min-height:46px;padding:0 22px;background:var(--ink);color:#1a1915;font-weight:700}.act button+button{background:#4a4539;color:var(--ink)}#back{position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--b))}
+@media(max-width:900px){#top{grid-template-columns:minmax(0,1fr) auto}#bal{grid-column:1/-1;grid-row:2}#log{top:calc(136px + var(--t))}#mini{width:112px;height:112px}}
+@media(max-width:900px),(pointer:coarse){#bmul{display:block}kbd{display:none}}
+@media(max-width:620px){.lg{display:none}.sides{grid-template-columns:1fr}.side{padding:14px 16px}#menu header p{font-size:15px}#ord button{width:60px}#ext button{padding:0 8px}.cd{width:72px;align-content:center}.ib{width:40px}#time{padding:3px 10px;display:block;line-height:1.3}#time small{display:block;white-space:nowrap}#mini{position:fixed;right:calc(12px + var(--r));top:calc(150px + var(--t))}#log{width:calc(100vw - 150px);top:calc(150px + var(--t))}#bot{grid-template-columns:minmax(0,1fr)}#pau{top:40%;width:calc(100vw - 40px);padding:12px}#pau.sm{top:calc(274px + var(--t));width:auto;min-height:40px;white-space:nowrap}#pau.dep{top:calc(150px + var(--t));left:calc(12px + var(--l));transform:none;width:calc(100vw - 148px);padding:8px 10px 10px;font-size:13px;line-height:1.4}#pau.dep b{display:block;margin:0;font-size:16px}#pau.dep .go3{padding:9px 6px}}
+@media(max-height:560px){#menu{padding-top:18px;gap:14px}#menu h1{font-size:40px}#menu header p{display:none}#mini{width:96px;height:96px}#info{display:none}#log{top:calc(60px + var(--t))}}
+@media(max-height:560px) and (min-width:700px){#top{grid-template-columns:auto minmax(0,1fr) auto;gap:8px}#bal{grid-column:2;grid-row:1;padding:4px 10px 6px}.lg{display:none}.ib{width:40px}#pau{top:24%;padding:6px 18px}#pau.sm{top:calc(72px + var(--t))}#pau.dep{top:calc(68px + var(--t))}#pau b{font-size:18px}#ext button{min-height:28px}.cd{min-height:0;align-content:center;line-height:1.3}}
+@media(prefers-reduced-motion:reduce){.m{animation:none}}
+.cl{display:flex;gap:8px;--claude-color:var(--ink);--claude-background:rgba(239,233,218,.12);--claude-radius:0px;--claude-height:40px}.cl:not(:has(>:not([hidden]))){display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="cv" tabindex="-1" aria-label="战场"></canvas>
+
+<div id="load" class="scr"><h1>千年战阵</h1><div class="bar"><div id="lb"></div></div><p id="lt">正在布置战场</p></div>
+
+<div id="menu" class="scr" hidden>
+<header><h1>千年战阵</h1><h2>第一章 · 滑铁卢，拉海圣农庄</h2><p>1815 年 6 月 18 日下午一点半。戴尔隆的步兵纵队走下山坡，前面是一座白墙农庄和一道树篱。皮克顿的红衫营趴在山脊背面，看不见人。</p></header>
+<div>
+<div class="sides">
+<button class="side f" data-go="0"><b>指挥法军</b><span>皇帝就在身后的高地上看着。用火炮打散横队，用胸甲骑兵逼出方阵，再让纵队压上去。</span><em>夺下农庄和十字路口，守住 80 秒</em></button>
+<button class="side e" data-go="1"><b>指挥英荷联军</b><span>人少，但占着反斜面。藏住主力，等纵队爬上棱线再开火，重骑兵留给最要紧的一刻。</span><em>撑到普鲁士军抵达，或打垮法军</em></button>
+<button class="side k" id="gosk"><b>遭遇战</b><span>从 1492 到 1815，四个年代、十三支军队。两边的国家、兵种、战场、天气和打法都由你定，也有现成的名仗。</span></button>
+</div>
+<div class="opt" style="margin-top:12px"><label for="diff">对手</label><select id="diff"><option value="easy">从容</option><option value="std" selected>标准</option><option value="hard">严酷</option></select><button class="lnk" onclick="document.getElementById('help').hidden=false">怎么操作</button></div>
+</div>
+</div>
+
+<div id="sk" class="scr" data-tab="0" hidden>
+<div id="skh"><button id="skx" class="lnk">返回</button><h1>遭遇战</h1><div class="seg" id="ske" role="group" aria-label="年代"></div><div class="seg tb" role="group" aria-label="分页"><button data-t="0">我军</button><button data-t="f">战场</button><button data-t="1">敌军</button></div></div>
+<section id="sk0" class="arm" aria-label="我军编成"></section>
+<section id="skf" aria-label="战场与规则"></section>
+<section id="sk1" class="arm" aria-label="敌军编成"></section>
+<div id="skb"><p id="skm" aria-live="polite"></p><button id="skgo">进入部署</button></div>
+</div>
+
+<div id="hud" hidden>
+<div id="bns"></div>
+<div id="top">
+<div id="time" class="pan"><span id="clk">13:30</span><small id="tml"><span class="lg">距</span>普军<span class="lg">抵达</span> <span id="left">25:00</span></small><small id="tms" hidden></small></div>
+<div id="bal" class="pan"><div class="row"><span><span id="nf">法军</span> <span id="pf">100%</span></span><div class="tr a"><div class="f" style="width:100%"></div></div><div class="tr"><div class="b" style="width:100%"></div></div><span><span id="pb">100%</span> <span id="nb">联军</span></span></div><div id="pts"><span id="pfarm" class="pt">拉海圣<small></small></span><span id="pcross" class="pt">十字路口<small></small></span></div><p id="hold" hidden></p></div>
+<div id="ctl"><div id="sp"><button class="ib" data-s="p" title="暂停（空格）" aria-label="暂停"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button class="ib" data-s="1">1×</button><button class="ib" data-s="2">2×</button><button class="ib" data-s="4">4×</button></div><button class="ib" id="bhelp" title="操作说明" aria-label="操作说明">?</button><button class="ib" id="bset" title="设置" aria-label="设置"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h9v2H3zM16 6h5v2h-5zM13 4h2v6h-2zM3 16h4v2H3zM11 16h10v2H11zM8 14h2v6H8z"/></svg></button></div>
+</div>
+<div id="log" aria-live="polite"></div>
+<button id="pau" hidden><b id="pah">战斗暂停</b><span id="goal"></span><span class="go1">暂停时也能下令。按空格或点这里开战</span><span class="go2">已暂停，照样能下令。点这里继续</span><span class="go3">把部队摆进白框，<span class="lg">按空格或</span>点这里开战</span></button>
+<div id="bot"><div id="lft"><div id="coach" class="pan" hidden><span id="con"></span><p id="cot" aria-live="polite"></p><button id="cox">跳过引导</button></div><div id="info" class="pan" hidden><div id="in"></div><div id="is"></div><div id="id"></div><div id="iw"></div></div><div id="ord" hidden></div><div id="cr"><div id="ext"><button id="ball" title="Ctrl+A">全选</button><button id="bmul" aria-pressed="false">多选</button> <button id="bdep" hidden title="把我军恢复成自动布阵">恢复布阵</button><button id="bauto" aria-pressed="false" title="让电脑替你指挥">副官代管</button></div><div id="cards"></div></div></div><canvas id="mini" width="352" height="352" aria-label="小地图"></canvas></div>
+<div id="box" hidden></div>
+<div id="tip" hidden></div>
+</div>
+
+<div id="set" class="pop" hidden><button class="x" aria-label="关闭">×</button><h3>设置</h3><label>画质<select id="qual"><option value="low">流畅</option><option value="mid">均衡</option><option value="high">精细</option><option value="ultra">极致</option></select></label><label>音量<input id="vol" type="range" min="0" max="100" value="80"></label><label>部队旗标<input id="bnr" type="checkbox" checked></label><div class="cl"><claude-share></claude-share><claude-comment></claude-comment></div><button id="bquit">退出这场战斗</button></div>
+
+<div id="help" class="pop" hidden><button class="x" aria-label="关闭">×</button><h3>怎么操作</h3>
+<dl><dt>左键</dt><dd>选部队；拖动框选；Shift 加选；双击选同类</dd><dt>右键</dt><dd>点地面行军，点敌军交战，点农庄进驻</dd><dt>右键拖动</dt><dd>画出战线的宽度和朝向</dd><dt>WASD / QE</dt><dd>移动镜头 / 转向</dd><dt>滚轮 / 中键</dt><dd>远近 / 自由转动</dd><dt>空格</dt><dd>暂停，暂停中照样下令</dd><dt>触屏</dt><dd>单指移动，双指缩放转向，点选部队再点目标</dd><dt>白色弧线</dt><dd>选中部队的射程；短虚线以内命中高</dd><dt>停在敌军上</dt><dd>看打不打得着、是正面还是侧翼</dd></dl>
+<button id="btut" class="lnk">重看新手引导</button>
+<h3 style="margin-top:10px">遭遇战</h3><p>先挑年代，再挑两边的国家；想省事就点一场名仗。两边各有一笔资金，买什么兵由你定，一边最多 16 支。点兵种名看数值。进场后先部署：在白框里点哪放哪，右键拖动画战线，队形按钮立刻生效，摆好按空格开战。攻守战里攻方要夺下据点并守住一分钟，守方撑到时限就赢。各国强弱照史实来，不求处处五五开。</p><h3 style="margin-top:10px">各年代的打法</h3><p><b>大航海</b>：长枪阵正面骑兵冲不动，但转身慢，怕侧击和炮。火绳枪装得慢、没刺刀，要靠长枪护着。剑盾兵和武士只会近身砍，尽快贴上去。骑枪第一下最狠，冲完要拉开再来。弓弩装得快，对铁甲不灵。</p><p><b>三十年战争</b>：还是长枪护火枪，火力更密了。黑甲骑兵最耐打，轻炮能跟着步兵走。</p><p><b>七年战争</b>和<b>拿破仑战争</b>：步兵都有刺刀，火枪手自己就能结方阵。</p><h3 style="margin-top:10px">怎么打</h3><p><b>横队</b>火力最大，<b>纵队</b>走得快、冲得狠但怕炮，<b>方阵</b>骑兵冲不动却是火炮的活靶子。</p><p>步兵站稳才能开火，停下来等队形整好。士气比人数先垮：侧翼、背后挨打掉得最快，将军在旁边会稳住。</p><p>骑兵冲完一次就累了，拉回来歇一歇再用。山脊背面炮弹打不着。</p><h3 style="margin-top:14px">说明</h3><p>地形取自实测高程，起伏放大约 1.45 倍，并去掉了 1826 年才堆起来的狮子丘。部队按比例缩编，滑铁卢的步兵和骑兵用当天参战部队的番号，炮连的番号和口径做了简化。遭遇战的战场都取自这片地形，对阿兹特克时会换成墨西哥高原的远山。</p><p>动作来自卡内基梅隆大学动作捕捉库（mocap.cs.cmu.edu，NSF EIA-0196217），人体基于 MakeHuman（CC0），树木用 ez-tree（MIT），高程来自 AWS Terrain Tiles，渲染用 three.js（MIT）。</p></div>
+
+<div id="res" class="scr" hidden><h1 id="rt"></h1><p id="rw"></p><div id="rs"></div><p id="rb"></p><p id="rd"></p><div class="act"><button id="again">再战一次</button><button id="swap">换一方指挥</button><button id="look">看看战场</button></div></div>
+<button id="back" hidden>回到战报</button>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

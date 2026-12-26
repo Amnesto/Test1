@@ -1,0 +1,1 @@
+import {run} from './tests_sim.mjs';const [,,cfg,n0,n1]=process.argv;const [a,b]=cfg.split('/');let w=[0,0],T=0,o=[];for(let s=+n0;s<=+n1;s++){const r=run(a,b,s);w[r.win]++;T+=r.t;o.push(`${r.win?'英':'法'}${r.t}s ${r.str.join('/')}`)}console.log(cfg,'法胜',w[0],'英胜',w[1],'均时',T/(n1-n0+1)|0,o.join(' | '))

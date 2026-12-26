@@ -1,0 +1,180 @@
+"""类型 -> 图集 + LOD 网格。 用法: export.py <type> <atlas>"""
+import sys,os,json,time; sys.path.insert(0,'/home/user/total-war/assets-src')
+import bpy; from paint import *; import tack as TK, horse as HS
+from mathutils import Vector; from mathutils.bvhtree import BVHTree
+SC='/home/user/total-war/assets-src/cache/'; OUT=os.environ.get('OUT','/home/user/total-war/game/assets/')
+def ao(parts,skip=('weapon',),n=40,dist=.45):
+    V=[];F=[];o=0
+    for p in parts:
+        if p.reg in('musket',): continue
+        V.append(p.V); F+=[[i+o for i in f] for f in p.F]; o+=len(p.V)
+    T=BVHTree.FromPolygons(np.concatenate(V).tolist(),F); rng=np.random.default_rng(1); out=[]
+    u=(np.arange(n)+.5)/n; ph=np.arange(n)*2.39996; r=np.sqrt(u); D=np.stack([r*np.cos(ph),r*np.sin(ph),np.sqrt(1-u)],1)
+    for p in parts:
+        if p.reg=='musket' or p.name.startswith('eye'): out.append(np.ones(len(p.V))); continue
+        N=normals(p.V,p.F); A=np.zeros(len(p.V)); st=max(1,len(p.V)//1500); idx=np.arange(0,len(p.V),st)
+        for i in idx:
+            nn=N[i]; 
+            if nn@nn<.5: A[i]=1; continue
+            t=np.cross(nn,[.31,.9,.2]); t/=np.linalg.norm(t); b=np.cross(nn,t); q=p.V[i]+nn*.006; h=0
+            for d in D: 
+                w=t*d[0]+b*d[1]+nn*d[2]; c=T.ray_cast(Vector(q),Vector(w),dist)
+                if c[0] is not None: h+=1-c[3]/dist*.7
+            A[i]=1-h/n
+        if st>1:
+            from scipy.spatial import cKDTree; k=cKDTree(p.V[idx]); d,j=k.query(p.V,k=min(4,len(idx))); w=1/(d+1e-3); A=(A[idx][j]*w).sum(1)/w.sum(1)
+        out.append(np.clip(A,.12,1))
+    return out
+def raster_scalar(parts,vals,S):
+    img=np.ones((S,S),np.float32)
+    for p,a in zip(parts,vals):
+        for f,uv in zip(p.F,p.UV):
+            c=np.round(np.array(uv)*S*16).astype(np.int32)
+            for i in range(1,len(f)-1): 
+                cv2.fillConvexPoly(img,c[[0,i,i+1]],float(np.mean(a[[f[0],f[i],f[i+1]]])),cv2.LINE_8,4)
+    return cv2.GaussianBlur(img,(0,0),S/500)
+def dec(p,tgt,ang=55):
+    """减面 -> (V,N,UV,W,tri)"""
+    F=[list(map(int,f)) for f in p.F]; nt=sum(len(f)-2 for f in F); m=bpy.data.meshes.new('d'); m.from_pydata(p.V.tolist(),[],F); m.update()
+    l=m.uv_layers.new(name='u'); l.data.foreach_set('uv',np.concatenate(p.UV).astype(np.float32).ravel()) if len(m.loops)==sum(map(len,F)) else None
+    o=bpy.data.objects.new('d',m); bpy.context.scene.collection.objects.link(o); nb=p.W.shape[1]
+    for b in range(nb):
+        ii=np.where(p.W[:,b]>1e-3)[0]
+        if len(ii): 
+            g=o.vertex_groups.new(name=str(b)); 
+            for i in ii: g.add([int(i)],float(p.W[i,b]),'REPLACE')
+    if nt>tgt*1.05:
+        # 先并面再减, 控制到目标
+        d=o.modifiers.new('x','DECIMATE'); d.ratio=max(.002,tgt/nt); d.use_collapse_triangulate=True
+    else: d=o.modifiers.new('x','TRIANGULATE')
+    s=None; dg=bpy.context.evaluated_depsgraph_get(); e=o.evaluated_get(dg); q=bpy.data.meshes.new_from_object(e); names=[int(g.name) for g in o.vertex_groups]
+    q.set_sharp_from_angle(angle=math.radians(ang)); nl=len(q.loops); vi=np.zeros(nl,int); q.loops.foreach_get('vertex_index',vi); V=np.zeros(len(q.vertices)*3); q.vertices.foreach_get('co',V); V=V.reshape(-1,3); N=np.array([c.vector[:] for c in q.corner_normals]); uv=np.zeros(nl*2,np.float32); q.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2); W=np.zeros((len(V),nb))
+    for i,v in enumerate(q.vertices):
+        for g in v.groups: W[i,names[g.group]]=g.weight
+    bpy.data.objects.remove(o); return V[vi],N,uv,W[vi],len(q.polygons)
+T0=dict(kilt=420,torso=760,cuirass=420,armL=360,armR=360,legL=460,legR=460,shoeL=120,shoeR=120,bootL=260,bootR=260,handL=190,handR=190,head=820,eyel=16,eyer=16,collar=70,tailL=60,tailR=60,hat=260,visor=44,front=70,pom=36,plume=36,crest=40,mane=44,pack=110,roll=90,cbox=12,scab=14,canteen=50,haver=12,stock=110,barrel=40,band=18,lock=12,cock=12,guard=24,rod=6,sock=12,bay=14,blade=30,grip=16,hilt=26,linst=16,sponge=40)
+T1=dict(kilt=110,torso=190,cuirass=110,armL=92,armR=92,legL=120,legR=120,shoeL=26,shoeR=26,bootL=60,bootR=60,handL=28,handR=28,head=130,collar=24,tailL=12,tailR=12,hat=72,visor=12,front=20,pom=10,plume=14,crest=14,mane=14,pack=30,roll=26,cbox=12,canteen=14,haver=12,stock=28,barrel=14,bay=6,blade=12,hilt=8,linst=10,sponge=14)
+T2=dict(kilt=36,torso=46,cuirass=30,armL=22,armR=22,legL=28,legR=28,shoeL=6,shoeR=6,bootL=14,bootR=14,handL=6,handR=6,head=26,tailL=4,tailR=4,hat=30,front=6,pom=4,plume=6,crest=6,mane=6,pack=14,roll=10,cbox=6,stock=10,barrel=6,bay=3,blade=4,linst=6,sponge=6)
+import eracfg as EC; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2)
+H0=dict(bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
+H1=dict(bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
+H2=dict(bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
+def lod3(kind,mounted):
+    """最远一级: 手工棱柱 -> parts(颜色按最近点取)"""
+    P=[]; J=lambda n:RJ[BI[n]]; U=lambda F:[np.zeros((len(f),2)) for f in F]
+    def t(n,pts,r,bones,k=4,cap=True):
+        V,F=tubeg(pts,r,k,cap); W=np.zeros((len(V),NB)); 
+        for i,b in enumerate(bones): W[i*k:(i+1)*k,BI[b]]=1
+        P.append(Part(n,V,F,U(F),W,'x'))
+    t('torso',[(0,.93,-.01),(0,1.20,-.01),(0,1.40,-.01)],[(.17,.13),(.205,.15),(.12,.09)],['hips','chest','chest'],6,False)
+    for s,sx in(('L',1),('R',-1)): t('arm'+s,[J('uarm'+s)+[0,.04,0],J('farm'+s),J('hand'+s)+(J('hand'+s)-J('farm'+s))*.35],[.066,.052,.036],['uarm'+s,'farm'+s,'hand'+s],3,False); t('leg'+s,[J('thigh'+s)+[0,.10,0],J('shin'+s),(J('foot'+s)[0],.06,J('foot'+s)[2]),(J('foot'+s)[0]*1.02,.03,J('foot'+s)[2]+.17)],[.095,.072,.066,.03],['thigh'+s,'shin'+s,'foot'+s,'foot'+s],3,False)
+    t('head',[(0,1.40,.02),(0,1.60,.045)],[.07,.085],['head','head'],4,False); h={'shako_fr':.20,'shako_br':.17,'bear':.25,'helm':.16,'cap':.09,'bicorne':.13}.get(CFG[kind]['hat'],0); r=.115 if CFG[kind]['hat']!='bicorne' else .13; ec=EC.CFG2.get(kind)
+    if ec: h,r=EC.dims(ec)
+    t('hat',[(0,1.57,.045),(0,1.60+h,.04)],[r*.93,r*(1.05 if h>.15 else .6)],['head','head'],5)
+    if CFG[kind].get('kilt'):
+        V,F=tubeg([(0,.99,-.01),(0,.54,-.01)],[(.155,.135),(.225,.195)],6,False); W=np.zeros((len(V),NB)); W[:6,0]=1; W[6:,0]=.4; W[6:,BI['thighL']]=.6*(V[6:,0]>=-1e-6); W[6:,BI['thighR']]=.6*(V[6:,0]<-1e-6); P.append(Part('kilt',V,F,U(F),W/W.sum(1,keepdims=True),'x'))
+    if ec and (ec.get('skirt') or ec.get('puff') or ec.get('tass')):
+        k_=ec.get('skirt'); nm='skirt' if k_ else 'tasset' if ec.get('tass') else 'legL'; lo=k_[0] if k_ else ec.get('tass') or ec['puff'][0]; q=(.225,.20) if k_ else (.215,.165)
+        V,F=tubeg([(0,.99,-.01),(0,lo+(.10 if not k_ else 0),-.01),(0,lo,-.01)],[(.165,.135),q,(q[0]*(1 if k_ else .8),q[1]*(1 if k_ else .8))],6,False); W=np.zeros((len(V),NB)); W[:6,0]=1; W[6:,0]=.35; W[6:,BI['thighL']]=.65*(V[6:,0]>=-1e-6); W[6:,BI['thighR']]=.65*(V[6:,0]<-1e-6); P.append(Part(nm,V,F,U(F),W/W.sum(1,keepdims=True),'x'))
+    if ec and ec.get('shield'):
+        q=[p for p in EC.build2(kind)[0] if p.name=='shield'][0]; c_=q.V.mean(0); rm=np.linalg.norm(q.V-c_,axis=1); ids=[np.argmin(np.where(rm>rm.max()*.93,np.linalg.norm(q.V-c_-(math.cos(a)*e1+math.sin(a)*e2)*rm.max(),axis=1),9)) for e1,e2 in [np.linalg.svd(q.V-c_)[2][:2]] for a in np.arange(6)*math.pi/3]; V=q.V[ids]; F=[list(range(6)),list(range(6))[::-1]]; P.append(Part('shield',V,F,U(F),one('handL',6),'x'))
+    if ec:
+        a=ec['arm']; pr={'pike':('shaft',[(-1.06,.024),(1.2,.026),(3.55,.022),(3.75,.004)]),'lance':('shaft',[(-.72,.03),(-.1,.045),(2.4,.022),(2.55,.004)]),'lance0':('shaft',[(-1.0,.02),(1.6,.02),(1.75,.003)]),'macua':('stock',[(-.15,.02),(.15,.045),(.78,.05)]),'xbow':('stock',[(-.30,.035),(.55,.03)]),'bow':('bowst',[(-.70,.012),(0,.022),(.70,.012)])}.get(a)
+        if pr:
+            V,F=tubeg([(0,y,(-.13*(abs(y)/.7)**2 if a=='bow' else 0)) for y,_ in pr[1]],[(r_*(1 if a!='macua' else .35),r_) for _,r_ in pr[1]],3,False); P.append(Part(pr[0],V,F,U(F),one('weapon',len(V)),'x'))
+            if a=='xbow': V,F=tubeg([(-.33,.42,.01),(0,.50,.01),(.33,.42,.01)],[.012,.02,.012],3,False); P.append(Part('prod',V,F,U(F),one('weapon',len(V)),'x'))
+            return P
+    if CFG[kind].get('pack'): V,F=box((0,1.22,-.19),(.165,.17,.06)); P.append(Part('pack',V,[f for i,f in enumerate(F) if i!=5],U(F[:5]),one('chest',len(V)),'x'))
+    if not mounted:
+        V,F=tubeg([(0,-.38,-.03),(0,.1,.01),(0,1.05,.02),(0,1.5,.0)],[(.02,.045),(.018,.02),(.012,.014),(.002,.002)],3,False); P.append(Part('stock',V,F,U(F),one('weapon',len(V)),'x'))
+    else: V,F=tubeg([(0,.0,0),(0,.95,0)],[(.01,.022),(.002,.004)],3,False); P.append(Part('blade',V,F,U(F),one('weapon',len(V)),'x'))
+    return P
+def lod3h():
+    P=[]; g=lambda n:HS.HR[HI_[n]]; HI_=HS.HI; U=lambda F:[np.zeros((len(f),2)) for f in F]
+    def t(n,pts,r,bones,k=4,cap=False):
+        V,F=tubeg(pts,r,k,cap); W=np.zeros((len(V),HS.HN)); 
+        for i,b in enumerate(bones): W[i*k:(i+1)*k,HI_[b]]=1
+        P.append(Part(n,V,F,U(F),W,'x'))
+    t('horse',[(0,1.26,-.82),(0,1.27,-.52),(0,1.18,0),(0,1.20,.50),(0,1.26,.80)],[(.12,.14),(.29,.30),(.31,.35),(.27,.36),(.14,.18)],['body','body','body','fore','fore'],6); t('horse',[(0,1.40,.55),(0,1.72,.88),(0,1.92,1.10)],[(.14,.24),(.09,.16),(.07,.12)],['neck1','neck2','head'],4); t('horse',[(0,1.98,1.08),(0,1.76,1.25),(0,1.46,1.50)],[(.07,.08),(.10,.14),(.055,.07)],['head']*3,4); t('tailh',[(0,1.42,-.80),(0,1.1,-.98),(0,.65,-.95)],[.05,.075,.02],['tail1','tail2','tail2'],3)
+    for s in 'LR': t('horse',[g('fu'+s)+[0,-.1,0],g('ff'+s),g('fc'+s),g('fh'+s),(g('fh'+s)[0],.0,.52)],[.11,.075,.045,.035,.05],['fu'+s,'ff'+s,'fc'+s,'fh'+s,'fh'+s],3); t('horse',[g('ht'+s)+[0,-.1,-.05],g('hg'+s)+[0,0,-.06],g('hc'+s),g('hh'+s),(g('hh'+s)[0],.0,-.60)],[.17,.12,.052,.036,.05],['ht'+s,'hg'+s,'hc'+s,'hh'+s,'hh'+s],3)
+    V,F=grid(lambda u,v:(math.sin((v-.5)*3.0)*.335,1.17+.40*math.cos((v-.5)*3.0),-.60+.88*u),1,6); W=np.zeros((len(V),HS.HN)); W[:,0]=1; P.append(Part('shab',V,F,U(F),W,'x')); return P
+def horse_parts(kind):
+    z=np.load(SC+'horse.npz'); side=lambda V,F:[np.c_[(V[f][:,2]+1.05)/2.72,.70*(1-V[f][:,1]/2.18)] for f in F]; F=[f[::-1] for f in z['F'].tolist()]; FH=F; P=[Part('horse',z['V'],F,side(z['V'],F),z['W'],'h')]; R=dict(shab=(0,.72,.30,.27),mane=(.31,.72,.18,.27),tailh=(.50,.72,.08,.27),saddle=(.59,.72,.18,.17),valise=(.78,.72,.10,.13),cloak=(.89,.72,.10,.13)); 
+    Zh=z['V']; Nh=normals(Zh,FH); lowy=1.04-.16*np.clip(.5-(Zh[:,2]+.62)/.92,0,1)-.05*np.clip((Zh[:,2]+.62)/.92-.8,0,1); drp={}
+    for nm,g,o_ in(('shab',np.max([-.62-Zh[:,2],Zh[:,2]-.30,lowy-Zh[:,1]],axis=0),.022),('saddle',np.max([-.30-Zh[:,2]+.04*np.sin(Zh[:,1]*30),Zh[:,2]-.24-.03*np.sin(Zh[:,1]*30),1.15-Zh[:,1]],axis=0),.042)): # 鞍毯与鞍皮：直接从马身剥一层
+        v,f,_,w=clipf(Zh+Nh*o_,FH,[np.zeros((len(a),2)) for a in FH],z['W'],g); drp[nm]=hem(v,f,w,.02)
+    for n,V,F,W in TK.tack('fr'):
+        if n in drp: V,F,W=drp[n]
+        x,y,w,h=R.get(n,(.59,.90,.18,.09) if n!='iron' else (.78,.90,.10,.09)); 
+        if n in('mane',): q=np.c_[np.clip((V[:,2]-.40)/.95,0,1),np.clip((2.08-V[:,1])/.75,0,1)]
+        else: A=V[:,[2,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5); q[:,1]=1-q[:,1]
+        if n in('valise','cloak'): A=V[:,[0,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5)
+        uv=np.c_[x+w*(.03+.94*q[:,0]),y+h*(.03+.94*q[:,1])]; P.append(Part(n,V,F,[uv[f] for f in F],W,'h'))
+    if CFG[kind].get('bard'):
+        V,F0_,W=z['V'],FH,z['W']; X,Y,Z=np.abs(V[:,0]),V[:,1],V[:,2]; n=normals(V,F0_); box_=lambda *a:np.max(a,axis=0); k=CFG[kind]
+        G=dict(cr=box_(Z+.42+.10*np.sin(Y*14),1.02+.10*np.sin(Z*16)-Y,-.86-Z+.30*np.clip(1.4-Y,0,1)),pe=box_(.40+.35*np.clip(Y-1.25,0,1)-Z,.98+.06*np.cos(X*22)-Y,Y-1.46-.0*Z,Z-.95),ne=box_(1.40-Y+.30*(Z-.6),.50-Z,Z-1.09,(1.60+.95*(Z-.72))-Y+0*X),fa=box_(1.17-Z,1.48-Y,X-.075-.05*np.clip(Y-1.7,0,1),-n[:,2]-.10-0*Y))
+        for g in G.values():
+            v,f,_,w=clipf(V+n*.030,F0_,[np.zeros((len(a),2)) for a in F0_],W,g)
+            if len(f)>3: v,f,w=hem(v,f,w,.03); P.append(Part('bard',v,f,side(v,f),w,'h'))
+        B=joinp([p for p in P if p.name=='bard']); P=[p for p in P if p.name!='bard']+B
+    return P
+def paint_horse(parts,kind,S):
+    P,N,ID=raster(parts,S); names=[p.name for p in parts]; yy,xx=np.mgrid[0:S,0:S]/S; x,y,z=P[...,0],P[...,1],P[...,2]; f1=fbm(xx*400,yy*160,2,s=3)-.5; f2=fbm(xx*40,yy*40,4,s=4)-.5; f3=fbm(xx*9,yy*9,4,s=6)-.5; C=np.zeros((S,S,3)); Rg=np.full((S,S),.55); Mt=np.zeros((S,S)); H=np.zeros((S,S)); mk=lambda *n:np.isin(ID,[i for i,q in enumerate(names) if q in n]); C[:]=hx('#20150e')
+    h=mk('horse'); grey=kind in('br_grey','fr_gen') or CFG[kind].get('grey')
+    if grey:
+        dap=fbm(xx*62,yy*62,2,s=9); base=np.array([.50,.50,.49])*(1+.10*f2+.10*f1)[...,None]; base=base*(1-.30*ss(.46,.60,dap)*ss(.8,1.1,y)*ss(1.7,1.4,y))[...,None]; low=ss(.85,.45,y); base=base*(1-.62*low)[...,None]; muz=ss(1.36,1.52,z)*ss(1.75,1.55,y); base=base*(1-.65*muz)[...,None]
+    else:
+        base=hx(CFG[kind].get('horse','#4a2412' if kind!='br_gen' else '#5b2f16'))*(1+.18*f1+.20*f2+.25*f3)[...,None]; base=base*(.72+.34*ss(.85,1.15,y)-.10*ss(1.42,1.60,y))[...,None]; low=ss(.72,.46,y); base=base*(1-low[...,None])+hx('#0d0907')*low[...,None]; muz=ss(1.38,1.52,z)*ss(1.75,1.55,y); base=base*(1-.7*muz)[...,None]; so=(ss(.215,.20,y+.02*f2)*((x<0)*(z<0))); base=base*(1-so[...,None])+hx('#a79c8a')*so[...,None]
+    base=base*(1-.55*np.exp(-((z-1.232)**2+(y-1.856)**2)/.020**2))[...,None]; hf=ss(.075,.060,y); base=base*(1-hf[...,None])+hx('#2a2320')*(1+.3*f2)[...,None]*hf[...,None]; mud=ss(.62,.06,y+.2*f2)*.55*(.5+f3+.3); base=base*(1-np.clip(mud,0,1))[...,None]+hx('#5b4a34')*np.clip(mud,0,1)[...,None]
+    C=np.where(h[...,None],base,C); H+=h*(f1*1.0+f2*1.2); eye=np.exp(-((z-1.235)**2+(y-1.862)**2)/.013**2)*h; C=C*(1-eye[...,None])+.01*eye[...,None]; Rg=Rg*(1-eye)+.1*eye
+    hair=mk('mane','tailh'); hc=hx('#0e0a08') if not grey else np.array([.42,.41,.39]); st=(fbm(xx*900,yy*40,2,s=11)-.5); C=np.where(hair[...,None],hc*(1+1.5*st+.5*f2)[...,None],C); Rg=np.where(hair,.6,Rg); H+=hair*st*6
+    fr=kind.startswith('fr') or bool(CFG[kind].get('sheep')); sh=mk('shab'); sc=hx(CFG[kind].get('shab','#1c2745' if fr else '#1f2c56'))*(1+.10*f1+.12*f2)[...,None]; C=np.where(sh[...,None],sc,C); 
+    d=np.minimum(np.minimum(np.abs(z+.62),np.abs(z-.30)),np.where(np.abs(x)>.2,y-(1.02-.0),9)); low=y; 
+    X0,Y0,W0_,H0_=0,.72,.30,.27; ux=(xx-X0)/W0_; uy=(yy-Y0)/H0_; e=np.minimum(np.minimum(ux-.03,.97-ux)*.92,(.97-uy)*.6); lace=((e>.012)&(e<.045))&sh; C=np.where(lace[...,None],hx(CFG[kind].get('lace','#cfcabd' if kind in('fr_cuir','fr_drag') else '#b08a3a'))*(1+.2*f1)[...,None],C)
+    sd=mk('saddle'); C=np.where(sd[...,None],(hx(CFG[kind].get('sheep','#c9c1ae')) if fr else hx('#1c1a1a'))*(1+.35*f2+.3*f1)[...,None],C); Rg=np.where(sd|sh,.95,Rg); H+=sd*f2*4
+    if kind=='fr_cuir': X1=(xx-.59)/.18; Y1=(yy-.72)/.17; e=np.minimum(np.minimum(X1-.03,.97-X1),(.97-Y1)); C=np.where((sd&(e<.05))[...,None],hx('#8e2420'),C)
+    va=mk('valise'); C=np.where(va[...,None],(hx(CFG[kind].get('shab','#1c2745' if fr else '#1f2c56')))*(1+.15*f2)[...,None],C); cl=mk('cloak'); C=np.where(cl[...,None],(hx(CFG[kind]['shab'])*.8 if CFG[kind].get('era') else hx('#cdc6b4') if fr else hx('#6a6a6c'))*(1+.2*f2)[...,None],C); Rg=np.where(va|cl,.95,Rg); H+=(va|cl)*f2*4
+    lt=mk('girth','strapb','br1','br2','br3','br4','rein','leather'); C=np.where(lt[...,None],hx('#15100c')*(1+.4*f2)[...,None],C); Rg=np.where(lt,.45,Rg); ir=mk('iron'); C=np.where(ir[...,None],np.array([.5,.5,.5]),C); Mt=np.where(ir,1.,Mt); Rg=np.where(ir,.35,Rg)
+    bd=mk('bard')
+    if bd.any():
+        st=np.array([.58,.59,.61])*(1+.06*f1+.12*f3+.10*f2)[...,None]; C=np.where(bd[...,None],st,C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.32,Rg); ln=np.abs((np.hypot(z-.55,y-1.2)*9)%1-.5)<.035; C=np.where((bd&ln&(z<1.0))[...,None],st*.35,C); H+=bd*ln*-2.; gd=hx(CFG[kind].get('lace','#b08a3a')); di=distance_transform_edt(bd)*(2048/S); e=bd&(di>5)&(di<13); C=np.where(e[...,None],gd*(1+.2*f1)[...,None],C); Rg=np.where(e,.38,Rg)
+    miss=ID<0; _,(iy,ix)=distance_transform_edt(miss,return_indices=True); C,H,Rg,Mt=C[iy,ix],H[iy,ix],Rg[iy,ix],Mt[iy,ix]; H=gaussian_filter(H,.8); gy,gx=np.gradient(H); n=np.stack([-gx*.5,gy*.5,np.ones_like(gx)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); return np.clip(C,0,1),n,np.clip(Rg,.05,1),Mt
+def lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
+def pack_lod(chunks,nb,col=None):
+    """chunks: (V,N,uv,W) 三角顶点流 -> 去重索引"""
+    V=np.concatenate([c[0] for c in chunks]);N=np.concatenate([c[1] for c in chunks]);U=np.concatenate([c[2] for c in chunks]);W=np.concatenate([c[3] for c in chunks]); C=np.concatenate([c[4] for c in chunks]) if col else np.ones((len(V),3))
+    key=np.round(np.c_[V*4000,N*60,U*4096,C*200]).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); V,N,U,W,C=V[ix],N[ix],U[ix],W[ix],C[ix]; o=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,o,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); w8=np.floor(w*255+.5).astype(int); w8[:,0]+=255-w8.sum(1); return dict(V=V.astype('<f4'),N=np.c_[np.round(N*127),np.zeros(len(N))].astype('i1'),U=np.round(np.clip(U,0,1)*65535).astype('<u2'),J=o.astype('u1'),W=w8.astype('u1'),C=np.c_[np.round(np.clip(C,0,1)**(1/2.2)*255),np.full(len(C),255)].astype('u1'),I=inv.astype('<u2' if len(V)<65536 else '<u4'))
+def main(kind,S):
+    bpy.ops.wm.read_factory_settings(use_empty=True); t=time.time(); A,c=build(kind); mounted=kind in MOUNTED; a=ao(A); C,n,R,M=paint(A,c,S); AOi=raster_scalar(A,a,S); C=C*(.30+.70*AOi**1.1)[...,None]; sets=[(A,(T0,T1,T2),0,C,n,R,M)]
+    if mounted:
+        B=horse_parts(kind); a=ao(B,n=24,dist=.6); Hc=paint_horse(B,kind,S); Hc=(Hc[0]*(.30+.70*raster_scalar(B,a,S)**1.1)[...,None],)+Hc[1:]; sets.append((B,(H0,H1,H2),NB)+Hc)
+    os.makedirs(OUT,exist_ok=True); cat=lambda i:np.concatenate([s[3+i] for s in sets],1) if mounted else sets[0][3+i]
+    d=lambda q:cv2.resize(q.astype(np.float32),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA); c_=cat(0); cv2.imwrite(OUT+f'{kind}_c.webp',(d(c_)[...,::-1]*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); nn=d(cat(1)); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); r,m=d(cat(2)),d(cat(3)); b=np.where(m>.5,.52+.48*r,.48*r); cv2.imwrite(OUT+f'{kind}_n.webp',(np.stack([b,nn[...,1]*.5+.5,nn[...,0]*.5+.5],-1)*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
+    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN if mounted else 1 if c.get('arm') in('bow','xbow') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1])))
+    from scipy.spatial import cKDTree
+    refs=[]
+    for (P_,TT,o,C_,*_) in sets:
+        bl=cv2.GaussianBlur(lin(C_).astype(np.float32),(0,0),S/170); refs.append({}); 
+        for p in P_: uv=np.zeros((len(p.V),2)); 
+        for p in P_:
+            uv=np.zeros((len(p.V),2)); uv[np.concatenate(p.F)]=np.concatenate(p.UV); g=bl[np.clip((uv[:,1]*S).astype(int),0,S-1),np.clip((uv[:,0]*S).astype(int),0,S-1)]; refs[-1].setdefault(p.name,[]).append((p.V,g))
+    for L in range(4):
+        ch=[]; tn=0
+        for si,(P_,TT,o,C_,*_) in enumerate(sets):
+            if L<3: src=[(p,TT[L][p.name]) for p in P_ if p.name in TT[L]]
+            else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else lod3h())]
+            for p,tg in src:
+                V,N,uv,W,k=dec(p,tg,55 if L<2 else 75); tn+=k
+                if L>=2:
+                    q=refs[si].get(p.name) or refs[si].get(dict(shab='shab').get(p.name,'torso')); pv=np.concatenate([a for a,_ in q]); gv=np.concatenate([b for _,b in q]); dd,ii=cKDTree(pv).query(V,k=min(12,len(pv))); w=1/(dd+.01); col=(gv[ii]*w[...,None]).sum(1)/w.sum(1)[:,None]
+                    if p.name=='hat' and L==3: pass
+                else: col=np.ones((len(V),3))
+                ch.append((V,N,np.c_[(uv[:,0]+si)/(2 if mounted else 1),uv[:,1]],full(W,o),col))
+        lods.append((pack_lod(ch,nbt,True),tn))
+    blob=b''; meta=dict(name=kind,bones=nbt,lods=[])
+    for L,(g,tn) in enumerate(lods):
+        e=dict(tris=tn,verts=len(g['V']),idx32=g['I'].dtype.itemsize==4)
+        for k in 'VNUJWCI': blob+=b'\0'*((-len(blob))%4); e[k]=[len(blob),int(g[k].size)]; blob+=g[k].tobytes()
+        meta['lods'].append(e)
+    open(OUT+kind+'.bin','wb').write(blob); json.dump(meta,open(OUT+kind+'.json','w'),separators=(',',':')); print(kind,[(e['tris'],e['verts']) for e in meta['lods']],len(blob),round(time.time()-t,1))
+if __name__=='__main__': main(sys.argv[1],int(sys.argv[2]))

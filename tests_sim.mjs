@@ -1,0 +1,6 @@
+import fs from 'fs';import {Sim,World} from './game/js/sim.js';import {SCEN} from './game/js/data.js';import {AI} from './game/js/ai.js';
+const D=new URL('./game/assets/',import.meta.url);const meta=JSON.parse(fs.readFileSync(new URL('world.json',D)));const b=fs.readFileSync(new URL('./game-bin/height.bin',import.meta.url));const crop=new Uint8Array(fs.readFileSync(new URL('./game-bin/crop.bin',import.meta.url)));
+export const world=()=>World.from(meta,b.buffer.slice(b.byteOffset,b.byteOffset+b.length),crop);
+export function run(sf,sa,seed,log){const s=new Sim(world(),SCEN,seed);const a=[new AI(s,0,sf),new AI(s,1,sa)];const t0=Date.now();while(!s.over&&s.t<1600){s.step();a[0].step();a[1].step();for(const e of s.ev)if(e.k==='msg'&&log)console.log(s.t.toFixed(0).padStart(5),e.s);s.ev.length=0;if(log&&s.tick%600===0)console.log('  --',s.t|0,s.str?.map(x=>x.toFixed(2)),'kills',s.kills,'farm',s.farm.owner,'cross',s.cross.owner,s.units.map(u=>`${u.id}${u.form[0]}${u.state==='rout'?'!':''}${u.n}/${u.morale|0}`).join(' '))}
+ return{win:s.over?.win,why:s.over?.why,t:s.t|0,k:s.kills,str:s.str?.map(x=>+x.toFixed(2)),ms:Date.now()-t0,s}}
+if(process.argv[2]==='log')console.log((r=>(delete r.s,r))(run(process.argv[3]||'std',process.argv[4]||'std',+(process.argv[5]||1),true)));

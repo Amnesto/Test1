@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas>
+<script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js"}}</script>
+<script type=module>
+import {View} from './js/view.js';import {Sim} from './js/sim.js';import {SCEN} from './js/data.js';import {AI} from './js/ai.js';
+const P=new URLSearchParams(location.search);const v=window.v=new View(document.getElementById('c'),P.get('q')||'mid');await v.load();const s=window.s=new Sim(v.W,SCEN,+(P.get('seed')||1));v.attach(s,0);v.fog=false;const ai=[new AI(s,0),new AI(s,1)];
+window.run=(T)=>{while(s.t<T&&!s.over){s.step();ai[0].step();ai[1].step();if(s.t>T-14)for(const e of s.ev){v.event(e)}s.ev.length=0;if(s.tick%8===0)v.trample();if(s.t>T-14){v.fx.F.length=0}; v.tick(.1)}};
+v.tick=d=>{window.U.uTime.value+=d};const g=await import('./js/gfx.js');window.U=g.U;
+window.look=(x,z,d,yaw,p)=>{Object.assign(v.c,{x,z,d,yaw,pitch:p,tx:x,tz:z,td:d,tyaw:yaw,tp:p})};window.ready=1;
+</script>

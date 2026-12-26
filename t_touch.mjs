@@ -1,0 +1,12 @@
+import {open} from './shot.mjs';const o=await open({w:390,h:844,touch:true,dpr:2});const p=o.p;p.setDefaultTimeout(40000);await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:40000});
+await p.evaluate(()=>{window.f1=G.frame.bind(G);G.loop=()=>{};window.fr=(n=1,d=.05,real)=>{const g=G.view.draw;for(let i=0;i<n;i++){if(!(real&&i===n-1))G.view.draw=(dt)=>{G.view.camera(dt);G.view.dn=0};else G.view.draw=g;f1(d,0)}G.view.draw=g}});
+const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const E=f=>p.evaluate(f);
+await p.tap('[data-go="0"]');await E(()=>fr(60));await p.tap('#pau');ok('点击开战',await E(()=>!G.paused));
+const w=await E(()=>document.documentElement.scrollWidth);ok('无横向溢出',w<=390,w);
+await p.tap('#cards .cd:nth-child(4)');ok('兵牌点选',await E(()=>[...G.input.sel].join()==='3'));await p.touchscreen.tap(200,300);ok('点地面行军',await E(()=>G.sim.units[3].order.t==='move'),await E(()=>JSON.stringify(G.sim.units[3].order)));
+p.setDefaultTimeout(4000);await p.tap('#ord [data-o="line"]');ok('点横队',await E(()=>G.sim.units[3].form==='line'));
+const c=await p.context().newCDPSession(p);const T=(t,a)=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:a.map(([x,y],i)=>({x,y,id:i}))});const d0=await E(()=>G.view.c.td),z0=await E(()=>G.view.c.tx+G.view.c.tz);
+await T('touchStart',[[150,330],[250,430]]);for(let i=1;i<6;i++)await T('touchMove',[[150-i*10,330-i*10],[250+i*10,430+i*10]]);await T('touchEnd',[]);ok('双指放大',await E(()=>G.view.c.td)<d0*.8,await E(()=>G.view.c.td)+' '+d0);
+await T('touchStart',[[200,450]]);for(let i=1;i<6;i++)await T('touchMove',[[200+i*12,450+i*14]]);await T('touchEnd',[]);ok('单指平移',Math.abs(await E(()=>G.view.c.tx+G.view.c.tz)-z0)>3);
+ok('音频缓冲',await E(()=>{const B=G.audio.B;if(!B)return'none';const r={};for(const k in B){const L=[].concat(B[k]);r[k]=L.map(b=>{const d=b.getChannelData(0);let s=0,bad=0;for(const v of d){if(!isFinite(v))bad++;s+=v*v}return bad?'NaN':+Math.sqrt(s/d.length).toFixed(3)})}return JSON.stringify(r)}),await E(()=>JSON.stringify(Object.fromEntries(Object.entries(G.audio.B||{}).map(([k,v])=>[k,[].concat(v).map(b=>{const d=b.getChannelData(0);let s=0,n=0;for(const x of d){if(!isFinite(x))n++;s+=x*x}return n?'NaN':+Math.sqrt(s/d.length).toFixed(3)})])))));
+await E(()=>{G.input.sel.clear();G.input.sel.add(3);G.ui.sync();fr(40,.05,1)});await p.screenshot({path:'/tmp/r/ph.png'});console.log([...new Set(o.log)].filter(l=>!/GPU stall|ERR_FAILED/.test(l)).join('\n').slice(0,2000));await o.done();

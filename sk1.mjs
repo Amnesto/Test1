@@ -1,0 +1,3 @@
+// 遭遇战界面截图：node sk1.mjs out w h q "<js>" [wait]
+import {open} from './shot.mjs';const [,,out,w=1280,h=720,q='low',js='',wt=1500]=process.argv;const o=await open({w:+w,h:+h,touch:+w<600});await o.p.goto(`http://localhost:${o.port}/index.html?q=${q}`);await o.p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:50000});
+const r=await o.p.evaluate(`(async()=>{${js}})()`);if(r!==undefined)console.log(JSON.stringify(r));await o.p.waitForTimeout(+wt);await o.p.screenshot({path:`/tmp/r/${out}.png`});console.log([...new Set(o.log)].filter(l=>!/GPU stall|ERR_FAILED/.test(l)).join('\n').slice(0,1500));await o.done();

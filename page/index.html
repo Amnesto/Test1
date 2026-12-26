@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千年战阵设计框架</title>
+<meta name="claude:search" content="一份中文历史战争策略游戏的设计框架：回合制战役加即时会战，从前 260 年到 1900 年分五个互相独立的章节，每章用当时真实存在的国家。页面有滑铁卢原型的写实实机画面、其他时代的早期氛围图、带势力标注的战役地图、会战界面、武器射程对比、各章势力表和开发步骤。类似全面战争的跨时代大战略设计文档。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#18181b,#ececea);--mut:light-dark(#5a5a60,#a9a9ad);--line:light-dark(#d9d9dc,#35353a);--red:light-dark(#b02418,#ef6a55);--pan:light-dark(#f1f1f3,#1e1e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-weight:900;line-height:1.2;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+h1{font-size:clamp(40px,7vw,64px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:clamp(20px,2.4vw,24px)}
+p{margin:0;max-width:44em}img{display:block;width:100%;height:auto}
+.in{max-width:1240px;margin-inline:auto}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.band>.in>h2+p,.lead{margin-top:14px;font-size:18px}
+header{position:relative;background:#1b120b;color:#fff}
+header img{height:min(78vh,860px);min-height:440px;object-fit:cover;object-position:52% 50%}
+header div{position:absolute;inset:auto 0 0 0;padding:120px max(5vw,16px) clamp(24px,4vw,48px);background:linear-gradient(transparent,rgba(20,11,5,.62) 55%,rgba(20,11,5,.8))}
+header p{font-size:clamp(17px,2vw,20px);margin-top:12px;max-width:34em}header small{display:block;margin-top:10px;font-size:14px;color:#e6d9c9}
+nav{position:sticky;top:0;z-index:5;background:var(--red);color:light-dark(#fff,#17100e);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;color:inherit;text-decoration:none;font-weight:700;font-size:15px;padding:11px 12px}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+a:focus-visible,.pan:focus-visible{outline:3px solid var(--red);outline-offset:-3px}nav a:focus-visible{outline-color:currentColor}
+.loop{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.loop li{padding:22px 26px 24px;color:#fff;position:relative}.loop li:nth-child(1){background:#7d5a22}.loop li:nth-child(2){background:#9c2618}.loop li:nth-child(3){background:#2c4058}
+.loop p{margin-top:8px;font-size:15.5px}.loop b{display:block;margin-top:14px;font-size:15px}
+.loop li:not(:last-child)::after{content:"";position:absolute;right:-13px;top:28px;border:13px solid transparent;border-right:0;border-left-color:#7d5a22;z-index:1}.loop li:nth-child(2)::after{border-left-color:#9c2618}
+.gap{margin-top:30px;display:grid;gap:0}
+.gap div{display:grid;grid-template-columns:210px 1fr;align-items:center;gap:16px;min-height:46px}
+.gap b{font-family:"Noto Serif SC",serif;font-size:18px}.gap .y{border-top:1px solid var(--line)}
+.gap .y span{color:var(--mut)}.gap .j{min-height:30px}.gap .j span{font-size:14px;color:var(--mut)}
+.gap i{display:block;height:12px;background:var(--red);min-width:3px}
+.era{color:#fff}.era figure{margin:0}.era img{max-height:88vh;object-fit:cover}
+.era .t{padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(34px,5vw,64px)}
+.era h2 span{display:block;font:500 16px/1.5 "Noto Sans SC",sans-serif;margin-bottom:6px}
+.era .g{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px 44px;margin-top:20px}.era h3{font:700 16px/1.5 "Noto Sans SC",sans-serif;margin-bottom:4px}
+.era .g p{font-size:16px}.era small{display:block;font-size:14px;margin-top:20px;opacity:.86}
+.pan{overflow-x:auto}.pan svg{display:block;width:100%;min-width:760px;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px 56px;margin-top:28px}.two h3{margin-bottom:6px}
+.rg{margin-top:20px;display:grid;gap:10px}.rg div{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;font-size:15px}.rg p{display:flex;align-items:center;gap:10px;max-width:none}.rg i{height:20px;background:var(--red);flex:0 1 auto;min-width:2px}.rg b{flex:none;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;margin-top:24px;font-size:15.5px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{font-size:14px;color:var(--mut);font-weight:500}tbody th{white-space:nowrap;padding-right:22px;font-family:"Noto Serif SC",serif;font-weight:900;font-size:17px}
+.no{color:var(--mut)}
+.steps{list-style:none;margin:28px 0 0;padding:0}.steps li{display:grid;grid-template-columns:190px 1fr 1fr;gap:6px 32px;padding:18px 0;border-top:1px solid var(--line)}.steps p{font-size:16px}.steps li:first-child{border-top:4px solid var(--red)}
+.steps .ok{color:var(--mut)}
+.note{margin-top:22px;font-size:15px;color:var(--mut)}
+@media(max-width:820px){.loop,.era .g,.two{grid-template-columns:minmax(0,1fr)}.loop li:not(:last-child)::after{right:auto;left:26px;top:auto;bottom:-13px;border:13px solid transparent;border-bottom:0;border-top-color:#7d5a22}.loop li:nth-child(2)::after{border-top-color:#9c2618}.steps li{grid-template-columns:minmax(0,1fr)}.gap div{grid-template-columns:150px 1fr}.gap .y{grid-template-columns:minmax(0,1fr);gap:0;padding:8px 0}.rg div{grid-template-columns:96px 1fr}.era img{min-height:240px}}
+@media(max-width:600px){header img{height:54vh;min-height:390px;object-position:44% 50%}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td,.stack th{border:0;padding:2px 0}.stack td{display:grid;grid-template-columns:4.5em 1fr}.stack td::before{content:attr(data-l);color:var(--mut)}}
+.play{display:inline-block;margin-top:18px;background:#b02418;color:#fff;font-weight:700;text-decoration:none;padding:11px 22px}.play:hover{background:#c93123}.play:focus-visible{outline-color:#fff}.steps a{color:var(--red);font-weight:700}.era small a{color:inherit;font-weight:700}
+</style></head><body>
+<header><img src="hero.jpg" width="2400" height="1040" alt="滑铁卢原型实机画面：法军步兵结成方阵，抵挡联军骑兵"><div><h1>千年战阵</h1><p>从前 260 年打到 1900 年。五章各开一局，用当时真有的国家；回合制经营天下，即时制指挥会战。</p><a class="play" href="https://claude.ai/artifact/NWmYArbJw6jfYhPXVyPpzE">试玩第一仗：滑铁卢</a><small>设计框架第二版，题图是原型的实机画面</small></div></header>
+<nav aria-label="页内导航"><a href="#kuangjia">整体框架</a><a href="#shidai">五个时代</a><a href="#ditu">战役地图</a><a href="#huizhan">会战</a><a href="#shili">各章势力</a><a href="#zuofa">怎么做</a></nav>
+
+<section class="band" id="kuangjia"><div class="in">
+<h2>五章各开一局，互不牵连</h2>
+<p>历史上很多国家撑不到下一个时代，硬连成一局就得编。所以每章都是独立的：一张当时的地图、一份当时的国家名单、一套自己的兵种和规则。想从哪章开始都行，一章约六十年，一年一回合。</p>
+<ol class="loop">
+<li><h3>战役地图</h3><p>回合制。管人口、粮食、钱和制度，搞外交，调兵，围城。</p><b>产出：谁和谁，在哪里，带多少兵开打</b></li>
+<li><h3>会战</h3><p>即时制，可暂停。排阵、包抄、冲锋、压垮对方士气。</p><b>产出：伤亡、俘虏、将领经验、城池归属</b></li>
+<li><h3>一章收尾</h3><p>达成本国目标或打满六十回合就结算。国家灭了就是灭了，不会换个名字复活。</p><b>产出：胜负和战绩，下一章另挑国家重新开局</b></li>
+</ol>
+<div class="gap" aria-label="五个章节的年代和开场局面">
+<div class="y"><b>古典</b><span>前 260 到前 200 年。秦赵决战长平，罗马和迦太基在争西西里</span></div>
+<div class="y"><b>中世纪</b><span>1190 到 1250 年。第三次十字军东征还在打，铁木真尚未统一草原</span></div>
+<div class="y"><b>火绳枪</b><span>1575 到 1635 年。织田信长刚赢下长篠，尼德兰正在反抗西班牙</span></div>
+<div class="y"><b>线列步兵</b><span>1755 到 1815 年。七年战争前夜，准噶尔走到最后几年</span></div>
+<div class="y"><b>工业战争</b><span>1840 到 1900 年。鸦片战争爆发，铁路刚开始铺开</span></div>
+</div>
+<p class="note">三国、罗马晚期这些没覆盖到的时段，以后可以照同样的格式加成新章节。</p>
+</div></section>
+
+<div id="shidai">
+<section class="era" style="background:#6e4517"><figure><img src="zama.jpg" loading="lazy" width="2000" height="837" alt="扎马会战氛围图：落日、尘土、战象与罗马方阵"></figure><div class="t"><div class="in"><h2><span>古典，前 260 到前 200 年</span>队形和侧翼定胜负</h2><div class="g"><div><h3>新规则</h3><p>部队有正面和纵深，转向要时间，侧后挨打士气崩得快。投枪先废盾再接战。战象受惊会掉头踩自己人。</p></div><div><h3>招牌兵种</h3><p>罗马军团兵、马其顿长矛阵、秦弩兵、迦太基战象、努米底亚骑兵</p></div><div><h3>可打的名场面</h3><p>长平、坎尼、扎马、垓下</p></div></div><small>图中场景：前 202 年，扎马。罗马军团留出通道，让迦太基战象冲过去。早期氛围图，进游戏时会按滑铁卢的写实标准重做。</small></div></div></section>
+<section class="era" style="background:#263550"><figure><img src="steppe.jpg" loading="lazy" width="2000" height="837" alt="雪夜攻城氛围图：蒙古骑兵望着山上起火的城堡，配重投石机在抛射"></figure><div class="t"><div class="in"><h2><span>中世纪，1190 到 1250 年</span>骑兵抢时间，城堡拖时间</h2><div class="g"><div><h3>新规则</h3><p>骑兵按冲锋速度算冲击力，弓骑能边撤边射、诱敌出阵。围城成为常态：断粮、砸墙、放火、招降，各有代价。</p></div><div><h3>招牌兵种</h3><p>蒙古弓骑、重装骑士、镰仓武士、南宋神臂弓手、配重投石机</p></div><div><h3>可打的名场面</h3><p>阿尔苏夫、野狐岭、莫希、曼苏拉</p></div></div><small>图中场景：1241 到 1242 年冬，蒙古军过冰封的多瑙河，攻埃斯泰尔戈姆。城堡样式为想象。早期氛围图，进游戏时会按滑铁卢的写实标准重做。</small></div></div></section>
+<section class="era" style="background:#3d4a2c"><figure><img src="nagashino.jpg" loading="lazy" width="2000" height="837" alt="长篠氛围图：铁炮足轻在木栅后开火，红旗骑兵从对面冲来"></figure><div class="t"><div class="in"><h2><span>火绳枪，1575 到 1635 年</span>长矛护着枪，枪打掉骑兵</h2><div class="g"><div><h3>新规则</h3><p>火器有装填时间，要分批轮射；下雨会哑火。可以战前立木栅、挖壕沟。枪兵和矛兵混编，拆开就容易被冲垮。</p></div><div><h3>招牌兵种</h3><p>铁炮足轻、西班牙大方阵、明军车营、后金重骑、奥斯曼新军</p></div><div><h3>可打的名场面</h3><p>长篠、碧蹄馆、关原、萨尔浒、布赖滕费尔德</p></div></div><small>图中场景：1575 年，长篠。织田军在木栅后迎击武田骑兵，旗上是永乐钱纹。早期氛围图，进游戏时会按滑铁卢的写实标准重做。</small></div></div></section>
+<section class="era" style="background:#23456a"><figure><img src="waterloo.jpg" loading="lazy" width="2000" height="837" alt="滑铁卢原型实机画面：英军红衫横队在低洼路上开火"></figure><div class="t"><div class="in"><h2><span>线列步兵，1755 到 1815 年</span>比谁的队伍先撑不住</h2><div class="g"><div><h3>新规则</h3><p>三种队形互克：横队火力强，纵队走得快，方阵挡骑兵但怕炮。硝烟会挡住视线。将领有指挥半径，太远就传不到令。</p></div><div><h3>招牌兵种</h3><p>线列步兵、掷弹兵、胸甲骑兵、骑炮、清军八旗与绿营</p></div><div><h3>可打的名场面</h3><p>罗斯巴赫、奥斯特里茨、博罗季诺、滑铁卢</p></div></div><small>图中场景：1815 年，滑铁卢，英军横队守着山脊上的低洼路。原型实机画面，<a href="https://claude.ai/artifact/NWmYArbJw6jfYhPXVyPpzE">现在就能玩</a>。</small></div></div></section>
+<section class="era" style="background:#54301f"><figure><img src="paris.jpg" loading="lazy" width="2000" height="837" alt="围攻巴黎氛围图：普军炮兵阵地、军列、观测气球和远处的城市"></figure><div class="t"><div class="in"><h2><span>工业战争，1840 到 1900 年</span>射程、铁路、掩体</h2><div class="g"><div><h3>新规则</h3><p>密集队形成了活靶子，得散开、卧倒、挖壕。火炮能打到看不见的地方，靠气球观测。有铁路的省份，一回合就能跨省运兵。</p></div><div><h3>招牌兵种</h3><p>后装枪步兵、克虏伯野炮、马克沁机枪、装甲列车、新军</p></div><div><h3>可打的名场面</h3><p>八里桥、克尼格雷茨、色当、平壤</p></div></div><small>图中场景：1870 年，普军炮兵围攻巴黎。早期氛围图，进游戏时会按滑铁卢的写实标准重做。</small></div></div></section>
+</div>
+
+<section id="ditu" style="background:#0d2c40;color:#fff"><div class="pan" tabindex="0" role="group" aria-label="战役地图，可横向滚动"><svg viewBox="0 0 1600 899" role="img" aria-label="前 224 年战役地图，秦军南下攻楚"><image href="map.jpg" width="1600" height="899"/><g font-family="'Noto Serif SC','Songti SC',serif" font-weight="900" fill="#fff" stroke="#1a130c" stroke-width="5" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" letter-spacing="3"><text x="940" y="493" font-size="29">秦</text><text x="1065" y="712" font-size="37">楚</text><text x="1431" y="574" font-size="27">齐</text><text x="1089" y="314" font-size="18">匈奴</text><text x="1507" y="453" font-size="22">东胡</text><text x="846" y="375" font-size="19">月氏</text><text x="871" y="747" font-size="33">百越</text><text x="643" y="325" font-size="17">西域</text><text x="121" y="466" font-size="20">孔雀</text><text x="611" y="388" font-size="20">羌</text><text x="320" y="263" font-size="17">帕提亚</text><text x="197" y="305" font-size="17">塞琉古</text><text x="146" y="96" font-size="17">罗马</text><text x="406" y="283" font-size="17">大夏</text></g><g font-family="'Noto Sans SC',sans-serif" fill="#fff" font-size="19"><path d="M0 0H1600V52H0Z" fill="#16110d" opacity=".82"/><text x="28" y="34" font-weight="700" font-size="21">前 224 年</text><text x="170" y="34">第 37 回合</text><text x="330" y="34">金 12,400</text><text x="490" y="34">粮 38,900</text><text x="650" y="34">人口 412 万</text><text x="1572" y="34" text-anchor="end" font-weight="700">结束回合</text></g></svg></div>
+<div class="band" style="padding-top:clamp(28px,4vw,48px)"><div class="in"><h2>一张欧亚大陆，从咸阳一路看到罗马</h2><p>上图是前 224 年的样子：秦军正从中原南下攻楚，天边还能看到孔雀、塞琉古和罗马。地形用的是真实高程数据，势力和省界是我按史实粗划的示意，顶栏数字为示例。</p>
+<div class="two"><div><h3>省份</h3><p>先做 40 个省，最终约 120 个，覆盖欧亚和北非。每省有地形、人口、粮食、特产和一座主城。山口、渡口、草原会改变行军路线，也决定会战地图长什么样。</p></div><div><h3>内政</h3><p>人口出兵也出粮，征多了田就荒。钱靠税和商路。制度决定你能养什么兵：郡县、分封、佣兵、征兵制各有利弊。</p></div><div><h3>军队与补给</h3><p>一支军队由一名将领带最多 20 支部队。离开本土要靠粮道，断粮先掉士气再减员。工业章节里铁路接管粮道。</p></div><div><h3>外交与对手</h3><p>结盟、朝贡、联姻、通商。对手按各自的目标行动，谁独大就会被联合起来对付。</p></div></div></div></div></section>
+
+<section class="band" id="huizhan" style="padding-bottom:clamp(24px,3vw,40px)"><div class="in"><h2>会战打的是士气，歼灭只是结果</h2><p>滑铁卢原型里双方 29 支部队、2700 多人同屏，完整版目标 4000 人。士兵各有站位，按部队下令。伤亡、疲劳、侧翼受击、将领阵亡都会压低士气，见底就溃逃，还会带动旁边的部队。</p></div></section>
+<img src="hud.jpg" loading="lazy" width="2400" height="1350" alt="原型的会战界面：选中两个法军营，上方是双方士气和要点归属，下方是命令按钮和部队卡片">
+<section class="band" style="padding-top:18px"><div class="in">
+<p class="note" style="margin-top:0">原型实机界面。上方是双方士气和两处要点的归属，底部卡片上的横条是各部队的士气。</p>
+<div class="two"><div><h3>射程一变，战场就变</h3><p>火绳枪其实没有弓打得远，它赢在破甲和训练快。真正的断层出现在工业时代：火炮把战场拉长了几十倍，前四个时代的密集队形一下子全过时了。</p><p class="note">这些是游戏里打算用的有效射程，参照史实取整，试玩后会调。</p></div>
+<div class="rg" id="rg"></div></div>
+<div class="two"><div><h3>操作</h3><p>鼠标框选部队，右键下令，拖动画出战线宽度和朝向。空格暂停，暂停时也能下令。滚轮从高空俯瞰拉到士兵身边。</p></div><div><h3>海战和攻城</h3><p>攻城是完整的会战，有城墙、城门和街巷。海战在首版里自动结算，不单做战斗场景。</p></div></div>
+</div></section>
+
+<section class="band" id="shili" style="background:var(--pan)"><div class="in"><h2>每章只用当时真有的国家</h2><p>名单跟着年份走：到了年头该亡的可能亡，该立国的会登场。你能不能改写它，看你怎么打。</p>
+<table class="stack"><thead><tr><th>章节</th><th>东亚</th><th>亚洲腹地</th><th>近东北非</th><th>欧洲</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="two"><div><h3>挑国家就是挑难度</h3><p>开局强弱照当时的样子来。选 1190 年的西夏，夹在金和蒙古之间，活过六十回合就是大胜。</p></div><div><h3>同一章里也有代差</h3><p>1840 年的清军还在用火绳枪和弓箭，对面已经有蒸汽船。这种仗能打，但得靠地形、人数和夜袭，或者赶紧改革。</p></div></div>
+<p class="note">每章先开放三四个可玩国家，其余由电脑控制，之后再逐个放开。</p></div></section>
+
+<section class="band" id="zuofa"><div class="in"><h2>用浏览器做，点开就能玩</h2><p>用 Three.js 写网页版，你不用装东西，我每做完一步就给你一个可玩的链接。同屏几千人由显卡批量绘制，画质分四档，电脑吃力时会自动降。</p>
+<div class="two"><div><h3>写实做到什么程度</h3><p>士兵用真人体型和动作捕捉数据，战场用实测高程，光影、硝烟和倒伏的麦子都是实时算的。中远景和大场面最像真的；贴到脸上看，比不过商业大作手工雕的模型。</p></div><div><h3>首版不做</h3><p>联机对战、实时海战、美洲地图、过场动画和配音。它们都不影响核心好不好玩，等主线跑通再说。</p></div></div>
+<ol class="steps">
+<li><h3>会战原型，已完成</h3><p>滑铁卢的拉海圣农庄，法军和英荷联军都能选。步兵、来复枪兵、骑兵、火炮齐全，能列横队、结方阵、冲锋、溃逃，电脑会还手。<a href="https://claude.ai/artifact/NWmYArbJw6jfYhPXVyPpzE">去试玩</a></p><p class="ok">平衡检查：两边电脑对打 12 局，法军赢 5 局，联军赢 7 局。只会猛冲的一方，8 局里输了 7 局。</p></li>
+<li><h3>线列章节的战役</h3><p>1755 年开局，先做欧洲 40 个省，经营、调兵、外交，遇敌进会战，再带着结果回来。</p><p class="ok">过关标准：能从头到尾玩完这一章。</p></li>
+<li><h3>其余四章</h3><p>逐章加入各自的国家、兵种、地图和专属规则，画面都按滑铁卢的写实标准做。</p><p class="ok">过关标准：每章都逼你换一种打法。</p></li>
+<li><h3>攻城和名战</h3><p>加入城墙、城门和街巷的攻城战，再把各章的名场面做成单独可打的会战。</p><p class="ok">过关标准：守城和攻城都有不止一种赢法。</p></li>
+<li><h3>打磨</h3><p>配乐、教程、存档、难度和平衡。</p><p class="ok">过关标准：没看过这份文档的人也能上手。</p></li>
+</ol></div></section>
+
+<script>{
+const R=[['罗马重标枪',25],['复合弓',180],['火绳枪',90],['滑膛燧发枪',120],['后装步枪',500],['后装线膛炮',3500]];
+document.getElementById('rg').innerHTML=R.map(([n,v])=>`<div><span>${n}</span><p><i style="width:${v/3500*78}%"></i><b>${v} 米</b></p></div>`).join('');
+const E=['东亚','亚洲腹地','近东北非','欧洲'],T=[
+['古典','秦、赵、楚、齐、燕、魏、韩','匈奴、孔雀、大夏','迦太基、塞琉古、托勒密埃及','罗马、马其顿、高卢诸部'],
+['中世纪','南宋、金（1234 年亡）、西夏（1227 年亡）、高丽、镰仓日本','蒙古（1206 年立国）、花剌子模（1231 年亡）','阿尤布、穆瓦希德、罗姆','法兰西、英格兰、神圣罗马帝国、匈牙利、威尼斯'],
+['火绳枪','明、后金（1616 年立国）、朝鲜、织田、武田（1582 年亡）、德川','莫卧儿、察哈尔蒙古','奥斯曼、萨法维','西班牙、法兰西、荷兰、瑞典、奥地利、波兰立陶宛'],
+['线列步兵','清','准噶尔（1750 年代末亡）、马拉塔、杜兰尼','奥斯曼','法兰西、大不列颠、普鲁士、奥地利、俄罗斯、西班牙'],
+['工业战争','清、太平天国（1851 到 1864 年）、日本','锡克（1849 年亡）、阿富汗','奥斯曼、埃及','英国、法国、俄国、奥地利、普鲁士（1871 年起德意志）、撒丁（1861 年起意大利）']];
+document.getElementById('tb').innerHTML=T.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map((c,i)=>`<td data-l="${E[i]}">${c}</td>`).join('')+'</tr>').join('');
+document.querySelectorAll('.pan').forEach(p=>p.scrollLeft=(p.scrollWidth-p.clientWidth)*.85);
+}</script></body></html>
