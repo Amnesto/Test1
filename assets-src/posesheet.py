@@ -7,7 +7,7 @@ def load(kind,S=448):
     bpy.ops.wm.read_factory_settings(use_empty=True); A,c=build(kind); t=paint(A,c,S); pickle.dump((A,t),open(f,'wb')); return A,t
 if __name__=='__main__':
     out,st,kind,yaw=sys.argv[1:5]; A,t=load(kind); C=np.load(f'/tmp/r/{st}.npy',allow_pickle=True).item(); cells=[]
-    for spec in sys.argv[5:]:
+    for spec in " ".join(sys.argv[5:]).split():
         n,ts=spec.split(':')
         for x in ts.split(','):
             F=C[n]; M=F[min(len(F)-1,int(float(x)*(len(F)-1)+.5))]; rest=np.asarray(RJ); 

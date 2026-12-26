@@ -1,18 +1,19 @@
 import {View,Q} from './view.js';import {Sim,DT} from './sim.js';import {SCEN} from './data.js';import {commander} from './ai2.js';import {build} from './skirm.js';import {Setup} from './setup.js';import {Audio} from './audio.js';import {Input} from './input.js';import {UI,$} from './ui.js';
 const {hypot,PI,min,max,sin,cos}=Math;
 const store={get(){try{return JSON.parse(localStorage.getItem('qnzz')||'{}')}catch{return{}}},set(v){try{localStorage.setItem('qnzz',JSON.stringify(v))}catch{}}};
+const LAD=[[.5,.5],[.58,.55],[.68,.6],[.78,.7],[.88,.8],[1,.85],[1,1],[1,1.25],[1,1.6],[1,2]];/* [分辨率, 细节距离] */
 const guess=()=>{const m=matchMedia('(pointer:coarse)').matches&&min(screen.width,screen.height)<900;if(m)return'low';try{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info'),r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';g.getExtension('WEBGL_lose_context')?.loseContext();if(/swiftshader|llvmpipe|software|basic render/i.test(r))return'low';if(/intel|iris|uhd|mali|adreno/i.test(r))return'mid'}catch{}return'high'};
 class Game{
  constructor(){this.state='load';this.speed=1;this.paused=false;this.acc=0;this.run=false;this.auto=false;this.side=0;this.cfg=store.get();this.last=0;this.uiT=0;this.did={}}
  async init(){const cv=$('#cv');const t=document.createElement('canvas').getContext('webgl2');if(!t){this.fail('这个浏览器没有开启 WebGL 2，画面无法显示。请换用新版 Chrome、Edge、Safari 或 Firefox，并打开硬件加速。');return}
   const h=new URLSearchParams(location.search).get('q');this.man=!!Q[this.cfg.q]||!!Q[h];const q=Q[h]?h:Q[this.cfg.q]?this.cfg.q:guess();this.view=new View(cv,q);this.audio=new Audio(this.view);if(this.cfg.vol!=null)this.audio.vol_(this.cfg.vol);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();this.fail('显卡资源被系统收回，请刷新页面。')});
   try{await this.view.load((p,d,n)=>{$('#lb').style.width=p*100+'%';$('#lt').textContent=`正在布置战场 ${d} / ${n}`})}catch(e){console.error(e);this.fail('素材没有载入成功（'+e.message+'）。请检查网络后刷新页面。');return}
-  this.input=new Input(this);this.ui=new UI(this);$('#qual').value=q;$('#vol').value=this.audio.vol*100;if(this.cfg.ban===false){this.ui.ban=false;$('#bnr').checked=false;$('#bns').hidden=true}
+  this.input=new Input(this);this.ui=new UI(this);$('#qual').value=q;this.farM=+this.cfg.far||0;if(this.farM)this.view.far=this.farM;$('#far').value=String(this.farM).replace(/^0(?=\.)/,'');$('#far').onchange=e=>{this.farM=+e.target.value;this.view.far=this.farM||1;this.save()};$('#vol').value=this.audio.vol*100;if(this.cfg.ban===false){this.ui.ban=false;$('#bnr').checked=false;$('#bns').hidden=true}
   document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>this.start(+b.dataset.go));this.setup=new Setup(this);$('#gosk').onclick=()=>this.setup.open();$('#again').onclick=()=>this.sk?this.skirmish(this.sk):this.start(this.side);$('#swap').onclick=()=>this.sk?this.setup.open():this.start(1-this.side);$('#bdep').onclick=()=>this.redeploy();$('#look').onclick=()=>{$('#res').hidden=true;$('#back').hidden=false};$('#back').onclick=()=>{$('#back').hidden=true;$('#res').hidden=false;$('#hud').hidden=true};$('#pau').onclick=()=>this.pause();
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.state==='play'&&!this.paused)this.pause()});
   this.menu();$('#load').hidden=true;requestAnimationFrame(t=>{this.last=t;this.loop(t)})}
  fail(m){$('#lt').textContent=m;$('#load').hidden=false;$('#load').classList.add('err')}
- save(){this.cfg={q:this.man?this.view.qn:this.cfg.q,vol:this.audio.vol,ban:this.ui.ban,tut:this.cfg.tut,sk:this.cfg.sk};store.set(this.cfg)}
+ save(){this.cfg={far:this.farM||0,q:this.man?this.view.qn:this.cfg.q,vol:this.audio.vol,ban:this.ui.ban,tut:this.cfg.tut,sk:this.cfg.sk};store.set(this.cfg)}
  newSim(side,seed,sc=SCEN){this.sim=new Sim(this.view.W,sc,seed);this.view.attach(this.sim,side);this.view.weather(sc.wx||'clear');this.acc=0;this.deploy=false}
  // 设置画面的背景
  field(sc,seed){this.newSim(0,seed,sc)}
@@ -28,7 +29,7 @@ class Game{
  setSpeed(s){this.speed=s;if(this.deploy){this.fight();return}this.paused=false;this.ui.speed()}
  faster(d){const L=[1,2,4],i=L.indexOf(this.speed)+d;if(L[i])this.setSpeed(L[i])}
  setAuto(v){if(this.deploy)this.fight();this.auto=v;this.ai[this.side]=v?commander(this.sim,this.side):null;$('#bauto').setAttribute('aria-pressed',v);this.ui.msg(v?'副官接手指挥全军':'你重新接过指挥',v?'':'good')}
- quality(q,au){if(!Q[q]||q===this.view.qn)return;if(!au)this.man=true;const v=this.view,bear=v.sim;for(const s of[v.sc,...v.S.scene])s.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});v.post.rt?.dispose();v.S.rt.forEach(r=>r.dispose());v.sc.clear();v.qn=q;v.q=Q[q];v.scale=1;v.build();v.attach(this.sim,v.side);this.save()}
+ quality(q,au){if(!Q[q]||q===this.view.qn)return;if(!au)this.man=true;const v=this.view,bear=v.sim;for(const s of[v.sc,...v.S.scene])s.traverse(o=>{o.geometry?.dispose?.();o.material?.dispose?.()});v.post.rt?.dispose();v.S.rt.forEach(r=>r.dispose());v.sc.clear();v.qn=q;v.q=Q[q];v.scale=1;v.far=this.farM||1;if(this.pc)Object.assign(this.pc,{lv:6,n:-60,was:0,bad:0});v.build();v.attach(this.sim,v.side);this.save()}
  inFarm(p){if(this.sim.sc.field&&!this.sim.sc.near)return false;const R=this.sim.farmRect;return p.x>R.x0&&p.x<R.x1&&p.z>R.z0&&p.z<R.z1}
  focus(u){const c=this.view.c;c.tx=u.x;c.tz=u.z;c.td=min(c.td,130);this.input.tilt()}
  mark(x,z,a){this.mk={x,z,a,t:performance.now()}}
@@ -50,6 +51,10 @@ class Game{
   if(this.state==='setup'){this.ct+=dt;const c=v.c;c.tyaw=this.cy+sin(this.ct*.12)*.16;if(this.sim)this.sim.t+=dt}else if(this.state==='menu'){this.ct+=dt;const u=this.sim.units[this.sim.units[4].n>40&&this.sim.units[4].state==='ok'?4:6],k=this.ct*.05,c=v.c,q=PI+.95+.55*sin(k),W=v.cw>v.ch;c.tyaw=q+PI*0;const cy=1.0+.3*sin(k*.7),D=15+7*(1-Math.cos(k*.6));c.tyaw=cy;c.td=D;c.tp=.055+.05*(1-Math.cos(k*.5));const s_=W?-D*.30:0;c.tx=u.x-Math.cos(cy)*s_*-1+0;c.tz=u.z+sin(cy)*s_*-1-6;if(this.ct<.1)Object.assign(c,{x:c.tx,z:c.tz,d:c.td,yaw:c.tyaw,pitch:c.tp});if(this.sim.over||this.ct>420)this.menu()}else{this.input.step(dt);if(this.deploy)this.sim.t+=dt}
   if(this.state==='play')this.input.draw();v.draw(dt,min(1,this.acc/DT),g);if(this.state==='play'||this.state==='over'){this.ui.banners();this.ui.tip();this.ui.box(this.input.box);this.uiT-=dt;if(this.uiT<=0){this.uiT=.2;this.ui.tick()}}this.audio.tick(dt,g);
   // 自适应分辨率
-  if(raw>0&&raw<400&&!document.hidden){v.ft+=(raw-v.ft)*.04;this.ad=(this.ad||0)+1;if(this.ad>70){if(v.ft>34&&v.scale<=.5&&!this.man&&v.qn!=='low'){const L=Object.keys(Q);const n=L[L.indexOf(v.qn)-1];this.quality(n,1);$('#qual').value=n;this.ad=-60;v.ft=20}else if(v.ft>27&&v.scale>.5){v.scale=max(.5,v.scale*.86);this.ad=0;v.ft=20}else if(v.ft<14.5&&v.scale<1){v.scale=min(1,v.scale*1.08);this.ad=0}}}}
+  if(raw>0&&raw<400&&!document.hidden&&this.state!=='setup')this.pace(raw)}
+ // 自适应：一条档位梯，慢了退一档、有余力进一档；刚进就变慢的退回来并歇一阵。退了也不见快，说明瓶颈不在显卡，把画面还回去
+ pace(raw){const v=this.view,P=this.pc??={lv:6,n:0,hold:0,wait:12,was:0,bad:0,t:0};if(raw<150)v.ft+=(raw-v.ft)*.05;P.t+=raw/1000;if(++P.n<60)return;P.n=0;const f=v.ft,set=l=>{P.lv=l;[v.scale,v.far]=LAD[l];if(this.farM)v.far=this.farM};
+  if(f>25){if(P.was&&f>P.was*.94)P.bad++;else P.bad=0;if(P.bad>=5){P.bad=0;P.was=0;set(6);P.hold=P.t+90;return}if(P.up){P.wait=min(240,P.wait*2);P.up=0}P.was=f;P.hold=P.t+P.wait;if(P.lv>0)set(P.lv-1);else if(!this.man&&v.qn!=='low'){const L=Object.keys(Q),n=L[L.indexOf(v.qn)-1];this.quality(n,1);$('#qual').value=n;P.was=0}else P.was=0/* 已经到底，没退就谈不上「退了也不见快」 */}
+  else{P.was=0;P.bad=0;if(f<18.6&&P.t>P.hold&&P.lv<LAD.length-1){set(P.lv+1);P.up=1;P.hold=P.t+4}}}
 }
 const G=window.G=new Game;const boot=()=>G.init();const hot=window.claude?.hot;hot?.snapshot?.(()=>({side:G.side}));if(hot?.ready)hot.ready(boot);else boot();

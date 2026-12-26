@@ -1,4 +1,5 @@
 """士兵几何：真人体 + 制服 + 装备。每个部件 = (V, F, 每角UV, 每点骨骼权重, 图集分区)"""
+from numba import njit
 import sys; sys.path.insert(0,'/home/user/total-war/assets-src'); sys.path.insert(0,'/home/user/total-war/art')
 from mh import *; import math
 from noise2 import vnoise,fbm
@@ -56,11 +57,19 @@ def smooth(V,F,it=5,l=.5,fix=(),mask=None):
     for _ in range(it):
         A=(V[I]*k[...,None]).sum(1)/d; m=l if mask is None else (l*mask)[:,None]; N=V+(A-V)*m; N[fx]=V[fx]; V=N
     return V
+@njit(cache=True)
+def _nrm(V,I,S,N):
+    for k in range(len(S)-1):
+        a,b=S[k],S[k+1]
+        for i in range(a+1,b-1):
+            p=V[I[a]]; q=V[I[i]]; r=V[I[i+1]]; x0,x1,x2=q[0]-p[0],q[1]-p[1],q[2]-p[2]; y0,y1,y2=r[0]-p[0],r[1]-p[1],r[2]-p[2]; n0,n1,n2=x1*y2-x2*y1,x2*y0-x0*y2,x0*y1-x1*y0
+            for j in range(a,b):
+                d=False
+                for h in range(a,j): d=d or I[h]==I[j] # 同一面里重复的点只加一次
+                if not d: N[I[j],0]+=n0; N[I[j],1]+=n1; N[I[j],2]+=n2
 def normals(V,F):
-    N=np.zeros_like(V)
-    for f in F:
-        p=V[f]; 
-        for i in range(1,len(f)-1): n=np.cross(p[i]-p[0],p[i+1]-p[0]); N[f]+=n
+    N=np.zeros_like(V,dtype=float); V=np.ascontiguousarray(V,float)
+    if len(F): _nrm(V,np.concatenate([np.asarray(f,np.int64) for f in F]),np.r_[0,np.cumsum([len(f) for f in F])].astype(np.int64),N)
     return N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
 def subdiv(V,F,W,lv=1):
     import bpy

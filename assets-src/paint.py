@@ -52,7 +52,7 @@ def paint(parts,cfg,S=2048):
         put(inn,cloth(cfg['lapel']),ed(ax-w,.002),h=1.0); put(inn,hx(cfg['pipe']),ed(np.abs(ax-w)-.0028,.0015)); put(inn,hx('#1a1a1a'),ed(ax-.0012,.001)*.55,h=-.8)
         bt=[(s*(.050+.030*ss(1.0,1.30,b)-.012*ss(1.30,1.36,b)),b) for b in np.linspace(1.02,1.345,7) for s in(-1,1)]; d=dots(x,y,bt,.0085); put(inn,brass*.9,ed(d-1,.15),rough=.35,metal=1,h=2.2)
     if cfg['type']=='br':
-        inn=T&fr&(y<1.375); pitch=.036; k=(y-1.0)/pitch; dy=(k-np.round(k))*pitch; W=.052+.026*ss(1.0,1.3,y); lace=ed(np.maximum(np.abs(dy)-.0055,ax-W+np.abs(dy)*.8),.0015); put(inn,cloth('#cfc9b8'),lace,h=.7); put(inn,hx('#30100c'),ed(ax-.0012,.001)*.6,h=-.8)
+        inn=T&fr&(y<1.375); pitch=.036; k=(y-1.0)/pitch; dy=(k-np.round(k))*pitch; W=.052+.026*ss(1.0,1.3,y); lace=ed(np.maximum(np.abs(dy)-.0055,ax-W+np.abs(dy)*.8),.0015); put(inn,cloth(cfg.get('lacec','#cfc9b8')),lace,h=.7); put(inn,hx('#30100c'),ed(ax-.0012,.001)*.6,h=-.8)
         bt=[(0,1.0+i*pitch) for i in range(11)]; d=dots(x,y,bt,.0085); put(inn,hx('#b9b7ae'),ed(d-1,.15),rough=.35,metal=1,h=2.2)
     if cfg['type'] in('gen',):
         inn=T&fr&(y>.99)&(y<1.372); put(inn,hx('#b08a3a')*(1+.5*fine)[...,None],ed(np.abs(ax-.026)-.012,.002)*(.55+.45*(np.sin(y*260+x*160)>-.2)),rough=.45,metal=.8,h=1.2)
@@ -138,6 +138,8 @@ def paint(parts,cfg,S=2048):
     put(mk('blade'),np.array([.62,.63,.65])*(1+.08*mid)[...,None],rough=.25,metal=1); put(mk('hilt'),brass,rough=.35,metal=1); put(mk('grip'),hx('#1a1210'),rough=.6)
     put(mk('linst'),wood,rough=.6); put(mk('sponge'),hx('#8f877a')*(1+.3*fine)[...,None],rough=1)
     if era: EC.gear_({**globals(),**locals()},cfg)
+    elif k=='stove' or cfg.get('bplate'): EC.eracfg3.gear3_({**globals(),**locals()},{'arm':'flint',**cfg})
+    if cfg.get('nolz'): h_=mk('hat'); put(h_&fz,felt,ed(np.hypot(x,hy-.062)-.056,.002),rough=.88,metal=0); put(h_&fz,hx('#b9b7ae')*(1+.2*mid)[...,None],ed(np.minimum(np.hypot(x,hy-.066)-.017,np.maximum(np.abs(np.abs(x)-.0)-.004,np.abs(hy-.066)-.026)),.002),rough=.36,metal=1,h=2.); put(h_,hx('#d8d4c8'),ed(np.abs(hy-.150)-.006,.002),rough=.8,h=1)
     # 尘土与边缘膨胀
     dust=np.clip(.10+.30*big,0,1)*.35*((ID>=0)&~mk('eyel','eyer')); put(dust,hx('#7d6d55'))
     miss=ID<0; _,(iy,ix)=distance_transform_edt(miss,return_indices=True); C=C[iy,ix]; H=H[iy,ix]; Rg=Rg[iy,ix]; Mt=Mt[iy,ix]
@@ -173,13 +175,20 @@ CFG.update(
  pr_hus=dict(type='br',coat='#22315c',lapel='#22315c',pipe='#cfc9b8',cuff='#8e2420',collar='#8e2420',strap='coat',turn='#22315c',trou='#6d6e76',stripe='#8e2420',belts='#d3cdbd',nb=1,hat='shako_fr',cover=1,stache=1,hair='#7a5a34',glove=1,mud=.4,shab='#22315c',lace='#cfc9b8',horse='#4a2412'),
  pr_art=dict(type='frart',coat='#20283f',lapel='#20283f',pipe='#8e2420',cuff='#121214',collar='#121214',strap='#8e2420',turn='#8e2420',trou='#77777c',belts='#cfc8b6',nb=1,hat='shako_fr',cover=1,stache=1,hair='#7a5a34'),
  pr_gen=dict(type='gen',coat='#20283f',lapel='#20283f',pipe='#b08a3a',cuff='#8e2420',cpipe='#b08a3a',collar='#8e2420',strap='#b08a3a',turn='#8e2420',trou='#77777c',hat='bicorne',epau='#c09a48',glove=1,mud=.3,hair='#b9b2a2',stache=1,shab='#20283f',horse='#3a1f12'))
+CFG.update(
+ fr_yg=dict(type='fr',coat='#1f2b49',lapel='#1f2b49',pipe='#cfcabd',cuff='#9a2420',cpipe='#cfcabd',collar='#9a2420',strap='#9a2420',turn='#9a2420',trou='#c2bcab',belts='#cfc8b6',pack='fr',hat='shako_fr',pom='#a8281f',epau='#9a2420',stache=1),
+ br_rifle=dict(type='br',coat='#1f3326',lapel='#1f3326',pipe='#cfc9b8',cuff='#141414',collar='#141414',strap='#141414',turn='#1f3326',trou='#1f3326',belts='#1b1613',pack='br',hat='stove',plume='#3f6b34',silver=1,hair='#5b3f26',lacec='#121212'),
+ br_lite=dict(type='br',coat='#861f1a',lapel='#861f1a',pipe='#cfc9b8',cuff='#c2ad7c',collar='#c2ad7c',strap='#c2ad7c',turn='#cfc9b8',trou='#74747a',belts='#d3cdbd',pack='br',hat='stove',plume='#3f6b34',hair='#5b3f26'),
+ pr_fus=dict(type='fr',coat='#20283f',lapel='#20283f',pipe='#8e2420',cuff='#8e2420',collar='#8e2420',strap='#cfc9b8',turn='#8e2420',trou='#77777c',belts='#1b1613',pack='fr',hat='shako_fr',cover=1,stache=1,hair='#7a5a34'))
+# 考据：线列与轻步兵的燧发枪兵没有短刀，只背一条弹药盒带
+CFG['fr_line']['nb']=1; CFG['fr_light']['nb']=1; CFG['fr_guard']['bplate']='#b08a3a'; CFG['br_ldr'].update(hat='shako_fr',nolz=1)
 import eracfg as EC
 CFG.update(EC.CFG2)
-MOUNTED={k for k,c in EC.CFG2.items() if c.get('mount')}|{'fr_cuir','br_grey','br_roy','fr_gen','br_gen','fr_drag','fr_chas','br_ldr','pr_drag','pr_hus','pr_gen'}; FOOT={'fr_line','br_line','fr_guard','fr_light','br_guard','br_high','pr_line','pr_land','pr_jag'}
+MOUNTED={k for k,c in EC.CFG2.items() if c.get('mount')}|{'fr_cuir','br_grey','br_roy','fr_gen','br_gen','fr_drag','fr_chas','br_ldr','pr_drag','pr_hus','pr_gen'}; FOOT={'fr_line','br_line','fr_guard','fr_light','br_guard','br_high','pr_line','pr_land','pr_jag','fr_yg','br_rifle','br_lite','pr_fus'}
 def build(kind):
     if kind in EC.CFG2: return EC.build2(kind)
     c=CFG[kind]; t=c['type']; mounted=kind in MOUNTED
-    A=coat()+trousers(loose=0 if kind in('fr_cuir','fr_gen','fr_drag') or c.get('kilt') else 1)+hands()+head()+collar()+hat(c['hat'])
+    A=coat()+trousers(loose=0 if kind in('fr_cuir','fr_gen','fr_drag') or c.get('kilt') else 1)+hands()+head()+collar()+(EC.eracfg3.hat4(c['hat'],c) if c['hat'] in EC.eracfg3.HAT4 else hat(c['hat']))
     if c.get('kilt'): A+=kilt()
     elif t!='cuir' : A+=tails()
     if kind in('fr_cuir','fr_gen','fr_drag'): 

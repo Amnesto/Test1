@@ -99,6 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
+import eracfg3; eracfg3.apply(CFG2,globals())
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')
@@ -106,7 +107,7 @@ for k,c in CFG2.items():
     if c.get('plume',0) is None: c['noplume']=1; del c['plume']
     if c.get('belts') is None: c.pop('belts',None)
 def dims(c): # 远景棱柱用的帽高与半径
-    if c['type'] in('med','c19') or c.get('zulu'): return {**{'wide':(.11,.17),'wide0':(.10,.17),'bear':(.25,.12)},**HATD}[c['hat']]
+    if c['type'] in('med','c19') or c.get('zulu') or c['hat'] in HATD: return {**{'wide':(.11,.17),'wide0':(.10,.17),'bear':(.25,.12)},**HATD}[c['hat']]
     return {'tricorne':(.10,.150),'morion':(.17,.12),'pot':(.15,.14),'pot18':(.15,.12),'cabas':(.17,.11),'lobster':(.13,.12),'close':(.14,.12),'wide':(.11,.17),'wide0':(.10,.17),'beret':(.12,.15),'beret0':(.07,.15),'mitre':(.27,.10),'kolpak':(.17,.12),'shell':(.17,.11),'eagle':(.24,.14),'jaguar':(.18,.14),'azhair':(.14,.10),'penacho':(.40,.20),'bear':(.25,.12)}[c['hat']]
 def build2(kind):
     """-> 部件表, 配置"""
@@ -123,7 +124,7 @@ def build2(kind):
     if boot and c['type'] in('med','c19'): # 靴筒里的裤腿不要了，免得从脚踝钻出来
         for p in A:
             if p.name in('legL','legR'): ok=[i for i,f in enumerate(p.F) if p.V[f][:,1].max()>.34]; p.F=[p.F[i] for i in ok]; p.UV=[p.UV[i] for i in ok]
-    if c.get('cuir'): A=cuirass(A)
+    if c.get('cuir'): A=cuirass(A,front=c.get('frontc',0))
     if c.get('tass'): A+=tassets(A,c['tass'])
     if c.get('paul'): A+=pauldrons(A)
     if c.get('plate'):
@@ -140,13 +141,14 @@ def build2(kind):
     if c.get('tufts'): A+=E2.tufts()
     if c.get('cape'): A+=E2.capes()
     if c.get('avc') and c['hat'] not in('basc','bascop','coif','turbhelm','mam'): A+=E2.avent(-.03,.62,.155,1.385)
-    if c.get('skirt'): s=c['skirt']; A+=skirt(s[0],s[1],s[2])
+    if c.get('skirt'): s=c['skirt']; A+=skirt(s[0],s[1],s[2],fl=.085*min(1,((.985-s[0])/.27)**1.3)) # 短上衣的下摆别撇成裙子
     elif c.get('jskirt'): A+=skirt(.80,.12,.10,fl=.045,pleat=.004,n=30)
     if c.get('fcol'): A+=fcollar()
     if c.get('ruff'): A+=ruff()
     if c.get('locks'): A+=locks()
     if c.get('queue'): A+=queue()
     if c.get('apost'): A+=apost(A)
+    if c.get('flask'): A+=eracfg3.flask()
     if c.get('sword'): A+=side_sword()
     if c.get('cart'): A+=cartbox()
     if c.get('flap'): A+=flap()
@@ -154,8 +156,12 @@ def build2(kind):
     if c.get('quiver'): A+=quiver() if c['quiver']==1 else E2.quiver2()
     if c.get('shield') and c.get('shp'): A+=E2.shield2(c['shield'])
     elif c.get('shield'): A+=shield(**dict(steel=dict(r=.29),adarga=dict(r=.31,oval=1.25,cur=.03),chim=dict(r=.27,cur=.028,fr=.62))[c['shield']])
-    A+=E2.hat3(c['hat'],c) if c['type'] in('med','c19') or c.get('zulu') else hat2(c['hat']) if c['hat']!='pot18' else hat2('lobster')[:2]+[p for p in hat2('lobster') if p.name=='brim']
-    A+={'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':xbow,'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':E2.mlance,'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri')}[a]()
+    if c.get('shield') and not c.get('mount'): # 盾手在动作里摆正了手腕，盾面反向转回原位
+        from wristfix import DSH; from anim import HAND; pc=HAND['L']['pc']
+        for p in A:
+            if p.name in('shield','shback','boss','fringe'): p.V=pc+(p.V-pc)@DSH
+    A+=E2.hat3(c['hat'],c) if c['type'] in('med','c19') or c.get('zulu') or c['hat'] in eracfg3.HAT4 else hat2(c['hat']) if c['hat']!='pot18' else hat2('lobster')[:2]+[p for p in hat2('lobster') if p.name=='brim']
+    A+={'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':lambda:eracfg3.xbow2(c['prodw']) if c.get('prodw') else xbow(),'zwei':eracfg3.zwei,'halb':lambda:E2.polearm('halb'),'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':E2.mlance,'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri')}[a]()
     c.pop('stache',None)
     if c.get('noplume'): A=[p for p in A if p.name!='plume']
     return joinp(A),c
@@ -215,6 +221,7 @@ def cloth_(g,c,ph):
             v=y*21; r_=np.floor(v); uu=u+.5*(r_%2); f1=np.abs(uu%1-.5)*2; f2=v%1; edge=f1**2*.55; pal=np.array([hx(c['coat']),hx(c['coat'])*1.45,hx(c['coat'])*.62]); rn=((np.sin(np.floor(uu)*12.9+r_*78.2)*43758.5)%1); col=pal[np.clip((rn*3).astype(int),0,2)]; col=col*S1(.55+.65*np.clip(f2-edge+.35,0,1)); put(m,col,1.,rough=.8); put(m,col*.35,ed(np.abs(f2-edge)-.05,.05)*.7,h=-2.); put(m,col*.6,ed(f1*0+np.abs(uu%1-.5)-.03,.02)*.4); 
             for b,cc in((1.31,'#c9a23c'),(1.02,'#8e2420')): put(T,hx(cc),ed(np.abs(y-b)-.012,.002),rough=.7,h=1.2)
             put(lg,hx('#c9a23c'),ed(np.abs(y-.33)-.014,.003),h=1.2)
+        if c.get('suit')=='quilt': eracfg3.suit3_(g,c)
         if c.get('suit')=='jaguar':
             m=T|Ar|lg; base=cloth(c['coat'])*S1(1+.18*(fbm(xx*70,yy*420,3,s=33)-.5)*2); put(m,base,1.,rough=.9); put((T|lg)&(z>.02)&(ax<.10)&(y>.95),hx('#d0b98a'),.45); q=fbm(x*26+z*22,y*26+z*9,2,s=71); w_=fbm(x*60+7,y*60+z*50,2,s=72); ro=np.abs(np.sin(x*62+3*q+z*40)*np.sin(y*58+z*22+4*q)); put(m,hx('#1a110b'),ed(np.abs(ro-.60)-.13,.06)*(w_>.40),rough=.9); put(m,hx('#7a4a1c'),ed(.80-ro,.06)*.7); put(T,hx('#8e2420'),ed(np.abs(y-1.0)-.014,.002),h=1.2)
 def gear_(g,c):
@@ -312,7 +319,9 @@ def gear_(g,c):
     if c.get('cart'): put(mk('cbox'),hx('#110e0e')*S1(1+.3*mid),1.,rough=.35); r=np.hypot(z+.085,y-.845); put(mk('cbox'),hx('#b08a3a'),ed(r-.024,.002),rough=.35,metal=1.); put(mk('torso')&fr,hx('#a8823c'),ed(np.maximum(np.abs(x+.030)-.016,np.abs(y-1.20)-.020),.0015)*0,metal=1)
     # ---- 阿兹特克 ----
     if c.get('flap'): m=mk('flap'); fu=uv('flap'); put(m,hx('#cfc6ae')*S1(1+.1*mid),1.,rough=.95); put(m,hx('#8e2420'),ed(np.abs(y-.62)-.012,.002)+ed(np.abs(y-.655)-.004,.002)+ed(np.abs(ax-.050)-.004,.002)); put(m,hx('#1f5a4a'),ed(np.abs(y-.59)-.006,.002)); put(m,hx('#cfc6ae')*.6,(y<.585)*(np.sin(x*900)>0)*.6)
-    if c.get('sandal'): sh=mk('shoeL','shoeR'); put(sh,hx(skinhex(c['sk']))*.92,1.,rough=.6); put(sh,hx('#8a6a42'),np.clip(ed(y-.014,.002)+ed(np.abs(z-.06-.0)-.007,.002)+ed(np.abs(y-.075)-.006,.002)+ed(np.abs(z+.035)-.022,.004)*(y<.06),0,1),rough=.8,h=1.5)
+    if c.get('sandal'): sh=mk('shoeL','shoeR'); put(sh,hx(skinhex(c['sk']))*(.92 if not c.get('barefoot') else S1(.86-.10*np.clip((.03-y)/.03,0,1)+.06*mid)),1.,rough=.6)
+    if c.get('sandal') and c.get('barefoot'): put(sh,hx('#2a1810'),ed(np.abs(((ax*78)%1)-.5)-.06,.05)*(z>.135)*(y<.035)*.6,h=-1.2)
+    elif c.get('sandal'): put(sh,hx('#8a6a42'),np.clip(ed(y-.014,.002)+ed(np.abs(z-.06-.0)-.007,.002)+ed(np.abs(y-.075)-.006,.002)+ed(np.abs(z+.035)-.022,.004)*(y<.06),0,1),rough=.8,h=1.5)
     m=mk('bcloth')
     if m.any():
         bu,bv=uv('bcloth'); put(m,hx(c['banner'])*S1(1+.3*(fbm(xx*300,yy*300,3,s=99)-.5)*2),1.,rough=.85); r=np.hypot((bu-.5)*.46,(bv-.45)*.95); put(m,hx('#c2a23f'),ed(np.abs(r-.13)-.02,.004),rough=.4,metal=1); put(m,hx('#a8281f'),ed(r-.085,.004)); put(m,hx('#d8cfae'),ed(np.abs(((np.arctan2(bu-.5,bv-.45)/(2*np.pi)*12)%1)-.5)-.2,.05)*(r<.075)); put(m,hx('#1f7048'),ed(np.minimum(np.minimum(bu,1-bu)*.46,np.minimum(bv,1-bv)*.95)-.035,.004)); put(mk('bpole'),hx('#7a5a34'),1.,rough=.7)
@@ -331,7 +340,7 @@ def gear_(g,c):
     wood=hx('#6b4a2c' if c['arm'] in('pike','lance0') else '#4b2a17')*S1(1+.30*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine); put(mk('shaft'),wood,1.,rough=.6); put(mk('phead'),bright*scr,1.,rough=.28,metal=1.); put(mk('vamp'),steel*scr,1.,rough=.3,metal=1.)
     if c['arm']=='lance': sh_=mk('shaft'); yy_=(xx*30)%1; put(sh_,cloth(c['shab']),ed(np.abs(yy_-.5)-.24,.03),rough=.6)
     put(mk('obs'),hx('#0d0f10')*S1(1+.8*fine),1.,rough=.12); put(mk('bowst'),hx('#7a4a24')*S1(1+.25*mid),1.,rough=.5); put(mk('strg'),hx('#c9c0a4'),1.,rough=.8); put(mk('bolt'),hx('#b89a64'),1.,rough=.7); put(mk('prod'),np.array([.42,.43,.45])*scr,1.,rough=.35,metal=1.); put(mk('match'),hx('#a89a78')*S1(1+.3*np.sin((xx+yy)*900)),1.,rough=.95)
-    gear2_(g,c)
+    gear2_(g,c); eracfg3.gear3_(g,c)
     if c['arm']=='sword': put(mk('hilt'),gold if c.get('gild') or c.get('gold') else np.array([.5,.5,.52]) if c['type']=='plain' else hx('#a8823c'),1.,rough=.35,metal=1.)
     if c['arm']=='macua': put(mk('stock'),hx('#7a4a24')*S1(1+.25*(fbm(xx*30,yy*700,3,s=51)-.5)*2),1.,rough=.55)
 # 每档三角形预算

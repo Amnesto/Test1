@@ -3,6 +3,12 @@ import sys,os,json,time; sys.path.insert(0,'/home/user/total-war/assets-src')
 import bpy; from paint import *; import tack as TK, horse as HS
 from mathutils import Vector; from mathutils.bvhtree import BVHTree
 SC='/home/user/total-war/assets-src/cache/'; OUT=os.environ.get('OUT','/home/user/total-war/game-bin/')
+def tack_():
+    """马具与兵种无关，算一次就存下"""
+    import pickle; f=SC+'tack.pkl'; t=max(os.path.getmtime(os.path.dirname(os.path.abspath(__file__))+'/'+q) for q in('tack.py','horse.py'))
+    if not os.path.exists(f) or os.path.getmtime(f)<t:
+        r=TK.tack('fr'); g=f+str(os.getpid()); pickle.dump(r,open(g,'wb')); os.replace(g,f)
+    return pickle.load(open(f,'rb'))
 def ao(parts,skip=('weapon',),n=40,dist=.45):
     V=[];F=[];o=0
     for p in parts:
@@ -16,22 +22,23 @@ def ao(parts,skip=('weapon',),n=40,dist=.45):
         for i in idx:
             nn=N[i]; 
             if nn@nn<.5: A[i]=1; continue
-            t=np.cross(nn,[.31,.9,.2]); t/=np.linalg.norm(t); b=np.cross(nn,t); q=p.V[i]+nn*.006; h=0
+            a0,a1,a2=nn; t=np.array([a1*.2-a2*.9,a2*.31-a0*.2,a0*.9-a1*.31]); t/=np.linalg.norm(t); b=np.array([a1*t[2]-a2*t[1],a2*t[0]-a0*t[2],a0*t[1]-a1*t[0]]); q=p.V[i]+nn*.006; h=0
             for d in D: 
                 w=t*d[0]+b*d[1]+nn*d[2]; c=T.ray_cast(Vector(q),Vector(w),dist)
                 if c[0] is not None: h+=1-c[3]/dist*.7
             A[i]=1-h/n
         if st>1:
             from scipy.spatial import cKDTree; k=cKDTree(p.V[idx]); d,j=k.query(p.V,k=min(4,len(idx))); w=1/(d+1e-3); A=(A[idx][j]*w).sum(1)/w.sum(1)
-        out.append(np.clip(A,.12,1))
+        out.append(np.clip(A,.12,1) if p.name!='tw' else .5+.5*np.clip(A,0,1)) # 缠头布一层压一层，全按遮挡算会发黑
     return out
 def raster_scalar(parts,vals,S):
-    img=np.ones((S,S),np.float32)
+    img=np.ones((S,S),np.float32); T=[]
     for p,a in zip(parts,vals):
         for f,uv in zip(p.F,p.UV):
             c=np.round(np.array(uv)*S*16).astype(np.int32)
-            for i in range(1,len(f)-1): 
-                cv2.fillConvexPoly(img,c[[0,i,i+1]],float(np.mean(a[[f[0],f[i],f[i+1]]])),cv2.LINE_8,4)
+            for i in range(1,len(f)-1): T.append((float(np.mean(a[[f[0],f[i],f[i+1]]])),c[[0,i,i+1]]))
+    T.sort(key=lambda t:t[0]) # 共用一块贴图的里外两层：露在外面的（亮的）后画，免得里层的暗影盖上去
+    for v,c in T: cv2.fillConvexPoly(img,c,v,cv2.LINE_8,4)
     return cv2.GaussianBlur(img,(0,0),S/500)
 def dec(p,tgt,ang=55):
     """减面 -> (V,N,UV,W,tri)"""
@@ -110,7 +117,7 @@ def horse_parts(kind):
     Zh=z['V']; Nh=normals(Zh,FH); lowy=1.04-.16*np.clip(.5-(Zh[:,2]+.62)/.92,0,1)-.05*np.clip((Zh[:,2]+.62)/.92-.8,0,1); drp={}
     for nm,g,o_ in(('shab',np.max([-.62-Zh[:,2],Zh[:,2]-.30,lowy-Zh[:,1]],axis=0),.022),('saddle',np.max([-.30-Zh[:,2]+.04*np.sin(Zh[:,1]*30),Zh[:,2]-.24-.03*np.sin(Zh[:,1]*30),1.15-Zh[:,1]],axis=0),.042)): # 鞍毯与鞍皮：直接从马身剥一层
         v,f,_,w=clipf(Zh+Nh*o_,FH,[np.zeros((len(a),2)) for a in FH],z['W'],g); drp[nm]=hem(v,f,w,.02)
-    for n,V,F,W in TK.tack('fr'):
+    for n,V,F,W in tack_():
         if n in drp: V,F,W=drp[n]
         x,y,w,h=R.get(n,(.59,.90,.18,.09) if n!='iron' else (.78,.90,.10,.09)); 
         if n in('mane',): q=np.c_[np.clip((V[:,2]-.40)/.95,0,1),np.clip((2.08-V[:,1])/.75,0,1)]
@@ -176,19 +183,33 @@ def paint_horse(parts,kind,S):
 def lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def pack_lod(chunks,nb,col=None):
     """chunks: (V,N,uv,W) 三角顶点流 -> 去重索引"""
-    V=np.concatenate([c[0] for c in chunks]);N=np.concatenate([c[1] for c in chunks]);U=np.concatenate([c[2] for c in chunks]);W=np.concatenate([c[3] for c in chunks]); C=np.concatenate([c[4] for c in chunks]) if col else np.ones((len(V),3))
-    key=np.round(np.c_[V*4000,N*60,U*4096,C*200]).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); V,N,U,W,C=V[ix],N[ix],U[ix],W[ix],C[ix]; o=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,o,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); w8=np.floor(w*255+.5).astype(int); w8[:,0]+=255-w8.sum(1); return dict(V=V.astype('<f4'),N=np.c_[np.round(N*127),np.zeros(len(N))].astype('i1'),U=np.round(np.clip(U,0,1)*65535).astype('<u2'),J=o.astype('u1'),W=w8.astype('u1'),C=np.c_[np.round(np.clip(C,0,1)**(1/2.2)*255),np.full(len(C),255)].astype('u1'),I=inv.astype('<u2' if len(V)<65536 else '<u4'))
+    V=np.concatenate([c[0] for c in chunks]);N=np.concatenate([c[1] for c in chunks]);U=np.concatenate([c[2] for c in chunks]);W=np.concatenate([c[3] for c in chunks]); C=np.concatenate([c[4] for c in chunks]) if col else np.ones((len(V),3)); al=np.full(len(V),255) if C.shape[1]<5 else np.where(C[:,4]>np.maximum(C[:,3],.22),255,np.where(C[:,3]>.22,145,200)); C=C[:,:3]
+    key=np.round(np.c_[V*4000,N*60,U*4096,C*200,al]).astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); V,N,U,W,C,al=V[ix],N[ix],U[ix],W[ix],C[ix],al[ix]; o=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,o,1); w/=np.maximum(w.sum(1,keepdims=True),1e-9); w8=np.floor(w*255+.5).astype(int); w8[:,0]+=255-w8.sum(1); return dict(V=V.astype('<f4'),N=np.c_[np.round(N*127),np.zeros(len(N))].astype('i1'),U=np.round(np.clip(U,0,1)*65535).astype('<u2'),J=o.astype('u1'),W=w8.astype('u1'),C=np.c_[np.round(np.clip(C,0,1)**(1/2.2)*255),al].astype('u1'),I=inv.astype('<u2' if len(V)<65536 else '<u4'))
+LUM=np.array([.3,.55,.15]); hxa=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)])
+def dyed(kind,c,fn,S):
+    """把外衣色的红、裤色的蓝换掉再画一遍，差值就是每个像素里这块布占多少 -> (外衣系数, 裤子系数)"""
+    her=c.get('herald') in('chev','bend'); base=c['coat']; b2=c['chg'] if her else c['trou']; m1=lambda h:'#%02x'%(0 if int(h[1:3],16)>127 else 255)+h[3:]; m2=lambda h:h[:5]+'%02x'%(0 if int(h[5:7],16)>127 else 255); old=dict(CFG[kind]); d=dict(old)
+    for k in('coat','skc','cuff','collar','turn','armc','capar','lapel','cloth_sk'):
+        if d.get(k)==base: d[k]=m1(base)
+    if her: d['chg']=m2(b2)
+    else: d['trou']=m2(b2)
+    s=S//2; col=fn(c,s); CFG[kind].clear(); CFG[kind].update(d)
+    try: C2=fn(d,s) # 蒙版只要半分辨率
+    finally: CFG[kind].clear(); CFG[kind].update(old)
+    f=lambda i,h,m:np.abs(C2[...,i]-col[...,i])/abs(hxa(m(h))[i]-hxa(h)[i]); return cv2.resize(np.stack([f(0,base,m1),f(2,b2,m2)],-1).clip(0,1).astype(np.float32),(S,S))
 def main(kind,S):
-    bpy.ops.wm.read_factory_settings(use_empty=True); t=time.time(); A,c=build(kind); mounted=kind in MOUNTED; a=ao(A); C,n,R,M=paint(A,c,S); AOi=raster_scalar(A,a,S); C=C*(.30+.70*AOi**1.1)[...,None]; sets=[(A,(T0,T1,T2),0,C,n,R,M)]
+    bpy.ops.wm.read_factory_settings(use_empty=True); t=time.time(); A,c=build(kind); mounted=kind in MOUNTED; a=ao(A); C,n,R,M=paint(A,c,S); AOi=raster_scalar(A,a,S); dy=c.get('dye'); D_=[dyed(kind,c,lambda d,s:paint(A,d,s)[0],S)] if dy else []; C=C*(.30+.70*AOi**1.1)[...,None]; sets=[(A,(T0,T1,T2),0,C,n,R,M)]
     if mounted:
-        B=horse_parts(kind); a=ao(B,n=24,dist=.6); Hc=paint_horse(B,kind,S); Hc=(Hc[0]*(.30+.70*raster_scalar(B,a,S)**1.1)[...,None],)+Hc[1:]; sets.append((B,(H0,H1,H2),NB)+Hc)
+        B=horse_parts(kind); a=ao(B,n=24,dist=.6); Hc=paint_horse(B,kind,S); D_+=[dyed(kind,c,lambda d,s:paint_horse(B,kind,s)[0],S) if c.get('capar') else np.zeros((S,S,2))] if dy else []; Hc=(Hc[0]*(.30+.70*raster_scalar(B,a,S)**1.1)[...,None],)+Hc[1:]; sets.append((B,(H0,H1,H2),NB)+Hc)
     os.makedirs(OUT,exist_ok=True); cat=lambda i:np.concatenate([s[3+i] for s in sets],1) if mounted else sets[0][3+i]
     d=lambda q:cv2.resize(q.astype(np.float32),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA); c_=cat(0); cv2.imwrite(OUT+f'{kind}_c.webp',(d(c_)[...,::-1]*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); nn=d(cat(1)); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); r,m=d(cat(2)),d(cat(3)); b=np.where(m>.5,.52+.48*r,.48*r); cv2.imwrite(OUT+f'{kind}_n.webp',(np.stack([b,nn[...,1]*.5+.5,nn[...,0]*.5+.5],-1)*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
+    lvl=lambda q:np.where(q[...,1]>np.maximum(q[...,0],.22),255,np.where(q[...,0]>.22,145,200)).astype(np.uint8) # 外衣 145 · 不染 200 · 裤子 255：两头带符号，缩小混色时不会串
+    if dy: cv2.imwrite(OUT+f'{kind}_d.png',cv2.resize(lvl(np.concatenate(D_,1) if mounted else D_[0]),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA)) # 染色蒙版，skin.py 并进颜色贴图的透明通道
     print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0) if mounted else 1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
     from scipy.spatial import cKDTree
     refs=[]
-    for (P_,TT,o,C_,*_) in sets:
-        bl=cv2.GaussianBlur(lin(C_).astype(np.float32),(0,0),S/170); refs.append({}); 
+    for si_,(P_,TT,o,C_,*_) in enumerate(sets):
+        bl=cv2.GaussianBlur((np.concatenate([lin(C_),D_[si_]],-1) if dy else lin(C_)).astype(np.float32),(0,0),S/170); refs.append({}); 
         for p in P_: uv=np.zeros((len(p.V),2)); 
         for p in P_:
             uv=np.zeros((len(p.V),2)); uv[np.concatenate(p.F)]=np.concatenate(p.UV); g=bl[np.clip((uv[:,1]*S).astype(int),0,S-1),np.clip((uv[:,0]*S).astype(int),0,S-1)]; refs[-1].setdefault(p.name,[]).append((p.V,g))
@@ -202,10 +223,11 @@ def main(kind,S):
                 if L>=2:
                     q=refs[si].get(p.name) or refs[si].get(dict(shab='shab').get(p.name,'torso')); pv=np.concatenate([a for a,_ in q]); gv=np.concatenate([b for _,b in q]); dd,ii=cKDTree(pv).query(V,k=min(12,len(pv))); w=1/(dd+.01); col=(gv[ii]*w[...,None]).sum(1)/w.sum(1)[:,None]
                     if p.name=='hat' and L==3: pass
-                else: col=np.ones((len(V),3))
+                else: col=np.ones((len(V),5 if dy else 3)); col[:,3:]=0
                 ch.append((V,N,np.c_[(uv[:,0]+si)/(2 if mounted else 1),uv[:,1]],full(W,o),col))
         lods.append((pack_lod(ch,nbt,True),tn))
     blob=b''; meta=dict(name=kind,bones=nbt,lods=[])
+    if dy: q=c['chg'] if c.get('herald') in('chev','bend') else c['trou']; meta['dye']=dict(c=dy[0],t=dy[1],cb=round(float(lin(hxa(c['coat']))@LUM),4),tb=round(float(lin(hxa(q))@LUM),4),**(dict(pair=1) if c.get('herald') in('chev','bend') else {}))
     for L,(g,tn) in enumerate(lods):
         e=dict(tris=tn,verts=len(g['V']),idx32=g['I'].dtype.itemsize==4)
         for k in 'VNUJWCI': blob+=b'\0'*((-len(blob))%4); e[k]=[len(blob),int(g[k].size)]; blob+=g[k].tobytes()

@@ -19,7 +19,9 @@
 | 线膛枪时代（1853–1871） | 联邦、邦联、普鲁士、法国、奥地利 | 索尔费里诺、葛底斯堡、克尼格雷茨、格拉沃洛特 |
 | 帝国黄昏（1879–1900） | 英国、祖鲁、清朝、日本 | 伊散德尔瓦纳、平壤 |
 
-各国强弱和兵种价格以史实为准，不强求五五开。
+各国强弱和兵种价格以史实为准，不强求五五开。每支军队 3 到 11 个兵种，服饰、旗号、武器按史料核对过；没有统一军服的年代，同一队里每个人的衣色各不相同。有的部队只在特定对局出现：特拉斯卡拉盟军只跟着西班牙打阿兹特克，纳塔尔土著兵只跟着英军打祖鲁。
+
+画质之外还有「细节距离」一档，控制多远开始简化人物和草木；选「自动」时按实际帧数调整。
 
 ## 运行
 
@@ -38,11 +40,13 @@ python3 -m http.server 8000 --directory game
 | `game/` | 游戏本体 |
 | `game/js/sim.js` | 会战规则：队形、射击、白刃、士气 |
 | `game/js/ai.js`、`ai2.js` | 电脑指挥官（滑铁卢专用、遭遇战通用） |
-| `game/js/data.js`、`eras.js`、`eras2.js` | 兵种数值、价格、国家、名仗 |
+| `game/js/data.js`、`eras.js`、`eras2.js`、`eras3.js` | 兵种数值、价格、国家、名仗；`eras3.js` 是后来细化的兵种和它们的番号 |
 | `game/js/skirm.js`、`setup.js` | 遭遇战的场景生成与配兵界面 |
 | `game/js/act.js`、`gfx.js`、`view.js`、`fx.js` | 动作播放、人物绘制、镜头与战场、硝烟箭矢旗帜 |
 | `game/js/audio.js`、`synth.js` | 音效（全部由代码合成） |
 | `assets-src/` | 士兵、战马、动作、地形贴图的生成脚本（Python，需要 bpy、numba、opencv、scipy） |
+| `assets-src/eracfg*.py`、`era*.py`、`paint.py` | 各兵种的服装、盔帽、武器配置与绘制；`eracfg3.py` 是史实修正、染色表和细化兵种 |
+| `assets-src/wrist.py`、`wristfix.py` | 握持武器时的手腕求解：限制弯折方向与幅度 |
 | `game/units/` | 兵种包：每个兵种一个 JSON（参数、模型、两张贴图） |
 | `game/assets/` | 地形、天空、建筑、动作 |
 | `assets-src/raw/`、`game-bin/` | 模型与贴图的中间文件，由 `pack.py` 打包成 `game/units/` 和 `game/assets/*.b64.json` |
@@ -61,6 +65,12 @@ node perf_era.mjs mo,cr,hm  # 一局的模拟开销
 node snd_era.mjs e_hm cr,mo,hm south 12 "准备js" "镜头js"   # 录一段战场混音，再用 mixspec.py 检查
 ./emat.sh hm 1 4           # 一个年代里所有国家两两对打
 node duo.mjs "mo_ha cr_kn 200 shoot charge"   # 两支部队单挑
+node newk.mjs 6 vk_hird    # 新兵种性价比：同国内战，带与不带各半
+node t_far.mjs              # 细节距离设置：各档生效、换画质与刷新后保留
+node t_pick.mjs             # 配兵界面：每个年代的国家两两点一遍，每种兵加减一次
+node dist.mjs /tmp/a.png en,fq,lm "40,120,260"   # 同一支部队在几个距离上的样子
+python3 assets-src/dress.py /tmp/a.jpg es_pike fv_halb   # 定妆照，正背两面
+cd assets-src && OUT=/tmp/ex/ python3 export.py fv_halb 1536 && ./install.sh /tmp/ex fv_halb   # 重做一个兵种
 ```
 
 ## 素材来源

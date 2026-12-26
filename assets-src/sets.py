@@ -120,6 +120,8 @@ def lan():
     return RD.cavclips((R_,L_,H_))
 if __name__=='__main__':
     from animbake import bake,clean; import json; import horse as HS
-    for n in sys.argv[1:]:
-        M.RDY=g0['RDY']; C=clean({'pik':pik,'swd':swd,'bow':bow,'lan':lan}[n]()); r=np.concatenate([RJ,HS.HR]) if n=='lan' else np.concatenate([RJ,RJ[BI['weapon']][None]]) if n=='bow' else np.asarray(RJ); same={}
+    for n in[a for a in sys.argv[1:] if a!='-w']:
+        M.RDY=g0['RDY']; rw=f'/home/user/total-war/assets-src/raw/{n}.npy'
+        if '-w' not in sys.argv: np.save(rw,clean({'pik':pik,'swd':swd,'bow':bow,'lan':lan}[n]()),allow_pickle=True) # -w 只重算手腕
+        from animbake import wrists; from wristfix import DSH; C=wrists(np.load(rw,allow_pickle=True).item(),DSH if n in('swd','spr') else None); r=np.concatenate([RJ,HS.HR]) if n=='lan' else np.concatenate([RJ,RJ[BI['weapon']][None]]) if n=='bow' else np.asarray(RJ); same={}
         A,m=bake(C,r); assert len(A)<=2048,A.shape; open(f'/home/user/total-war/game-bin/anim-{n}.bin','wb').write(A.tobytes()); json.dump({n:dict(off=0,frames=len(A),bones=A.shape[1],clips=m)},open(f'/home/user/total-war/game/assets/anim-{n}.json','w'),separators=(',',':')); np.save(f'/tmp/r/{n}.npy',{k:np.asarray(v[0]).astype(np.float32) for k,v in C.items()},allow_pickle=True); print(n,A.shape,A.nbytes/1e6,flush=True)

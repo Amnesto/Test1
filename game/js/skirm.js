@@ -1,5 +1,5 @@
 // 遭遇战：战场、编成、自动布阵、生成战斗。纯逻辑，不碰画面。
-import {KIND,NAT,ERA,nats} from './data.js';
+import {KIND,NAT,ERA,nats,kinds} from './data.js';
 const {PI,max,min,abs,round,ceil,floor,hypot}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const MAXU=16;
 const FARM={x0:-51.6,x1:6.8,z0:-40,z1:28.8,name:'拉海圣农庄'};
@@ -19,7 +19,7 @@ export const cost=a=>Object.entries(a).reduce((s,[k,n])=>s+KIND[k].cost*n,0),cou
 export const men=(k,size)=>{const K=KIND[k];return K.cls==='art'?max(2,round(4*size))*6:max(20,round(K.n*size))};
 export const total=(a,size)=>Object.entries(a).reduce((s,[k,n])=>s+men(k,size)*n,0);
 // 按配方花光资金。步兵先保证主力，再掺精锐和散兵
-export function fill(nat,funds,pre='bal',rnd=Math.random){const K=NAT[nat].kinds,by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=((pre==='bal'&&NAT[nat].mix)||P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};
+export function fill(nat,funds,pre='bal',rnd=Math.random,foe,era){const K=kinds(nat,foe,era),by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=((pre==='bal'&&NAT[nat].mix)||P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};
  const wt={inf:k=>KIND[k].w??(KIND[k].skirm?.42:KIND[k].cost>850?.38:KIND[k].cost<500?.35:1.25),cav:()=>1,art:()=>1},spent={};
  for(const[c,w]of[['inf',W[0]],['cav',W[1]],['art',W[2]]]){const B=funds*w/S,L=by(c),n={};let s=0;for(let q=0;q<30;q++){const o=L.filter(k=>s+KIND[k].cost<=B*1.04).map(k=>[wt[c](k)*(P.w?1:.3+rnd()*1.4)/(1+(n[k]||0)),k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break;n[o[1]]=(n[o[1]]||0)+1;s+=KIND[o[1]].cost}spent[c]=s}
  for(let q=0;q<9;q++){const o=by('inf').concat(P.w?[]:by('cav')).filter(k=>KIND[k].cost<=left).map(k=>[KIND[k].cost/funds*2+(1/(1+(A[k]||0)))*.5+rnd()*.2,k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break}return A}

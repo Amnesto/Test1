@@ -1,11 +1,15 @@
 import numpy as np
 # ---------- noise ----------
 _r=np.random.default_rng(7); _P=_r.permutation(4096); _G=_r.random(4096)
+from numba import njit
+@njit(cache=True)
+def _vn(x,y,s,P,G,o):
+    for i in range(x.size):
+        a=np.floor(x[i]); b=np.floor(y[i]); fx=x[i]-a; fy=y[i]-b; xi=int(a); yi=int(b); u=fx*fx*fx*(fx*(fx*6-15)+10); v=fy*fy*fy*(fy*(fy*6-15)+10)
+        p=P[(xi+s*131)&4095]; q=P[(xi+1+s*131)&4095]
+        o[i]=(G[P[(p+yi)&4095]]*(1-u)+G[P[(q+yi)&4095]]*u)*(1-v)+(G[P[(p+yi+1)&4095]]*(1-u)+G[P[(q+yi+1)&4095]]*u)*v
 def vnoise(x,y,s=0):
-    xi=np.floor(x).astype(np.int64); yi=np.floor(y).astype(np.int64); fx=x-xi; fy=y-yi
-    u=fx*fx*fx*(fx*(fx*6-15)+10); v=fy*fy*fy*(fy*(fy*6-15)+10)
-    h=lambda a,b:_G[_P[(_P[(a+s*131)&4095]+b)&4095]]
-    return (h(xi,yi)*(1-u)+h(xi+1,yi)*u)*(1-v)+(h(xi,yi+1)*(1-u)+h(xi+1,yi+1)*u)*v
+    x,y=np.broadcast_arrays(np.asarray(x,float),np.asarray(y,float)); o=np.empty(x.size); _vn(np.ascontiguousarray(x).ravel(),np.ascontiguousarray(y).ravel(),s,_P,_G,o); return o.reshape(x.shape)
 def fbm(x,y,o=5,s=0,g=.5):
     x=np.asarray(x,float); y=np.asarray(y,float); t=0; a=1; n=0
     for i in range(o):

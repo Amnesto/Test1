@@ -6,11 +6,11 @@ import {KIND} from './data.js';
 import {Act} from './act.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp}=Math,V3=T.Vector3;const clamp=(x,a,b)=>x<a?a:x>b?b:x;const wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export const Q={
- low:{name:'流畅',px:.8,sh:1024,msaa:0,terr:2,grassN:0,cropN:150,treeR:70,smokeN:2200,lod:[5,16,55],sh0:42,sh1:230,corp:260},
- mid:{name:'均衡',px:1,sh:2048,msaa:2,terr:1,grassN:240,cropN:220,treeR:120,smokeN:4000,lod:[8,26,85],sh0:55,sh1:330,corp:600},
- high:{name:'精细',px:1.5,sh:2048,msaa:4,terr:1,grassN:340,cropN:300,treeR:190,smokeN:6500,lod:[13,42,130],sh0:65,sh1:400,corp:1e9},
- ultra:{name:'极致',px:2,sh:4096,msaa:4,terr:1,grassN:420,cropN:400,treeR:300,smokeN:9000,lod:[22,65,190],sh0:80,sh1:460,corp:1e9}};
-const TYPES={fr_line:'inf',br_line:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
+ low:{name:'流畅',px:.8,sh:1024,msaa:0,terr:2,grassN:0,cropN:150,treeR:80,smokeN:2200,lod:[7,30,130],sh0:42,sh1:230,corp:260},
+ mid:{name:'均衡',px:1.25,sh:2048,msaa:4,terr:1,grassN:300,tuftN:200,cropN:260,treeR:200,smokeN:4000,lod:[18,85,300],sh0:55,sh1:330,corp:600},
+ high:{name:'精细',px:1.75,sh:3072,msaa:4,terr:1,grassN:380,tuftN:280,cropN:380,treeR:300,smokeN:6500,lod:[34,150,520],sh0:65,sh1:400,corp:1e9},
+ ultra:{name:'极致',px:2,sh:4096,msaa:4,terr:1,grassN:460,tuftN:360,cropN:480,treeR:420,smokeN:9000,lod:[60,260,900],sh0:80,sh1:460,corp:1e9}};
+const TYPES={fr_line:'inf',br_line:'inf',br_rifle:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
 const GUN={np_gun:1,kr_gun:1,gat_gun:1,cn_gun:1},SETS=['pik','swd','bow','lan','spr','axe','hbw','rif'];
 const CV=s=>s==='cav'||s==='lan'||s==='hbw',setOf=k=>TYPES[k]||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k;
 // c 草色 w 强度 nc 不种庄稼 rd 道路留几成 g 草高 t 树留几成 l 晴天的日光、天顶、天边、雾色
@@ -22,7 +22,7 @@ export const BIO={mx:{c:[0,0,0],w:0,nc:0,rd:1,t:1,l:[[3.45,3.02,2.36],[.25,.40,.
 export class View{
  BIO=BIO;
  constructor(cv,q){this.cv=cv;this.qn=q;this.q=Q[q];const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false});R.autoClear=true;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;R.info.autoReset=false;this.cam=new T.PerspectiveCamera(40,1,.3,14000);this.sc=new T.Scene;this.sc.matrixWorldAutoUpdate=true;
-  this.c={x:20,z:120,d:240,yaw:PI,pitch:.42,tx:20,tz:120,td:240,tyaw:PI,tp:.42,sh:0};this.fr=new T.Frustum;this.scale=1;this.ft=16;this.now=0}
+  this.c={x:20,z:120,d:240,yaw:PI,pitch:.42,tx:20,tz:120,td:240,tyaw:PI,tp:.42,sh:0};this.fr=new T.Frustum;this.scale=1;this.far=1;this.ft=16;this.now=0}
  async load(cb){const L=new Loader(cb),q=this.q,S=s=>({srgb:true,...s}),rep={rep:true,an:q.msaa?8:2};
   const p={meta:L.json('world.json'),h:L.bin('height.bin'),crop:L.bin('crop.bin'),anim:L.json('anim.json'),animB:L.bin('anim.bin'),tb:L.bin('trees.bin'),tm:L.json('trees.json'),props:L.bin('props.bin'),bb:L.bin('build.bin'),bm:L.json('build.json'),
    gC:L.tex('ground_c.webp',S()),gM:L.tex('ground_m.webp'),gN:L.tex('ground_n.webp'),fC:L.tex('far_c.webp',S()),grC:L.tex('grass_c.webp',S(rep)),grN:L.tex('grass_n.webp',rep),diC:L.tex('dirt_c.webp',S(rep)),diN:L.tex('dirt_n.webp',rep),coC:L.tex('cobble_c.webp',S(rep)),coN:L.tex('cobble_n.webp',rep),noise:L.tex('noise.webp',{rep:true}),sky:L.tex('sky.webp',{wx:true}),
@@ -34,7 +34,7 @@ export class View{
  // 遭遇战的新兵种用到才下载
  async need(kinds,cb){const L=[...new Set(kinds.flatMap(k=>KIND[k].gun?[modelOf(k),KIND[k].gun]:[modelOf(k)]))].filter(k=>!this.has.has(k));if(!L.length)return false;const Lo=new Loader(cb),p={};for(const k of L){this.model(Lo,p,k);const s=setOf(k);if(s!=='inf'&&s!=='cav'&&s!=='gun'&&!this.a['as_'+s]&&!p['as_'+s]){p['as_'+s]=Lo.json(`anim-${s}.json`);p['ab_'+s]=Lo.bin(`anim-${s}.bin`)}}const ks=Object.keys(p),vs=await Promise.all(ks.map(k=>p[k]));ks.forEach((k,i)=>this.a[k]=vs[i]);for(const k of L)this.has.add(k);this.muster();return true}
  // 按编成备足实例；不够才重建
- muster(sim){const C=this.caps??={fr_line:1300,br_line:1040,fr_art:80,br_art:60,fr_cuir:200,br_grey:92,br_roy:144,fr_gen:10,br_gen:10,fr_gun:14,br_gun:10};let up=!this.tp;if(sim){const q={},add=(k,n)=>q[k]=(q[k]||0)+n;for(const u of sim.units){add(modelOf(u.kind),u.n0);if(u.guns)add(u.k.gun,u.guns.length)}for(const k in q){const n=q[k]+(CV(setOf(k))?40:4);if(!(C[k]>=n)){C[k]=n;up=true}}}for(const k of this.has){C[k]??=CV(setOf(k))?100:setOf(k)==='gun'?10:260;if(this.tp&&!this.tp.types[k])up=true}if(!up)return;const a=this.a,as={};for(const k of this.has)as[k]={meta:a['m_'+k],buf:a['b_'+k],c:a['c_'+k],n:a['n_'+k],set:setOf(k),cav:CV(setOf(k)),gun:setOf(k)==='gun'};const old=this.tp;this.tp=new Troops(as,[[a.anim,a.animB],...SETS.filter(s=>a['as_'+s]).map(s=>[a['as_'+s],a['ab_'+s]])],this.S,C,old);this.sc.add(this.tp.group);this.tp.group.traverse(o=>o.renderOrder=3);old?.free(this.S)}
+ muster(sim){const C=this.caps??={fr_line:1300,br_line:930,br_rifle:200,fr_art:80,br_art:60,fr_cuir:200,br_grey:92,br_roy:144,fr_gen:10,br_gen:10,fr_gun:14,br_gun:10};let up=!this.tp;if(sim){const q={},add=(k,n)=>q[k]=(q[k]||0)+n;for(const u of sim.units){add(modelOf(u.kind),u.n0);if(u.guns)add(u.k.gun,u.guns.length)}for(const k in q){const n=q[k]+(CV(setOf(k))?40:4);if(!(C[k]>=n)){C[k]=n;up=true}}}for(const k of this.has){C[k]??=CV(setOf(k))?100:setOf(k)==='gun'?10:260;if(this.tp&&!this.tp.types[k])up=true}if(!up)return;const a=this.a,as={};for(const k of this.has)as[k]={meta:a['m_'+k],buf:a['b_'+k],c:a['c_'+k],n:a['n_'+k],set:setOf(k),cav:CV(setOf(k)),gun:setOf(k)==='gun'};const old=this.tp;this.tp=new Troops(as,[[a.anim,a.animB],...SETS.filter(s=>a['as_'+s]).map(s=>[a['as_'+s],a['ab_'+s]])],this.S,C,old);this.sc.add(this.tp.group);this.tp.group.traverse(o=>o.renderOrder=3);old?.free(this.S)}
  build(){const a=this.a,q=this.q,R=this.R,W=this.W;this.S=new Shadows(R,q.sh);const u=v=>({value:v});
   U.uGC.value=a.gC;U.uGM.value=a.gM;U.uHT.value=heightTex(W);
   // 踩踏图
@@ -71,10 +71,10 @@ export class View{
   this.R.setRenderTarget(this.post.rt);this.R.clear();this.R.render(this.sc,this.cam);this.post.run(this.now)}
  cen(){const c=this.c,p=this.cam.position,h=max(2,p.y-this.W.y(p.x,p.z));const R=(this.q.cropN||150)*.5,dx=c.x-p.x,dz=c.z-p.z,l=hypot(dx,dz)||1;const k=clamp(R*.72,0,max(l,20))+min(h*.2,20);return[p.x+dx/l*k,p.z+dz/l*k]}
  frustS(x,y,z,r){const P=this.fr.planes;for(let i=0;i<5;i++){const n=P[i].normal;if(n.x*x+n.y*y+n.z*z+P[i].constant<-r)return false}return true}
- troops(al,gdt){const s=this.sim,tp=this.tp,W=this.W,q=this.q,ac=this.act,cp=this.cam.position,now=s.t-DT+al*DT,{x,z,px,pz,dir,pdir,v,alive,rnd}=s,G=gdt>0?gdt:0;tp.begin();this.fl.begin();const zoom=40/this.cam.fov*(this.ch*0+1),L=q.lod.map(a=>a*zoom),c=this.c,fx=cp.x+(c.x-cp.x)*.75,fz=cp.z+(c.z-cp.z)*.75,r0=clamp(c.d*.55,18,q.sh0*2.4)*1.35,r1=max(q.sh1*(c.d>250?1.5:1),r0)*1.25;let corp=0;const C=tp.clips;ac.cx=cp.x;ac.cz=cp.z;ac.cr=max(0,70-max(0,cp.y-W.y(cp.x,cp.z)-8)*1.6);if(ac.snd.length>40)ac.snd.length=0;
+ troops(al,gdt){const s=this.sim,tp=this.tp,W=this.W,q=this.q,ac=this.act,cp=this.cam.position,now=s.t-DT+al*DT,{x,z,px,pz,dir,pdir,v,alive,rnd}=s,G=gdt>0?gdt:0;tp.begin();this.fl.begin();const zoom=40/this.cam.fov*(this.ch*0+1),L=q.lod.map(a=>a*zoom*this.far*clamp(this.h/1000,.75,1.7))/* 屏幕越清晰、越有余力，细节留得越远 */,c=this.c,fx=cp.x+(c.x-cp.x)*.75,fz=cp.z+(c.z-cp.z)*.75,r0=clamp(c.d*.55,18,q.sh0*2.4)*1.35,r1=max(q.sh1*(c.d>250?1.5:1),r0)*1.25;let corp=0;const C=tp.clips;ac.cx=cp.x;ac.cz=cp.z;ac.cr=max(0,70-max(0,cp.y-W.y(cp.x,cp.z)-8)*1.6);if(ac.snd.length>40)ac.snd.length=0;
   // 选定细节档与两级阴影档，写入实例
-  const emit=(k,X,Y,Z,dd,bl,ts,sc,cav,slope,big)=>{const dx=X-cp.x,dz=Z-cp.z,dy=Y+1-cp.y,dist=sqrt(dx*dx+dz*dz+dy*dy);let l=-1;if(this.frustS(X,Y+1,Z,big)){const e=dist/bl;l=e<L[0]?0:e<L[1]?1:e<L[2]?2:3}const fd=hypot(X-fx,Z-fz);let s0=-1,s1=-1;if(fd<r0)s0=dist<L[0]*bl*1.3?1:2;if(fd<r1)s1=dist<L[1]*bl?2:3;if(l<0&&s0<0&&s1<0)return-1;
-   let sl=0;if(slope&&dist<L[1]*bl*1.6){const h=cav?1:.45,a=sin(dd)*h,b=cos(dd)*h,y0=W.y(X-a,Z-b),y1=W.y(X+a,Z+b);sl=(y1-y0)/(2*h);if(cav)Y=(y0+y1)*.5}tp.put(k,l,X,Y,Z,dd,ac.f0,ac.f1,ac.mx,ts,ac.pr,ac.pw,sc,s0,s1,sl);return l>=0?l:s0>=0?9:-1};
+  const emit=(k,X,Y,Z,dd,bl,ts,sc,cav,slope,big)=>{const dx=X-cp.x,dz=Z-cp.z,dy=Y+1-cp.y,dist=sqrt(dx*dx+dz*dz+dy*dy);let l=-1;if(this.frustS(X,Y+1,Z,big)){const e=dist/bl;l=e<L[0]?0:e<L[1]?1:e<L[2]?2:3}const fd=hypot(X-fx,Z-fz);let s0=-1,s1=-1;if(fd<r0)s0=dist<26*bl?1:2;if(fd<r1)s1=dist<75*bl?2:3;if(l<0&&s0<0&&s1<0)return-1;
+   let sl=0;if(slope&&dist<Math.min(L[1],90)*bl*1.6){const h=cav?1:.45,a=sin(dd)*h,b=cos(dd)*h,y0=W.y(X-a,Z-b),y1=W.y(X+a,Z+b);sl=(y1-y0)/(2*h);if(cav)Y=(y0+y1)*.5}tp.put(k,l,X,Y,Z,dd,ac.f0,ac.f1,ac.mx,ts,ac.pr,ac.pw,sc,s0,s1,sl);return l>=0?l:s0>=0?9:-1};
   for(const u of s.units){if(u.k.stake&&!this.hide(u)&&s.staked(u))this.sk.plant(u);const k=u.k.model||u.kind,isCav=u.hs,set=ac.sets[u.id],look=u.k.look||0,hid=this.hide(u),bl=isCav?1.55:1,jt=u.form==='garrison'||u.cls==='gen'?0:isCav?.42:u.form==='skirm'?0:.21;ac.unit(u,G);const crew=u.guns&&u.state==='ok'&&u.speed<.15&&!(u.engaged>0);
    // 旗手
    if(u.cls==='inf'&&!u.k.noflag&&u.n>0&&(this.bear[u.id]<0||!alive[this.bear[u.id]])){let b=-1,bd=1e9;for(let i=u.o;i<u.o+u.n0;i++)if(alive[i]){const p=u.slots[s.slot[i]];const d=p?abs(p[0])+abs(p[1]):99;if(d<bd){bd=d;b=i}}this.bear[u.id]=b}

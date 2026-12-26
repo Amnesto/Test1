@@ -31,6 +31,8 @@ def wrapt(r=.108,y=.0,h=.045,n=3,th=.024,name='tw'):
         t=2*math.pi*np.linspace(0,1,17); s=(i-(n-1)/2)*.35; R=r+.006*math.sin(i*2); V,F=tubeg([(math.sin(a)*R*.94,y+i*h/max(1,n-1)+.018*math.sin(a+i*2.1)*s,math.cos(a)*R*1.12) for a in t],[(th*.72,th)]*17,8,False); P.append(Part(name,pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.32-y-h-.045,v1=.32-y-h-.045+(h+.09)/.40),hd_(V),'hat'))
     return joinp(P)
 def hat3(k,c={}):
+    from era3 import HAT4,hat4
+    if k in HAT4: return hat4(k,c)
     P=[]
     if k in('spang','spangc','spec'):
         P+=dome('hat',[(.099,-.040),(.105,-.040),(.107,-.015),(.103,.030),(.088,.078),(.060,.120),(.026,.152),(.008,.166),(0,.170)],22)

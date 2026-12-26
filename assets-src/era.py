@@ -77,7 +77,7 @@ def hat2(k):
     elif k in('beret','beret0'):
         T=rodr((0,0,1),-.20)@rodr((1,0,0),-.10); V,F=lathe([(.092,-.020),(.100,-.022),(.108,.0),(.150,.018),(.163,.034),(.150,.052),(.09,.066),(0,.068)],28,.95,1.05); V=V@T.T; P.append(Part('hat',pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.10,v1=.37),hd_(V),'hat'))
         if k=='beret':
-            for i,(x,z,d,l) in enumerate(((-.12,.02,-.5,.24),(-.10,-.05,-.2,.27),(-.08,-.10,.15,.22))): P+=plume([(x,.03,z),(x-.03,.03+l*.35,z-.02),(x-.05+d*.06,.03+l*.7,z-.07),(x-.04+d*.12,.03+l*.8,z-.16)],[(.008,.014),(.010,.030),(.010,.034),(.004,.010)],s=(.35+.05*i,.93,.05,.07))
+            for i,(x,z,d,l) in enumerate(((-.12,.02,-.5,.22),(-.10,-.05,-.2,.25),(-.08,-.10,.15,.20))): P+=plume([(x,.03,z),(x-.028,.03+l*.30,z-.012),(x-.046+d*.03,.03+l*.60,z-.045),(x-.052+d*.07,.03+l*.76,z-.100),(x-.050+d*.11,.03+l*.70,z-.158),(x-.046+d*.14,.03+l*.52,z-.195)],[(.005,.012),(.008,.027),(.009,.036),(.009,.038),(.008,.030),(.003,.010)],s=(.35+.05*i,.93,.05,.07))
     elif k=='mitre':
         def fn(u,v):
             s=max(1-v**2.1,0)**.62; a=(u-.5)*2.62; q=s*(1+.05*math.sin(v*3)); return (math.sin(a)*.108*.95*q,-.034+.292*v,math.cos(a*(.35+.65*s))*.108*(1.14-.02*v)*(.42+.58*(.25+.75*s))-.055*v*v+.004)
@@ -148,10 +148,11 @@ def shell(parts,src,sel,off,name,reg,s,ax=(0,1),hemw=.012,sm=0):
     v,g,_,w=clipf(V,p.F,[np.zeros((len(f),2)) for f in p.F],p.W,G)
     if sm: e,bv=bound(g); v=smooth(v,g,sm,.5,bv)
     v,g,w=hem(v,g,w,hemw); P=Part(name,v,g,planar_uv(v,g,reg,ax,sub_=s),w,reg); P.rect=sub_rect(reg,s); return [P]
-def cuirass(A,arm=.155,lo=None,sm=8):
+def cuirass(A,arm=.155,lo=None,sm=8,front=0):
     """胸背甲：袖窿与领口都是切出来的弧线"""
     q=[p for p in A if p.name=='torso'][0]; V=smooth(q.V,q.F,sm,.5,(),None); N=normals(V,q.F); V=V+N*.017; V[:,2]+=np.exp(-((V[:,1]-1.14)/.11)**2)*np.clip(V[:,2]*8,0,1)*.024
     ax_=np.abs(q.V[:,0]); y=q.V[:,1]; w=arm+.012-.050*np.exp(-((y-1.335)/.060)**2)-.030*np.clip((y-1.34)/.05,0,1); nk=np.where(q.V[:,2]>0,1.352+.55*np.clip(ax_-.035,0,.07),1.385+.10*np.clip(ax_-.03,0,.07)); G=np.maximum(ax_-w,(y-nk)*.9)
+    if front: G=np.maximum(G,-(q.V[:,2]+.012)*.9) # 只有前片：普鲁士、奥地利胸甲骑兵
     v,g,u,wt=clipf(V,q.F,q.UV,q.W,G); v2,g2,u2,w2=clipf(q.V,q.F,q.UV,q.W,G+.016,1); e,bv=bound(g); v=smooth(v,g,3,.3,bv)
     m=len(v); h,gh,wh=hem(v,g,wt,.016); gh=gh[len(g):]; c=Part('cuirass',h,g+gh,u+[np.repeat(u[0][:1],len(f),0) for f in gh],wh,'torso'); return [p for p in A if p.name!='torso']+[Part('torso',v2,g2,u2,w2,'torso'),c]
 def tassets(A,lo=.62,off=.030):
