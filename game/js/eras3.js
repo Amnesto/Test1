@@ -71,14 +71,14 @@ export const MORE={
  ah_cui:[cav({spd:1.0,atk:2.24,def:1.58,mor:95,label:'胸甲骑兵'}),52,665,'1866 年已不穿胸甲，冲劲还在',L(['第1 皇帝','第3 萨克森','第4 斐迪南','第9 斯塔迪翁','第12 奈佩格','第8 普鲁士'],' 胸甲骑')],
  // ---- 帝国黄昏 ----
  bx_nav:[BRE({w:.35,range:235,reload:6.8,acc:.72,atk:1.36,def:1.02,mor:106,label:'海军旅'}),112,820,'上岸的水兵，步枪弯刀都使得来',L(['「活跃」号','「沙赫」号','「特内多斯」号','「博阿迪西亚」号'],' 登陆队')],
- bx_nnc:[inf({...SWD,vs:'zu',noflag:1,w:.8,ranks:5,spd:1.12,atk:.94,def:.80,mor:66,parr:.8,label:'纳塔尔土著兵'}),170,440,'头缠红布的同盟，跑得快，扛不住硬仗',B_(['纳塔尔土著兵第1团','纳塔尔土著兵第2团','纳塔尔土著兵第3团'],3)],
+ bx_gd:[BRE({w:.35,range:235,reload:6.3,acc:.80,atk:1.50,def:1.18,mor:118,label:'近卫步兵'}),128,1075,'熊皮帽红上衣，常驻本土，枪稳人硬',['掷弹兵近卫团 1营','冷溪近卫团 1营','苏格兰近卫团 1营','掷弹兵近卫团 2营','冷溪近卫团 2营','苏格兰近卫团 2营','掷弹兵近卫团 3营']],
  zu_gun:[inf({skirm:1,noflag:1,nosq:1,w:.35,spd:1.16,range:130,reload:22,acc:.62,ranks:3,atk:.86,def:.76,mor:92,label:'火枪散兵'}),110,390,'缴来买来的旧枪，打得响、打不准',N_(['乌迪','因戈巴马科西','乌姆比西波'],4,'火枪')],
  qg_mao:[inf({...PK,nosq:1,w:.4,atk:.86,def:.88,mor:70,label:'长矛练勇'}),140,520,'枪不够分，还端着长矛',N_(['练军','奉天','盛字'],4,'长矛')],
  jp_kob:[BRE({w:.35,model:'jp_inf',range:230,reload:7.4,acc:.52,atk:1.02,def:.98,mor:94,label:'后备步兵'}),146,745,'召回的老兵，用旧枪，纪律还在',B_(['后备步兵第10联队','后备步兵第6联队','后备步兵第20联队'],2,'大队')]};
 // 商店里排在谁后面
-const AFTER={mf_scar:'mf_axe',um_sword:'um_spear',vk_hird:'vk_shield',ag_thgn:'ag_fyrd',tg_tiao:'tg_modao',ay_axe:'ay_spear',es_land:'es_pike',es_zwei:'es_sword',es_tlax:'es_sword',fv_halb:'fv_pike',az_cua:'az_jag',px_fus:'px_line',au_hun:'au_line',fk_sui:'fk_line',ge_high:'ge_gren',fr_yg:'fr_light',br_lite:'br_line',pr_fus:'pr_line',us_iron:'us_inf',us_shar:'us_iron',cs_shar:'cs_tex',fi_chas:'fi_gd',jp_kob:'jp_inf',bx_nav:'bx_high',qg_mao:'qg_dao',cr_hosp:'cr_kn',sp_arq:'sp_musk',fb_gard:'fb_musk'};
+const AFTER={mf_scar:'mf_axe',um_sword:'um_spear',vk_hird:'vk_shield',ag_thgn:'ag_fyrd',tg_tiao:'tg_modao',ay_axe:'ay_spear',es_land:'es_pike',es_zwei:'es_sword',es_tlax:'es_sword',fv_halb:'fv_pike',az_cua:'az_jag',px_fus:'px_line',au_hun:'au_line',fk_sui:'fk_line',ge_high:'ge_gren',fr_yg:'fr_light',br_lite:'br_line',pr_fus:'pr_line',us_iron:'us_inf',us_shar:'us_iron',cs_shar:'cs_tex',fi_chas:'fi_gd',jp_kob:'jp_inf',bx_nav:'bx_high',bx_gd:'bx_inf',qg_mao:'qg_dao',cr_hosp:'cr_kn',sp_arq:'sp_musk',fb_gard:'fb_musk'};
 const NATOF={fr:'fr',br:'gb',pr:'pr'};
 export function more(KIND,NAT){for(const k in MORE){const[K,n,cost,tip,names]=MORE[k],q=k.slice(0,2),nat=NATOF[q]||q,N=NAT[nat],a=AFTER[k];KIND[k]={...K,n,cost,tip,nat};N.names[k]=names;const L=N.kinds,i=a?L.indexOf(a):L.map(z=>KIND[z].cls).lastIndexOf(K.cls);if(!L.includes(k))L.splice(i<0?L.length:i+1,0,k)}
  // 番号跟着新兵种各归各队
  {const G=NAT.ge.names.ge_cav,B=NAT.gb.names.br_line,r=(L,o)=>{for(const a in o){const i=L.findIndex(s=>s.startsWith(a));if(i>=0)L[i]=o[a]}};r(G,{'蓝衣近卫骑':'第2近卫龙骑'});r(B,{'第52团':'第35团 苏塞克斯','第51团':'第54团 西诺福克','第71团':'第59团 第二诺丁汉'})}
- KIND.cr_kn.label='圣殿骑士';NAT.cr.names.cr_kn=N_(['圣殿骑士团'],10,'骑');NAT.bx.names.bx_high=B_(['第91高地团','第42黑卫团','第92戈登团','第79卡梅伦团'],2);NAT.fb.names.fb_musk=NAT.fb.names.fb_musk.filter(s=>!s.startsWith('法兰西近卫'));NAT.fb.names.fb_pike=NAT.fb.names.fb_pike.map(s=>s.replace('法兰西近卫','旺多姆团'))}
+ KIND.cr_kn.label='圣殿骑士';NAT.cr.names.cr_kn=N_(['圣殿骑士团'],10,'骑');NAT.bx.names.bx_high=X(['第91阿盖尔郡高地团'],8,(a,j)=>`${a} ${'ABCDEFGH'[j-1]}连`);NAT.fb.names.fb_musk=NAT.fb.names.fb_musk.filter(s=>!s.startsWith('法兰西近卫'));NAT.fb.names.fb_pike=NAT.fb.names.fb_pike.map(s=>s.replace('法兰西近卫','旺多姆团'))}

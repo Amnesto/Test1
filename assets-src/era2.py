@@ -136,7 +136,7 @@ def capes(lo=.42,w=.30,fl=.16):
     return sheet('cape',fn,16,12,'pack',(0,0,.5,1),wt,flip=False,two=.006)
 def croll():
     """斜挎的毯子卷：左肩到右胯绕一圈"""
-    P=[]; t=np.linspace(0,2*math.pi,21); V,F=tubeg([(.02+.20*math.cos(a)*.80+.0,1.18+.245*math.cos(a),.155*math.sin(a)*(1.08 if math.sin(a)>0 else 1.05)-.012) for a in t],[.040]*21,9,False); V[:,2]+=np.where(V[:,2]>0,.026*np.exp(-((V[:,1]-1.20)/.12)**2),0); P.append(Part('croll',V,F,planar_uv(V,F,'misc',(0,1),sub_=(0,.36,.28,.30)),one('chest',len(V))*.75+one('spine',len(V))*.25,'misc')); return P
+    P=[]; t=np.linspace(-.17,2*math.pi+.17,23); V,F=tubeg([(.02+.20*math.cos(a)*.80+.0,1.18+.245*math.cos(a),.155*math.sin(a)*(1.08 if math.sin(a)>0 else 1.05)-.012) for a in t],[.037]+[.040]*21+[.037],9,False); V[:,2]+=np.where(V[:,2]>0,.026*np.exp(-((V[:,1]-1.20)/.12)**2),0); P.append(Part('croll',V,F,planar_uv(V,F,'misc',(0,1),sub_=(0,.36,.28,.30)),one('chest',len(V))*.75+one('spine',len(V))*.25,'misc')); return P
 def pouch2():
     """腰带前的两个皮弹盒"""
     P=[]

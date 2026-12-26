@@ -118,7 +118,9 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  pk(){fill('#d9d4c8');wedge('#15151a',120,104);disc('#d9d4c8',118,'#15151a',10);eagle(x,268,250,88,'#121216',0,'#d8b050','crown');for(const[a,b]of[[44,42],[468,42],[44,404],[468,404]])crown(x,a,b,22,G)},
  fi(){fill(W);x.fillStyle='#23366e';x.fillRect(0,0,171,h);x.fillStyle='#96201f';x.fillRect(341,0,171,h);curved(["L'EMPEREUR",'NAPOLÉON III','AU 2E','RÉGIMENT',"D'INFANTERIE",'DE LIGNE'],256,120,25,'#a07a26');rim(G,9);for(const[a,b]of[[76,70],[436,70],[76,378],[436,378]]){x.strokeStyle=G;x.lineWidth=9;x.beginPath();x.arc(a,b,36,0,7);x.stroke();x.fillStyle=G;x.font='700 40px Georgia,serif';x.textAlign='center';x.fillText('N',a,b+14)}},
  ah(){D.au();disc('#b98a34',34,'#17140f',5)},
- bx(){D.gb()},
+ bx(){D.gb()},bw(){D.gb()},
+ bc(){D.gb();disc('#8e1f22',62,G,9);crown(x,256,112,46,G)},
+ rs(){fill('#23523a');wedge('#d8d2c4',176,150);disc('#c87a2a',100,'#4f7a3c',14);eagle(x,256,232,82,'#101014',1,'#a5281f','crown');for(const[a,b]of[[44,42],[468,42],[44,404],[468,404]])crown(x,a,b,22,G)},
  qg(){fill('#c9a02c');disc2(222,74,30,'#a02a1c');x.strokeStyle='#a02a1c';x.lineWidth=6;for(const q of[-.7,0,.7]){x.beginPath();x.moveTo(222+sin(q)*30,74-cos(q)*30);x.quadraticCurveTo(222+sin(q)*46+8,74-cos(q)*46,222+sin(q)*58,74-cos(q)*62);x.stroke()}dragon(x,'#2f6a97','#1b3c60')},
  zu(){fill('#6b4a2c');const e=(a,b,r,t,q)=>{x.fillStyle=q;x.beginPath();x.ellipse(a,b,r,t,0,0,7);x.fill()};x.fillStyle='#5a3d24';for(let i=0;i<16;i++)x.fillRect(i*32,0,3,h);x.fillStyle='#4a2f1a';x.fillRect(250,6,12,h-12);e(256,224,132,204,'#e0d9c8');x.save();x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.clip();x.fillStyle='#1a1614';for(const[a,b,r,t,g]of[[176,110,70,60,.4],[338,190,60,84,-.3],[190,300,64,54,.2],[320,370,80,46,0]]){x.beginPath();x.ellipse(a,b,r,t,g,0,7);x.fill()}for(const q of[-1,1])for(let i=0;i<14;i++){x.fillStyle='#e0d9c8';x.fillRect(256+q*26-13,44+i*27,26,13);x.fillStyle='#1a1614';x.fillRect(256+q*26-13,57+i*27,26,9)}x.restore();x.strokeStyle='#8a7a62';x.lineWidth=5;x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.stroke()},
  jp(){fill('#dcd7ca');disc('#a3221f',124)}};

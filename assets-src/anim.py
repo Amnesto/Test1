@@ -24,7 +24,7 @@ HAND={}
 for s in 'LR':
     w=RJ[BI['hand'+s]]; ids=WT[:,BI['hand'+s]]>.9; kn=nz(b0('finger2-1.'+s)-b0('finger5-1.'+s)); fd=nz((b0('finger3-1.'+s)+b0('finger4-1.'+s))/2-w); fd=nz(fd-kn*(fd@kn)); kb=(b0('finger3-1.'+s)+b0('finger4-1.'+s))/2; pn=nz(np.cross(kn,fd)); 
     # 掌侧法线方向: 指向握拳空腔
-    cav=np.mean([HJ[f'finger{i}-3.'+s] for i in(3,4)],0); pn=pn if (cav-kb)@pn>0 else -pn; HAND[s]=dict(w=w,kn=kn,fd=fd,pn=pn,pc=kb+pn*.030-fd*.005)
+    cav=np.mean([HJ[f'finger{i}-3.'+s] for i in(3,4)],0); pn=pn if (cav-kb)@pn>0 else -pn; HAND[s]=dict(w=w,kn=kn,fd=fd,pn=pn,pc=kb+pn*.037-fd*.022)
 def fk(R,hip):
     """R: 每骨全局旋转 dict-> 位置"""
     M=np.zeros((NB,4,4)); M[:,3,3]=1; pos=np.zeros((NB,3))

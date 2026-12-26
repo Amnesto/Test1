@@ -135,7 +135,7 @@ def coat(kind='fr'):
     P=[]
     for nm,sel in(('torso',lambda q:not isarm(q)),('armL',lambda q:isarm(q) and V[q][:,0].mean()>0),('armR',lambda q:isarm(q) and V[q][:,0].mean()<0)):
         ff=[q for q in F if sel(q)]; v,g,w,_=sub(ff,V,W)
-        if nm=='torso': uv=cyl_uv(v,g,(0,.95,-.01),(0,1.42,-.01),'torso',(0,0,1),v0=0,v1=.47); uv=[np.c_[a[:,0],2*REG['torso'][1]+REG['torso'][3]-a[:,1]] for a in uv]
+        if nm=='torso': uv=cyl_uv(v,g,(0,.95,-.01),(0,1.42,-.01),'torso',(0,0,1),v0=0,v1=.53); uv=[np.c_[a[:,0],2*REG['torso'][1]+REG['torso'][3]-a[:,1]] for a in uv]
         else: s=nm[-1]; uv=cyl_uv(v,g,RJ[BI['uarm'+s]],RJ[BI['hand'+s]],nm,(0,0,1),mid=RJ[BI['farm'+s]],v0=-.06,v1=.60)
         P.append(Part(nm,v,g,uv,w,nm))
     return P
@@ -172,12 +172,12 @@ def curl(V):
     for s in 'LR':
         ch=[]
         for fi in range(2,6): ch.append([f'finger{fi}-{k}.{s}' for k in(1,2,3)])
-        ch.append([f'finger1-{k}.{s}' for k in(2,3)])
+        ch.append([f'finger1-{k}.{s}' for k in(1,2,3)])
         kn=b0('finger2-1.'+s)-b0('finger5-1.'+s); kn/=np.linalg.norm(kn); fd=b0('finger3-1.'+s,1)-b0('wrist.'+s); fd/=np.linalg.norm(fd); 
         for fi,c in enumerate(ch):
             for k,b in enumerate(c):
-                ax=kn*(1 if s=='L' else -1); ang=[1.0,1.25,.7][k] if fi<4 else [.45,.6][k]
-                if fi==4: ax=ax*.8+fd*(.5 if s=='L' else -.5)
+                ax=kn*(-1 if s=='L' else 1); ang=[.76,.88,.50][k]-.05*(fi==0) # 往掌心弯：左手绕 -拇指轴，右手绕 +拇指轴
+                if fi==4: ax=np.cross(kn,fd)+ax*[.0,.35,.5][k]; ang=[.34,.46,.40][k] # 拇指从对面搭过来，扣住握把
                 R=rodr(ax,ang)
                 kids=c[k:]; w=np.zeros(len(V))
                 for q in kids:

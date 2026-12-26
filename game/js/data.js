@@ -1,7 +1,7 @@
 // 兵种数值与滑铁卢战斗序列（缩编）。1763 年以前的兵种和国家在 eras.js
 import {KIND2,BUY2,NAT2,ERA as ERA2,FAME as FAME2} from './eras.js';
-import {KIND3,BUY3,NAT3,ERA3,FAME3} from './eras2.js';import {more} from './eras3.js';
-export const ERA={em:ERA3.em,hm:ERA3.hm,lm:ERA3.lm,...ERA2,in:ERA3.in,bx:ERA3.bx},FAME={...FAME2,...FAME3};
+import {KIND3,BUY3,NAT3,ERA3,FAME3} from './eras2.js';import {more} from './eras3.js';import {KIND4,BUY4,NAT4,FAME4,rename} from './eras4.js';
+export const ERA={em:ERA3.em,hm:ERA3.hm,lm:ERA3.lm,...ERA2,in:ERA3.in,bx:ERA3.bx},FAME={...FAME2,...FAME3};for(const e in FAME4)FAME[e]=[...FAME4[e],...FAME[e]||[]].sort((a,b)=>a.y-b.y);
 export const KIND={
  fr_line:{cls:'inf',ranks:3,range:120,reload:15,acc:1.0,atk:1.1,def:1.01,mor:90,label:'线列步兵'},
  br_line:{cls:'inf',ranks:2,range:120,reload:14,acc:1.06,atk:1.02,def:1.02,mor:92,label:'线列步兵'},
@@ -50,7 +50,7 @@ export const NAT={
  pr:{name:'普军',short:'普鲁士',css:'#3f4a55',css2:'#333d47',rgb:[.72,.82,.92],gen:['pr_gen','布吕歇尔元帅','格奈森瑙中将'],kinds:['pr_line','pr_land','pr_jag','pr_drag','pr_hus','pr_art','pr_art6'],
   names:{pr_line:no([15,18,25,2,10,11,14,9,26,23,22,6,12,24,28,19],n=>`第${n}步兵团 1营`),pr_land:[...no([1,2,3],n=>`西里西亚后备军 ${n}营`),...no([1,2,3],n=>`波美拉尼亚后备军 ${n}营`),...no([1,2,3],n=>`新马克后备军 ${n}营`),...no([1,2,3],n=>`威斯特伐利亚后备军 ${n}营`),...no([1,2,3],n=>`易北后备军 ${n}营`)],pr_jag:['西里西亚射手营','志愿猎兵 1连队','志愿猎兵 2连队','莱茵射手营'],pr_drag:['女王龙骑兵团','新马克龙骑兵团','勃兰登堡龙骑兵团','诺伊马克龙骑兵团'],pr_hus:['勃兰登堡骠骑兵团','西里西亚骠骑兵团','波美拉尼亚骠骑兵团','第10骠骑兵团'],pr_art:no([3,4,6,13],n=>`第${n}重炮连`),pr_art6:no([2,14,5,34,37],n=>`第${n}轻炮连`)}}};
 NAT.pr.names.pr_drag[3]='第4龙骑兵团';for(const k in NAT)NAT[k].era='nap';NAT.fr.col=NAT.pr.col=1;
-for(const[K,B]of[[KIND2,BUY2],[KIND3,BUY3]])for(const k in K){const b=B[k];KIND[k]={...K[k],...(b?{n:b[0],cost:b[1],tip:b[2]}:{}),nat:k.slice(0,2)}}Object.assign(NAT,NAT2,NAT3);more(KIND,NAT);
+for(const[K,B]of[[KIND2,BUY2],[KIND3,BUY3],[KIND4,BUY4]])for(const k in K){const b=B[k];KIND[k]={...K[k],...(b?{n:b[0],cost:b[1],tip:b[2]}:{}),nat:k.slice(0,2)}}Object.assign(NAT,NAT2,NAT3,NAT4);rename(NAT);more(KIND,NAT);
 // 守拉海圣的德意志军团轻步兵：绿衣、贝克步枪；战力仍按线列营算
 KIND.kg_lite={...KIND.br_line,model:'br_rifle',label:'德意志军团轻步兵'};
 // 这一仗里某国能用的兵种：盟军、敌对限定、跨年代限定在这里筛

@@ -28,6 +28,12 @@ def apply(C,G):
     fx('cr_xbow',prodw='horn')                                                             # 十字军用角筋复合弩
     fx('sg_dao',shield='tall',shc=('#7a2a20','#c9b88a'),shp='tallv',coat='#8a2a20',skc='#8a2a20',cuff='#8a2a20',collar='#8a2a20',hatc='#1c1613'); fx('mg_dao',shield='tall',shc=('#6b4a2c','#8a2a20'),shp='tallv',coat='#8a2a20',skc='#8a2a20',cuff='#8a2a20',collar='#8a2a20')
     fx('qg_dao',shield=None,shc=None,shp=None,arm='ddao',foot='pike',sset='axe')                  # 虎面藤牌是绿营藤牌兵的东西，练军大刀队双手使刀
+    # 1879 年祖鲁战争的英军：茶水染黄的盔、摘掉帽徽；作训红衫只有领尖是团色，袖口是白绦花结；1871 式背负具前面两条直带、背后交叉
+    for k in('bx_inf','bx_high','bx_lan','bx_art','bx_gen'): fx(k,nobadge=1,hatc='#c6ad80')
+    fx('bx_inf',belts=None,nb=None,p71=1,cuff='#a8281f',collar='#a8281f',pipe='#a8281f',patch='#3a6640',knot=1)
+    # 第 91 团是开战时唯一的高地团：穿考德的坎贝尔格呢长裤，不穿裙；大衣卷成筒斜挎左肩
+    fx('bx_art',cuff='#1f2a4a',pipe='#c2a23f') # 皇家炮兵：红领、蓝袖口、黄绦
+    fx('bx_high',belts=None,nb=None,p71=1,cuff='#a8281f',collar='#a8281f',pipe='#a8281f',patch='#c2a23f',gaunt=1,kilt=None,trou='#1d2f33',trews=1,gaits='#17130f',skirt=(.84,0,.05),roll19=1,rollc='#4c4d50')
     fx('en_bill',coat='#d8d0ba',skc='#d8d0ba',cross='#a8281f'); fx('en_maa',herald=None,coat='#ddd6c4',skc='#ddd6c4',cuff='#ddd6c4',collar='#ddd6c4',cross='#a8281f')
     fx('en_kn',herald='chev',caparh='chev',chg='#c2a23f'); fx('fq_kn',herald='bend',caparh='bend',chg='#d8d0ba')
     for k in('um_gen','ay_gen'): pass
@@ -118,7 +124,6 @@ def apply(C,G):
     # ---- 1879–1900 ----
     N.update(
      bx_nav=u(bx,'#1f2a44','#1f2a44','sennet','bolt',hatc='#cfbf8a',cuff='#1f2a44',collar='#1f2a44',wbelt='#3b2415',pouches='#3b2415',gaits='#4a3424',navc=1,pipe='#d8d4c8',skirt=(.84,0,.05)),
-     bx_nnc=C_(ZU,sandal=1,barefoot=1,shc=('#6b3a1e','#ddd6c4'),shp='zwhite',nnc=1,tufts=None),
      zu_gun=C_(ZU,sandal=1,barefoot=1,arm='rifle',shield=None,foot='gun',sset=None,tufts=1),
      qg_mao=u(qg,'#24406b','#3a4a5a','qingt','pspear',hatc='#17171a',foot='pike',sset='pik',edge='#8e2420',disc='#ddd6c4',queue=1,skirt=(.74,0,.05),boot=1))
     for k,c in N.items():
@@ -153,7 +158,6 @@ def gear3_(g,c):
     if k=='pkuras': put(mk('hat','visor','tail2'),np.array([.66,.67,.69])*scr,1.,rough=.24,metal=1.); put(mk('crest'),gold,1.,rough=.3,metal=1.); dx,dy=ax,hy-.036; r=np.hypot(dx,dy); st=np.minimum(np.abs(np.arctan2(dx,dy)*4/np.pi%1-.5)*.05+r-.030,r-.016); put(ht&fz,gold,ed(st,.002),rough=.32,metal=1.,h=2.6); put(ht,gold,ed(np.abs(hy+.030)-.005,.002),rough=.35,metal=1.,h=1.4)
     if k=='bork': st=(fbm(xx*90,yy*90,3,s=5)-.5); m=ht|mk('fold'); put(m,hx(c['hatc'])*S1(1+.05*fine+.06*st),1.,rough=.98,metal=0); put(ht,hx('#c2a23f')*S1(1+.25*np.sin(ah*30)),ed(np.abs(hy+.008)-.024,.002),rough=.42,metal=.9,h=1.5); put(mk('crest'),hx('#c2a23f'),1.,rough=.35,metal=1.); put(mk('plume'),hx(c.get('plume','#d8d4c8')),1.,rough=.9)
     if c.get('kilt') and c['type']=='c18': put(mk('legL','legR')&(y>.90),cloth(c['coat']),1.,rough=.93)
-    if k=='zuluh' and c.get('nnc'): put(mk('band2'),hx('#b0302a')*S1(1+.1*mid),1.,rough=.9,metal=0)
     if k=='azhair' and c.get('band'): q=np.sin(ah*9+hy*160); put(mk('band2'),np.where(S1(q>0),hx('#d8cfae'),hx('#a8281f')),1.,rough=.85,metal=0)
     # 弩臂
     if c.get('prodw'): m=mk('prod'); put(m,(hx('#7a5a34') if c['prodw']=='wood' else hx('#5b4634'))*S1(1+.35*(fbm(xx*40,yy*700,3,s=51)-.5)),1.,rough=.6,metal=0); put(m,hx('#2a1a10'),ed(np.abs(((x*(17 if c['prodw']=='wood' else 26))%1)-.5)-.10,.04),rough=.8,h=1.5)
@@ -163,6 +167,7 @@ def gear3_(g,c):
     if c.get('bplate'): f=ht&fz; q=np.maximum(np.abs(x)-.050*np.sqrt(np.clip(1-((hy-.02)/.075)**2,0,1)),-(hy+.03)); put(f,gold,ed(np.maximum(q,hy-.085),.003),rough=.34,metal=1.,h=3.)
     if c.get('navc'): # 水兵服大翻领与白色领巾绳
         T=mk('torso'); d=np.where(fr,np.abs(ax-.10*np.clip((y-1.24)/.18,0,1)-.012)-.0,np.maximum(ax-.135,1.27-y)); put(T&~fr,hx('#26406b'),ed(d,.002),h=1.); put(T&~fr,hx('#d8d4c8'),ed(np.abs(d+.012)-.0022,.001)); put(T&fr&(y>1.24),hx('#26406b'),ed(d-.018,.002),h=1.); put(T&fr&(y>1.24)&(ax<.10*np.clip((y-1.24)/.18,0,1)),hx('#cfcabd'),1.); put(T&fr,hx('#121114'),ed(np.maximum(ax-.016,np.abs(y-1.215)-.035),.002),h=1.5)
+    if c.get('p71'): brit79_(g,c)
     # 盾
     m=mk('shield')
     if m.any() and c.get('shp') in('spir','tallv'):
@@ -170,6 +175,24 @@ def gear3_(g,c):
         if c['shp']=='spir': q=np.abs(((a_/(2*np.pi)+.16*r)*6)%1-.5); put(m,c2*S1(1+.12*mid),ed(q-.10-.03*r,.02)*(r>.20)*(r<.92),rough=.8,h=.5); put(m,hx('#3a2a1c'),ed(np.abs(r-.945)-.03,.01),rough=.6,h=1.2); put(m,hx('#c9b88a'),ed(np.hypot(((a_/(2*np.pi)*16)%1-.5)*.36,r-.945)-.016,.006),rough=.4,metal=.6,h=1.5)
         else: pl=np.abs(((X*2.4)%1)-.5); put(m,c1*S1(1+.14*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2),1.,rough=.75,metal=0); put(m,c1*.45,ed(.5-pl-.02,.02)*.8,h=-1.); e=np.minimum(1-np.abs(X),1-np.abs(Y)); put(m,hx('#2a1f18'),ed(e-.10,.02),rough=.6,h=1.5); put(m,hx('#a8823c'),ed(np.minimum(np.hypot(((X*5)%1-.5)*.4,np.abs(Y)-.94),np.hypot(((Y*7)%1-.5)*.28,np.abs(X)-.94))-.02,.01),rough=.4,metal=.8,h=1.5); put(m,c2*S1(1+.1*mid),ed(np.abs(np.abs(Y)-.30)-.045,.012)+ed(np.abs(np.abs(X)+np.abs(Y)*1.2-.62)-.03,.012)*(np.abs(Y)<.30),rough=.7,h=.6)
         put(mk('boss'),c1 if c['shp']=='tallv' else np.array([.5,.5,.52])*scr,1.,rough=.5,metal=0 if c['shp']=='tallv' else 1.)
+SETT=[(2,'#9c2c22'),(1,'#0f1012'),(8,'#1e2b50'),(8,'#0f1012'),(8,'#24503a'),(1,'#0f1012'),(2,'#7fa6bf')] # 考德的坎贝尔：红 黑 蓝 黑 绿 黑 浅蓝，两头对折
+def sett_(t,hx):
+    w=np.cumsum([a for a,_ in SETT]); f=np.abs(((t+1)%2)-1)*w[-1]; return np.array([hx(c) for _,c in SETT])[np.clip(np.searchsorted(w,f,side='right'),0,len(SETT)-1)]
+def brit79_(g,c):
+    """1871 式背负具（前直后叉）、干粮袋与水壶的细背带、领尖团色、袖口白绦、格呢长裤"""
+    mk,put,ed,hx,ss,seg=g['mk'],g['put'],g['ed'],g['hx'],g['ss'],g['seg']; x,y,z,N,P,H=g['x'],g['y'],g['z'],g['N'],g['P'],g['H']; ax,fr,mid,fine=g['ax'],g['fr'],g['mid'],g['fine']; RJ,BI=g['RJ'],g['BI']; S1=lambda a:a[...,None]
+    T=mk('torso'); wh=hx(c.get('brace','#dcd6c6'))*S1(1+.10*mid+.05*fine); bk=T&~fr; nk,nb=g['neckm'](T,x,y,z) # nk：衣身自带的那圈立领
+    B_=T&~nk; a_=np.where(fr,seg(x,y,(-.095,1.41),(.165,.98)),seg(x,y,(-.080,1.42),(.165,.98))); put(B_,hx('#4a2f1c')*S1(1+.2*mid),ed(np.abs(a_-.0205)-.0055,.0015)*(y>1.03),rough=.6,h=1.6); put(B_,hx('#b9ae94' if not c.get('brace') else '#8f8260')*S1(1+.2*mid),ed(a_-.0125,.0015)*(y>1.03),rough=.9,h=1.8)
+    f_=np.abs(ax-.100+.030*ss(1.34,1.02,y)); b_=np.minimum(seg(x,y,(.085,1.42),(-.105,1.02)),seg(x,y,(-.085,1.42),(.105,1.02))); d=np.where(fr,f_,b_); put(B_,wh,ed(d-.0135,.0015)*(y>1.02),rough=.72,h=2.6); put(B_,wh*.55,ed(np.abs(d-.0118)-.0008,.001)*(y>1.02)*.6); put(bk,hx('#b08a3a'),ed(np.hypot(x,y-1.235)-.007,.0015),rough=.35,metal=1.,h=2.)
+    put(T&fr,hx('#b08a3a'),ed(np.abs(np.maximum(np.abs(ax-.071)-.012,np.abs(y-1.045)-.010))-.0025,.0012),rough=.35,metal=1.,h=2.)
+    C=mk('collar')|nk; pa=hx(c.get('patch') or c['collar'])*S1(1+.08*mid); put(C&(z>.02)&(y>1.392),pa,ed(ax-.052,.002)*bool(c.get('patch')),rough=.9); put(nk,wh,ed(np.abs(nb-.005)-.0018,.0012)*(not c.get('brace')),h=.8); put(C&(z>.03),hx('#0d0d0f'),ed(ax-.0022,.0012),rough=.8)
+    for s in 'LR': # 袖口：绕手臂轴线量角度，朝外那面是花结
+        a=mk('arm'+s); el,wr=RJ[BI['farm'+s]],RJ[BI['hand'+s]]; L=np.linalg.norm(wr-el); u_=(wr-el)/L; q=P-el; lo=q@u_; o_=np.array([.75*(1 if s=='L' else -1),.55,-.35]); o_=o_-(o_@u_)*u_; o_/=np.linalg.norm(o_); r_=q-lo[...,None]*u_; lat=np.arctan2(r_@np.cross(u_,o_),r_@o_)*.044; al=np.abs(lat)
+        if c.get('knot'): pt=.046*np.clip(1-al/.046,0,1); put(a,pa,ed(-(lo-(L-.062-pt)),.0015)*(al<.046),rough=.9); e=np.abs(lo-(L-.062-pt))*.72-.0026; e=np.minimum(e,np.abs(np.hypot(lat,lo-(L-.123))-.010)-.0024); e=np.minimum(e,np.abs(np.hypot(al-.017,lo-(L-.108))-.0075)-.0022); put(a,wh,ed(e,.0012),h=1.2)
+        if c.get('gaunt'): put(a,wh,ed(np.abs(lo-(L-.112))-.0028,.0012)+ed(np.maximum(np.abs(lat-.030)-.0022,np.abs(lo-(L-.055))-.055),.0012),h=1.2); put(a,wh,ed(np.min([np.maximum(np.abs(lo-(L-v))-.0024,np.abs(lat-.008)-.020) for v in(.030,.056,.082)],0),.0012),h=1.); put(a,hx('#b08a3a'),ed(np.min([np.hypot(lat-.024,lo-(L-v)) for v in(.030,.056,.082)],0)-.0065,.0015),rough=.35,metal=1.,h=2.)
+        q=RJ[BI['uarm'+s]]; sm=mk('torso','arm'+s)&~nk&(N[...,1]>.35)&(ax>.120)&(ax<.215); put(sm,wh if not c.get('brace') else hx(c['coat'])*.7,ed(np.abs(np.abs(z-q[2])-.021)-.002,.001),h=.6)
+    if c.get('trews'):
+        m=mk('legL','legR')&(y>.234)&(y<c['skirt'][0]+.05); u=np.arctan2(x-np.sign(x)*.098,z+.005)*.078/.045; v=y/.045; t=.5*sett_(u,hx)+.5*sett_(v,hx); put(m,t*S1(1+.10*mid+.10*fine),1.,rough=.93)
 def suit3_(g,c):
     """剃发武士的黄色连身战衣：绗缝棉底上缀羽，手腕脚腕收口"""
     mk,put,ed,hx=g['mk'],g['put'],g['ed'],g['hx']; x,y,z,N,H=g['x'],g['y'],g['z'],g['N'],g['H']; S1=lambda a:a[...,None]; m=mk('torso','armL','armR','legL','legR'); q=g['fbm'](g['xx']*420,g['yy']*160,3,s=61)-.5

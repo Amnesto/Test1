@@ -1,7 +1,7 @@
 """考据补件：缠头巾、开面盔、斯特拉迪奥高毡帽、剃发武士、直筒军帽、哈迪帽、燧发枪团矮尖帽、毛脊盔、双手剑、木/复合弩臂"""
 from era2 import *
 import era2 as E2_
-HAT4={'turban','sallet','strad','cuach','stove','hardee','fmitre','raupe','pkuras','bork','sennet'}
+HAT4={'turban','sallet','strad','cuach','stove','hardee','fmitre','raupe','pkuras','bork','sennet','albert','fcap'}
 def wrapd(rs,ys,th,tilt=.012,name='tw'):
     """缠头巾：一圈圈由外向上收成圆包，各圈歪向不同方向"""
     P=[]
@@ -10,6 +10,8 @@ def wrapd(rs,ys,th,tilt=.012,name='tw'):
     return joinp(P)
 def hat4(k,c={}):
     P=[]
+    if k in('albert','fcap'):
+        from era4 import hat5; return hat5(k,c)
     if k=='turban':
         big=c.get('turbb',1.); P+=dome('hat',[(.094,-.03),(.100,-.02),(.102,.03),(.088,.080),(.050,.108),(0,.118 if not c.get('kavuk') else .150)],18)
         P+=wrapd([.110*big,.119*big,.119*big,.107*big,.084*big,.054],[-.014,.010,.036,.060,.080,.094],[.022,.027,.029,.027,.025,.021])

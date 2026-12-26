@@ -99,7 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
-import eracfg3; eracfg3.apply(CFG2,globals())
+import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals())
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')
@@ -161,9 +161,11 @@ def build2(kind):
         for p in A:
             if p.name in('shield','shback','boss','fringe'): p.V=pc+(p.V-pc)@DSH
     A+=E2.hat3(c['hat'],c) if c['type'] in('med','c19') or c.get('zulu') or c['hat'] in eracfg3.HAT4 else hat2(c['hat']) if c['hat']!='pot18' else hat2('lobster')[:2]+[p for p in hat2('lobster') if p.name=='brim']
-    A+={'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':lambda:eracfg3.xbow2(c['prodw']) if c.get('prodw') else xbow(),'zwei':eracfg3.zwei,'ddao':eracfg3.ddao,'halb':lambda:E2.polearm('halb'),'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':E2.mlance,'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri')}[a]()
+    A+={'pike':lambda:pike(),'match':matchlock,'flint':lambda:musket(True),'sword':lambda:sword(.88,.020,.75,0 if c['type']=='plain' and not c.get('mount') else 1),'macua':macua,'xbow':lambda:eracfg3.xbow2(c['prodw']) if c.get('prodw') else xbow(),'zwei':eracfg3.zwei,'ddao':eracfg3.ddao,'halb':lambda:E2.polearm('halb'),'bow':bow,'lance':lambda:lance(),'lance0':lambda:lance(-1.0,1.75,0),'staff':staff,'spear':lambda:E2.spear(),'pspear':lambda:E2.spear(-1.0,2.0,.30,.024,0,1),'dane':E2.daneaxe,'bill':lambda:E2.polearm('bill'),'poleaxe':lambda:E2.polearm('poleaxe'),'gaxe':lambda:E2.polearm('gaxe'),'modao':lambda:E2.polearm('modao'),'haxe':E2.handaxe,'scim':lambda:E2.scim(),'dao':lambda:E2.scim(.68,.05,.020,.7),'lbow':lambda:E2.bow2('long'),'rbow':lambda:E2.bow2('rec'),'iklwa':E2.iklwa,'msw':lambda:E2.scim(.80,0,.021,-.12),'mlance':lambda:E2.mlance(1 if c.get('penn') else 0),'hgun':E2.handgonne,'rifle':lambda:musket(True),'needle':lambda:E2.rifle(1,'sword'),'bolt':lambda:E2.rifle(1,'tri'),'martini':lambda:era4.rifle2('martini'),'lee':lambda:era4.rifle2('lee')}[a]()
     c.pop('stache',None)
+    if c.get('putt') and not boot: eracfg4.wrapleg(A)
     if c.get('noplume'): A=[p for p in A if p.name!='plume']
+    if c.get('nomane'): A=[p for p in A if p.name!='mane']
     return joinp(A),c
 # ================= 上色 =================
 def cloth_(g,c,ph):
@@ -340,7 +342,7 @@ def gear_(g,c):
     wood=hx('#6b4a2c' if c['arm'] in('pike','lance0') else '#4b2a17')*S1(1+.30*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine); put(mk('shaft'),wood,1.,rough=.6); put(mk('phead'),bright*scr,1.,rough=.28,metal=1.); put(mk('vamp'),steel*scr,1.,rough=.3,metal=1.)
     if c['arm']=='lance': sh_=mk('shaft'); yy_=(xx*30)%1; put(sh_,cloth(c['shab']),ed(np.abs(yy_-.5)-.24,.03),rough=.6)
     put(mk('obs'),hx('#0d0f10')*S1(1+.8*fine),1.,rough=.12); put(mk('bowst'),hx('#7a4a24')*S1(1+.25*mid),1.,rough=.5); put(mk('strg'),hx('#c9c0a4'),1.,rough=.8); put(mk('bolt'),hx('#b89a64'),1.,rough=.7); put(mk('prod'),np.array([.42,.43,.45])*scr,1.,rough=.35,metal=1.); put(mk('match'),hx('#a89a78')*S1(1+.3*np.sin((xx+yy)*900)),1.,rough=.95)
-    gear2_(g,c); eracfg3.gear3_(g,c)
+    gear2_(g,c); eracfg3.gear3_(g,c); eracfg4.gear4_(g,c)
     if c['arm']=='sword': put(mk('hilt'),gold if c.get('gild') or c.get('gold') else np.array([.5,.5,.52]) if c['type']=='plain' else hx('#a8823c'),1.,rough=.35,metal=1.)
     if c['arm']=='macua': put(mk('stock'),hx('#7a4a24')*S1(1+.25*(fbm(xx*30,yy*700,3,s=51)-.5)*2),1.,rough=.55)
 # 每档三角形预算

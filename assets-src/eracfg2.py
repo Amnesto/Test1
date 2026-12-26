@@ -162,7 +162,7 @@ CFG3.update(
  jp_gen=uh(jp,'#1b2036','#1b2036','kepi','sword',hatc='#1b2036',hatg=1,braid19='#17171a',gild=1,cuff='#1b2036',collar='#1b2036',stripe='#a8281f',jack=1,boot=2,shab='#1b2036',horse='#17110e'))
 for k_,c_ in CFG3.items():
     if c_.get('lapel',0) is None: c_['lapel']=c_['coat']
-HATD={'spang':(.18,.11),'spangc':(.18,.12),'spec':(.18,.11),'great':(.13,.13),'kettle':(.14,.16),'basc':(.20,.13),'bascop':(.20,.13),'turban':(.13,.15),'turbhelm':(.22,.13),'mam':(.26,.13),'mong':(.19,.13),'ming':(.19,.14),'tang':(.17,.14),'song':(.18,.14),'furcap':(.17,.14),'bork':(.26,.12),'kepi':(.09,.11),'jcap':(.09,.12),'pickel':(.20,.12),'pickelp':(.24,.14),'fez':(.12,.12),'shako66':(.14,.11),'jagh':(.13,.14),'czap':(.18,.13),'pith':(.16,.15),'zuluh':(.16,.12),'qingt':(.11,.13),'qingh':(.14,.15),'qingw':(.12,.14),'hood':(.14,.13),'coif':(.12,.12),'bare':(.10,.10),'wolf':(.15,.14),'fut':(.15,.11),'bicorne19':(.14,.16),'helm':(.17,.12),'sallet':(.13,.12),'strad':(.18,.12),'sennet':(.07,.15),'cuach':(.11,.10),'stove':(.16,.11),'hardee':(.13,.15),'fmitre':(.18,.11),'raupe':(.17,.12),'pkuras':(.20,.13),'shako_fr':(.20,.12),'kolpak':(.17,.12)}
+HATD={'albert':(.17,.12),'fcap':(.08,.12),'spang':(.18,.11),'spangc':(.18,.12),'spec':(.18,.11),'great':(.13,.13),'kettle':(.14,.16),'basc':(.20,.13),'bascop':(.20,.13),'turban':(.13,.15),'turbhelm':(.22,.13),'mam':(.26,.13),'mong':(.19,.13),'ming':(.19,.14),'tang':(.17,.14),'song':(.18,.14),'furcap':(.17,.14),'bork':(.26,.12),'kepi':(.09,.11),'jcap':(.09,.12),'pickel':(.20,.12),'pickelp':(.24,.14),'fez':(.12,.12),'shako66':(.14,.11),'jagh':(.13,.14),'czap':(.18,.13),'pith':(.16,.15),'zuluh':(.16,.12),'qingt':(.11,.13),'qingh':(.14,.15),'qingw':(.12,.14),'hood':(.14,.13),'coif':(.12,.12),'bare':(.10,.10),'wolf':(.15,.14),'fut':(.15,.11),'bicorne19':(.14,.16),'helm':(.17,.12),'sallet':(.13,.12),'strad':(.18,.12),'sennet':(.07,.15),'cuach':(.11,.10),'stove':(.16,.11),'hardee':(.13,.15),'fmitre':(.18,.11),'raupe':(.17,.12),'pkuras':(.20,.13),'shako_fr':(.20,.12),'kolpak':(.17,.12)}
 def tiger_(put,m_,c1,c2,X,Y,r,a_,hx,ed,S1,fbm,ratt):
     """盾面虎头：额上「王」字，粗眉圆睛，两颊斑纹收向盾心，阔口獠牙；颜料旧了会掉色"""
     P=lambda q,d,e=.010,h=.4:put(m_,hx(q) if isinstance(q,str) else q,ed(d,e),rough=.85,h=h); A=np.abs(X); aa=np.abs(a_); ell=lambda x0,y0,a,b,Z=A:(np.hypot((Z-x0)/a,(Y-y0)/b)-1)*min(a,b)
@@ -271,8 +271,7 @@ def cloth2_(g,c,ph):
         if c.get('sash19'): put(T,cloth(c['sash19'])*S1(1+.25*np.sin(y*600)),ed(np.abs(y-1.035)-.042,.003),rough=.9,h=2.)
         else:
             put(mk('torso','cuirass'),hx(c['wbelt'])*S1(1+.15*mid),ed(np.abs(y-1.012)-.0165,.0015),rough=.5,metal=0,h=2.2); put(mk('torso','cuirass')&fr,hx('#b08a3a') if c['wbelt']!='#d8d2c2' or 1 else gold,ed(np.maximum(ax-.024,np.abs(y-1.012)-.019),.0015),rough=.35,metal=1.,h=1.4)
-        if c.get('litz'): put(inn,hx(c['litz']),ed(np.maximum(np.abs(y-1.378)-.004,np.abs(ax-.05)-.022),.0015),h=1.)
-        if c.get('kit'): d=np.where(fr,seg(x,y,(.10,1.40),(-.16,1.02)),seg(x,y,(.09,1.41),(-.16,1.02))); put(T,hx(c.get('kitc','#d3cdbd') if not c.get('belts') else '#e4dfd2'),ed(d-.0105,.0015)*(1 if not c.get('belts') else 0),rough=.8,h=1.8); 
+        if c.get('kit') and not c.get('p71'): d=np.where(fr,seg(x,y,(.10,1.40),(-.16,1.02)),seg(x,y,(.09,1.41),(-.16,1.02))); put(T,hx(c.get('kitc','#d3cdbd') if not c.get('belts') else '#e4dfd2'),ed(d-.0105,.0015)*(1 if not c.get('belts') else 0),rough=.8,h=1.8); 
         if c.get('pack'): put(T&fr,hx(c['wbelt'])*S1(1+.12*mid),ed(np.abs(ax-.112+.02*(1.36-y))-.0145,.0015)*(y>1.02),rough=.6,h=1.8)
     if ty=='c19' and ph==2:
         if not c.get('mount') and c.get('skirt') and not c.get('kilt'): put(lg&(y>c['skirt'][0]+.035),cloth(c['skc']),1.,rough=.93)
@@ -344,7 +343,7 @@ def gear2_(g,c):
     if k=='shako66': put(ht,felt(c['hatc']),1.,rough=.8 if ty else .5,metal=0); put(mk('tail2','visor'),hx('#0b0a0b'),1.,rough=.3,metal=0); put(ht,hx('#c2a23f') if c['hatc']=='#17171a' else hx('#0c0c0d'),ed(-(hy-.112),.002)*.9,rough=.6,h=1.); r=np.hypot(x,hy-.050); put(ht&fz,gold,ed(np.hypot(x/.024,(hy-.046)/.028)-1,.1),rough=.35,metal=1.,h=2.2); put(mk('pom'),hx('#c2a23f' if not c.get('horsetail') else '#d8d4c8'),1.,rough=.8)
     if k=='jagh': put(ht|br,felt(c['hatc']),1.,rough=.8,metal=0); put(ht,hx('#3f6b34'),ed(np.abs(hy+.012)-.012,.002),h=1.); put(ht&fz,gold,ed(np.abs(np.hypot(x-.0,hy-.030)-.015)-.004,.0015),rough=.35,metal=1.,h=1.6)
     if k=='czap': put(ht,hx('#0d0c0d')*S1(1+.3*mid),1.,rough=.35,metal=0); f_=mk('front'); put(f_,cloth(c['czc']),1.,rough=.92,metal=0); put(f_,hx('#c2a23f' if c['czc']!='#d8d4c8' else '#8e2420'),ed(np.abs(hy-.156)-.004,.0015),rough=.6,h=1.); put(ht&fz,gold,ed(np.hypot(x/.034,(hy-.045)/.034)-1+.25*np.abs(np.sin(np.arctan2(x,hy-.045)*6)),.1),rough=.35,metal=1.,h=2.4)
-    if k=='pith': put(ht|br,hx(c['hatc'])*S1(1+.10*mid+.08*fine),1.,rough=.95,metal=0); s6=.5-np.abs((ah/(2*np.pi)*6)%1-.5); put(ht,hx(c['hatc'])*.72,ed(s6-.010,.008)*(hy>.022),h=-1.); put(ht,hx(c['hatc'])*.86,ed(np.abs(hy-.004)-.016,.002),h=1.4); put(ht&fz,gold,ed(np.hypot(x/.018,(hy-.046)/.022)-1,.12)*(0 if ty=='c19' and not c.get('gild') and 0 else 1),rough=.35,metal=1.,h=2.)
+    if k=='pith': put(ht|br,hx(c['hatc'])*S1(1+.10*mid+.08*fine),1.,rough=.95,metal=0); s6=.5-np.abs((ah/(2*np.pi)*6)%1-.5); put(ht,hx(c['hatc'])*.72,ed(s6-.010,.008)*(hy>.022),h=-1.); put(ht,hx(c['hatc'])*.86,ed(np.abs(hy-.004)-.016,.002),h=1.4); put(ht&fz,gold,ed(np.hypot(x/.018,(hy-.046)/.022)-1,.12)*(0 if c.get('nobadge') else 1),rough=.35,metal=1.,h=2.)
     if k=='bicorne19': pass
     if k=='helm': put(ht,hx(c.get('helmc','#9a9b9d'))*scr,1.,rough=.28,metal=1.); put(mk('crest'),gold,1.,rough=.34,metal=1.); put(mk('mane'),hx('#17110e'),1.,rough=.8)
     if c.get('type')=='c19' and k in('wide','wide0'): put(ht,hx(c['hatc'])*.6,ed(np.abs(hy+.012)-.012,.002),h=1.); (put(ht,gold,ed(np.abs(hy+.012)-.005,.002),rough=.4,metal=.8) if c.get('gild') else 0)
@@ -375,9 +374,9 @@ def gear2_(g,c):
     if fs.any(): i_=np.floor((xx-.5)/.2*18); put(fs,hx('#ddd6c4')*S1(1+.3*fine),(np.sin(i_*2.4)>.55)*1.,rough=.95)
     tf=mk('tuft'); put(tf,hx('#e0d8c6')*S1(1+.7*(fbm(xx*900,yy*60,3,s=92)-.5)),1.,rough=.96); H[:]=H+tf*(fbm(xx*900,yy*60,3,s=92)-.5)*8
     # 五金与行囊
-    put(mk('croll'),hx('#7a7468' if c.get('type')=='c19' and c['coat']=='#1f2c4a' else '#8a7a5a')*S1(1+.2*mid+.12*np.sin(y*300+x*200)*.6),1.,rough=.95); put(mk('pouch'),hx(c.get('pouches') or '#1a1412')*S1(1+.2*mid),1.,rough=.55); put(mk('pouch'),gold,ed(np.hypot(ax-.085,y-.955)-.005,.0015),metal=1.,rough=.4)
+    put(mk('croll'),hx(c['rollc'] if c.get('rollc') else '#7a7468' if c.get('type')=='c19' and c['coat']=='#1f2c4a' else '#8a7a5a')*S1(1+.2*mid+.12*np.sin(y*300+x*200)*.6),1.,rough=.95); put(mk('pouch'),hx(c.get('pouches') or '#1a1412')*S1(1+.2*mid),1.,rough=.55); put(mk('pouch'),gold,ed(np.hypot(ax-.085,y-.955)-.005,.0015),metal=1.,rough=.4)
     if ty=='c19':
-        put(mk('cbox'),hx('#15110f')*S1(1+.3*mid),1.,rough=.4,metal=0); put(mk('canteen'),hx(c.get('kitc','#6b6a5a'))*S1(1+.2*mid),1.,rough=.9); put(mk('haver'),hx('#a89e84' if c['coat']!='#1f2c4a' else '#17171a')*S1(1+.15*mid),1.,rough=.9)
+        put(mk('cbox'),hx(c.get('brace') or '#15110f')*S1(1+.3*mid),1.,rough=.4,metal=0); put(mk('canteen'),hx(c.get('kitc','#6b6a5a'))*S1(1+.2*mid),1.,rough=.9); put(mk('haver'),hx('#a89e84' if c['coat']!='#1f2c4a' else '#17171a')*S1(1+.15*mid),1.,rough=.9)
         if c.get('pack'): put(mk('roll'),hx('#6b6a66' if c['coat']!='#24304f' else '#4a5a72')*S1(1+.16*mid+.16*fine),1.,rough=.95)
     gl=c.get('glove'); 
     if gl=='steel' and ty=='med': hh=mk('handL','handR'); put(hh,steel*scr,1.,rough=.34,metal=1.); put(hh,steel*.35,ed(np.abs(((y*70)%1)-.5)-.08,.05),h=-1.); 
@@ -414,7 +413,7 @@ def gear2_(g,c):
     if pn.any(): u_,v_=uv('penn'); put(pn,cloth(c['penn'][0]),1.,rough=.9); put(pn,cloth(c['penn'][1]),ed(-(v_-.5),.01),rough=.9)
     if c['arm'] in('rbow','lbow'): put(mk('bowst'),hx('#7a4a24' if c['arm']=='rbow' else '#a87a42')*S1(1+.25*mid),1.,rough=.5)
     if c['arm']=='hgun': put(mk('barrel'),hx('#8a6a35')*scr,1.,rough=.4,metal=1.); put(mk('stock'),wood,1.,rough=.6)
-    if c['arm'] in('rifle','needle','bolt'): put(mk('stock'),hx('#5b3a22')*S1(1+.35*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine),1.,rough=.45); put(mk('barrel','rod','bay','sock','cock','lock'),np.array([.34,.35,.38] if c['arm']!='rifle' else [.50,.51,.53])*scr,1.,rough=.34,metal=1.); put(mk('bay'),bright*scr,1.,rough=.28,metal=1.); (put(mk('guard','band'),gold,1.,rough=.4,metal=1.) if c['arm']=='needle' else 0)
+    if c['arm'] in('rifle','needle','bolt','martini','lee'): put(mk('stock'),hx('#5b3a22')*S1(1+.35*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine),1.,rough=.45); put(mk('barrel','rod','bay','sock','cock','lock'),np.array([.34,.35,.38] if c['arm']!='rifle' else [.50,.51,.53])*scr,1.,rough=.34,metal=1.); put(mk('bay'),bright*scr,1.,rough=.28,metal=1.); (put(mk('guard','band'),gold,1.,rough=.4,metal=1.) if c['arm']=='needle' else 0)
     if c['arm'] in('sword','msw','scim','dao'): put(mk('blade'),bright*scr,1.,rough=.25,metal=1.); put(mk('hilt'),gold if c.get('gild') or ty=='c19' or c.get('tone') else np.array([.45,.45,.46]),1.,rough=.38,metal=1.); put(mk('grip'),hx('#2a1a12'),1.,rough=.7,metal=0)
     put(mk('quiv'),hx('#6b4428')*S1(1+.2*mid),1.,rough=.8)
 Y0=D(avent=230,hoodc=170,fold=200,tw=230,cape=240,capein=90,croll=120,pouch=24,fskirt=220,tuft=170,boss=50,ztuft=30,ahead=60,tassl=36,penn=40)

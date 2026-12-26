@@ -35,7 +35,7 @@ def spr():
 def axe():
     C={}; X=lambda p,d,u,yR=.16,yL=-.26,fR=(-.4,-.2,-1),fL=(.5,-.1,-1),pR=(-1,-.4,-.5),pL=(1,-.7,-.2),wf='chest',**k:dict(wf=wf,wp=p,wd=d,wu=u,hR=W_(yR,fR,pR),hL=W_(yL,fL,pL),**k); ab=lambda d:dict(d,wf='abs')
     # 扛在右肩
-    car=lambda A:(lambda ph:P(dict(wf='chest',wp=(-.205,1.085+.006*math.cos(4*math.pi*ph),.235),wd=(-.04,.86,-.50),wu=(0,-.50,-.86),hR=W_(-.02,(.3,.2,1),(-.7,-.7,-.6))),hL=('c',(.235-.03*abs(math.cos(2*math.pi*ph)),.80+.035*math.cos(2*math.pi*ph)**2,.035-A*math.cos(2*math.pi*ph)),(-.1,.15-1.5*A*math.cos(2*math.pi*ph),1),(.05,-1,-2.4*math.cos(2*math.pi*ph)*A),(.35,-.1,-1))))
+    car=lambda A:(lambda ph:P(dict(wf='chest',wp=(-.205,1.085+.006*math.cos(4*math.pi*ph),.235),wd=(-.04,.86,-.50),wu=(0,-.50,-.86),hR=W_(-.02,(.3,.2,1),(-.7,-.7,-.6))),hL=('c',(.213-.03*abs(math.cos(2*math.pi*ph)),.782+.035*math.cos(2*math.pi*ph)**2,.035-A*math.cos(2*math.pi*ph)),(-.1,.15-1.5*A*math.cos(2*math.pi*ph),1),(.05,-1,-2.4*math.cos(2*math.pi*ph)*A),(.35,-.1,-1))))
     PO=X((-.02,1.10,.26),(-.42,.90,.10),(.2,0,1),yR=.20,yL=-.24,fR=(-.4,0,-1),fL=(.5,0,-1)); CH=X((-.14,1.26,.24),(-.30,.90,-.22),(.1,.25,1),yR=.10,yL=-.24,fR=(-.3,.1,-1),fL=(.5,.1,-1))
     R=P(ST,X((-.04,1.08,.28),(-.30,.88,.36),(.1,-.36,.92),yR=.16,yL=-.26),hip=(0,.874,0),hipR=(-16,2,0),spR=(-2,4,0),fL=(.10,0,.15,8,0),fR=(-.13,0,-.12,-36,0),head=(4,3,0)); M.RDY=R; walkset(C,car,PO,CH)
     s0=P(ST,car(0.)(.25)); s1=P(s0,hip=(.028,.888,0),hipR=(4,0,3),spR=(3,1,-4),fL=(.11,0,.07,16,0),head=(16,2,0)); s2=P(s0,hip=(-.028,.888,0),hipR=(-3,0,-3),spR=(-3,2,4),fL=(.13,0,.11,20,0),head=(-20,3,0)); s3=P(s1,hL=A_((.02,1.60,.17),(-1,.1,.1),(-.3,.9,.1),(.9,-.5,.1)),head=(-4,10,0)); drill(C,s0,s1,s2,s3)

@@ -8,14 +8,23 @@ sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); edg=lambda d,
 def hairm(p):
     """头发范围，与 paint.py 画头发的公式一致：浅色头发的色相和皮肤差不多，不能一起提亮"""
     ax,y,z=np.abs(p[...,0]),p[...,1],p[...,2]; back=edg(-(y-1.500-.05*sst(-.03,.03,z)),.006)*edg(z-.038,.012); side=edg(np.maximum(np.maximum(np.abs(z-.045)-.013,1.535-y),y-1.63),.006)*(ax>.055); return np.clip(np.maximum(back,side)+edg(-(y-1.645),.01),0,1)*(y<2)
+def isle(V,U,cav):
+    """只认脸和颈的贴图岛：茶色头盔的色相跟皮肤一样，别一起提亮"""
+    q=U[(np.abs(V[:,0])<.06)&(V[:,1]>1.50)&(V[:,1]<1.555)&(V[:,2]>.06)&((U[:,0]<.5)|(not cav))]
+    if not len(q): return np.ones(len(V),bool)
+    c=np.median(q,axis=0); return (np.abs(U[:,0]-c[0])<(.0775 if cav else .155))&(np.abs(U[:,1]-c[1])<.135)
+NEWC=('bx_','bw_','bc_','rs_')
+def hisle(V,U,cav):
+    """只认手的贴图岛：卡其袖口的色相也像皮肤"""
+    u=U[:,0]*(2 if cav else 1); return (u>.196)&(u<.324)&(U[:,1]>.722)&(U[:,1]<.848)
 COAT=dict(br_line=.55,fr_line=.22,fr_guard=.22,fr_light=.22,br_guard=.55,br_high=.55,pr_line=.35,pr_land=.25,pr_jag=.1,px_line=.32,px_gren=.32,ge_line=.5,ge_gren=.5,au_line=.12,au_gren=.12,fk_line=.12,fk_guard=.25,fk_gren=.12,fr_yg=.22,br_lite=.55,br_rifle=.1,pr_fus=.1,px_fus=.32,px_jag=.2,au_hun=.12,fk_sui=.4,ge_high=.5); REF={}
-BARE=('az_war','az_bow','zu_ud','zu_vet','zu_gen','vk_bers','es_tlax','bx_nnc','zu_gun'); E_=[.94,.875,.78]; TONE={'az_':[.68,.545,.46],'zu_':[.30,.215,.17],'um_':[.80,.69,.60],'ay_':[.84,.74,.65],'ot_':[.88,.79,.71],'mo_':[.88,.79,.68],'tg_':E_,'sg_':E_,'mg_':E_,'qg_':E_,'jp_':E_,'bx_nnc':[.30,.215,.17],'es_tlax':[.68,.545,.46],'fi_afr':[.92,.84,.77]} # 各地肤色
+BARE=('az_war','az_bow','zu_ud','zu_vet','zu_gen','vk_bers','es_tlax','zu_gun'); E_=[.94,.875,.78]; TONE={'az_':[.68,.545,.46],'zu_':[.30,.215,.17],'um_':[.80,.69,.60],'ay_':[.84,.74,.65],'ot_':[.88,.79,.71],'mo_':[.88,.79,.68],'tg_':E_,'sg_':E_,'mg_':E_,'qg_':E_,'jp_':E_,'es_tlax':[.68,.545,.46],'fi_afr':[.92,.84,.77]} # 各地肤色
 PAINT=dict(az_war=('#8e2420','#14100e'),az_bow=('#24407c','#14100e'),es_tlax=('#a8281f','#14100e'),az_cua=('#24407c','#14100e')) # 战士脸上的彩条
 for k in(sys.argv[1:] or ('fr_line','br_line','fr_art','br_art','fr_cuir','br_grey','br_roy','fr_gen','br_gen')):
     J=json.load(open(O+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); im=cv2.imread(R+k+'_c.webp')[...,::-1].astype(float); h,w=im.shape[:2]; cav=w>h; M=np.zeros((h,w),np.float32); P=np.full((h,w,3),9.,np.float32)
     for li,e in enumerate(J['lods']):
         V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3); U=np.frombuffer(bytes(b),'<u2',e['U'][1],e['U'][0]).reshape(-1,2)/65535; I=np.frombuffer(bytes(b),'<u4' if e.get('idx32') else '<u2',e['I'][1],e['I'][0]).reshape(-1,3)
-        rid=(U[:,0]<.5) if cav else np.ones(len(V),bool); head=(V[:,1]>1.40)&(V[:,1]<1.74)&(np.abs(V[:,0])<.13)&(V[:,2]>-.07); hand=(np.abs(V[:,0])>.455)&(V[:,1]>.4); s=rid&(head|hand)
+        rid=(U[:,0]<.5) if cav else np.ones(len(V),bool); head=(V[:,1]>1.40)&(V[:,1]<1.74)&(np.abs(V[:,0])<.13)&(V[:,2]>-.07); head&=isle(V,U,cav) if k[:3] in NEWC else True; hand=(np.abs(V[:,0])>.455)&(V[:,1]>.4); hand&=hisle(V,U,cav) if li<2 or k[:3] in NEWC else True; s=rid&(head|hand)
         if li==0:
             P=np.full((h,w,3),9.,np.float32); hd=rid&(V[:,1]>1.40)&(V[:,1]<1.70)&(np.abs(V[:,0])<.14)
             for t in I[hd[I].all(1)]:

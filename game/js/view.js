@@ -11,7 +11,7 @@ export const Q={
  high:{name:'精细',px:1.75,sh:3072,msaa:4,terr:1,grassN:380,tuftN:280,cropN:380,treeR:300,smokeN:6500,lod:[34,150,520],sh0:65,sh1:400,corp:1e9},
  ultra:{name:'极致',px:2,sh:4096,msaa:4,terr:1,grassN:460,tuftN:360,cropN:480,treeR:420,smokeN:9000,lod:[60,260,900],sh0:80,sh1:460,corp:1e9}};
 const TYPES={fr_line:'inf',br_line:'inf',br_rifle:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
-const GUN={np_gun:1,kr_gun:1,gat_gun:1,cn_gun:1},SETS=['pik','swd','bow','lan','spr','axe','hbw','rif'];
+const GUN={np_gun:1,kr_gun:1,gat_gun:1,cn_gun:1,mx_gun:1},SETS=['pik','swd','bow','lan','spr','axe','hbw','rif'];
 const CV=s=>s==='cav'||s==='lan'||s==='hbw',setOf=k=>TYPES[k]||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k;
 // c 草色 w 强度 nc 不种庄稼 rd 道路留几成 g 草高 t 树留几成 l 晴天的日光、天顶、天边、雾色
 export const BIO={mx:{c:[0,0,0],w:0,nc:0,rd:1,t:1,l:[[3.45,3.02,2.36],[.25,.40,.72],[.56,.56,.56],[.60,.62,.66]]},

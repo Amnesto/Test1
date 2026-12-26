@@ -25,6 +25,9 @@ def raster(parts,S=2048):
         o+=len(p.V)
     _ras(np.concatenate(V).astype(float),np.concatenate(N).astype(float),np.array(F,np.int64),np.array(U,float)*S,np.array(K,np.int64),S,P,NM,ID); return P,NM,ID
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+def neckm(T,x,y,z):
+    """衣身自带的那圈立领：前低后高。返回 蒙版, 离领根的高度"""
+    f=np.clip(z/.075,0,1); f=f*f*(3-2*f); b=y-(1.389+.036*(1-f)); return T&(b>0)&(np.hypot(x,z-.018)<.092+.024*(1-f)),b
 def seg(x,y,a,b):
     """点到线段距离"""
     a=np.array(a);b=np.array(b); d=b-a; t=np.clip(((x-a[0])*d[0]+(y-a[1])*d[1])/(d@d),0,1); return np.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1])
@@ -76,7 +79,10 @@ def paint(parts,cfg,S=2048):
         q=RJ[BI['uarm'+s]]; top=(N[...,1]>.35); dd=np.hypot(z-q[2]-.0,0); sm=(mk('torso','arm'+s)&top&(ax>.075)&(ax<.215)); put(sm,cloth(cfg['strap']) if cfg['strap'][0]=='#' else coatc,ed(dd-.021,.0015),h=1.6); put(sm,hx(cfg['pipe']),ed(np.abs(dd-.020)-.002,.001),h=.4)
         if cfg.get('epau'):
             e=hx(cfg['epau']); r=np.hypot(P[...,0]-q[0]*1.02,P[...,2]-q[2]); put(mk('torso','arm'+s)&(y>q[1]-.03),e*(1+.35*np.sin(np.arctan2(z-q[2],x-q[0])*60))[...,None],ed(r-.066,.003)*(ax>.15),rough=.7 if cfg['type']!='gen' else .4,metal=0 if cfg['type']!='gen' else .9,h=2)
-    c=mk('collar'); put(c,cloth(cfg['collar']),rough=.9); put(c,hx(cfg['pipe']),ed(np.abs(y-(y[c].max() if c.any() else 0)+.012)-.002,.0015)); put(c&(z>.03),hx('#0d0d0f'),ed(ax-.016-.25*np.clip(y-1.42,0,1),.002),rough=.8)
+    c=mk('collar'); top_=y[c].max() if c.any() else 0
+    if c.any() and cfg['type'] in('fr','br','frart','brart','gen','c19','cuir') and not cfg.get('fcol'): # 衣身自带一圈立领，正好罩在领子外面：同样上领色，不然团色永远看不见
+        n_,nb_=neckm(mk('torso'),x,y,z); put(n_,cloth(cfg['collar']),rough=.9); put(n_,hx(cfg['pipe']),ed(np.abs(nb_-.004)-.0018,.0014)*(1 if cfg['coat']!=cfg['collar'] and cfg['pipe']!=cfg['collar'] else 0),h=.6); (put(n_,hx(cfg['litz']),ed(np.minimum(np.maximum(np.abs(np.abs(nb_-.024)-.006)-.0032,np.abs(ax-.034)-.022),np.maximum(np.abs(nb_-.024)-.009,np.abs(ax-.056)-.003)),.0014),rough=.7,h=1.) if cfg.get('litz') and cfg['type']=='c19' else 0); put(n_&(z>.03),hx('#0d0d0f'),ed(ax-.0020,.0012),rough=.8)
+    put(c,cloth(cfg['collar']),rough=.9); put(c,hx(cfg['pipe']),ed(np.abs(y-top_+.012)-.002,.0015)); put(c&(z>.03),hx('#0d0d0f'),ed(ax-.016-.25*np.clip(y-1.42,0,1),.002),rough=.8)
     t=mk('tailL','tailR'); put(t,cloth(cfg['turn']),ed(-(ax-.055-.10*ss(.98,.70,y)),.003)*0+ed(ax-.030+.02*ss(.98,.70,y)*0,.002)*ss(.95,.93,y),h=.6); put(t,cloth(cfg['turn']),ed(y-.712,.002),h=.5)
     # ---- 裤 ----
     lg=mk('legL','legR'); tr=cloth(cfg['trou']); put(lg,tr,rough=.93); fd=(fbm(x*16+z*10,y*20,4,s=15)-.5); H+=lg*fd*1.1; C*=(1+lg[...,None]*np.clip(fd*.5,-.2,.16)[...,None]); 

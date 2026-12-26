@@ -23,7 +23,7 @@ RG=lambda y=0.,po=(-.8,-.1,-1):('w',(0,y,0),(0,1,0),(-.6,-.1,-1),po)
 # ======================= 长枪 =======================
 def pik():
     C={}; up=dict(wf='chest',wp=(-.225,1.02,.13),wd=(-.012,1,.012),wu=(0,.0,1),hR=RG(0)) # 竖在右肩前
-    car=lambda A:(lambda ph:P(up,wp=(-.225,1.02+.006*math.cos(4*math.pi*ph),.13),hL=('c',(.235-.03*abs(math.cos(2*math.pi*ph)),.80+.035*math.cos(2*math.pi*ph)**2,.035-A*math.cos(2*math.pi*ph)),(-.1,.15-1.5*A*math.cos(2*math.pi*ph),1),(.05,-1,-2.4*math.cos(2*math.pi*ph)*A),(.35,-.1,-1))))
+    car=lambda A:(lambda ph:P(up,wp=(-.225,1.02+.006*math.cos(4*math.pi*ph),.13),hL=('c',(.213-.03*abs(math.cos(2*math.pi*ph)),.782+.035*math.cos(2*math.pi*ph)**2,.035-A*math.cos(2*math.pi*ph)),(-.1,.15-1.5*A*math.cos(2*math.pi*ph),1),(.05,-1,-2.4*math.cos(2*math.pi*ph)*A),(.35,-.1,-1))))
     PO=dict(wf='chest',wp=(-.215,1.0,.20),wd=(.04,.86,.50),wu=(0,-.5,1),hR=('w',(0,-.06,0),(0,1,0),(-.5,0,-1),(-.8,-.4,-.8)),hL=('w',(0,.40,0),(0,1,0),(.3,0,-1),(.8,-.6,-.3))) # 斜举
     # 平枪：右手在后握枪尾，左手在前托枪
     LV=dict(wf='abs',wp=(-.10,1.31,.52),wd=(.012,-.018,1),wu=(0,1,0),hR=('w',(0,-.90,0),(0,1,0),(-.5,.35,-1),(-1,.15,-.35)),hL=('w',(0,-.12,0),(.1,1,0),(.6,-.2,-1),(.6,-.9,-.1)))
@@ -84,7 +84,7 @@ def arrow(v,on):
         if not on(k/max(1,n-(0 if v[1] else 1))*v[3]): W=A[k,BI['weapon']]; A[k,NB,:3,:3]=0; A[k,NB,:3,3]=W[:3,:3]@np.array([0,0,-.157])+W[:3,3]
     return (A,)+tuple(v[1:])
 def bow():
-    C={}; ab=lambda d:dict(d,wf='abs'); BL=lambda p,d,u,fd=(-.4,-.1,1),po=(.8,-.9,-.3),wf='chest',**k:dict(wf=wf,wp=p,wd=d,wu=u,hL=('w',(0,0,0),(0,1,0),fd,po),**k); hang=lambda A,ph:dict(hR=('c',(-.235+.03*abs(math.cos(2*math.pi*ph)),.80+.035*math.cos(2*math.pi*ph)**2,.035+A*math.cos(2*math.pi*ph)),(.1,.15+1.5*A*math.cos(2*math.pi*ph),1),(-.05,-1,2.4*math.cos(2*math.pi*ph)*A),(-.35,-.1,-1)))
+    C={}; ab=lambda d:dict(d,wf='abs'); BL=lambda p,d,u,fd=(-.4,-.1,1),po=(.8,-.9,-.3),wf='chest',**k:dict(wf=wf,wp=p,wd=d,wu=u,hL=('w',(0,0,0),(0,1,0),fd,po),**k); hang=lambda A,ph:dict(hR=('c',(-.213+.03*abs(math.cos(2*math.pi*ph)),.782+.035*math.cos(2*math.pi*ph)**2,.035+A*math.cos(2*math.pi*ph)),(.1,.15+1.5*A*math.cos(2*math.pi*ph),1),(-.05,-1,2.4*math.cos(2*math.pi*ph)*A),(-.35,-.1,-1)))
     car=lambda A:(lambda ph:P(BL((.27,.86,.08-A*.6*math.cos(2*math.pi*ph)),(.05,.45,.90),(1,-.1,0),(-.05,-1,.1),(.5,-.2,-1)),hang(A,ph))); STR=lambda d=0.,po=(-1,.1,-.6):('w',(-.012,-.01,-.157-d),(0,1,0),(.9,0,.6),po)
     PO=BL((.16,1.10,.38),(-.42,.90,.10),(-.25,-.1,1),hR=STR(0,(-1,-.5,-.5))); R=P(ST,PO,hip=(0,.880,0),hipR=(-24,2,0),spR=(-6,4,0),fL=(.09,0,.14,2,0),fR=(-.12,0,-.10,-50,0),head=(10,4,0)); M.RDY=R; walkset(C,car,PO,PO)
     s0=P(ST,car(0.)(.25)); s1=P(s0,hip=(.028,.888,0),hipR=(4,0,3),spR=(3,1,-4),fL=(.10,0,.07,16,0),head=(16,2,0)); s2=P(s0,hip=(-.028,.888,0),hipR=(-3,0,-3),spR=(-3,2,4),fL=(.12,0,.11,20,0),head=(-20,3,0))
