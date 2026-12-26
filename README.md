@@ -9,10 +9,15 @@
 
 | 年代 | 国家 | 名仗 |
 | --- | --- | --- |
+| 中世纪早期（500–1066） | 法兰克、阿拉伯、维京、撒克逊、诺曼、唐朝 | 图尔、怛罗斯、斯坦福桥、黑斯廷斯 |
+| 十字军与蒙古（1071–1291） | 十字军、埃及、蒙古、南宋 | 阿尔苏夫、艾因贾鲁特、丁家洲 |
+| 百年战争（1337–1453） | 英格兰、法兰西、奥斯曼、明朝、蒙古 | 克雷西、阿金库尔、尼科波利斯、忽兰忽失温 |
 | 大航海（1492–1559） | 西班牙、法兰西、阿兹特克 | 奥通巴、帕维亚 |
 | 三十年战争（1618–1648） | 瑞典、神圣罗马帝国、西班牙、法国 | 布赖滕费尔德、罗克鲁瓦 |
 | 七年战争（1740–1763） | 普鲁士、奥地利、法国、英国 | 洛伊滕、明登 |
 | 拿破仑战争（1792–1815） | 法国、英国、普鲁士 | 利尼 |
+| 线膛枪时代（1853–1871） | 联邦、邦联、普鲁士、法国、奥地利 | 索尔费里诺、葛底斯堡、克尼格雷茨、格拉沃洛特 |
+| 帝国黄昏（1879–1900） | 英国、祖鲁、清朝、日本 | 伊散德尔瓦纳、平壤 |
 
 各国强弱和兵种价格以史实为准，不强求五五开。
 
@@ -33,12 +38,14 @@ python3 -m http.server 8000 --directory game
 | `game/` | 游戏本体 |
 | `game/js/sim.js` | 会战规则：队形、射击、白刃、士气 |
 | `game/js/ai.js`、`ai2.js` | 电脑指挥官（滑铁卢专用、遭遇战通用） |
-| `game/js/data.js`、`eras.js` | 兵种数值、价格、国家、名仗 |
+| `game/js/data.js`、`eras.js`、`eras2.js` | 兵种数值、价格、国家、名仗 |
 | `game/js/skirm.js`、`setup.js` | 遭遇战的场景生成与配兵界面 |
 | `game/js/act.js`、`gfx.js`、`view.js`、`fx.js` | 动作播放、人物绘制、镜头与战场、硝烟箭矢旗帜 |
 | `game/js/audio.js`、`synth.js` | 音效（全部由代码合成） |
 | `assets-src/` | 士兵、战马、动作、地形贴图的生成脚本（Python，需要 bpy、numba、opencv、scipy） |
-| `assets-src/raw/`、`game-bin/` | 模型的中间文件，由 `pack.py` 打包进 `game/assets/` |
+| `game/units/` | 兵种包：每个兵种一个 JSON（参数、模型、两张贴图） |
+| `game/assets/` | 地形、天空、建筑、动作 |
+| `assets-src/raw/`、`game-bin/` | 模型与贴图的中间文件，由 `pack.py` 打包成 `game/units/` 和 `game/assets/*.b64.json` |
 | `page/`、`art/` | 设计框架页与早期氛围图 |
 | `*.mjs` | 测试与平衡工具（Node + Playwright） |
 
@@ -48,8 +55,12 @@ python3 -m http.server 8000 --directory game
 
 ```bash
 node t_skirm.mjs desk       # 遭遇战界面测试
-node t_era.mjs dis          # 某个年代走一遍（dis / tyw / syw / nap）
+node t_era.mjs dis          # 某个年代走一遍（em / hm / lm / dis / tyw / syw / nap / in / bx）
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
+node perf_era.mjs mo,cr,hm  # 一局的模拟开销
+node snd_era.mjs e_hm cr,mo,hm south 12 "准备js" "镜头js"   # 录一段战场混音，再用 mixspec.py 检查
+./emat.sh hm 1 4           # 一个年代里所有国家两两对打
+node duo.mjs "mo_ha cr_kn 200 shoot charge"   # 两支部队单挑
 ```
 
 ## 素材来源

@@ -2,7 +2,7 @@
 import sys,os,json,time; sys.path.insert(0,'/home/user/total-war/assets-src')
 import bpy; from paint import *; import tack as TK, horse as HS
 from mathutils import Vector; from mathutils.bvhtree import BVHTree
-SC='/home/user/total-war/assets-src/cache/'; OUT=os.environ.get('OUT','/home/user/total-war/game/assets/')
+SC='/home/user/total-war/assets-src/cache/'; OUT=os.environ.get('OUT','/home/user/total-war/game-bin/')
 def ao(parts,skip=('weapon',),n=40,dist=.45):
     V=[];F=[];o=0
     for p in parts:
@@ -55,10 +55,10 @@ def dec(p,tgt,ang=55):
 T0=dict(kilt=420,torso=760,cuirass=420,armL=360,armR=360,legL=460,legR=460,shoeL=120,shoeR=120,bootL=260,bootR=260,handL=190,handR=190,head=820,eyel=16,eyer=16,collar=70,tailL=60,tailR=60,hat=260,visor=44,front=70,pom=36,plume=36,crest=40,mane=44,pack=110,roll=90,cbox=12,scab=14,canteen=50,haver=12,stock=110,barrel=40,band=18,lock=12,cock=12,guard=24,rod=6,sock=12,bay=14,blade=30,grip=16,hilt=26,linst=16,sponge=40)
 T1=dict(kilt=110,torso=190,cuirass=110,armL=92,armR=92,legL=120,legR=120,shoeL=26,shoeR=26,bootL=60,bootR=60,handL=28,handR=28,head=130,collar=24,tailL=12,tailR=12,hat=72,visor=12,front=20,pom=10,plume=14,crest=14,mane=14,pack=30,roll=26,cbox=12,canteen=14,haver=12,stock=28,barrel=14,bay=6,blade=12,hilt=8,linst=10,sponge=14)
 T2=dict(kilt=36,torso=46,cuirass=30,armL=22,armR=22,legL=28,legR=28,shoeL=6,shoeR=6,bootL=14,bootR=14,handL=6,handR=6,head=26,tailL=4,tailR=4,hat=30,front=6,pom=4,plume=6,crest=6,mane=6,pack=14,roll=10,cbox=6,stock=10,barrel=6,bay=3,blade=4,linst=6,sponge=6)
-import eracfg as EC; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2)
-H0=dict(bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
-H1=dict(bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
-H2=dict(bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
+import eracfg as EC, eracfg2 as E2C; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2)
+H0=dict(caps=620,capt=760,bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
+H1=dict(caps=170,capt=240,bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
+H2=dict(caps=52,capt=64,bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
 def lod3(kind,mounted):
     """最远一级: 手工棱柱 -> parts(颜色按最近点取)"""
     P=[]; J=lambda n:RJ[BI[n]]; U=lambda F:[np.zeros((len(f),2)) for f in F]
@@ -78,10 +78,12 @@ def lod3(kind,mounted):
         V,F=tubeg([(0,.99,-.01),(0,lo+(.10 if not k_ else 0),-.01),(0,lo,-.01)],[(.165,.135),q,(q[0]*(1 if k_ else .8),q[1]*(1 if k_ else .8))],6,False); W=np.zeros((len(V),NB)); W[:6,0]=1; W[6:,0]=.35; W[6:,BI['thighL']]=.65*(V[6:,0]>=-1e-6); W[6:,BI['thighR']]=.65*(V[6:,0]<-1e-6); P.append(Part(nm,V,F,U(F),W/W.sum(1,keepdims=True),'x'))
     if ec and ec.get('shield'):
         q=[p for p in EC.build2(kind)[0] if p.name=='shield'][0]; c_=q.V.mean(0); rm=np.linalg.norm(q.V-c_,axis=1); ids=[np.argmin(np.where(rm>rm.max()*.93,np.linalg.norm(q.V-c_-(math.cos(a)*e1+math.sin(a)*e2)*rm.max(),axis=1),9)) for e1,e2 in [np.linalg.svd(q.V-c_)[2][:2]] for a in np.arange(6)*math.pi/3]; V=q.V[ids]; F=[list(range(6)),list(range(6))[::-1]]; P.append(Part('shield',V,F,U(F),one('handL',6),'x'))
+    if ec and ec.get('cape'):
+        V=np.array([(-.17,1.43,-.13),(.17,1.43,-.13),(-.25,.95,-.21),(.25,.95,-.21),(-.29,.58,-.27),(.29,.58,-.27)]); F=[[0,2,3,1],[2,4,5,3],[0,1,3,2],[2,3,5,4]]; P.append(Part('cape',V,F,U(F),one('chest',6),'x'))
     if ec:
-        a=ec['arm']; pr={'pike':('shaft',[(-1.06,.024),(1.2,.026),(3.55,.022),(3.75,.004)]),'lance':('shaft',[(-.72,.03),(-.1,.045),(2.4,.022),(2.55,.004)]),'lance0':('shaft',[(-1.0,.02),(1.6,.02),(1.75,.003)]),'macua':('stock',[(-.15,.02),(.15,.045),(.78,.05)]),'xbow':('stock',[(-.30,.035),(.55,.03)]),'bow':('bowst',[(-.70,.012),(0,.022),(.70,.012)])}.get(a)
+        a=ec['arm']; pr={'pike':('shaft',[(-1.06,.024),(1.2,.026),(3.55,.022),(3.75,.004)]),'lance':('shaft',[(-.72,.03),(-.1,.045),(2.4,.022),(2.55,.004)]),'lance0':('shaft',[(-1.0,.02),(1.6,.02),(1.75,.003)]),'macua':('stock',[(-.15,.02),(.15,.045),(.78,.05)]),'xbow':('stock',[(-.30,.035),(.55,.03)]),'bow':('bowst',[(-.70,.012),(0,.022),(.70,.012)]),**{k:v for k,v in E2C.WPR.items() if k not in('msw','scim')}}.get(a)
         if pr:
-            V,F=tubeg([(0,y,(-.13*(abs(y)/.7)**2 if a=='bow' else 0)) for y,_ in pr[1]],[(r_*(1 if a!='macua' else .35),r_) for _,r_ in pr[1]],3,False); P.append(Part(pr[0],V,F,U(F),one('weapon',len(V)),'x'))
+            V,F=tubeg([(0,y,(-.13*(abs(y)/.7)**2 if a=='bow' else -.10*(y/.58)**2 if a=='rbow' else -.12*(y/.92)**2 if a=='lbow' else 0)) for y,_ in pr[1]],[(r_*(1 if a!='macua' else .35),r_) for _,r_ in pr[1]],3,False); P.append(Part(pr[0],V,F,U(F),one('weapon',len(V)),'x'))
             if a=='xbow': V,F=tubeg([(-.33,.42,.01),(0,.50,.01),(.33,.42,.01)],[.012,.02,.012],3,False); P.append(Part('prod',V,F,U(F),one('weapon',len(V)),'x'))
             return P
     if CFG[kind].get('pack'): V,F=box((0,1.22,-.19),(.165,.17,.06)); P.append(Part('pack',V,[f for i,f in enumerate(F) if i!=5],U(F[:5]),one('chest',len(V)),'x'))
@@ -89,7 +91,7 @@ def lod3(kind,mounted):
         V,F=tubeg([(0,-.38,-.03),(0,.1,.01),(0,1.05,.02),(0,1.5,.0)],[(.02,.045),(.018,.02),(.012,.014),(.002,.002)],3,False); P.append(Part('stock',V,F,U(F),one('weapon',len(V)),'x'))
     else: V,F=tubeg([(0,.0,0),(0,.95,0)],[(.01,.022),(.002,.004)],3,False); P.append(Part('blade',V,F,U(F),one('weapon',len(V)),'x'))
     return P
-def lod3h():
+def lod3h(capar=0):
     P=[]; g=lambda n:HS.HR[HI_[n]]; HI_=HS.HI; U=lambda F:[np.zeros((len(f),2)) for f in F]
     def t(n,pts,r,bones,k=4,cap=False):
         V,F=tubeg(pts,r,k,cap); W=np.zeros((len(V),HS.HN)); 
@@ -97,7 +99,12 @@ def lod3h():
         P.append(Part(n,V,F,U(F),W,'x'))
     t('horse',[(0,1.26,-.82),(0,1.27,-.52),(0,1.18,0),(0,1.20,.50),(0,1.26,.80)],[(.12,.14),(.29,.30),(.31,.35),(.27,.36),(.14,.18)],['body','body','body','fore','fore'],6); t('horse',[(0,1.40,.55),(0,1.72,.88),(0,1.92,1.10)],[(.14,.24),(.09,.16),(.07,.12)],['neck1','neck2','head'],4); t('horse',[(0,1.98,1.08),(0,1.76,1.25),(0,1.46,1.50)],[(.07,.08),(.10,.14),(.055,.07)],['head']*3,4); t('tailh',[(0,1.42,-.80),(0,1.1,-.98),(0,.65,-.95)],[.05,.075,.02],['tail1','tail2','tail2'],3)
     for s in 'LR': t('horse',[g('fu'+s)+[0,-.1,0],g('ff'+s),g('fc'+s),g('fh'+s),(g('fh'+s)[0],.0,.52)],[.11,.075,.045,.035,.05],['fu'+s,'ff'+s,'fc'+s,'fh'+s,'fh'+s],3); t('horse',[g('ht'+s)+[0,-.1,-.05],g('hg'+s)+[0,0,-.06],g('hc'+s),g('hh'+s),(g('hh'+s)[0],.0,-.60)],[.17,.12,.052,.036,.05],['ht'+s,'hg'+s,'hc'+s,'hh'+s,'hh'+s],3)
-    V,F=grid(lambda u,v:(math.sin((v-.5)*3.0)*.335,1.17+.40*math.cos((v-.5)*3.0),-.60+.88*u),1,6); W=np.zeros((len(V),HS.HN)); W[:,0]=1; P.append(Part('shab',V,F,U(F),W,'x')); return P
+    V,F=grid(lambda u,v:(math.sin((v-.5)*3.0)*.335,1.17+.40*math.cos((v-.5)*3.0),-.60+.88*u),1,6); W=np.zeros((len(V),HS.HN)); W[:,0]=1; P.append(Part('shab',V,F,U(F),W,'x'))
+    if capar: # 马罩衣的下摆
+        L=[(.0,1.02),(.27,.86),(.35,.30),(.35,-.40),(.30,-.86),(0,-1.0),(-.30,-.86),(-.35,-.40),(-.35,.30),(-.27,.86)]; V=np.array([(a*s,y,b*s) for y,s in((1.25,.96),(.56,1.06)) for a,b in L]); n=len(L); F=[[i,(i+1)%n,n+(i+1)%n,n+i] for i in range(n)]; W=np.zeros((2*n,HS.HN)); W[:n,0]=1
+        for i,(a,b) in enumerate(L): s='L' if a>=0 else 'R'; W[n+i,0]=.6; W[n+i,HI_[('fu' if b>0 else 'ht')+s]]=.4
+        P=[p for p in P if p.name!='shab']; P.append(Part('caps',V,F,U(F),W,'x'))
+    return P
 def horse_parts(kind):
     z=np.load(SC+'horse.npz'); side=lambda V,F:[np.c_[(V[f][:,2]+1.05)/2.72,.70*(1-V[f][:,1]/2.18)] for f in F]; F=[f[::-1] for f in z['F'].tolist()]; FH=F; P=[Part('horse',z['V'],F,side(z['V'],F),z['W'],'h')]; R=dict(shab=(0,.72,.30,.27),mane=(.31,.72,.18,.27),tailh=(.50,.72,.08,.27),saddle=(.59,.72,.18,.17),valise=(.78,.72,.10,.13),cloak=(.89,.72,.10,.13)); 
     Zh=z['V']; Nh=normals(Zh,FH); lowy=1.04-.16*np.clip(.5-(Zh[:,2]+.62)/.92,0,1)-.05*np.clip((Zh[:,2]+.62)/.92-.8,0,1); drp={}
@@ -110,6 +117,8 @@ def horse_parts(kind):
         else: A=V[:,[2,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5); q[:,1]=1-q[:,1]
         if n in('valise','cloak'): A=V[:,[0,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5)
         uv=np.c_[x+w*(.03+.94*q[:,0]),y+h*(.03+.94*q[:,1])]; P.append(Part(n,V,F,[uv[f] for f in F],W,'h'))
+    if CFG[kind].get('noroll'): P=[p for p in P if p.name not in('valise','cloak')]
+    if CFG[kind].get('capar'): P=caparison(P,z,FH,side)
     if CFG[kind].get('bard'):
         V,F0_,W=z['V'],FH,z['W']; X,Y,Z=np.abs(V[:,0]),V[:,1],V[:,2]; n=normals(V,F0_); box_=lambda *a:np.max(a,axis=0); k=CFG[kind]
         G=dict(cr=box_(Z+.42+.10*np.sin(Y*14),1.02+.10*np.sin(Z*16)-Y,-.86-Z+.30*np.clip(1.4-Y,0,1)),pe=box_(.40+.35*np.clip(Y-1.25,0,1)-Z,.98+.06*np.cos(X*22)-Y,Y-1.46-.0*Z,Z-.95),ne=box_(1.40-Y+.30*(Z-.6),.50-Z,Z-1.09,(1.60+.95*(Z-.72))-Y+0*X),fa=box_(1.17-Z,1.48-Y,X-.075-.05*np.clip(Y-1.7,0,1),-n[:,2]-.10-0*Y))
@@ -118,6 +127,21 @@ def horse_parts(kind):
             if len(f)>3: v,f,w=hem(v,f,w,.03); P.append(Part('bard',v,f,side(v,f),w,'h'))
         B=joinp([p for p in P if p.name=='bard']); P=[p for p in P if p.name!='bard']+B
     return P
+def caparison(P,z,FH,side):
+    """马罩衣：上半贴着马身剥一层，下摆按马身的俯视轮廓垂到膝下"""
+    P=[p for p in P if p.name not in('shab','mane','valise','cloak')]; V,W=z['V'],z['W']; X,Y,Z=np.abs(V[:,0]),V[:,1],V[:,2]; n=normals(V,FH)
+    g=np.max([1.10-Y+.0*Z,.50-Z-9*(Y<9)*(Z<.5)*0-9.],axis=0); g=np.maximum(1.08-Y,np.maximum(Z-1.36,-1.2-Z)); eye=.045-np.hypot(Z-1.235,Y-1.862); ear=Y-(1.985+.0*Z); g=np.max([g,eye,ear,(1.60-Y)-(1.36-Z)*4.],axis=0); v,f,_,w=clipf(V+n*.026,FH,[np.zeros((len(a),2)) for a in FH],W,g); v,f,w=hem(v,f,w,.02); P.append(Part('capt',v,f,side(v,f),w,'h'))
+    from scipy.spatial import ConvexHull; bd=(Z<.98-.55*np.clip(Y-1.16,0,.4))&(Y<1.62)&(Y>.98); ns,nl=30,12; lv=np.linspace(1.24,.47,nl); rows=[]
+    for y in lv:
+        q=V[bd&(Y>=max(y,1.0))][:,[0,2]]; h=q[ConvexHull(q).vertices]; h=h[h[:,0]>=-1e-6]; h=h[np.argsort(-h[:,1])]; h=np.vstack([[0,h[0,1]],h,[0,h[-1,1]]]); d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(h,axis=0),axis=1))]; t=np.linspace(0,d[-1],ns); c=np.c_[np.interp(t,d,h[:,0]),np.interp(t,d,h[:,1])]; k=np.clip((1.05-y)/.58,0,1); c0=c.mean(0)*[0,1]; dr=c-c0; dr/=np.linalg.norm(dr,axis=1,keepdims=True)+1e-9; leg=np.exp(-((c[:,1]-.12)/.26)**2); s=np.linspace(0,1,ns)
+        o=.034+k*(.075*(1-.85*leg)+.030*np.sin(s*46+y)*(1-.6*leg))*np.sin(np.pi*np.clip(s*8,0,.5))*np.sin(np.pi*np.clip((1-s)*8,0,.5)); c=c+dr*o[:,None]; c[0,0]=c[-1,0]=0; c[0,1]+=.03+.05*k; c[-1,1]-=.03+.05*k; rows.append(np.c_[c[:,0],np.full(ns,y),c[:,1]])
+    G=np.array(rows); nb=W.shape[1]
+    for s in(1,-1):
+        V_=(G*[s,1,1]).reshape(-1,3); F=[[i*ns+j,(i+1)*ns+j,(i+1)*ns+j+1,i*ns+j+1] for i in range(nl-1) for j in range(ns-1)]; F=F if s>0 else [f[::-1] for f in F]; uv=np.c_[np.tile(np.linspace(.004,.486,ns),nl),.724+.262*np.repeat((lv[0]-lv)/(lv[0]-lv[-1]),ns)]; W_=np.zeros((len(V_),nb)); k=np.clip((1.05-V_[:,1])/.58,0,1)*.42*np.clip(np.abs(V_[:,2])/.45,0,1); W_[:,0]=1-k; sd='L' if s>0 else 'R'
+        for i,(a,zz) in enumerate(zip(k,V_[:,2])): W_[i,HS.HI[('fu' if zz>0 else 'ht')+sd]]+=a
+        m=len(V_); inn=V_-np.c_[normals(V_,F)[:,0],np.zeros(m),normals(V_,F)[:,2]]*.006
+        P.append(Part('caps',np.r_[V_,inn],F+[[i+m for i in f[::-1]] for f in F],[uv[f] for f in F]+[uv[f[::-1]] for f in F],np.r_[W_,W_],'h'))
+    return P[:-2]+joinp(P[-2:])
 def paint_horse(parts,kind,S):
     P,N,ID=raster(parts,S); names=[p.name for p in parts]; yy,xx=np.mgrid[0:S,0:S]/S; x,y,z=P[...,0],P[...,1],P[...,2]; f1=fbm(xx*400,yy*160,2,s=3)-.5; f2=fbm(xx*40,yy*40,4,s=4)-.5; f3=fbm(xx*9,yy*9,4,s=6)-.5; C=np.zeros((S,S,3)); Rg=np.full((S,S),.55); Mt=np.zeros((S,S)); H=np.zeros((S,S)); mk=lambda *n:np.isin(ID,[i for i,q in enumerate(names) if q in n]); C[:]=hx('#20150e')
     h=mk('horse'); grey=kind in('br_grey','fr_gen') or CFG[kind].get('grey')
@@ -135,8 +159,18 @@ def paint_horse(parts,kind,S):
     if kind=='fr_cuir': X1=(xx-.59)/.18; Y1=(yy-.72)/.17; e=np.minimum(np.minimum(X1-.03,.97-X1),(.97-Y1)); C=np.where((sd&(e<.05))[...,None],hx('#8e2420'),C)
     va=mk('valise'); C=np.where(va[...,None],(hx(CFG[kind].get('shab','#1c2745' if fr else '#1f2c56')))*(1+.15*f2)[...,None],C); cl=mk('cloak'); C=np.where(cl[...,None],(hx(CFG[kind]['shab'])*.8 if CFG[kind].get('era') else hx('#cdc6b4') if fr else hx('#6a6a6c'))*(1+.2*f2)[...,None],C); Rg=np.where(va|cl,.95,Rg); H+=(va|cl)*f2*4
     lt=mk('girth','strapb','br1','br2','br3','br4','rein','leather'); C=np.where(lt[...,None],hx('#15100c')*(1+.4*f2)[...,None],C); Rg=np.where(lt,.45,Rg); ir=mk('iron'); C=np.where(ir[...,None],np.array([.5,.5,.5]),C); Mt=np.where(ir,1.,Mt); Rg=np.where(ir,.35,Rg)
+    cp=mk('caps','capt')
+    if cp.any():
+        k=CFG[kind]; fine=f1; C=np.where(cp[...,None],hx(k['capar'])*(1+.10*f1+.10*f2+.08*f3)[...,None],C); Rg=np.where(cp,.93,Rg); Mt=np.where(cp,0,Mt); sk=mk('caps'); X=np.where(sk,(xx-.0)/.49*2.2,z); Y=np.where(sk,(yy-.724)/.262*.77,1.24-y)
+        def put(m,col,a=1.,**q): nonlocal C; w=(np.asarray(a,float)*m)[...,None]; C=C*(1-w)+np.asarray(col)*w
+        g=dict(put=put,ed=lambda d,s:np.clip(.5-d/s,0,1),hx=hx,cloth=lambda c:hx(c)*(1+.10*f1+.10*f2)[...,None]); 
+        if k.get('caparh'): qx=(X%.62)-.31; qy=((Y+.31)%.62)-.31; E2C.heraldry(g,cp,qx if k['caparh']=='quart' else X-1.,qy if k['caparh']=='quart' else Y,k,k['caparh'],1.35)
+        if k.get('caparx'): qx=np.where(sk,np.minimum(np.abs(X-.62),np.abs(X-1.75)),np.abs(z-.62)); qy=np.where(sk,np.abs(Y-.30),np.abs(y-1.42)); m_=np.minimum(np.maximum(qx-.035,qy-.17),np.maximum(qx-.15,np.abs(np.where(sk,Y-.25,1.47-y))-.035)); put(cp,hx(k['caparx']),g['ed'](m_,.004))
+        put(sk,hx(k.get('caparx') or '#b08a3a'),g['ed'](.735-Y,.006)); H+=sk*(np.sin(X*46*.45+Y*2)*1.6+f2*2.)
     bd=mk('bard')
-    if bd.any():
+    if bd.any() and CFG[kind].get('bardk')=='lam':
+        lc=hx(CFG[kind]['lamc']); r_=y/.055; f=1-r_%1; w=(z/.030+.5*(np.floor(r_)%2)); q=np.abs(w%1-.5); C=np.where(bd[...,None],lc*(.62+.55*f+.06*f1)[...,None],C); C=np.where((bd&((q>.44)|(f<.10)))[...,None],lc*.2,C); C=np.where((bd&(np.abs(q)<.10)&(np.abs(f-.45)<.14))[...,None],hx('#8a2a20'),C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.42,Rg); H+=bd*f*2.
+    elif bd.any():
         st=np.array([.58,.59,.61])*(1+.06*f1+.12*f3+.10*f2)[...,None]; C=np.where(bd[...,None],st,C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.32,Rg); ln=np.abs((np.hypot(z-.55,y-1.2)*9)%1-.5)<.035; C=np.where((bd&ln&(z<1.0))[...,None],st*.35,C); H+=bd*ln*-2.; gd=hx(CFG[kind].get('lace','#b08a3a')); di=distance_transform_edt(bd)*(2048/S); e=bd&(di>5)&(di<13); C=np.where(e[...,None],gd*(1+.2*f1)[...,None],C); Rg=np.where(e,.38,Rg)
     miss=ID<0; _,(iy,ix)=distance_transform_edt(miss,return_indices=True); C,H,Rg,Mt=C[iy,ix],H[iy,ix],Rg[iy,ix],Mt[iy,ix]; H=gaussian_filter(H,.8); gy,gx=np.gradient(H); n=np.stack([-gx*.5,gy*.5,np.ones_like(gx)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); return np.clip(C,0,1),n,np.clip(Rg,.05,1),Mt
 def lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
@@ -150,7 +184,7 @@ def main(kind,S):
         B=horse_parts(kind); a=ao(B,n=24,dist=.6); Hc=paint_horse(B,kind,S); Hc=(Hc[0]*(.30+.70*raster_scalar(B,a,S)**1.1)[...,None],)+Hc[1:]; sets.append((B,(H0,H1,H2),NB)+Hc)
     os.makedirs(OUT,exist_ok=True); cat=lambda i:np.concatenate([s[3+i] for s in sets],1) if mounted else sets[0][3+i]
     d=lambda q:cv2.resize(q.astype(np.float32),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA); c_=cat(0); cv2.imwrite(OUT+f'{kind}_c.webp',(d(c_)[...,::-1]*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); nn=d(cat(1)); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); r,m=d(cat(2)),d(cat(3)); b=np.where(m>.5,.52+.48*r,.48*r); cv2.imwrite(OUT+f'{kind}_n.webp',(np.stack([b,nn[...,1]*.5+.5,nn[...,0]*.5+.5],-1)*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
-    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN if mounted else 1 if c.get('arm') in('bow','xbow') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1])))
+    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0) if mounted else 1 if c.get('arm') in('bow','xbow','rbow','lbow') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
     from scipy.spatial import cKDTree
     refs=[]
     for (P_,TT,o,C_,*_) in sets:
@@ -162,7 +196,7 @@ def main(kind,S):
         ch=[]; tn=0
         for si,(P_,TT,o,C_,*_) in enumerate(sets):
             if L<3: src=[(p,TT[L][p.name]) for p in P_ if p.name in TT[L]]
-            else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else lod3h())]
+            else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else lod3h(CFG[kind].get('capar')))]
             for p,tg in src:
                 V,N,uv,W,k=dec(p,tg,55 if L<2 else 75); tn+=k
                 if L>=2:

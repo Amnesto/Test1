@@ -2,7 +2,7 @@
 import json,sys,math,numpy as np
 import scipy.sparse as sp, scipy.sparse.csgraph as cg
 from anim import BI
-R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game/assets/'
+R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game-bin/'
 TY=dict(V='<f4',N='i1',U='<u2',J='u1',W='u1',C='u1')
 for k in sys.argv[1:]:
     J=json.load(open(A+k+'.json'))

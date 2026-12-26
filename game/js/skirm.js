@@ -9,15 +9,17 @@ export const FIELDS=[
  {id:'east',name:'东侧浅谷',tip:'两道缓坡隔着一条谷地，视野开阔，炮兵有好阵地。',x:325,z:-40,w:490,zs:[[170,345],[-425,-255]],pt:{x:325,z:[215,-320],r:70,name:['南坡岗','北坡岗']},def:[[165,340],[-440,-250]],att:[[255,440],[-560,-385]]},
  {id:'west',name:'西山头',tip:'一座平顶山头，全场最高。两边都得往上爬，抢到顶就能往下打。',x:-385,z:-105,w:400,zs:[[140,320],[-510,-335]],pt:{x:-430,z:[-80,-130],r:75,name:['西山头','西山头']},def:[[-115,75],[-285,-95]],att:[[210,390],[-590,-415]]},
  {id:'south',name:'南坡',tip:'南高北低，一路缓缓往上。守南边省力，攻南边吃力。',x:110,z:330,w:540,zs:[[425,595],[25,195]],pt:{x:110,z:[470,170],r:75,name:['坡顶','坡脚']},def:[[405,595],[60,240]],att:[[395,580],[-60,120]]}];
-// 换了年代或地方，战场改个说法：1815 年以外农庄不叫拉海圣；有阿兹特克人的仗打在墨西哥高原，没有农庄
-export const land=(F,c)=>{const mx=c.nat?.includes('az'),nap=(c.era||'nap')==='nap';if(nap)return F;if(mx)return{...F,name:{farm:'高原谷地',east:'东侧浅谷',west:'西山头',south:'南坡'}[F.id],tip:F.id==='farm'?'高原上的开阔谷地，北边山脊高出一截，没有房子可躲。':F.tip,farm:0,mx:1,pt:F.pt.farm?{...F.pt,name:'谷口',farm:0}:F.pt};return F.farm?{...F,name:'白墙农庄',pt:{...F.pt,name:'白墙农庄'}}:F};
+// 换了年代或地方，战场跟着变：谁跟谁打决定在哪片土地上打。同一块地形，欧洲以外没有农庄和麦田
+export const region=(e,n)=>{const h=(...k)=>k.some(x=>n?.includes(x)),self=n?.[0]===n?.[1];if(h('az'))return'mx';if(h('zu'))return'veld';if(h('qg','jp'))return'ea';if(e==='bx')return self?'veld':'';if(e==='em')return h('tg')?self?'ea':'steppe':h('um')&&!h('mf')?'dry':'';if(e==='hm')return h('sg')?'ea':self&&h('mo')?'steppe':self&&h('cr')?'':'dry';if(e==='lm')return h('mo')?'steppe':h('mg')?h('ot')?'steppe':'ea':self&&h('ot')?'dry':'';return''};
+const LN={mx:['高原谷地','高原上的开阔谷地'],dry:['干谷','晒得发白的旱地'],steppe:['草原洼地','一望无边的草原'],veld:['山前草坡','金黄的荒草坡，北边立着平顶山'],ea:['山前平野','群山围着的平野'],'':['林边空地','林子边上的开阔谷地']};
+export const land=(F,c)=>{const e=c.era||'nap';if(e==='nap')return F;const b=region(e,c.nat),open=!!b||e==='em';if(open){const L=LN[b];return{...F,name:{farm:L[0],east:'东侧浅谷',west:'西山头',south:'南坡'}[F.id],tip:F.id==='farm'?`${L[1]}，北边山脊高出一截，没有房子可躲。`:F.tip,farm:0,open:1,bio:b,pt:F.pt.farm?{...F.pt,name:'谷口',farm:0}:F.pt}}const n=e==='hm'||e==='lm'?'石墙庄园':'白墙农庄';return F.farm?{...F,name:n,pt:{...F.pt,name:n}}:F};
 export const WX={clear:{name:'晴间多云'},dull:{name:'阴天'},mist:{name:'薄雾',sight:290}};
 export const PRE={bal:{name:'均衡',w:[.62,.2,.18]},inf:{name:'步兵',w:[.86,.04,.10]},cav:{name:'骑兵',w:[.44,.46,.10]},gun:{name:'炮兵',w:[.55,.10,.35]},rnd:{name:'随机'}};
 export const cost=a=>Object.entries(a).reduce((s,[k,n])=>s+KIND[k].cost*n,0),count=a=>Object.values(a).reduce((s,n)=>s+n,0);
 export const men=(k,size)=>{const K=KIND[k];return K.cls==='art'?max(2,round(4*size))*6:max(20,round(K.n*size))};
 export const total=(a,size)=>Object.entries(a).reduce((s,[k,n])=>s+men(k,size)*n,0);
 // 按配方花光资金。步兵先保证主力，再掺精锐和散兵
-export function fill(nat,funds,pre='bal',rnd=Math.random){const K=NAT[nat].kinds,by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=(P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};
+export function fill(nat,funds,pre='bal',rnd=Math.random){const K=NAT[nat].kinds,by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=((pre==='bal'&&NAT[nat].mix)||P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};
  const wt={inf:k=>KIND[k].w??(KIND[k].skirm?.42:KIND[k].cost>850?.38:KIND[k].cost<500?.35:1.25),cav:()=>1,art:()=>1},spent={};
  for(const[c,w]of[['inf',W[0]],['cav',W[1]],['art',W[2]]]){const B=funds*w/S,L=by(c),n={};let s=0;for(let q=0;q<30;q++){const o=L.filter(k=>s+KIND[k].cost<=B*1.04).map(k=>[wt[c](k)*(P.w?1:.3+rnd()*1.4)/(1+(n[k]||0)),k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break;n[o[1]]=(n[o[1]]||0)+1;s+=KIND[o[1]].cost}spent[c]=s}
  for(let q=0;q<9;q++){const o=by('inf').concat(P.w?[]:by('cav')).filter(k=>KIND[k].cost<=left).map(k=>[KIND[k].cost/funds*2+(1/(1+(A[k]||0)))*.5+rnd()*.2,k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break}return A}
@@ -26,7 +28,7 @@ export function fill(nat,funds,pre='bal',rnd=Math.random){const K=NAT[nat].kinds
 const weave=r=>{const P=r.filter(e=>!e.c.range),S=r.filter(e=>e.c.range);if(!P.length||!S.length)return r;const n=r.length,o=[];let p=0,s=0;for(let i=0;i<n;i++)o.push(P[p]&&(!S[s]||(p+.5)/P.length<=(s+.5)/S.length+(P.length<S.length?-.01:.01))?P[p++]:S[s++]);return o};
 // 火炮挑看得远的高处排在最前，步兵一到三线，骑兵分两翼，散兵在前，将军居中
 export function deploy(W,list,z,home,F,o={}){const S=home>0,f=S?-1:1,dir=S?PI:0,fr=S?z.z0:z.z1,cx=(z.x0+z.x1)/2,wid=z.x1-z.x0,U=[],D=abs(z.z1-z.z0),put=(e,x,d,form)=>U.push([e.k,e.name,e.n,clamp(x,z.x0+6,z.x1-6),clamp(fr-f*d,z.z0+5,z.z1-5),dir,form]);
- const L=list.map(e=>({...e,c:KIND[e.k]})),cls=q=>L.filter(e=>q(e.c)),art=cls(c=>c.cls==='art'),cav=cls(c=>c.cls==='cav').sort((a,b)=>(a.c.spd||1)-(b.c.spd||1)),isSk=c=>c.skirm&&(c.range>150||c.proj),sk=cls(c=>c.cls==='inf'&&isSk(c)),foot=cls(c=>c.cls==='inf'&&!isSk(c)),deep=foot.some(e=>!e.c.range),gen=cls(c=>c.cls==='gen');
+ const L=list.map(e=>({...e,c:KIND[e.k]})),cls=q=>L.filter(e=>q(e.c)),art=cls(c=>c.cls==='art'),cav=cls(c=>c.cls==='cav').sort((a,b)=>(a.c.spd||1)-(b.c.spd||1)),isSk=c=>c.skirm===1&&(c.range>150||c.proj),sk=cls(c=>c.cls==='inf'&&isSk(c)),foot=cls(c=>c.cls==='inf'&&!isSk(c)),deep=foot.some(e=>!e.c.range),gen=cls(c=>c.cls==='gen');
  const lw=e=>ceil(e.n/e.c.ranks)*.78,eq=(x,d)=>{let h=W.y(x,fr-f*d);let s=h*.8;for(const q of[-120,0,120])for(const r of[250,400])if(W.los(x,fr-f*d,1.6,clamp(x+q,-600,600),fr+f*r,1.6))s+=1.2;return s-abs(x-cx)*.006};
  // 守方可以整体后撤到更好的棱线
  let sh=0;if(o.role==='def'){let b=-1e9;for(let s=0;s<=max(0,D-135);s+=9){let v=0;for(let i=0;i<9;i++)v+=eq(z.x0+wid*(i+.5)/9,8+s);v-=s*.045;if(v>b){b=v;sh=s}}}
@@ -41,11 +43,11 @@ export function deploy(W,list,z,home,F,o={}){const S=home>0,f=S?-1:1,dir=S?PI:0,
 // ---------- 生成战斗 ----------
 export const zone=(F,c,i)=>{const z=c.rule==='hold'?(i===c.def?F.def:F.att)[i]:F.zs[i];return{x0:F.x-F.w/2,x1:F.x+F.w/2,z0:z[0],z1:z[1]}};
 /* c: {field,rule:'open'|'hold',me:0南|1北,att:'me'|'foe',time,size,wx,nat:[我,敌],army:[我,敌]} */
-export function build(W,c){const F=land(FIELDS.find(f=>f.id===c.field)||FIELDS[0],c),me=c.me,own=i=>i===me?0:1,def=c.rule==='hold'?(c.att==='me'?1-me:me):-1,cc={...c,def},P=F.pt,sc={field:F.id,id:'skirm',title:F.name,rule:c.rule,time:(c.time||20)*60,era:c.era||'nap',mx:F.mx,farm:F.mx?{x0:9e3,x1:9001,z0:9e3,z1:9001,name:''}:(c.era||'nap')==='nap'?FARM:{...FARM,name:'白墙农庄'},near:!!F.farm,wx:c.wx,sight:WX[c.wx]?.sight,sides:[],zones:[0,1].map(i=>zone(F,cc,i)),c:[F.x,F.z]};
+export function build(W,c){const F=land(FIELDS.find(f=>f.id===c.field)||FIELDS[0],c),me=c.me,own=i=>i===me?0:1,def=c.rule==='hold'?(c.att==='me'?1-me:me):-1,cc={...c,def},P=F.pt,sc={field:F.id,id:'skirm',title:F.name,rule:c.rule,time:(c.time||20)*60,era:c.era||'nap',bio:F.bio,open:F.open,farm:F.open?{x0:9e3,x1:9001,z0:9e3,z1:9001,name:''}:(c.era||'nap')==='nap'?FARM:{...FARM,name:c.era==='hm'||c.era==='lm'?'石墙庄园':'白墙农庄'},near:!!F.farm,wx:c.wx,sight:WX[c.wx]?.sight,sides:[],zones:[0,1].map(i=>zone(F,cc,i)),c:[F.x,F.z]};
  if(def>=0)sc.point={x:P.x,z:Array.isArray(P.z)?P.z[def]:P.z,r:P.r,name:Array.isArray(P.name)?P.name[def]:P.name,def,farm:P.farm};
  const same=c.nat[0]===c.nat[1];
  for(let i=0;i<2;i++){const q=own(i),nat=c.nat[q],N=NAT[nat],home=i?-680:680,L=[];for(const k of N.kinds)for(let j=0;j<(c.army[q][k]||0);j++){const P=N.names[k],off=same&&q?ceil(P.length/2):0,b=P[(j+off)%P.length],r=floor(j/P.length);L.push({k,n:men(k,c.size||1),name:(r?b.replace(/ ?(\d)(营|连队)$/,'')+(' '+(r+1)+(KIND[k].cls==='art'?'排':KIND[k].cls==='cav'?'中队':'营')):b)})}
-  L.push({k:N.gen[0],n:9,name:N.vs?.[c.nat[1-q]]||N.gen[same&&q?2:1]});const role=def<0?'meet':i===def?'def':'att',U=deploy(W,L,sc.zones[i],home,F,{role,col:role!=='def'&&!!N.col});
+  L.push({k:N.gen[0],n:9,name:c.g?.[q]||N.vs?.[c.nat[1-q]]||N.gen[same&&q?2:1]});const role=def<0?'meet':i===def?'def':'att',U=deploy(W,L,sc.zones[i],home,F,{role,col:role!=='def'&&!!N.col});
   // 守农庄：先派一个营进去
   if(sc.point?.farm&&i===def){const g=U.filter(u=>KIND[u[0]].cls==='inf').sort((a,b)=>(KIND[b[0]].skirm?1:0)-(KIND[a[0]].skirm?1:0)||KIND[b[0]].mor-KIND[a[0]].mor)[0];if(g){g[6]='garrison';g[7]=1}}
   sc.sides.push({name:same?(q?'敌方':'我方')+N.name:N.name,nat,home,role,css:same&&q?'#8a6420':N.css,rgb:same&&q?[1,.78,.38]:N.rgb,units:U})}

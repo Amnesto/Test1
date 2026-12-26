@@ -1,6 +1,6 @@
 """给步枪加一根可抽出的通条 (骨骼 22)。改 raw/ 原始模型与 json，只做一次；之后重跑 skin.py、pack.py"""
 import json,os,sys,numpy as np,math
-R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game/assets/'; BONE=22
+R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game-bin/'; BONE=22
 ID=dict(V=('<f4',3),N=('i1',4),U=('<u2',2),J=('u1',4),W=('u1',4),C=('u1',4))
 for k in(sys.argv[1:] or ('br_line','fr_line')):
     J=json.load(open(A+k+'.json'))

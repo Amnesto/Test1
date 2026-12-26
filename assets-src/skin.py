@@ -1,10 +1,11 @@
 """把成品贴图里的皮肤提亮到正常肤色；读 raw/ 原件，可反复运行"""
 import json,numpy as np,cv2,sys
-R='/home/user/total-war/assets-src/raw/';O='/home/user/total-war/game/assets/';B='/home/user/total-war/game-bin/'
+R='/home/user/total-war/assets-src/raw/';O='/home/user/total-war/game-bin/';B='/home/user/total-war/game-bin/'
 lin=lambda c:(c/255.)**2.2; srgb=lambda c:np.clip(c,0,1)**(1/2.2)*255
 def fix(c,m,g=2.9): # c: sRGB 0..255; m 权重
     l=lin(c); r,gg,b=l[...,0],l[...,1],l[...,2]; hue=np.clip((r/np.maximum(gg,1e-4)-1.12)/.2,0,1)*np.clip((3.2-r/np.maximum(gg,1e-4))/.5,0,1)*np.clip((gg/np.maximum(b,1e-4)-1.02)/.15,0,1); w=(m*hue)[...,None]; n=l**.93*g*np.array([.93,1.,1.06]); n=n/(1+n*.35); return srgb(l*(1-w)+n*w)
 COAT=dict(br_line=.55,fr_line=.22,fr_guard=.22,fr_light=.22,br_guard=.55,br_high=.55,pr_line=.35,pr_land=.25,pr_jag=.1,px_line=.32,px_gren=.32,ge_line=.5,ge_gren=.5,au_line=.12,au_gren=.12,fk_line=.12,fk_guard=.25,fk_gren=.12); REF={}
+BARE=('az_war','az_bow','zu_ud','zu_vet','zu_gen','vk_bers'); E_=[.94,.875,.78]; TONE={'az_':[.68,.545,.46],'zu_':[.30,.215,.17],'um_':[.80,.69,.60],'ay_':[.84,.74,.65],'ot_':[.88,.79,.71],'mo_':[.88,.79,.68],'tg_':E_,'sg_':E_,'mg_':E_,'qg_':E_,'jp_':E_} # 各地肤色
 PAINT=dict(az_war=('#8e2420','#14100e'),az_bow=('#24407c','#14100e')) # 战士脸上的彩条
 for k in(sys.argv[1:] or ('fr_line','br_line','fr_art','br_art','fr_cuir','br_grey','br_roy','fr_gen','br_gen')):
     J=json.load(open(O+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); im=cv2.imread(R+k+'_c.webp')[...,::-1].astype(float); h,w=im.shape[:2]; cav=w>h; M=np.zeros((h,w),np.float32); P=np.full((h,w,3),9.,np.float32)
@@ -42,16 +43,16 @@ for k in(sys.argv[1:] or ('fr_line','br_line','fr_art','br_art','fr_cuir','br_gr
         if k in PAINT:
             hx=lambda c:np.array([int(c[i:i+2],16) for i in(1,3,5)],float); ed=lambda d,s_:np.clip(.5-d/s_,0,1)
             for c_,y0,hh,a_ in((PAINT[k][0],1.555,.010,.85),(PAINT[k][1],1.535,.005,.8)): w_=(ed(np.abs(Y-y0)-hh,.002)*(Zz>.03)*reg*a_)[...,None]; o=o*(1-w_)+hx(c_)*w_
-    if k in ('az_war','az_bow'):
+    if k in BARE:
         # 赤膊的兵：躯干四肢的肤色对齐到脸
         B0=np.array([.511,.276,.154]); gain=ref*1.04/B0
         cw=lambda l:np.exp(-(np.log(np.maximum(l[...,0],1e-4)/np.maximum(l[...,1],1e-4)*B0[1]/B0[0])/.16)**2-(np.log(np.maximum(l[...,1],1e-4)/np.maximum(l[...,2],1e-4)*B0[2]/B0[1])/.20)**2)*np.clip(l.mean(-1)/B0.mean()/.35-.3,0,1)
         l=lin(o); w_=(cw(lin(im))*(1-np.clip(M*1.0,0,1)))[...,None]; o=srgb(l*(1+(gain-1)*w_)); print('  肤色',np.round(B0,3),np.round(ref,3))
         for li,e in enumerate(J['lods']):
             V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3); C=np.frombuffer(bytes(b),'u1',e['C'][1],e['C'][0]).reshape(-1,4).copy(); l=lin(C[:,:3].astype(float)); hd=((V[:,1]>1.40)&(np.abs(V[:,0])<.13))|((np.abs(V[:,0])>.455)&(V[:,1]>.4)); w_=(cw(l)*(~hd))[:,None]; C[:,:3]=np.round(srgb(l*(1+(gain-1)*w_))); b[e['C'][0]:e['C'][0]+e['C'][1]]=C.tobytes()
-    if k[:3]=='az_':
+    if k[:3] in TONE:
         # 古铜肤色
-        T=np.array([.68,.545,.46]); sh=lambda l:np.clip((l[...,0]/np.maximum(l[...,1],1e-4)-1.18)/.2,0,1)*np.clip((3.4-l[...,0]/np.maximum(l[...,1],1e-4))/.6,0,1)*np.clip((l[...,1]/np.maximum(l[...,2],1e-4)-1.05)/.2,0,1); bare=k in('az_war','az_bow')
+        T=np.array(TONE[k[:3]]); sh=lambda l:np.clip((l[...,0]/np.maximum(l[...,1],1e-4)-1.18)/.2,0,1)*np.clip((3.4-l[...,0]/np.maximum(l[...,1],1e-4))/.6,0,1)*np.clip((l[...,1]/np.maximum(l[...,2],1e-4)-1.05)/.2,0,1); bare=k in BARE
         l=lin(o); q=np.clip(M,0,1)*sh(l); q=np.maximum(q,cw(lin(im))) if bare else q; o=srgb(l*(1+(T-1)*q[...,None]))
         for li,e in enumerate(J['lods']):
             V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3); C=np.frombuffer(bytes(b),'u1',e['C'][1],e['C'][0]).reshape(-1,4).copy(); l=lin(C[:,:3].astype(float)); hd=((V[:,1]>1.40)&(V[:,1]<1.74)&(np.abs(V[:,0])<.13)&(V[:,2]>-.07))|((np.abs(V[:,0])>.455)&(V[:,1]>.4)); q=hd*sh(l); q=np.maximum(q,sh(l)*(np.abs(l.mean(1)/B0.mean()-1)<.75)) if bare else q; C[:,:3]=np.round(srgb(l*(1+(T-1)*q[:,None]))); b[e['C'][0]:e['C'][0]+e['C'][1]]=C.tobytes()
