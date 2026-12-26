@@ -55,6 +55,19 @@ def zwei():
     for sg in(1,-1):
         V,F=tubeg([(0,G,.045*sg),(sg*.045,G+.015,.0),(0,G,-.045*sg)],.0055,5); P.append(Part('hilt',V,F,uvw(V,F,1,-.4),wpn(V),'musket')); P.append(plate_([(.012*sg,G+.150),(.060*sg,G+.172),(.012*sg,G+.192)],.004,'blade'))
     return joinp(P)
+def ddao():
+    """清军绿营双手带刀 / 大刀：长柄缠红布，铁环首，小圆护手，刀身前宽后窄、单面开刃、刀尖上翘。动作沿用长斧，握位同双手大剑"""
+    P=[]; G=.235; V,F=tubeg([(0,-.30,0),(0,-.12,0),(0,.05,0),(0,G-.01,0)],[.0135,.0150,.0150,.0155],8); P.append(Part('grip',V,F,uvw(V,F,1,-.1),wpn(V),'musket'))
+    V,F=lathe([(0,G-.010),(.034,G-.006),(.036,G+.002),(0,G+.008)],12); V[:,2]*=1.25; P.append(Part('hilt',V,F,uvw(V,F,1,-.4),wpn(V),'musket'))
+    n=10; R_=[(.040,.0065),(.040,-.0065),(.024,-.0065),(.024,.0065)]; V=np.array([(x,-.336+r*math.cos(2*math.pi*i/n),r*math.sin(2*math.pi*i/n)) for i in range(n) for r,x in R_]); F=[[4*i+j,4*i+(j+1)%4,4*((i+1)%n)+(j+1)%4,4*((i+1)%n)+j] for i in range(n) for j in range(4)]; c=V.mean(0); N=normals(V,F); m_=np.array([V[f].mean(0) for f in F]); q=(m_-c)*[0,1,1]
+    if (N[::4]*q[::4]).sum()<0: F=[f[::-1] for f in F]
+    P.append(Part('hilt',V,F,uvw(V,F,1,-.25),wpn(V),'musket'))
+    S=[(.00,-.016,.018),(.10,-.016,.020),(.28,-.017,.026),(.44,-.021,.034),(.56,-.028,.041),(.63,-.034,.040),(.69,-.040,.022),(.735,-.047,-.010),(.76,-.053,-.046)]; n=len(S); V=np.array([q for y,b,e in S for q in((.0036,G+y,b),(-.0036,G+y,b),(.0004,G+y,e),(-.0004,G+y,e))]); F=[]
+    for i in range(n-1):
+        a=4*i; F+=[[a,a+4,a+6,a+2],[a+3,a+7,a+5,a+1],[a+1,a+5,a+4,a],[a+2,a+6,a+7,a+3]]
+    F.append([0,2,3,1]); N=normals(V,F[:1]); F=[f[::-1] for f in F] if N[0]@np.array([1,0,0])<0 else F
+    P.append(Part('blade',V,F,planar_uv(V,F,'musket',(2,1),sub_=(.62,.40,.17,.58)),wpn(V),'musket'))
+    return joinp(P)
 def xbow2(kind='wood'):
     """木片叠合（唐宋）或角筋复合（十字军、诺曼）弩臂：比钢臂粗、更长，前端有踏镫"""
     A=xbow(); out=[]

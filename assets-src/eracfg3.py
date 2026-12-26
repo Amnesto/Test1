@@ -27,6 +27,7 @@ def apply(C,G):
     for k in('tg_bow','sg_xbow'): fx(k,prodw='wood')                                       # 唐宋弩臂是叠合木/竹角
     fx('cr_xbow',prodw='horn')                                                             # 十字军用角筋复合弩
     fx('sg_dao',shield='tall',shc=('#7a2a20','#c9b88a'),shp='tallv',coat='#8a2a20',skc='#8a2a20',cuff='#8a2a20',collar='#8a2a20',hatc='#1c1613'); fx('mg_dao',shield='tall',shc=('#6b4a2c','#8a2a20'),shp='tallv',coat='#8a2a20',skc='#8a2a20',cuff='#8a2a20',collar='#8a2a20')
+    fx('qg_dao',shield=None,shc=None,shp=None,arm='ddao',foot='pike',sset='axe')                  # 虎面藤牌是绿营藤牌兵的东西，练军大刀队双手使刀
     fx('en_bill',coat='#d8d0ba',skc='#d8d0ba',cross='#a8281f'); fx('en_maa',herald=None,coat='#ddd6c4',skc='#ddd6c4',cuff='#ddd6c4',collar='#ddd6c4',cross='#a8281f')
     fx('en_kn',herald='chev',caparh='chev',chg='#c2a23f'); fx('fq_kn',herald='bend',caparh='bend',chg='#d8d0ba')
     for k in('um_gen','ay_gen'): pass
@@ -52,7 +53,7 @@ def apply(C,G):
      vk_hird=m(vk,'#7a2a22','#5b5344','spang','msw',shield='rnd',shc=('#1c1a19','#c2a23f'),shp='half',body='mail',skb='mail',trim='#c2a23f',avc=1,skirt=(.66,.10,.20)),
      ag_thgn=m(ag,'#24406b','#5b5344','spang','msw',shield='rnd',shc=('#d8d0ba','#24406b'),shp='spir',body='mail',skb='mail',trim='#c2a23f',avc=1,skirt=(.66,.10,.20)),
      nm_xbow=m(nm,'#6b4a30','#7a6a4e','bare','xbow',quiver=2,trim='#c9b88a',prodw='horn',dye=EU),
-     tg_tiao=m(tg,'#8a2a20','#4a4236','tang','dao',shield='tall',shc=('#7a2a20','#1c1a19'),shp='tiger',body='lam',lamc='#7f8082',skb='lam',tuftc='#a8281f',skirt=(.62,.30,.30)))
+     tg_tiao=m(tg,'#8a2a20','#4a4236','tang','dao',shield='tall',shc=('#7a2a20','#1c1a19'),shp='tallv',body='lam',lamc='#7f8082',skb='lam',tuftc='#a8281f',skirt=(.62,.30,.30)))
     # ---- 1066–1291 ----
     N.update(
      cr_turc=mh(cr,'#c2b48e','#7a2a22','turban','rbow',hatc='#d8d0ba',body='gamb',skb='gamb',quiver=2,trim='#8a2a20',shab='#d8d0ba',horse='#7a4a26',hair='#17100c',dye=AR),
@@ -156,6 +157,7 @@ def gear3_(g,c):
     if k=='azhair' and c.get('band'): q=np.sin(ah*9+hy*160); put(mk('band2'),np.where(S1(q>0),hx('#d8cfae'),hx('#a8281f')),1.,rough=.85,metal=0)
     # 弩臂
     if c.get('prodw'): m=mk('prod'); put(m,(hx('#7a5a34') if c['prodw']=='wood' else hx('#5b4634'))*S1(1+.35*(fbm(xx*40,yy*700,3,s=51)-.5)),1.,rough=.6,metal=0); put(m,hx('#2a1a10'),ed(np.abs(((x*(17 if c['prodw']=='wood' else 26))%1)-.5)-.10,.04),rough=.8,h=1.5)
+    if c['arm']=='ddao': b=mk('blade'); put(b,np.array([.56,.57,.59])*scr,1.,rough=.34,metal=1.); put(mk('grip'),hx('#8a2620')*S1(1+.28*np.sin(yy*1900)+.2*mid),1.,rough=.92,metal=0); put(mk('hilt'),np.array([.30,.30,.31])*scr,1.,rough=.5,metal=1.)
     if c['arm']=='zwei': b=mk('blade'); put(b,np.array([.64,.65,.67])*scr,1.,rough=.26,metal=1.); put(mk('grip'),hx('#3a2418')*S1(1+.3*np.sin(yy*2600)),1.,rough=.7,metal=0); put(mk('hilt'),np.array([.5,.5,.52]),1.,rough=.4,metal=1.)
     if c.get('flask'): put(mk('pouch'),hx('#6b4a2a')*S1(1+.3*mid),1.,rough=.5); put(mk('torso')&fr,hx('#3b2415'),ed(seg(x,y,(.10,1.40),(-.17,1.0))-.007,.0015),rough=.65,h=2.)
     if c.get('bplate'): f=ht&fz; q=np.maximum(np.abs(x)-.050*np.sqrt(np.clip(1-((hy-.02)/.075)**2,0,1)),-(hy+.03)); put(f,gold,ed(np.maximum(q,hy-.085),.003),rough=.34,metal=1.,h=3.)

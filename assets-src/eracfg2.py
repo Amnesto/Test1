@@ -163,7 +163,24 @@ CFG3.update(
 for k_,c_ in CFG3.items():
     if c_.get('lapel',0) is None: c_['lapel']=c_['coat']
 HATD={'spang':(.18,.11),'spangc':(.18,.12),'spec':(.18,.11),'great':(.13,.13),'kettle':(.14,.16),'basc':(.20,.13),'bascop':(.20,.13),'turban':(.13,.15),'turbhelm':(.22,.13),'mam':(.26,.13),'mong':(.19,.13),'ming':(.19,.14),'tang':(.17,.14),'song':(.18,.14),'furcap':(.17,.14),'bork':(.26,.12),'kepi':(.09,.11),'jcap':(.09,.12),'pickel':(.20,.12),'pickelp':(.24,.14),'fez':(.12,.12),'shako66':(.14,.11),'jagh':(.13,.14),'czap':(.18,.13),'pith':(.16,.15),'zuluh':(.16,.12),'qingt':(.11,.13),'qingh':(.14,.15),'qingw':(.12,.14),'hood':(.14,.13),'coif':(.12,.12),'bare':(.10,.10),'wolf':(.15,.14),'fut':(.15,.11),'bicorne19':(.14,.16),'helm':(.17,.12),'sallet':(.13,.12),'strad':(.18,.12),'sennet':(.07,.15),'cuach':(.11,.10),'stove':(.16,.11),'hardee':(.13,.15),'fmitre':(.18,.11),'raupe':(.17,.12),'pkuras':(.20,.13),'shako_fr':(.20,.12),'kolpak':(.17,.12)}
-WPR={'spear':('shaft',[(-.95,.020),(1.0,.020),(1.50,.004)]),'pspear':('shaft',[(-1.0,.022),(1.8,.022),(2.35,.004)]),'dane':('shaft',[(-.42,.022),(.80,.022),(.92,.10),(1.02,.02)]),'bill':('shaft',[(-.62,.022),(1.0,.022),(1.2,.07),(1.5,.01)]),'poleaxe':('shaft',[(-.50,.022),(.9,.022),(1.0,.09),(1.3,.01)]),'gaxe':('shaft',[(-.50,.022),(.85,.022),(.97,.11),(1.1,.01)]),'modao':('ahead',[(-.46,.02),(.60,.022),(1.4,.025),(1.65,.004)]),'haxe':('shaft',[(-.12,.02),(.40,.02),(.50,.08),(.56,.02)]),'msw':('blade',[(0,.024),(.86,.006)]),'scim':('blade',[(0,.024),(.85,.006)]),'dao':('blade',[(0,.024),(.80,.02)]),'lbow':('bowst',[(-.92,.012),(0,.024),(.92,.012)]),'rbow':('bowst',[(-.58,.012),(0,.024),(.58,.012)]),'iklwa':('phead',[(-.36,.014),(.45,.014),(.62,.035),(.94,.004)]),'mlance':('shaft',[(-1.0,.018),(1.6,.018),(1.95,.003)]),'zwei':('blade',[(-.32,.018),(.24,.018),(.25,.10),(.30,.02),(1.2,.018),(1.32,.004)]),'halb':('shaft',[(-.62,.022),(1.0,.022),(1.10,.09),(1.4,.01)]),'hgun':('barrel',[(-.5,.02),(.3,.024),(.79,.03)])}
+def tiger_(put,m_,c1,c2,X,Y,r,a_,hx,ed,S1,fbm,ratt):
+    """盾面虎头：额上「王」字，粗眉圆睛，两颊斑纹收向盾心，阔口獠牙；颜料旧了会掉色"""
+    P=lambda q,d,e=.010,h=.4:put(m_,hx(q) if isinstance(q,str) else q,ed(d,e),rough=.85,h=h); A=np.abs(X); aa=np.abs(a_); ell=lambda x0,y0,a,b,Z=A:(np.hypot((Z-x0)/a,(Y-y0)/b)-1)*min(a,b)
+    n1=fbm(X*4+1,Y*4+7,4,s=83)-.5; n2=fbm(X*9+3,Y*9,3,s=29)-.5; wb=.018*np.sin(Y*9+1)+.05*n2
+    put(m_,c1*S1((1+.10*np.sin(r*150) if ratt else 1)*(1+.45*n1)),1.,rough=.88)
+    P('#c9b78e',ell(0,.45,.60,.33)+.04*n2,.03); P('#c9b78e',ell(.30,-.40,.21,.11)+.03*n2,.03)          # 口鼻与眉上的浅毛
+    for t0,L,w in((.36,.66,.050),(.62,.60,.060),(.90,.64,.055),(1.18,.60,.065),(1.46,.66,.055),(1.74,.62,.065),(2.02,.68,.055),(2.30,.74,.050)): q=np.clip((r-L)/(.95-L),0,1); P(c2,np.where(r>L,np.abs(aa-t0-.10*np.sin((r-L)*7)-.4*n2*.2)*r-w*q,9),.012)
+    for y0,b in((-.76,.13),(-.655,.10),(-.55,.15)): P(c2,np.maximum(np.abs(Y-y0+.10*A*A)-.024,A-b),.010)
+    P(c2,np.maximum(A-.024,np.abs(Y+.655)-.115),.010)                                                       # 王
+    br=-.375-.32*(A-.10)+.42*(A-.10)**2; P(c2,np.where((A>.09)&(A<.62),np.abs(Y-br)-.052*np.clip((.64-A)/.30,0,1)**.7,9),.012)
+    P(c2,ell(.33,-.20,.180,.145)+.02*n2,.012); P('#d3c8a6',ell(.33,-.20,.140,.110)); P('#5b6b34',ell(.32,-.20,.088,.088)); P('#120f0d',ell(.32,-.20,.046,.060)); P('#ded6c0',ell(.345,-.225,.014,.014),.006)
+    P(c2,np.where((Y>-.30)&(Y<.10),np.abs(A-.075-.22*np.clip(Y+.05,0,1))-.014,9),.010); P('#6b3222',ell(0,.02,.225,.155)); P(c2,np.abs(ell(0,.02,.235,.165))-.014,.008); P(c2,ell(.10,.075,.045,.030))
+    P(c2,np.maximum(A-.014,np.abs(Y-.24)-.07),.008); lip=.29+.10*np.cos(A*6.4)*(A<.5)-.02; M=np.maximum(ell(0,.47,.50,.215),lip-Y); P(c2,M-.028,.010); P('#7d231b',M,.010); P('#a8483a',np.maximum(M+.03,ell(0,.62,.24,.10)),.02)
+    tp=np.maximum(np.maximum(M,Y-lip-.050-.012*np.abs(((A*13)%1)-.5)*2),.010-np.abs(((A*13)%1)-.5)*.077); P('#d8cfb4',tp,.007)
+    for x0,yy_,sg,l,w in((.27,.325,1,.20,.052),(.20,.665,-1,.13,.040)): q=(Y-yy_)*sg/l; P('#e0d8c2',np.where((q>-.05)&(q<1),np.abs(A-x0+.03*q)-w*np.clip(1-q,0,1)**.8,9),.008); 
+    for x0,y0 in((.40,.26),(.48,.33),(.43,.38)): P(c2,ell(x0,y0,.013,.013),.006)
+    wear=ed(fbm(X*5+9,Y*5+2,5,s=11)-.36-.25*np.maximum(r-.75,0),.05); put(m_,(c1*.55+hx('#8a6a42')*.45),wear*.75,rough=.92,h=-.6); P('#241a14',.945-r,.012,1.)
+WPR={'spear':('shaft',[(-.95,.020),(1.0,.020),(1.50,.004)]),'pspear':('shaft',[(-1.0,.022),(1.8,.022),(2.35,.004)]),'dane':('shaft',[(-.42,.022),(.80,.022),(.92,.10),(1.02,.02)]),'bill':('shaft',[(-.62,.022),(1.0,.022),(1.2,.07),(1.5,.01)]),'poleaxe':('shaft',[(-.50,.022),(.9,.022),(1.0,.09),(1.3,.01)]),'gaxe':('shaft',[(-.50,.022),(.85,.022),(.97,.11),(1.1,.01)]),'modao':('ahead',[(-.46,.02),(.60,.022),(1.4,.025),(1.65,.004)]),'haxe':('shaft',[(-.12,.02),(.40,.02),(.50,.08),(.56,.02)]),'msw':('blade',[(0,.024),(.86,.006)]),'scim':('blade',[(0,.024),(.85,.006)]),'dao':('blade',[(0,.024),(.80,.02)]),'lbow':('bowst',[(-.92,.012),(0,.024),(.92,.012)]),'rbow':('bowst',[(-.58,.012),(0,.024),(.58,.012)]),'iklwa':('phead',[(-.36,.014),(.45,.014),(.62,.035),(.94,.004)]),'mlance':('shaft',[(-1.0,.018),(1.6,.018),(1.95,.003)]),'ddao':('blade',[(-.34,.018),(.22,.018),(.24,.036),(.27,.02),(.80,.038),(.92,.03),(1.0,.004)]),'zwei':('blade',[(-.32,.018),(.24,.018),(.25,.10),(.30,.02),(1.2,.018),(1.32,.004)]),'halb':('shaft',[(-.62,.022),(1.0,.022),(1.10,.09),(1.4,.01)]),'hgun':('barrel',[(-.5,.02),(.3,.024),(.79,.03)])}
 # ================= 上色 =================
 def lim(g,s,a,b): A=RJ[BI[a+s]]; B=RJ[BI[b+s]]; d=B-A; L=np.linalg.norm(d); return (g['P']-A)@(d/L),L
 def fab(g,m,kind,col,u_,v_,c,k=1.):
@@ -381,7 +398,7 @@ def gear2_(g,c):
         if sp=='wyv': q=np.abs(Y-.05-.32*np.sin(X*4.2+.5)*(1-np.abs(X)*.4)); put(m_,c2*pl_,ed(np.maximum(q-.085,np.abs(X)-.72),.015),h=.5); put(m_,c2*pl_,ed(np.hypot(X-.50,Y+.52)-.10,.015))
         if sp=='rivet': put(m_,c2,ed(np.hypot((ag_-.5)*r*.8,(r*3)%1-.5)-.075,.02),rough=.35,metal=1.,h=2.5)
         if sp=='tiger':
-            put(m_,c1*S1(1+.25*np.sin(r*70)*np.cos(a_*30)),1.,rough=.85); ey=np.minimum(np.hypot((np.abs(X)-.34)/1.3,Y+.22)-.13,9); put(m_,hx('#e0dccf'),ed(ey,.012)); put(m_,c2,ed(np.hypot(np.abs(X)-.34,Y+.22)-.075,.012)+ed(np.abs(ey-.02)-.022,.012)); put(m_,c2,ed(np.maximum(np.abs(np.abs(Y+.36+.42*np.abs(X))-.05)-.028,np.abs(X)-.45),.012)); put(m_,hx('#8e2420'),ed(np.maximum(np.hypot(X/.52,(Y-.42)/.24)-1,-9),.03)); put(m_,hx('#e0dccf'),ed(np.maximum(np.abs(np.abs(Y-.42)-.17+.0)-.05*np.abs(((X*7)%1)-.5)*2,np.abs(X)-.40),.012)); put(m_,c2,ed(np.maximum(np.hypot(X/.13,(Y-.08)/.09)-1,-9),.05)); put(m_,c2,ed(np.maximum(np.abs(np.abs(X)-.80+.15*np.sin(Y*3))-.025*(1+np.sin(Y*9)),np.abs(Y)-.45),.012))
+            tiger_(put,m_,c1,c2,X,Y,r,a_,hx,ed,S1,fbm,c['shield']=='ratt')
         if sp in('zblack','zwhite'):
             hide=fbm(X*1.6+4,Y*1.8+2,4,s=77); put(m_,c2*pl_,ed((.62 if sp=='zblack' else .60)-hide,.02),rough=.85); sl=np.maximum(np.abs(np.abs(X)-.115)-.045,np.abs(((Y*11)%1)-.5)*.18-.040); put(m_,(hx('#ddd6c4') if sp=='zblack' else hx('#17120f')),ed(np.maximum(sl,np.abs(Y)-.86),.012),rough=.9,h=1.2)
         if c['shield'] in('rnd','kite','heat') and sp!='rivet': put(m_,hx('#5b3a20')*S1(1+.2*mid),ed(.94-r if c['shield']=='rnd' else np.zeros_like(r)+1,.012),rough=.7,h=1.2); put(m_,c1*.6,ed(np.abs(((X*4.5)%1)-.5)-.012,.01)*.45*(c['shield']=='rnd'),h=-.8)
@@ -389,7 +406,7 @@ def gear2_(g,c):
         bs=mk('boss'); put(bs,(steel if sp not in('tiger','zblack','zwhite') else c1)*scr,1.,rough=.32 if sp not in('tiger','zblack','zwhite') else .85,metal=1. if sp not in('tiger','zblack','zwhite') else 0)
         if c['shield'] in('heat','kite') and sp=='cross': put(bs,c2,1.,rough=.8,metal=0)
         elif c['shield'] in('heat',): put(bs,c1,1.,rough=.8,metal=0)
-        if sp=='tiger': put(bs,c2,1.,rough=.8,metal=0)
+        if sp=='tiger': put(bs,hx('#6b3222')*S1(1+.2*mid),1.,rough=.8,metal=0)
         put(mk('ztuft'),hx('#5b4028')*S1(1+.5*fine),1.,rough=.95)
     # ---- 兵器 ----
     wood=hx('#7a5a36')*S1(1+.30*(fbm(xx*30,yy*700,3,s=51)-.5)*2+.1*fine); put(mk('shaft'),wood if c['arm']!='mlance' else hx('#5b3a20')*S1(1+.2*fine),1.,rough=.6,metal=0); put(mk('ahead'),bright*scr,1.,rough=.26,metal=1.); put(mk('tassl'),hx('#a8281f')*S1(1+.5*(fbm(xx*300,yy*60,3,s=93)-.5)),1.,rough=.95)
