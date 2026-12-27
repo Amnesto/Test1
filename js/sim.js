@@ -255,7 +255,7 @@ export class Sim{
  burst(b,x,y,z){const u=b.u,k=u.k,he=b.sh==='he',shr=b.sh==='shr',R=shr?3:k.R||4.6,kp=shr?.22:k.kp||.36,by=this.credit(u,x,z),h=max(0,y-this.w.y(x,z)-1.2),hit=he?new Set:null;this.say({k:'burst',t:shr?'shell':b.sh,s:R/5,x,y,z});for(const j of[...this.around2(x,z,he?R*1.9:R,u.side)]){const d=hyp(hyp(this.x[j]-x,this.z[j]-z),h);hit?.add(this.un[j]);if(d<R&&this.r()<kp*(1-d/R)+.03)this.kill(j,-1,by,'c')}
   if(hit)for(const i of hit){const e=this.units[i];if(e.n>0)this.dm(e,'he',1.5)}}
  // 榴霰弹空炸：弹丸顺着弹道往前下方洒成一把扇子，越远越宽越稀
- spray(b){const u=b.u,k=u.k,big=k.nb>150,h=b.y-this.w.y(b.x,b.z),a=Math.atan2(b.vx,b.vz),s=sin(a),c=cos(a),L=big?34:25,sl=big?.17:.25,by=this.credit(u,b.x,b.z),q=.34*Math.pow(k.nb/200,.6)*clamp(1.3-abs(h-4.5)*.09,.2,1);this.say({k:'burst',t:'shr',x:b.x,y:b.y,z:b.z,d:a,L,sl,n:k.nb});
+ spray(b){const u=b.u,k=u.k,big=k.nb>150,h=b.y-this.w.y(b.x,b.z),a=Math.atan2(b.vx,b.vz),s=sin(a),c=cos(a),L=big?34:25,sl=big?.17:.25,by=this.credit(u,b.x,b.z),q=(big?.23:.34)*Math.pow(k.nb/200,.6)*clamp(1.3-abs(h-4.5)*.09,.2,1);this.say({k:'burst',t:'shr',x:b.x,y:b.y,z:b.z,d:a,L,sl,n:k.nb});
   for(const j of[...this.around2(b.x+s*L/2,b.z+c*L/2,L/2+3,u.side)]){const X=this.x[j]-b.x,Z=this.z[j]-b.z,f=X*s+Z*c,w=1.7+max(0,f)*sl,o=abs(X*c-Z*s)/w;if(f<0||f>L||o>1)continue;if(this.r()<q*(1-f/L*.72)*(1-.6*o*o)*(this.units[this.un[j]].form==='garrison'?.05:1))this.kill(j,-1,by,'c')}}
  // 按配比挑弹种：近了打霰弹，对房子里的人不打榴霰弹
  shot(u,e,d){const k=u.k;if(d<(k.can??175)&&e.form!=='garrison')return'can';let r=this.r();for(const t in k.am)if((r-=k.am[t])<0)return t==='shr'&&e.form==='garrison'?(k.am.shell?'shell':k.am.ball?'ball':t):t;return Object.keys(k.am)[0]}

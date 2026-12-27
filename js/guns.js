@@ -23,7 +23,7 @@ export const ARM={
  qg_art:{am:{shell:1},R:6,kp:.36,dud:.3,can:140,bl:1,shot:'爆炸弹落地炸，炮是好炮，弹药质量差，哑弹多'},
  jp_art:{gun:'jp_gun',am:{shr:.55,shell:.45},R:5.4,kp:.35,nb:95,fe:11,dud:.08,can:140,bl:1,label:'七厘野炮',shot:'榴霰弹空中炸，爆炸弹落地炸'},
  bw_art:{gun:'p15_gun',am:{shr:1},nb:200,fe:8,can:120,bl:1,ns:1,rc:.55,shot:'榴霰弹：在敌人前上方炸开，约 200 颗弹丸往前洒；没有高爆弹，打不动房子里的人'},
- bw_how:{gun:'h5_gun',am:{he:1},R:10.5,kp:.36,dud:.14,can:0,near:80,lob:1,bl:1,ns:1,rc:.6,shot:'立德炸药高爆弹，落地大爆炸，专打房屋和密集队伍；能从自己人头顶打过去，八十米内打不了'},
+ bw_how:{gun:'h5_gun',am:{he:1},R:10.5,kp:.38,dud:.13,can:0,near:80,lob:1,bl:1,ns:1,rc:.6,shot:'立德炸药高爆弹，落地大爆炸，专打房屋和密集队伍；能从自己人头顶打过去，八十米内打不了'},
  bx_gat:{bl:1},qg_gat:{bl:1},bw_mg:{bl:1,ns:1}};
 export const GUNS=new Set(['br_gun','kr_gun','np_gun','gat_gun','mx_gun',...Object.values(ARM).map(a=>a.gun).filter(Boolean)]);
 export function arm(KIND){for(const k in ARM)if(KIND[k]){const a=ARM[k],o=KIND[k];Object.assign(o,a);if(!o.mg&&!o.am)o.am={ball:1};if(!o.shot&&!o.mg)o.shot=S;delete o.shell}
