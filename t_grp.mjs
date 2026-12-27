@@ -1,0 +1,23 @@
+// 自定义编队和射击扇形：node t_grp.mjs <截图前缀> <宽> <高> sea|land
+import {open} from './shot.mjs';
+const[,,out='/tmp/grp',W='1280',H='720',M='sea']=process.argv,T=+W<700;const o=await open({w:+W,h:+H,touch:T}),p=o.p,E=(f,a)=>p.evaluate(f,a);let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'✓ ':'✗ ')+n,x)};
+await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:50000});await E(()=>{G.seed=3;G.loop=()=>{};G.audio.gen=()=>{};G.cfg.ntut=G.cfg.tut=1;window.fr=async(n,d=.03)=>{for(let i=0;i<n;i++){G.frame(d,0);if(i%8===7)await new Promise(r=>setTimeout(r))}}});
+const sea=M==='sea';if(sea){await E(()=>G.naval(1));await p.waitForFunction('G.nv&&G.nv.on&&document.querySelector("#load").hidden',null,{timeout:30000})}else await E(()=>G.start(1));await E(()=>fr(8));
+await E(s=>{window.U=s?G.nv.ui:G.ui;window.SEL=s?G.nv.sel:G.input.sel;window.names=()=>U.gr.L.map(g=>g.name+g.ids.length).join(' ')},sea);const box=sea?'#nf_':'#cards',mk=sea?'#ngm':'#bgm',bk=sea?'#ngb':'#bgb',tap=s=>T?p.tap(s):p.click(s),key=(k)=>p.keyboard.press(k);
+console.log('起始',await E(()=>names()));ok('没改过时不显示恢复',await E(b=>document.querySelector(b).hidden,bk));
+const ids=await E(()=>U.gr.L[0].ids.slice(1,4));await E(I=>{SEL.clear();I.forEach(i=>SEL.add(i));U.sync()},ids);await E(()=>fr(2));
+if(await p.isVisible(mk))await tap(mk);else ok('有编队按钮',false);ok('编成一队',await E(()=>U.gr.L.at(-1).ids.length===3&&U.gr.L.at(-1).own===1),await E(()=>names()));await p.screenshot({path:out+'_a.png'});
+const n=await E(()=>U.gr.L.length);await E(()=>{SEL.clear();U.sync()});await key((sea?'':'Shift+')+'Digit'+n);ok('数字键选回来',await E(I=>SEL.size===3&&I.every(i=>SEL.has(i)),ids));
+await E(()=>{SEL.clear();SEL.add(U.gr.L[0].ids[0]);U.sync()});await key('Control+Digit'+n);ok('Ctrl+数字编进去',await E(()=>U.gr.L.at(-1).ids.length===4),await E(()=>names()));await E(()=>{SEL.clear();U.sync()});
+// 拖动换次序
+const pos=async i=>E(i=>{const e=U.gr.card(i);U.gr.see(e.closest('.gq'));const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]},i);const L0=await E(()=>U.gr.L.at(-1).ids);await pos(L0[3]);const a=await pos(L0[3]),b=await E(i=>{const r=U.gr.card(i).getBoundingClientRect();return[r.left,r.top,r.width,r.height]},L0[0]);
+if(!T){await p.mouse.move(a[0]+a[2]/2,a[1]+a[3]/2);await p.mouse.down();await p.mouse.move(a[0]+a[2]/2-12,a[1]+a[3]/2,{steps:3});await p.mouse.move(b[0]+6,b[1]+b[3]/2,{steps:6});await p.screenshot({path:out+'_b.png'});await p.mouse.up();ok('拖到最前面',await E(()=>U.gr.L.at(-1).ids[0])===L0[3],JSON.stringify(await E(()=>U.gr.L.at(-1).ids)));ok('拖完不会误选',await E(()=>SEL.size===0))}
+else{const c=await p.context().newCDPSession(p),t=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await t('touchStart',a[0]+a[2]/2,a[1]+a[3]/2);await p.waitForTimeout(450);await t('touchMove',a[0]+a[2]/2-10,a[1]+20);await t('touchMove',b[0]+6,b[1]+b[3]/2);await p.screenshot({path:out+'_b.png'});await t('touchEnd');ok('长按拖到最前面',await E(()=>U.gr.L.at(-1).ids[0])===L0[3],JSON.stringify(await E(()=>U.gr.L.at(-1).ids)))}
+// 命令按队里次序
+await E(()=>{U.gr.pick(U.gr.L.length-1)});ok('点队名全选',await E(()=>SEL.size===4));
+if(sea){await E(()=>G.nv.cmd('line'));ok('排第一的领头',await E(()=>{const I=U.gr.L.at(-1).ids,S=G.nv.sim.ships;return I.slice(1).every((i,k)=>S[i].ord.t==='follow'&&S[i].ord.lead===I[k])}))}
+await E(()=>fr(3));if(!T){const r=await p.locator(box+' .ge',{hasText:'改名'}).last();await r.click();await p.keyboard.type('先锋');await key('Enter');ok('改名',await E(()=>U.gr.L.at(-1).name==='先锋'));await p.locator(box+' .ge',{hasText:'解散'}).last().click();ok('解散后回原队',await E(()=>U.gr.L.every(g=>!g.own)),await E(()=>names()))}
+await E(()=>{const g=U.gr.L[0];SEL.clear();SEL.add(g.ids[0]);U.sync();U.gr.create()});ok('改过才显示恢复',await p.isVisible(bk));await tap(bk);ok('恢复编队',await E(()=>JSON.stringify(U.gr.L.map(g=>g.ids))===JSON.stringify(U.gr.base.map(g=>g.ids))),await E(()=>names()));
+ok('没有横向溢出',await E(()=>document.documentElement.scrollWidth<=innerWidth+1));
+if(sea){console.log(await E(async()=>{const S=G.nv.sim,n=36;let bd=0,N=0;for(const s of S.ships)for(const sd of[0,1]){const D=S.shade(s,sd,n),R=S.reach(s,sd),bm=s.h+(sd?-Math.PI/2:Math.PI/2);if(!R)continue;const T={...S.flagN[1-s.side],side:1-s.side};for(let i=0;i<=n;i++)for(const d of[120,300,600,1000,1240]){const q=bm+(sd?-1:1)*.6*(i/n*2-1);T.x=s.x+Math.sin(q)*d;T.z=s.z+Math.cos(q)*d;const dr=d<=Math.min(R,D[i]+15),re=d<=R&&S.clear(s,T);N++;if(dr!==re)bd++}}return`扇形逐点比对 ${N} 点，不一致 ${bd}`}))}
+const l=[...new Set(o.log)].filter(l=>!/GPU stall|404|ERR_FAILED/.test(l));ok('没有报错',!l.length,l.join('\n').slice(0,1200));await o.done();console.log(bad?'有问题 '+bad:'全过');

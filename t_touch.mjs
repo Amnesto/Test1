@@ -3,7 +3,7 @@ await p.evaluate(()=>{window.f1=G.frame.bind(G);G.loop=()=>{};window.fr=(n=1,d=.
 const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const E=f=>p.evaluate(f);
 await p.tap('#ghist');await p.tap('[data-go="0"]');await E(()=>fr(60));await p.tap('#pau');ok('点击开战',await E(()=>!G.paused));
 const w=await E(()=>document.documentElement.scrollWidth);ok('无横向溢出',w<=390,w);
-await p.tap('#cards .cd:nth-child(4)');ok('兵牌点选',await E(()=>[...G.input.sel].join()==='3'));await p.touchscreen.tap(200,300);ok('点地面行军',await E(()=>G.sim.units[3].order.t==='move'),await E(()=>JSON.stringify(G.sim.units[3].order)));
+await p.locator('#cards .cd').nth(3).tap();ok('兵牌点选',await E(()=>[...G.input.sel].join()==='3'));await p.touchscreen.tap(200,300);ok('点地面行军',await E(()=>G.sim.units[3].order.t==='move'),await E(()=>JSON.stringify(G.sim.units[3].order)));
 p.setDefaultTimeout(4000);await p.tap('#ord [data-o="line"]');ok('点横队',await E(()=>G.sim.units[3].form==='line'));
 const c=await p.context().newCDPSession(p);const T=(t,a)=>c.send('Input.dispatchTouchEvent',{type:t,touchPoints:a.map(([x,y],i)=>({x,y,id:i}))});const d0=await E(()=>G.view.c.td),z0=await E(()=>G.view.c.tx+G.view.c.tz);
 await T('touchStart',[[150,330],[250,430]]);for(let i=1;i<6;i++)await T('touchMove',[[150-i*10,330-i*10],[250+i*10,430+i*10]]);await T('touchEnd',[]);ok('双指放大',await E(()=>G.view.c.td)<d0*.8,await E(()=>G.view.c.td)+' '+d0);
