@@ -1,5 +1,5 @@
 // 各国海军的特点。re 舷炮装填秒数（生力时） mre 炮位装填倍数 ft 疲劳后的倍数 rig 打帆桅的比例 will 坚持的底线
-// skr 炮术折算 fs 着火倍数 ms 枪弓火力 bd 白刃加成 gap 贴近距离（米） cr 扎堆程度 stun 会挂翼帆 brd 爱不爱靠帮 rm 爱不爱撞 cry 喊声 sk 炮术 wl 斗志
+// skr 炮术折算 fs 着火倍数 ms 枪弓火力 bd 白刃加成 gap 贴近距离（米） cr 扎堆程度 stun 会挂翼帆 brd 爱不爱靠帮 rm 爱不爱撞 shy 多近就躲靠帮（米） cry 喊声 sk 炮术 wl 斗志
 const n=(name,o)=>({name,re:260,mre:1,ft:1.6,rig:.2,will:1.6,skr:.8,fs:1,ms:1,bd:0,gap:70,cr:1,stun:0,brd:.2,rm:.1,cry:'roar',sk:.65,wl:1,...o});
 export const NAT={
  // 1805 年
@@ -11,6 +11,7 @@ export const NAT={
  fv:n('法国',{re:420,sk:.56,will:1.45,ms:1.0,bd:.15,gap:40,brd:.7,cry:'vive'}),
  az:n('阿兹特克',{re:600,sk:.30,will:1.75,ms:.85,bd:-.22,gap:12,brd:1}),
  pt:n('葡萄牙',{re:205,sk:.88,will:1.9,ms:1.15,bd:.42,gap:150,brd:.35}),
+ te:n('英国',{re:200,sk:.86,will:1.85,rig:.15,ms:1.1,bd:.20,gap:165,brd:.12,shy:175,cry:'hurrah'}),
  jn:n('日本',{re:520,sk:.46,will:1.6,ms:1.45,bd:.30,gap:26,brd:.8}),
  // 三十年战争
  sw:n('瑞典',{re:300,sk:.68,will:1.6,gap:85,brd:.3}),

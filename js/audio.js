@@ -14,7 +14,7 @@ const DR={fr:[[[0,1,1],[0,'b',1]],[[0,0,.7]],[[0,1,.9]],[[0,0,.6],[.5,0,.55]],[[
  zu:[[[0,'h',1],[0,'b',.9]],[],[[0,'h',.8]],[[.5,'h',.6]],[[0,'h',1],[0,'b',.9]],[],[[0,'h',.8],[.5,'h',.6]],[[0,'h',.7]]]};
 const DK={b:'bass',h:'hue',t:'tepo',g:'gong'},OLD={dis:1,tyw:1,bz:1,ia:1,gp:1,rr:1,re:1,em:1,hm:1,lm:1},ERAS=k=>[].concat(NAT[k]?.era||'nap'),era=u=>ERAS(u.k.nat)[0],MED={bz:1,ia:1,gp:1,rr:1,re:1,em:1,hm:1,lm:1};
 // 哪家喊什么、敲什么：东方诸国与中世纪军队喊杀，祖鲁与阿兹特克呼啸，邦联“叛军嚎叫”
-const CN={yi:1,zw:1,ji:1,cu:1,qb:1,jn:1,bk:1,qn:1,zo:1,ha:1,tg:1,sg:1,mg:1,qg:1,mo:1},WHO={ga:1,de:1,xn:1,az:1,zu:1,cs:1,mo:1},HUR={gz:1,uz:1,ec:1,nd:1,bw:1,bc:1,rs:1,gb:1,pr:1,sw:1,px:1,ge:1,us:1,pk:1,ah:1,bx:1,au:1,hr:1},rifled=u=>u.k.range>150&&!u.k.proj;
+const CN={yi:1,zw:1,ji:1,cu:1,qb:1,jn:1,bk:1,qn:1,zo:1,ha:1,tg:1,sg:1,mg:1,qg:1,mo:1},WHO={ga:1,de:1,xn:1,az:1,zu:1,cs:1,mo:1},HUR={te:1,gz:1,uz:1,ec:1,nd:1,bw:1,bc:1,rs:1,gb:1,pr:1,sw:1,px:1,ge:1,us:1,pk:1,ah:1,bx:1,au:1,hr:1},rifled=u=>u.k.range>150&&!u.k.proj;
 // 动作提示点 → [音色, 音量, 速率, 参考距离]
 const CUE={cock:[['steel',.10,1.7,6]],pan:[['steel',.05,2.1,6]],butt:[['wood',.12,.7,6]],rod:[['rodU',.10,1,6]],rodin:[['rodD',.09,1,6]],tamp:[['rodD',.07,1.5,6],['wood',.10,1.5,6]],slap:[['wood',.13,.9,6]],sponge:[['rodD',.08,.5,8]],ram:[['wood',.30,.5,9]],load:[['wood',.16,.8,8]],fall:[['body',.42,1,9]],knee:[['body',.14,1.5,7]],neigh:[['neigh',.34,1,16]],horsefall:[['horseF',.6,1,12]],bara:[['bara',.62,1,30]],gruff:[['gruff',.5,1,12]],bigstep:[['bigstep',.8,1,14]],bigfall:[['bigfall',1,1,22]],crank:[['wood',.07,1.9,6],['steel',.03,.8,6]],draw:[['wood',.05,.45,6]],bolt:[['steel',.11,1.25,7],['wood',.05,1.6,6]]};
 export class Audio{

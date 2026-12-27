@@ -1,5 +1,5 @@
 // 遭遇战的舰长和司令：蒸汽船、桨船、鱼雷艇怎么打；舰队怎么列阵、何时混战、何时撤
-import {course,turn,goto,avoid,foes,grab} from './nv_ai.js';
+import {course,turn,goto,avoid,foes,grab,shun} from './nv_ai.js';
 import {brg} from './nv_data.js';
 import {GUN} from './nv_guns.js';
 const {sin,cos,min,max,abs,hypot,PI,atan2,sign,pow}=Math,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},cl=(x,a,b)=>x<a?a:x>b?b:x,D=PI/180;
@@ -35,6 +35,7 @@ export function brain2(S,s,dt){const o=s.ord,c=s.c,E=S.E;let T=o.T!=null?S.ships
    if(!o.pl){if(S.tick%40===s.id%40){const t=pick(S,s);if(t&&t!==T)s.ord={t:'engage',T:t.id}}ramTry(S,s,T,dt)}break}
   default:{s.act_='free';if(c.tb){tboat(S,s,nd);break}const t=pick(S,s);if(!t){s.sail='easy';const f=S.flagN[s.side],e=S.flagN[1-s.side];if(e&&!e.gone&&S.ok(e))go(e.x,e.z),s.sail='battle';else if(f&&f!==s&&S.ok(f)&&hypot(f.x-s.x,f.z-s.z)>900)go(f.x,f.z);else{const a=S.ships.find(q=>q.side!==s.side&&S.ok(q));if(a)go(a.x,a.z),s.sail='battle'}break}s.ord={t:(c.prop==='oar'||c.prop==='mix')&&hypot(t.x-s.x,t.z-s.z)<170&&grab(S,s,t)?'board':'engage',T:t.id,pl:0};return}}
  if(s.lock.length){const e=s.lock.map(i=>S.ships[i]);if(!e.some(q=>q.side!==s.side&&S.ok(q))){if(S.R()<.012*dt)for(const q of e)S.free(s,q);s.sail='battle'}else s.sail='stop';return}
+ if(s.N.shy&&!o.pl&&o.t!=='flee'&&o.t!=='board'&&o.t!=='ram')shun(S,s);
  keep(S,s,skip)}
 // 撞角：对方横过来、跑不快、或者自己已经不行了，就拼一下
 function ramTry(S,s,T,dt){if(!s.c.ram||S.t<(s.rmC||0)||s.eng<.6)return;const d=hypot(T.x-s.x,T.z-s.z),los=atan2(T.x-s.x,T.z-s.z),R=S.sc.era==='bx'?900:560;if(d>R||d<s.c.L*1.5||abs(wrap(los-s.h))>1.1||T.c.L<48)return;const g=abs(sin(wrap(T.h-los))),slow=T.v<2*S.MV||T.eng<.5,des=s.hp<s.hp0*.4;let p=s.N.rm*(.25+.75*g)*(slow?1.6:1)*(des?3.5:1);if(S.sc.era==='bx'&&!des&&!slow)p*=.08;if(S.R()<p*.016*dt){s.ord={t:'ram',T:T.id,end:S.t+170/S.MV,pl:0};S.say({k:'msg',s:`${s.nh}开足马力，向${T.nh}撞去`,u:s.id,side:s.side,big:des?1:0})}}
