@@ -3,15 +3,17 @@ import sys; sys.path.insert(0,'/home/user/total-war/assets-src')
 import bpy; bpy.ops.wm.read_factory_settings(use_empty=True)
 import json; from anim import *; import horse as HS; from paint import hx
 from export import dec,pack_lod,lin,OUT,SC
+import guns as GN
 def lathez(prof,n,sx=1): 
     V,F=lathe(prof,n); return np.c_[V[:,0],-V[:,2],V[:,1]],F # y->z
-COL=dict(np_gun=('#8f6c34','#565636','#474a2c'),kr_gun=('#3c4043','#4c5964','#414c56'),gat_gun=('#8f6c34','#5a5c44','#4a4d38'),cn_gun=('#7d5c2c','#5e2c1c','#4a2216'),mx_gun=('#8f6c34','#6b6440','#55502f')) # 炮身、架、铁活
+COL=dict(np_gun=('#8f6c34','#565636','#474a2c'),kr_gun=('#3c4043','#4c5964','#414c56'),gat_gun=('#8f6c34','#5a5c44','#4a4d38'),mx_gun=('#8f6c34','#6b6440','#55502f')) # 炮身、架、铁活
 def tube_(pr,n,pitch=-.03,at=(0,.98,.10)): V,F=lathez(pr,n); return V@rodr((1,0,0),pitch).T+np.array(at),F
 def gunmesh(fr,kd=None):
     P=[]; brz=lin(hx('#8a6a35')); wood=lin(hx('#59603a' if fr else '#7a7f84')); iron=lin(hx('#1c1c1e')); lt=lin(hx('#4d5433' if fr else '#6d7277')); U=lambda F:[np.zeros((len(f),2)) for f in F]
-    if kd: brz,wood,lt=[lin(hx(q)) for q in COL[kd]]
+    if kd in COL: brz,wood,lt=[lin(hx(q)) for q in COL[kd]]
     def put(V,F,c,b=0,t=(9999,9999,60,12),nm='g'): W=np.zeros((len(V),2)); W[:,b]=1; p=Part(nm,V,F,U(F),W,'x'); p.col=c; p.t=t; P.append(p)
-    br2=fr or kd=='cn_gun' # 双架腿
+    if kd in GN.G: GN.build(kd,put,tube_,lin,U); return P
+    br2=fr # 双架腿
     if kd=='np_gun': # 12 磅拿破仑炮：光身青铜管，只有炮口一圈鼓起
         L=1.72; r=.128; V,F=tube_([(0,-.62),(.028,-.61),(.050,-.57),(.034,-.52),(.07,-.49),(r,-.45),(r+.004,-.40),(r,-.06),(r-.010,.02),(r-.034,L-.80),(r-.036,L-.72),(r-.022,L-.62),(r-.018,L-.585),(r-.024,L-.56),(.062,L-.555),(.058,L-.60),(.055,L-.95),(0,L-.96)],18); put(V,F,brz,0,(9999,190,60,16),'barrel')
     elif kd=='kr_gun': # 后装钢炮：细长炮管，粗炮尾，横楔闩
@@ -33,10 +35,6 @@ def gunmesh(fr,kd=None):
         put(*box((0,.86,.02),(.075,.12,.10)),lt,0,(12,12,12,0))
         for s in(1,-1): put(*box((s*.215,1.10,.20),(.135,.20,.008),rodr((1,0,0),-.10)),wood,0,(12,12,12,4))
         put(*box((0,.945,.215),(.09,.045,.008),rodr((1,0,0),-.10)),wood,0,(12,12,0,0))
-    elif kd=='cn_gun': # 明军铜炮：短粗，竹节箍
-        L=1.55; r=.150; pr=[(0,-.60),(.04,-.59),(.055,-.55),(.045,-.50),(r-.02,-.47)]
-        for q in range(6): z=-.44+q*.225; k=1-q*.045; pr+=[(r*k,z),(r*k+.022,z+.02),(r*k+.022,z+.055),(r*k-.004,z+.075)]
-        pr+=[(r*.76,L-.66),(r*.92,L-.60),(r*.92,L-.56),(.072,L-.555),(.066,L-.62),(.062,L-.95),(0,L-.96)]; V,F=tube_(pr,16); put(V,F,brz,0,(9999,230,60,16),'barrel')
     else:
         L=2.0 if fr else 1.75; r=.125 if fr else .115; V,F=lathez([(0,-.62),(.025,-.61),(.045,-.57),(.030,-.53),(.055,-.50),(r+.03,-.47),(r+.03,-.43),(r+.012,-.42),(r+.005,-.05),(r+.018,-.04),(r+.018,0),(r-.008,.01),(r-.030,L-.72),(r-.015,L-.70),(r-.012,L-.66),(r-.030,L-.62),(r-.010,L-.585),(r-.012,L-.56),(.062,L-.555),(.058,L-.60),(.055,L-.95),(0,L-.96)],16); a=-.03; R=rodr((1,0,0),a); V=V@R.T+[0,.98,.10]; put(V,F,brz,0,(9999,170,56,16),'barrel')
     V,F=tubeg([(-.24,.97,.05),(.24,.97,.05)],.045,8); put(V,F,brz,0,(99,20,0,0))
@@ -68,9 +66,9 @@ def gunmesh(fr,kd=None):
         for lv in(2,3):
             k=16 if lv==2 else 10; V=np.array([(x,.74+rr*math.sin(2*math.pi*i/k),rr*math.cos(2*math.pi*i/k)) for i in range(k) for rr in(.63,.742)]); F=[[2*i,2*i+1,2*((i+1)%k)+1,2*((i+1)%k)] for i in range(k)]; F=F+[f[::-1] for f in F]; put(V,F,wood*.8,1,tuple(9999 if q==lv else 0 for q in range(4)),'far')
     return P
-for nm,fr in(('fr_gun',1),('br_gun',0),('np_gun',0),('kr_gun',0),('gat_gun',0),('cn_gun',0),('mx_gun',0)):
+for nm,fr in(('fr_gun',1),('br_gun',0),('np_gun',0),('kr_gun',0),('gat_gun',0),('mx_gun',0),*((k,0) for k in GN.G)):
     if len(sys.argv)>1 and nm not in sys.argv[1:]: continue
-    P=gunmesh(fr,nm if nm in COL else None); blob=b''; mt=dict(name=nm,bones=2,lods=[]); from export import ao
+    P=gunmesh(fr,nm if nm in COL or nm in GN.G else None); blob=b''; mt=dict(name=nm,bones=2,lods=[]); from export import ao
     for p in P: p.reg='x'
     AO=ao([p for p in P if p.name!='far'],n=24,dist=.5); it=iter(AO)
     for L in range(4):

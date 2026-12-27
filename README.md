@@ -26,6 +26,8 @@
 
 各国强弱和兵种价格以史实为准，不强求五五开。每支军队 3 到 11 个兵种，服饰、旗号、武器按史料核对过；没有统一军服的年代，同一队里每个人的衣色各不相同。有的部队只在特定对局出现：特拉斯卡拉盟军只跟着西班牙打阿兹特克，共和末年的军团兵只在罗马打高卢或安息时出现。
 
+火炮按年代区分弹药：1853 年以前打实心弹（1815 年英军另带少量榴霰弹），之后才有爆炸弹；榴霰弹在空中炸开、弹丸向前洒，高爆弹落地爆炸。1899 年英军的 15 磅炮只打榴霰弹，5 英寸榴弹炮打立德炸药高爆弹。
+
 画质之外还有「细节距离」一档，控制多远开始简化人物和草木；选「自动」时按实际帧数调整。
 
 ## 运行
@@ -49,6 +51,7 @@ python3 -m http.server 8000 --directory game
 | `game/js/ai.js`、`ai2.js` | 电脑指挥官（滑铁卢专用、遭遇战通用） |
 | `game/js/data.js`、`eras.js`、`eras2.js` … `eras5.js` | 兵种数值、价格、国家、名仗；`eras3.js` 是后来细化的兵种和它们的番号，`eras4.js` 是克里米亚与两套英军，`eras5.js` 是古典三段 |
 | `game/js/skirm.js`、`setup.js` | 遭遇战的场景生成与配兵界面 |
+| `game/js/guns.js` | 火炮总表：每种炮的模型、弹种配比、爆炸半径、引信可靠程度、是否无烟火药 |
 | `game/js/act.js`、`gfx.js`、`view.js`、`fx.js` | 动作播放、人物绘制、镜头与战场、硝烟箭矢旗帜 |
 | `game/js/audio.js`、`synth.js` | 音效（全部由代码合成） |
 | `assets-src/` | 士兵、战马、动作、地形贴图的生成脚本（Python，需要 bpy、numba、opencv、scipy） |
@@ -56,6 +59,7 @@ python3 -m http.server 8000 --directory game
 | `assets-src/wrist.py`、`wristfix.py` | 握持武器时的手腕求解：限制弯折方向与幅度 |
 | `game/js/big.js` | 战象与战车的规则：耐力、踩踏、受惊发狂、马怕象、刀轮、边跑边射 |
 | `assets-src/eleph.py`、`beast.py`、`bigsets.py`、`combine.py` | 战象、战车、套马的建模，骨架与动作，人畜车拼装 |
+| `assets-src/guns.py`、`gunview.py` | 各年代火炮的建模与快速预览 |
 | `game/units/` | 兵种包：每个兵种一个 JSON（参数、模型、两张贴图） |
 | `game/assets/` | 地形、天空、建筑、动作 |
 | `assets-src/raw/`、`game-bin/` | 模型与贴图的中间文件，由 `pack.py` 打包成 `game/units/` 和 `game/assets/*.b64.json` |
@@ -70,6 +74,7 @@ python3 -m http.server 8000 --directory game
 node t_skirm.mjs desk       # 遭遇战界面测试
 node t_era.mjs dis          # 某个年代走一遍（gp / rr / re / em / hm / lm / dis / tyw / syw / nap / in / bx）
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
+node gun.mjs a bx bw,qg bw_how  # 火炮近照和落点；boom.mjs 单看一发炮弹，garr.mjs 看炮打农庄守军
 node perf_era.mjs mo,cr,hm  # 一局的模拟开销
 node snd_era.mjs e_hm cr,mo,hm south 12 "准备js" "镜头js"   # 录一段战场混音，再用 mixspec.py 检查
 ./emat.sh hm 1 4           # 一个年代里所有国家两两对打
