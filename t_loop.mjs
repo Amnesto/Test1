@@ -1,0 +1,14 @@
+// 海战遭遇战的来回切换：再战一次、改配置、换陆战再换回来、打一场陆战、回主菜单
+import {open} from './shot.mjs';
+const[,,W='1280',H='720']=process.argv;const T=+W<700;const o=await open({w:+W,h:+H,touch:T});const p=o.p,E=(f,a)=>p.evaluate(f,a);let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log((c?'✓ ':'✗ ')+n,x)};
+const w=(s,t=45000)=>p.waitForFunction(s,null,{timeout:t}).then(()=>1,()=>0),clk=async s=>{T?await p.tap(s):await p.click(s)};
+await p.addInitScript(()=>localStorage.setItem('qnzz',JSON.stringify({q:'low',sz:'s',ntut:1,tut:1,sea:{era:'dis',map:'特斯科科湖',nat:['es','az'],q:'low'}})));
+await p.goto(`http://localhost:${o.port}/index.html?q=low`);await w('window.G&&G.state==="menu"');await E(()=>{G.loop=()=>{};G.seed=3;window.fr=n=>{for(let i=0;i<n;i++)G.frame(.03,0)};const end=G;window.fin=()=>{const s=G.nv.sim;for(const q of s.ships)if(q.side!==G.nv.side){q.struck=true;q.how='cap'}G.nv.pause(false);for(let i=0;i<400&&!G.nv.over;i++)G.frame(.05,0)}});
+const btn=t=>p.locator('#nres button',{hasText:t}).first();
+await clk('#gosk');ok('进海战配置',await w('G.state==="nsetup"&&!G.sea.why()'));await clk('#skgo');ok('开战',await w('G.nv?.on&&document.querySelector("#load").hidden'));const id0=await E(()=>G.nv.sim.sc.era+G.nv.sim.ships.length);await E(()=>fr(5));await E(()=>fin());ok('打完出结果',await w('!document.querySelector("#nres").hidden',30000));
+await btn('再战').click();ok('再战一次',await w('document.querySelector("#nres").hidden&&G.nv.on&&G.nv.sim.t<5'));ok('还是同一份配置',await E(()=>G.nv.sim.sc.era+G.nv.sim.ships.length)===id0,id0);await E(()=>fr(5));await E(()=>fin());ok('第二场也能打完',await w('!document.querySelector("#nres").hidden',30000));
+await btn('配置').click();ok('改配置回到海战配置',await w('G.state==="nsetup"&&!G.nv.on&&!document.querySelector("#sk").hidden'));await E(()=>fr(5));
+for(let i=0;i<2;i++){await p.locator('#skz button',{hasText:'陆战'}).click();ok('切到陆战',await w('G.state==="setup"'));await E(()=>fr(4));await p.locator('#skz button',{hasText:'海战'}).click();ok('切回海战',await w('G.state==="nsetup"&&!G.sea.why()'));await E(()=>fr(4))}
+ok('年代记得住',await E(()=>G.cfg.sea.era)==='dis');await p.locator('#skz button',{hasText:'陆战'}).click();await w('G.state==="setup"');await clk('#skgo');ok('陆战也能开打',await w('G.state==="deploy"||G.state==="play"'),await E(()=>G.state));await E(()=>fr(10));ok('陆战界面在、海战界面不在',await E(()=>!document.querySelector('#hud').hidden&&(!document.querySelector('#nv')||document.querySelector('#nv').hidden)));await p.screenshot({path:'/tmp/r/nv/ph/loop.png'});
+await E(()=>G.menu());await E(()=>fr(4));ok('回主菜单',await E(()=>G.state==='menu'&&!document.querySelector('#menu').hidden));ok('下次默认开陆战',await E(()=>G.cfg.sz)==='l');
+const L=[...new Set(o.log)].filter(l=>!/GPU stall|GL Driver|404|ERR_FAILED/.test(l));ok('没有报错',!L.length,L.join('\n').slice(0,1500));await o.done();console.log(bad?'有问题 '+bad:'全过');

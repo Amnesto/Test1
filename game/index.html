@@ -48,6 +48,9 @@ h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.15}
 @media(min-width:1081px) and (max-width:1680px){#skh{gap:12px}#skh h1{font-size:24px}#ske button{padding:5px 6px}#ske b{font-size:14px}}@media(min-width:1081px) and (max-width:1400px){#skh{gap:9px;padding-inline:0}#skh h1{font-size:20px}#ske button{padding:5px 3px}#ske b{font-size:13px}#ske small{font-size:10.5px;letter-spacing:-.01em}}@media(min-width:1081px) and (max-width:1250px){#skh h1{display:none}}#ske.ml{mask-image:linear-gradient(90deg,transparent,#000 36px)}#ske.mr{mask-image:linear-gradient(270deg,transparent,#000 36px)}#ske.ml.mr{mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 @media(max-width:1080px){#sk{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "m" "g";gap:0;padding:calc(6px + var(--t)) var(--r) 0 var(--l)}#skh{justify-self:stretch;padding:0 10px 8px;gap:12px}#skh h1{font-size:22px}#skh{flex-wrap:wrap}#skh .tb{display:flex;margin-left:auto;background:rgba(24,23,19,.8)}#ske{order:3;flex:1 0 100%}#ske button{padding:4px 12px}#sk0,#sk1,#skf{grid-area:m;display:none}#sk[data-tab="0"] #sk0,#sk[data-tab="1"] #sk1{display:flex}#sk[data-tab=f] #skf{display:block;align-self:end;max-height:100%;overflow:auto}#sko .in{padding-bottom:14px}#skc{min-height:48px}#skb{grid-area:g;background:#14130f;padding:10px 14px calc(10px + var(--b))}.li{flex:1}.fl button{font-size:13px}}
 @media(max-width:480px){#skh h1{display:none}.seg button{padding:0 10px}.fl{grid-template-columns:repeat(2,minmax(0,1fr))}.op{display:grid;grid-template-columns:1fr 1fr}.op label{justify-content:space-between}.op select{padding:0 4px;max-width:112px}#skt{min-height:0}#skgo{padding:0 24px}}
+/* 陆战、海战的切换；海战设置 */#skz{flex:none;background:rgba(24,23,19,.92);text-shadow:none}#skz button{min-height:42px;font-size:15px;padding:0 13px}@media(min-width:1081px) and (max-width:1680px){#skh h1{display:none}#skz button{padding:0 10px}}@media(max-width:1080px){#skh h1{display:none}#skz button{min-height:40px}}
+.fm{display:flex;align-items:center;gap:10px;padding:0 14px 9px;color:var(--dim)}.fm select{flex:1;height:38px;min-width:0}.seg button.no{opacity:.4;text-decoration:line-through}.cw{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:12px}#skq{width:100%;display:block;background:#1c3142}.sea #skt{margin:0 0 12px;min-height:0;font-size:15px}.sea #pos button{white-space:normal;line-height:1.3}
+@media(max-width:620px){.cw{grid-template-columns:minmax(0,1fr)}#skq{max-height:34vh;object-fit:cover}}
 .opt{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;color:var(--dim);max-width:860px}.opt label{display:flex;gap:8px;align-items:center}
 select{background:#2a2822;border:1px solid var(--ln);height:44px;padding:0 10px;font-size:16px}
 .lnk{text-decoration:underline;text-underline-offset:4px;min-height:44px;color:var(--ink)}
@@ -106,7 +109,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 <div>
 <div class="sides">
 <button class="side f" id="ghist"><b>历史战役</b><span>照当年的地形、兵力和时间摆好，挑一方来指挥。滑铁卢，1815；特拉法加，1805。</span></button>
-<button class="side k2" id="gosk"><b>遭遇战</b><span>十四个年代、七十二支军队。两边的国家、兵种、战场、天气和打法都由你定，也有现成的地图。</span></button>
+<button class="side k2" id="gosk"><b>遭遇战</b><span>陆战十四个年代、七十二支军队，海战从大航海到帝国黄昏。两边的国家、兵种、战船、地图和天气都由你定。</span></button>
 </div>
 <div class="opt" style="margin-top:12px"><button class="lnk" onclick="document.getElementById('help').hidden=false">怎么操作</button></div>
 </div>
@@ -128,7 +131,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 </div>
 
 <div id="sk" class="scr" data-tab="0" hidden>
-<div id="skh"><button id="skx" class="lnk">返回</button><h1>遭遇战</h1><div class="seg" id="ske" role="group" aria-label="年代"></div><div class="seg tb" role="group" aria-label="分页"><button data-t="0">我军</button><button data-t="f">战场</button><button data-t="1">敌军</button></div></div>
+<div id="skh"><button id="skx" class="lnk">返回</button><h1>遭遇战</h1><div class="seg" id="skz" role="group" aria-label="陆战或海战"><button data-z="l" aria-pressed="true">陆战</button><button data-z="s" aria-pressed="false">海战</button></div><div class="seg" id="ske" role="group" aria-label="年代"></div><div class="seg tb" role="group" aria-label="分页"><button data-t="0">我军</button><button data-t="f">战场</button><button data-t="1">敌军</button></div></div>
 <section id="sk0" class="arm" aria-label="我军编成"></section>
 <section id="skf" aria-label="战场与规则"></section>
 <section id="sk1" class="arm" aria-label="敌军编成"></section>

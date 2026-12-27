@@ -1,0 +1,9 @@
+// 海战遭遇战：配舰队、换地图、开打。node t_sea.mjs OUT [w h touch]
+import {open} from './shot.mjs';const[,,out='/tmp/r/nv/s',W=1440,H=810,touch]=process.argv;const o=await open({w:+W,h:+H,touch:!!touch});const p=o.p;const t0=Date.now();await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:40000});
+let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'PASS':'FAIL',n,c?'':x)};const E=(f,a)=>p.evaluate(f,a),tap=s=>touch?p.tap(s):p.click(s);
+await E(()=>{G.loop=()=>{};window.fr=(n=1,d=.05)=>{for(let i=0;i<n;i++)G.frame(d,0)};window.$q=s=>document.querySelector(s);window.vis=s=>{const e=$q(s);return!!e&&e.getClientRects().length>0};window.wait=t=>new Promise(r=>setTimeout(r,t))});
+const noX=async n=>ok('不横向溢出 '+n,await E(()=>document.documentElement.scrollWidth<=innerWidth));const shot=async n=>{await E(()=>fr(2,.4));await p.screenshot({path:`${out}_${n}.png`})};
+await tap('#gosk');await tap('#skz [data-z=s]');await p.waitForFunction('G.state==="nsetup"',null,{timeout:30000});ok('进海战设置',await E(()=>vis('#sk0')||vis('#skh')));await noX('设置');const ready=()=>p.waitForFunction('G.sea.nv&&!G.sea.ld&&G.sea.sim&&G.sea.sim.sc.map.n===G.sea.c.map&&G.sea.sim.ships.length',null,{timeout:40000});await ready();console.log('预览用时',Date.now()-t0);await shot(0);
+const steps=(process.env.ERAS||'').split(',').filter(Boolean);for(const e of steps){await tap(`#ske [data-e=${e}]`);await E(()=>wait(260));await ready();await E(()=>G.sea.job);await shot(e);console.log(e,await E(()=>JSON.stringify(G.sea.c.army)+' '+$q('#skm').textContent))}
+if(process.env.TAB){await tap(`#skh [data-t="${process.env.TAB}"]`);await shot('t'+process.env.TAB)}
+console.log(o.log?.slice(-12).join('\n')||'');console.log(bad?'有 '+bad+' 项不过':'都过了',Date.now()-t0);await o.done()

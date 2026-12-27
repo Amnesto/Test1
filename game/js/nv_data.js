@@ -31,6 +31,10 @@ export const PAINT={
  blk:{base:'#1a191a',band:['#1a191a','#1a191a','#1a191a','#1a191a'],lid:'#1a191a',mast:'#8f6f42',hoop:'#17171a',inn:'#6b2b20',w:.5},
  trin:{base:'#1c1b1b',band:[R,R,R,R],lid:R,mast:'#8f6f42',hoop:'#17171a',inn:'#6b2b20',w:.70,line:W},
  sy:{base:B,band:[Y,Y,B,B],lid:Y,mast:'#8f6f42',hoop:'#17171a',inn:'#6b2b20',w:.60},
+ // 1750 年代：船腰是刷松油的木头本色，只有护舷木条和上层是深色；黑白条要到十九世纪中叶
+ geo:{base:'#1d1a18',band:['#a5742f','#a5742f','#a5742f','#1d1a18'],lid:'#a5742f',mast:'#a67c42',hoop:'#6d5230',inn:'#8c2c22',w:.84},
+ lou:{base:'#1b2540',band:['#ad8038','#ad8038','#ad8038','#1b2540'],lid:'#ad8038',mast:'#a67c42',hoop:'#6d5230',inn:'#8c2c22',w:.80,line:'#c9a24a'},
+ rus:{base:B,band:['#d6d2c6','#d6d2c6','#d6d2c6',B],lid:B,mast:'#b98f4a',hoop:'#17171a',inn:'#cfc8b4',w:.52},
  sr:{base:B,band:[R,R,R,B],lid:R,mast:'#8f6f42',hoop:'#17171a',inn:'#6b2b20',w:.60,line:W}};
 const deg=PI/180;
 // 罗盘方位（从北顺时针）→ 引擎朝向；北 = -z，东 = +x
@@ -104,11 +108,11 @@ const CF=[
  s('阿斯图里亚斯亲王','Príncipe de Asturias','s112',112,'奥雷',1113,.60,.84,'sr','逃回加的斯',{n:'s',div:3,adm:'格拉维纳上将',flag:'es',at:1})];
 const FB=[s('欧律阿罗斯','Euryalus','bf',36,'布莱克伍德',262,1,1,'gb',''),s('水仙','Naiad','bf',38,'邓达斯',333,1,1,'gb',''),s('菲比','Phoebe','bf',36,'卡佩尔',256,1,1,'gb',''),s('天狼星','Sirius','bf',36,'普劳斯',273,1,1,'gb','')],
  FF=[s('科尔内利','Cornélie','ff',40,'马蒂内克',330,.65,.7,'fy1','',{n:'f'}),s('赫耳弥俄涅','Hermione','ff',40,'马埃',330,.65,.7,'fy1','',{n:'f'}),s('奥尔唐斯','Hortense','ff',40,'拉梅勒里',330,.65,.7,'fy1','',{n:'f'}),s('莱茵','Rhin','ff',40,'谢努',330,.65,.7,'fy1','',{n:'f'}),s('忒弥斯','Thémis','ff',36,'朱冈',330,.65,.7,'fy1','',{n:'f'})];
-export const TRAF={id:'traf',title:'特拉法加',date:'1805 年 10 月 21 日',t0:11*3600+45*60,t1:17*3600,wind:{from:292.5,kn:6.5},swell:{from:285,h:2.1,L:150},
+export const TRAF={id:'traf',title:'特拉法加',date:'1805 年 10 月 21 日',t0:11*3600+45*60,t1:17*3600,ck:2,wind:{from:292.5,kn:6.5},swell:{from:285,h:2.1,L:150},
  sides:[{name:'联合舰队',short:'联合',css:'#3a5fc0',l:'#7f9df0',admiral:'维尔纳夫',div:['前卫 · 迪马努瓦','中军 · 维尔纳夫','后卫 · 阿拉瓦','观察分队 · 格拉维纳']},
   {name:'英国舰队',short:'英军',css:'#c43a2e',l:'#f0897c',admiral:'纳尔逊',div:['上风纵队 · 纳尔逊','下风纵队 · 科林伍德']}],
  ships(){const o=[],D=235;CF.forEach((q,i)=>{const z=(i-16)*D,u=(i-16)/16,x=300*(1-u*u)-150+(q.lee||0)+((i*37%11)-5)*6;o.push({...q,side:0,div:q.div,x,z:z+((i*53%7)-3)*9,b:4+((i*29%9)-4)*1.5,li:i,k:'line'})});
   const bz=(11-16)*D,sz=(17-16)*D;W1.forEach((q,i)=>{if(q.en==='Africa'){o.push({...q,side:1,div:0,x:-1150,z:-4700,b:158,li:i,k:'solo'});return}const e=[0,210,440,690,930,1190,1480,1760,2050,2350,2640][i];o.push({...q,side:1,div:0,x:-2750-e,z:bz-160-e*.10+(i?((i*31%7)-3)*14:0),b:84,li:i,k:'col'})});
   W2.forEach((q,i)=>{const e=[0,300,480,660,850,1040,1220,1500,1650,1830,2020,2230,2450,2620,3000][i];o.push({...q,side:1,div:1,x:-1350-e*.92,z:sz+60+e*.52,b:88,li:i,k:'col'})});
   FB.forEach((q,i)=>o.push({...q,side:1,div:i<2?0:1,x:-3100-i*520,z:bz-900+(i>1?1900+i*300:-i*200),b:85,li:20+i,k:'frig'}));FF.forEach((q,i)=>o.push({...q,side:0,div:[0,1,1,2,3][i],x:1050+i*40,z:-2700+i*1450,b:4,li:40+i,k:'frig'}));return o}};
-export const natOf=q=>q.side===1?'gb':q.n==='s'?'sp':'fr';
+export const natOf=q=>q.side===1?'gb':q.n==='s'?'sp5':'fr';
