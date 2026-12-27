@@ -30,7 +30,7 @@ ${[0,1].map(i=>`${i?`<section id="skf" aria-label="海域与规则"><button id="
   this.$('#skx').onclick=()=>g.menu();this.$('#skgo').onclick=()=>this.go();this.$('#skc').onclick=()=>this.fold(!this.fd);const E=this.$('#ske'),f=this.fade=()=>{E.classList.toggle('ml',E.scrollLeft>4);E.classList.toggle('mr',E.scrollLeft<E.scrollWidth-E.clientWidth-4)};E.addEventListener('scroll',f);addEventListener('resize',f);this.job=Promise.resolve();this.pv=0;this.era()}
  // 当年交战的双方，按我在哪一边排
  duo(){const c=this.c,m=mapOf(c),L=nats(c.era).filter(n=>LIST[n]?.length);let q=m.nat.every(Boolean)?m.nat:[m.nat[0]||L[0],L.find(n=>n!==m.nat[0])];return c.me?[q[1],q[0]]:q.slice()}
- fl(i,pre='bal'){const c=this.c;return fill(c.nat[i],c.funds,pre,Math.random,mapOf(c).lake)}
+ fl(i,pre='bal'){const c=this.c,m=mapOf(c);/* 日本打日本时照当年分两家：毛利没有铁甲船 */return fill(c.nat[i],c.funds,pre,Math.random,m.lake,c.nat[0]===c.nat[1]&&m.nat[0]===c.nat[0]?m.no?.[i?1-c.me:c.me]:null)}
  // ---------- 开关 ----------
  open(){const g=this.g,L=this.land??=document.getElementById('sk');if(!this.root.isConnected){L.hidden=true;L.replaceWith(this.root)}g.state='nsetup';document.body.className='setup';for(const s of['#menu','#res','#hud','#back','#hist'])document.querySelector(s).hidden=true;this.root.hidden=false;this.fold(!!g.cfg.fold,1);this.tabs();for(const i of[0,1])this.list(i);g.cy=g.view.c.yaw;this.fo=0;this.cj=1;this.busy=false;this.up(1)}
  close(){this.pv++;this.ox=this.oy=null;this.g.view.cam.clearViewOffset();clearTimeout(this.pt);if(this.nv){this.nv.leave();this.nv=null}if(this.root.isConnected){this.root.hidden=true;this.root.replaceWith(this.land)}}
@@ -43,7 +43,7 @@ ${[0,1].map(i=>`${i?`<section id="skf" aria-label="海域与规则"><button id="
   if(ds.e){if(ds.e===c.era)return;c.era=ds.e;c.map=HOME[c.era];c.nat=this.duo();c.army=[0,1].map(i=>this.fl(i));c.fm=['auto','auto'];this.era();for(const i of[0,1])this.list(i);this.fo=this.fo===1?1:0;this.up(1);return}
   if(ds.w){const m=MAPS[c.era][+ds.w];if(m.n===c.map)return;c.map=m.n;this.fo=2;this.up(1);return}
   if(b.id==='skh2'){c.nat=this.duo();c.army=[0,1].map(i=>this.fl(i));c.fm=['auto','auto'];for(const i of[0,1])this.list(i);this.fo=2;this.up(1);return}
-  if(G==='pos'){if(c.me===+v)return;c.me=+v;this.fo=2;this.up(1);return}
+  if(G==='pos'){if(c.me===+v)return;c.me=+v;if(mapOf(c).no&&c.nat[0]===c.nat[1]&&mapOf(c).nat[0]===c.nat[0]){c.army.reverse();for(const i of[0,1])this.list(i)}this.fo=2;this.up(1);return}
   if(G==='nat'+i){if(!LIST[v]?.length){this.say(`${LN[v].short}王国没有海军，海战里选不了`);return}this.fo=i;if(c.nat[i]===v){this.look(i);return}c.nat[i]=v;c.army[i]=this.fl(i);c.fm[i]='auto';this.list(i);this.up(1);return}
   if(ds.p){this.fo=i;c.army[i]=ds.p==='clr'?{}:this.fl(i,ds.p);this.up(1);return}
   if(ds.k){const k=ds.k,A=c.army[i],C=ALL[k],who=i?'敌军':'我军';if(ds.d==='i'){const r=b.closest('.ur'),o=r.classList.toggle('op1');b.setAttribute('aria-expanded',o);if(o)this.peek(k,i);return}
