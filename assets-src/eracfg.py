@@ -99,7 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
-import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8; eracfg6.reg(); eracfg7.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
+import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8,eracfg9; eracfg6.reg(); eracfg7.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg9.west(globals(),CFG2); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')
@@ -352,7 +352,7 @@ def gear_(g,c):
     put(mk('obs'),hx('#0d0f10')*S1(1+.8*fine),1.,rough=.12); put(mk('bowst'),hx('#7a4a24')*S1(1+.25*mid),1.,rough=.5); put(mk('strg'),hx('#c9c0a4'),1.,rough=.8); put(mk('bolt'),hx('#b89a64'),1.,rough=.7); put(mk('prod'),np.array([.42,.43,.45])*scr,1.,rough=.35,metal=1.); put(mk('match'),hx('#a89a78')*S1(1+.3*np.sin((xx+yy)*900)),1.,rough=.95)
     gear2_(g,c); eracfg3.gear3_(g,c); eracfg4.gear4_(g,c)
     if c.get('cl'): eracfg5.gear5_(g,c)
-    eracfg7.paint_(g,c); eracfg8.paint_(g,c)
+    eracfg7.paint_(g,c); eracfg8.paint_(g,c); eracfg9.paint_(g,c)
     if c['arm']=='sword': put(mk('hilt'),gold if c.get('gild') or c.get('gold') else np.array([.5,.5,.52]) if c['type']=='plain' else hx('#a8823c'),1.,rough=.35,metal=1.)
     if c['arm']=='macua': put(mk('stock'),hx('#7a4a24')*S1(1+.25*(fbm(xx*30,yy*700,3,s=51)-.5)*2),1.,rough=.55)
 # 每档三角形预算

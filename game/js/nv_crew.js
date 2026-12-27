@@ -5,13 +5,13 @@ const {sin,cos,min,max,abs,hypot,PI,atan2,sqrt}=Math,V3=T.Vector3,cl=(x,a,b)=>x<
 const KS=['sm_tar','sm_jack','sm_mar','sm_fus','sm_sp','sm_off'],CAP={sm_tar:900,sm_jack:620,sm_mar:420,sm_fus:420,sm_sp:320,sm_off:80};
 const FAR={low:260,mid:480,high:760,ultra:1000};
 // 遭遇战里各国船上的人：[水手兼炮手, [士兵…], 军官]。没有专门水兵的年代，用陆战里同一国的炮手和火枪手
-const NK={es:['es_art',['es_arq','es_sword']],fv:['fv_art',['fv_arq','fv_halb']],az:['az_war',['az_bow','az_eag','az_jag']],pt:['pt_art',['pt_esp','pt_rod']],jn:['jn_noda',['jn_tepp','jn_yumi','jn_sam']],
+const NK={es:['es_art',['es_arq','es_sword']],fv:['fv_art',['fv_arq','fv_halb']],az:['az_war',['az_bow','az_eag','az_jag']],pt:['pt_art',['pt_esp','pt_rod']],te:['te_art',['te_shot','te_bow','te_bill']],jn:['jn_noda',['jn_tepp','jn_yumi','jn_sam']],
  sw:['sw_art',['sw_musk']],hr:['hr_art',['hr_musk']],sp:['sp_art',['sp_musk','sp_arq']],fb:['fb_art',['fb_musk']],ec:['ec_art',['ec_musk']],nd:['nd_art',['nd_musk']],
  px:['sm_jack',['px_line'],'sm_off'],au:['sm_jack',['au_line'],'sm_off'],fk:['sm_jack',['fk_line'],'sm_off'],ge:['sm_jack',['ge_line'],'sm_off'],
  pr:['sm_jack',['pr_line'],'sm_off'],gb:['sm_jack',['sm_mar'],'sm_off'],fr:['sm_jack',['sm_fus'],'sm_off'],
  us:['sm_jack',['us_inf'],'sm_off'],cs:['sm_jack',['cs_inf'],'sm_off'],pk:['sm_jack',['pk_line'],'sm_off'],fi:['sm_jack',['fi_line'],'sm_off'],ah:['sm_jack',['ah_line'],'sm_off'],bc:['sm_jack',['bc_line'],'sm_off'],rs:['sm_jack',['rs_line'],'sm_off'],qb:['qb_art',['qb_niao','qb_teng']],bk:['bk_art',['bk_tepp','bk_sam']],
  bx:['sm_jack',['bx_nav'],'sm_off'],bw:['sm_jack',['bx_nav'],'sm_off'],qg:['qg_art',['qg_mao']],jp:['sm_jack',['jp_inf'],'sm_off'],fz:['sm_jack',['fz_mar'],'sm_off'],gz:['sm_jack',['gz_sea'],'sm_off'],uz:['sm_jack',['uz_inf'],'sm_off']};
-const NOSH=new Set(['es_sword','fv_halb','az_eag','az_jag','pt_rod','jn_sam','qb_teng','bk_sam','az_war','az_bow','jn_yumi']);
+const NOSH=new Set(['te_bill','te_bow','es_sword','fv_halb','az_eag','az_jag','pt_rod','jn_sam','qb_teng','bk_sam','az_war','az_bow','jn_yumi']);
 export const crewOf=sim=>{const o=new Set;for(const s of sim.ships){if(s.c.fam){const q=NK[s.nat];if(!q)continue;o.add(q[0]);for(const k of q[1])o.add(k);if(q[2])o.add(q[2])}else for(const k of['sm_tar','sm_jack','sm_off',s.nat==='gb'||s.nat==='ge'?'sm_mar':s.nat==='fr'?'sm_fus':'sm_sp'])o.add(k)}return[...o]};
 export async function loadCrew(v,cb,sim){const all=v.a.crewAll??={},want=sim?crewOf(sim):KS;v.a.crew=null;const L=new Loader(cb),r={};try{await Promise.all(want.map(async k=>{if(all[k]){r[k]=all[k];return}const u=await L.unit(k);r[k]={meta:u.m,buf:u.b,c:u.c,n:u.n,set:'inf',cav:false,big:false,gun:false};all[k]=r[k]}));v.a.crew=r}catch(e){console.warn('船员没载入',e)}}
 // 一种船型的站位：k 角色，(x,y,z) 船身坐标，a 朝向；炮手另记炮位，换舷时跟着走过去

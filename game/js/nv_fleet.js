@@ -14,7 +14,7 @@ const T0=TRAF.ships();for(const k in O){const[n,cost,crew,g,t,x]=O[k],c=ALL[k]={
 for(const k in ALL){const c=ALL[k];c.key=k;c.mg=c.fam?groups(c):[];c.prop??='sail';c.dr??=round(c.L*1.28)/10;c.hp??=round(c.L*c.B*(.62+.2*(c.d||1)));c.crew??=typeof c.n==='number'?c.n:600;c.max=c.pack||c.nmf?99:c.nm?.length||99}
 export const cls=k=>ALL[k];
 // 舰旗
-export const ENS={es:'burgE',fv:'frLys',az:'-',pt:'ptE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qbG',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
+export const ENS={es:'burgE',fv:'frLys',az:'-',pt:'ptE',te:'tuE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qbG',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
 const by=p=>Object.keys(ALL).filter(k=>k.startsWith(p+'_'));
 // 一国能选的船，贵的在前
 export const LIST={};for(const n in NAT)if(n!=='sp5'){const L=n==='gb'?['b100','b98','b80','b74','b64','bf']:n==='fr'?['fr_118','f80','f74','ff']:by(n);LIST[n]=L.sort((a,b)=>ALL[b].cost-ALL[a].cost)}
