@@ -74,6 +74,7 @@ python3 -m http.server 8000 --directory game
 node t_skirm.mjs desk       # 遭遇战界面测试
 node t_era.mjs dis          # 某个年代走一遍（gp / rr / re / em / hm / lm / dis / tyw / syw / nap / in / bx）
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
+node worth.mjs bw,qg bx 1 5  # 电脑对打里各兵种平均杀伤和损失
 node gun.mjs a bx bw,qg bw_how  # 火炮近照和落点；boom.mjs 单看一发炮弹，garr.mjs 看炮打农庄守军
 node perf_era.mjs mo,cr,hm  # 一局的模拟开销
 node snd_era.mjs e_hm cr,mo,hm south 12 "准备js" "镜头js"   # 录一段战场混音，再用 mixspec.py 检查
