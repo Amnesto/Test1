@@ -10,7 +10,7 @@ while a[0][0]=='-':
     a=a[2:]
 C=[]; TS=int(os.environ.get('TS',640))
 for k in a:
-    k,_,s=k.partition(':'); A,c=EC.build2(k); s=s or c.get('mset') or c.get('sset') or ('cav' if c.get('mount') else 'inf'); r=paint(A,c,TS); img=np.clip(r[0],0,1); V=np.concatenate([p.V for p in A]); W=np.concatenate([np.pad(p.W,((0,0),(0,NB+1-p.W.shape[1]))) for p in A]); F=[];U=[];o=0;N=[]
+    k,_,s=k.partition(':'); A,c=__import__("paint").build(k); s=s or c.get('mset') or c.get('sset') or ('cav' if c.get('mount') else 'inf'); r=paint(A,c,TS); img=np.clip(r[0],0,1); V=np.concatenate([p.V for p in A]); W=np.concatenate([np.pad(p.W,((0,0),(0,NB+1-p.W.shape[1]))) for p in A]); F=[];U=[];o=0;N=[]
     for p in A:
         N.append(normals(p.V,p.F)); 
         for f,u in zip(p.F,p.UV):

@@ -2,7 +2,7 @@ import {open} from './shot.mjs';const o=await open({w:1280,h:720});const p=o.p;a
 await p.evaluate(()=>{window.f1=G.frame.bind(G);G.loop=()=>{};window.fr=(n=1,d=.05)=>{const g=G.view.draw;for(let i=0;i<n;i++){G.view.draw=(dt)=>{G.view.camera(dt);G.view.dn=0};f1(d,0)}G.view.draw=g}});
 const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const E=f=>p.evaluate(f);
 await p.click('.lnk');ok('菜单里打开帮助',await p.isVisible('#help'));await p.click('#help .x');
-await p.click('[data-go="0"]');await E(()=>fr(60));ok('开局暂停',await E(()=>G.paused&&G.state==='play'));
+await p.click('#ghist');await p.click('[data-go="0"]');await E(()=>fr(60));ok('开局暂停',await E(()=>G.paused&&G.state==='play'));
 const at=async i=>E(`(()=>{const u=G.sim.units[${i}],v=G.view;return v.proj(u.x,v.W.y(u.x,u.z)+.5,u.z)})()`);
 let a=await at(3);await p.mouse.click(a[0],a[1]);ok('左键选中 105团',await E(()=>[...G.input.sel].join()==='3'),await E(()=>[...G.input.sel].join()));
 let b=await at(2);await p.keyboard.down('Shift');await p.mouse.click(b[0],b[1]);await p.keyboard.up('Shift');ok('Shift 加选',await E(()=>G.input.sel.size===2));

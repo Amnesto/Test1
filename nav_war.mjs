@@ -1,0 +1,6 @@
+// 无画面自动对打：node war.mjs seed
+import {NavalSim} from './game/js/nv_sim.js';import {TRAF} from './game/js/nv_data.js';
+const seed=+process.argv[2]||1,v=process.argv[3];const S=new NavalSim(TRAF,seed);const T0=Date.now();const hm=t=>`${t/3600|0}:${String((t%3600)/60|0).padStart(2,'0')}`;let shots=[0,0],hits=[0,0];
+while(!S.over&&S.t<20000){S.step();for(const e of S.ev){if(e.k==='fire'){const s=S.ships[e.s];shots[s.side]+=e.out.length;hits[s.side]+=e.out.filter(o=>o.hit).length}if(e.k==='msg'&&v)console.log(hm(S.clock),e.s)}S.ev.length=0;if(v==='p'&&S.tick%2400===0)for(const n of['Victory','Royal Sovereign','Bucentaure','Santa Ana'])({}[n])}
+const a=S.count(0),b=S.count(1);console.log(`#${seed} ${hm(S.clock)} ${S.over?.why} | 联合 失${a.lost}(俘${a.cap} 沉${a.sunk} 炸${a.blown}) 逃${a.fled} 余${a.ok} 死${a.kia} 伤${a.wia} | 英 失${b.lost} 死${b.kia} 伤${b.wia} | 炮 ${shots} 中 ${hits} | ${Date.now()-T0}ms`);
+if(v)for(const s of S.ships)if(s.k!=='frig')console.log(s.side,s.li,s.en.padEnd(24),s.struck?(s.how+' by '+(S.ships[s.byId]?.en||'')):s.fled?'fled':s.gone?'gone':'ok ','kw',s.kia,s.wia,(100*(1-s.n/s.n0)|0)+'%','masts',s.mast.map(m=>m.gone).join(''),'guns',S.gunsUp(s,0)+S.gunsUp(s,1),'/',2*s.bat.reduce((q,b)=>q+b.n,0),'hp',(s.hp/s.hp0).toFixed(2),'str',s.stress.toFixed(2),'/',s.thr0.toFixed(2),'|',s.fate);

@@ -270,7 +270,7 @@ def cloth2_(g,c,ph):
         if c.get('rank'): b_=np.maximum(ax-.085,np.abs(y-1.18)-.085); put(T&(np.abs(N[...,2])>.3),hx('#24303f'),ed(b_,.002),h=.6); put(T&(np.abs(N[...,2])>.3),gold,np.clip(ed(np.abs(b_)-.005,.0015)+ed(np.hypot(x,y-1.18)-.030-.008*np.sin(np.arctan2(x,y-1.18)*7),.002),0,1),rough=.45,metal=.7)
         if c.get('sash19'): put(T,cloth(c['sash19'])*S1(1+.25*np.sin(y*600)),ed(np.abs(y-1.035)-.042,.003),rough=.9,h=2.)
         else:
-            put(mk('torso','cuirass'),hx(c['wbelt'])*S1(1+.15*mid),ed(np.abs(y-1.012)-.0165,.0015),rough=.5,metal=0,h=2.2); put(mk('torso','cuirass')&fr,hx('#b08a3a') if c['wbelt']!='#d8d2c2' or 1 else gold,ed(np.maximum(ax-.024,np.abs(y-1.012)-.019),.0015),rough=.35,metal=1.,h=1.4)
+            if c.get('wbelt'): put(mk('torso','cuirass'),hx(c['wbelt'])*S1(1+.15*mid),ed(np.abs(y-1.012)-.0165,.0015),rough=.5,metal=0,h=2.2); put(mk('torso','cuirass')&fr,hx('#b08a3a') if c['wbelt']!='#d8d2c2' or 1 else gold,ed(np.maximum(ax-.024,np.abs(y-1.012)-.019),.0015),rough=.35,metal=1.,h=1.4)
         if c.get('kit') and not c.get('p71'): d=np.where(fr,seg(x,y,(.10,1.40),(-.16,1.02)),seg(x,y,(.09,1.41),(-.16,1.02))); put(T,hx(c.get('kitc','#d3cdbd') if not c.get('belts') else '#e4dfd2'),ed(d-.0105,.0015)*(1 if not c.get('belts') else 0),rough=.8,h=1.8); 
         if c.get('pack'): put(T&fr,hx(c['wbelt'])*S1(1+.12*mid),ed(np.abs(ax-.112+.02*(1.36-y))-.0145,.0015)*(y>1.02),rough=.6,h=1.8)
     if ty=='c19' and ph==2:

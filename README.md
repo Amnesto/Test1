@@ -6,7 +6,8 @@
 
 ## 内容
 
-- **战役**：1815 年滑铁卢，拉海圣农庄。可指挥法军或英军。
+- **历史战役**：滑铁卢（1815，陆战，拉海圣农庄）和特拉法加（1805，海战），每场都能选任意一方。
+  - 特拉法加：27 艘英国战列舰对 33 艘法西战列舰，外加巡防舰，按当天的舰名、炮数、船员、舰长和战前站位上场。规则照风帆海战来：炮在两侧、船头离风六十八度以内走不动、纵射最狠；船壳、三根桅杆、每层炮、船员分开算损伤，会断桅、起火、降旗、接舷，也会爆炸。英法西三国炮手的射速和习惯按史实不同，不求五五开。没下令的船由舰长照当年的计划打。
 - **遭遇战**：自选年代、国家、兵种、战场、地貌、天气（晴天、晴间多云、阴天、薄雾）和打法，也有按历史会战配好的地图。地图和国家各选各的：每张地图都能配任意两国，想要原版对阵就点「当年的双方」。
 
 | 年代 | 国家 | 地图 |
@@ -58,6 +59,8 @@ python3 -m http.server 8000 --directory game
 | `game/js/guns.js` | 火炮总表：每种炮的模型、弹种配比、爆炸半径、引信可靠程度、是否无烟火药 |
 | `game/js/act.js`、`gfx.js`、`view.js`、`fx.js` | 动作播放、人物绘制、镜头与战场、硝烟箭矢旗帜 |
 | `game/js/audio.js`、`synth.js` | 音效（全部由代码合成） |
+| `game/js/nv.js`、`nv_sim.js`、`nv_ai.js`、`nv_data.js` | 海战：流程，航行、炮术、损伤与降旗的规则，舰长与舰队司令，特拉法加双方舰列 |
+| `game/js/nv_ship.js`、`nv_sea.js`、`nv_view.js`、`nv_crew.js`、`nv_ui.js`、`nv_snd.js` | 海战：帆船建模、海面、绘制、甲板上的人、界面、音效 |
 | `assets-src/` | 士兵、战马、动作、地形贴图的生成脚本（Python，需要 bpy、numba、opencv、scipy） |
 | `assets-src/eracfg*.py`、`era*.py`、`paint.py` | 各兵种的服装、盔帽、武器配置与绘制；`eracfg3.py` 是史实修正、染色表和细化兵种 |
 | `assets-src/wrist.py`、`wristfix.py` | 握持武器时的手腕求解：限制弯折方向与幅度 |
@@ -78,6 +81,9 @@ python3 -m http.server 8000 --directory game
 node t_skirm.mjs desk       # 遭遇战界面测试
 node t_fold.mjs 1280 760    # 「地图与设置」折叠、拖动镜头、点兵种看人
 node t_era.mjs dis          # 某个年代走一遍（bz / ia / gp / rr / re / em / hm / lm / dis / tyw / syw / nap / in / bx）
+node t_nav.mjs /tmp/nav 1280 720 1   # 历史战役界面和特拉法加的操作走一遍（宽、高、阵营）
+node nav_war.mjs 1         # 特拉法加双方都由电脑打一场，不画画面
+node snd_nav.mjs /tmp/nav.wav 2300 90  # 录一段海战混音
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
 node worth.mjs bw,qg bx 1 5  # 电脑对打里各兵种平均杀伤和损失
 node gun.mjs a bx bw,qg bw_how  # 火炮近照和落点；boom.mjs 单看一发炮弹，garr.mjs 看炮打农庄守军
