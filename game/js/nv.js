@@ -34,7 +34,7 @@ export class Naval{
   else if(k==='line'){const L=S.sort((a,b)=>(b.x*sin(S[0].h)+b.z*cos(S[0].h))-(a.x*sin(S[0].h)+a.z*cos(S[0].h)));L.forEach((s,i)=>i&&sim.order(s,{t:'follow',lead:L[i-1].id,gap:205},1));if(S.length<2)this.ui.msg('多选几条船，它们会跟着领头的排成一列','')}
   else if(k==='board'){this.mode=this.mode==='board'?null:'board';if(this.mode)this.ui.msg('点一条敌舰，靠上去夺船','')}
   else if(k==='sail')cyc('so',[undefined,'full','battle']);else if(k==='fire')cyc('fp',['free','close','hold']);else if(k==='shot')cyc('shot',['auto','round','dbl','chain','grape']);else if(k==='aim')cyc('aim',this.sim.ships[0]&&S[0].aim==='mix'?['mix','hull','rig']:['hull','rig','mix']);this.ui.sync()}
- setAuto(v){this.auto=v;if(v)for(const s of this.sim.ships)if(s.side===this.side&&this.sim.ok(s)&&s.ord.pl){s.ord={t:'free'};s.next=null}this.ui.sync()}
+ setAuto(v){this.auto=v;if(v)for(const s of this.sim.ships)if(s.side===this.side&&this.sim.ok(s)&&s.ord.pl)s.ord={t:'free'};this.ui.sync()}
  // ---------- 事件 ----------
  event(e){const sim=this.sim,S=sim.ships,A=this.g.audio;if(e.k==='fire')this.broadside(e);
   else if(e.k==='mus'){const a=S[e.s],b=S[e.T],c=this.v.cam.position,o=this.nv.sh[e.s];o.mus=this.vt+9;o.mT=e.T;if(hypot(a.x-c.x,a.z-c.z)<420&&this.q.length<900)for(let i=0;i<4;i++)this.at_(R()*1.2,()=>this.musket(a,b))}
