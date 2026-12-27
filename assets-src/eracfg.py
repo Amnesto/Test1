@@ -99,7 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
-import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8,eracfg9; eracfg6.reg(); eracfg7.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg9.west(globals(),CFG2); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
+import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8,eracfg9,eracfg10; eracfg6.reg(); eracfg7.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg9.west(globals(),CFG2); eracfg10.west(CFG2); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')

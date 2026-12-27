@@ -2,6 +2,38 @@
 // skr 炮术折算 fs 着火倍数 ms 枪弓火力 bd 白刃加成 gap 贴近距离（米） cr 扎堆程度 stun 会挂翼帆 brd 爱不爱靠帮 rm 爱不爱撞 shy 多近就躲靠帮（米） cry 喊声 sk 炮术 wl 斗志
 const n=(name,o)=>({name,re:260,mre:1,ft:1.6,rig:.2,will:1.6,skr:.8,fs:1,ms:1,bd:0,gap:70,cr:1,stun:0,brd:.2,rm:.1,cry:'roar',sk:.65,wl:1,...o});
 export const NAT={
+ // 火药以前。rs 撞船的本事 ro 划船的本事
+ eg:n('埃及',{sk:.62,will:1.8,ms:1.5,bd:.15,brd:.35,rs:.2,cry:'roar'}),
+ ht:n('赫梯',{sk:.58,will:1.5,ms:.95,bd:.05,brd:.6,rs:.2}),
+ my:n('迈锡尼',{sk:.62,will:1.6,ms:.65,bd:.22,brd:1,rs:.3}),
+ nv:n('亚述',{sk:.70,will:1.75,ms:1.4,bd:.18,rm:.45,brd:.55,rs:.55}),
+ el:n('埃兰',{sk:.55,will:1.4,ms:1.35,bd:-.05,brd:.3,rs:.2}),
+ cu:n('楚国',{sk:.66,will:1.7,ms:1.0,bd:.18,rm:.4,brd:.8,rs:.4}),
+ gk:n('希腊',{sk:.95,will:1.9,ms:1.0,bd:.30,rm:1,brd:.30,rs:1}),
+ mk:n('马其顿',{sk:.76,will:1.75,ms:1.0,bd:.22,rm:.6,brd:.6,rs:.7}),
+ pe:n('波斯',{sk:.84,will:1.55,ms:1.25,bd:.06,rm:.7,brd:.6,rs:.78}),
+ qn:n('秦国',{sk:.50,will:1.8,ms:1.35,bd:.20,rm:.1,brd:.75,rs:.25}),
+ ro:n('罗马',{sk:.55,will:2.05,ms:1.0,bd:.45,rm:.3,brd:1,rs:.5}),
+ ca:n('迦太基',{sk:.92,will:1.60,ms:.95,bd:.04,rm:1,brd:.25,rs:.95}),
+ se:n('塞琉古',{sk:.74,will:1.60,ms:1.1,bd:.12,rm:.6,brd:.5,rs:.7}),
+ ri:n('罗马',{sk:.74,will:2.0,ms:1.1,bd:.38,rm:.55,brd:.8,rs:.7}),
+ ga:n('高卢',{sk:.78,will:1.75,ms:.9,bd:.15,rm:0,brd:.25,rs:.1}),
+ de:n('日耳曼',{sk:.52,will:1.6,ms:.7,bd:.18,rm:0,brd:.95,rs:.1}),
+ ha:n('汉朝',{sk:.62,will:1.65,ms:1.35,bd:.14,rm:.2,brd:.55,rs:.35}),
+ mf:n('法兰克',{sk:.55,will:1.65,ms:.75,bd:.25,brd:.8,rs:.1}),
+ um:n('阿拉伯',{sk:.74,will:1.85,ms:1.15,bd:.20,rm:.15,brd:.85,rs:.35}),
+ vk:n('维京',{sk:.92,will:1.95,ms:.85,bd:.45,brd:1,rs:.1}),
+ ag:n('盎格鲁-撒克逊',{sk:.62,will:1.75,ms:.75,bd:.30,brd:.75,rs:.1}),
+ nm:n('诺曼',{sk:.72,will:1.75,ms:1.0,bd:.32,brd:.8,rs:.1}),
+ tg:n('唐朝',{sk:.78,will:1.85,ms:1.45,bd:.25,rm:.2,brd:.5,rs:.4}),
+ cr:n('十字军',{sk:.85,will:1.95,ms:1.40,bd:.35,rm:.1,brd:.6,rs:.4,cry:'roar'}),
+ ay:n('阿尤布',{sk:.64,will:1.60,ms:1.15,bd:.10,rm:.1,brd:.55,rs:.3}),
+ mo:n('元朝',{sk:.62,will:1.80,ms:1.30,bd:.14,rm:.1,brd:.7,rs:.2}),
+ sg:n('宋朝',{sk:.76,will:1.75,ms:1.45,bd:.06,rm:.35,brd:.3,rs:.45}),
+ en:n('英格兰',{re:420,sk:.76,will:2.0,ms:2.0,bd:.35,brd:.75,rs:.1,cry:'hurrah'}),
+ fq:n('法兰西',{re:430,sk:.66,will:1.60,ms:.95,bd:.18,brd:.75,rs:.2}),
+ ot:n('奥斯曼',{re:430,sk:.60,will:1.70,ms:1.25,bd:.12,brd:.9,rs:.2}),
+ mg:n('明朝',{re:260,sk:.72,will:1.85,ms:1.25,bd:.16,rm:.05,brd:.5,rs:.2}),
  // 1805 年
  gb:n('英国',{re:128,ft:1.85,rig:.12,will:2.0,skr:1,fs:.4,bd:.38,gap:38,stun:1,brd:.25,cry:'hurrah',sk:.97}),
  fr:n('法国',{re:215,rig:.55,will:1.30,skr:.65,ms:1.5,gap:62,cr:.7,brd:.4,cry:'vive',sk:.67}),
@@ -48,6 +80,14 @@ export const NAT={
  uz:n('美国',{sk:.80,will:2.3,rm:.05,gap:1900,cry:'hurrah'})};
 // 各年代的通用参数。hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
 export const EV={
+ bz:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.30,old:1},
+ ia:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.30,old:1},
+ gp:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.10,old:1},
+ rr:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.12,old:1},
+ re:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.15,old:1},
+ em:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.45,old:1},
+ hm:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.35,old:1},
+ lm:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.40,old:1},
  dis:{hk:.50,rk:.56,r0:170,r0s:150,near:150,eff:200,mx:700,see:2600,nr:300,lk:.30,dk:1},
  tyw:{hk:.72,rk:.76,r0:200,r0s:170,near:200,eff:300,mx:950,see:2600,nr:380,lk:.08,dk:1},
  syw:{hk:.95,rk:.96,r0:240,r0s:200,near:260,eff:400,mx:1200,see:2600,nr:420,lk:.05,dk:1},

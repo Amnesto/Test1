@@ -1,4 +1,5 @@
 // 舰长与司令：没有命令时各舰自己判断；司令给出开战时的打法
+import {grabOld} from './nv_anc.js';
 import {brg} from './nv_data.js';
 const {sin,cos,min,max,abs,hypot,PI,atan2,sign}=Math,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},cl=(x,a,b)=>x<a?a:x>b?b:x;
 const CH=70*PI/180;
@@ -17,13 +18,13 @@ function engage(S,s,T,o={}){const d=hypot(T.x-s.x,T.z-s.z),[lx,lz]=S.loc(T,s.x,s
  const same=cos(wrap(s.h-T.h))>=-.15,base=same?T.h:wrap(T.h+PI),toT=wrap(atan2(T.x-s.x,T.z-s.z)-base),err=cl((abs(lx)-gap)/110,-.45,1.0);let h=wrap(base+sign(sin(toT)||1)*err*(abs(lz)>90?.6:.75));if(abs(lx)<20&&abs(lz)>45)h=wrap(atan2(T.x-s.x,T.z-s.z)+(o.sd||1)*.25);turn(S,s,course(S,s,h));s.sail='battle';const ahead=same?lz:-lz;/* 我比它靠前多少 */if(same)s.thr=dead?(ahead>-12?0:cl(-ahead/90,.25,1)):cl(.75-ahead/110,.1,1);else s.thr=ahead>-10?0:cl(-ahead/90,.25,1);if(s.thr<=.02){s.sail='stop';s.thr=1}}
 export function pickT(S,s){let b=null,bv=1e9;for(const q of foes(S,s)){const e=q.e;if(e.ord.t==='flee'&&q.d>700&&e.v>s.v*.8)continue;let on=0;for(const f of S.ships)if(f!==s&&f.side===s.side&&S.ok(f)&&f.ord.T===e.id&&hypot(f.x-e.x,f.z-e.z)<900)on++;let v=q.d+on*(e.c.d>2?190:300)*s.N.cr;if(e.k==='frig')v+=2600;if(s.ord.T===e.id)v-=260;if(e.stress>.7*e.thr0)v-=120;/* 顶风的不好追 */const a=abs(wrap(atan2(e.x-s.x,e.z-s.z)-brg(S.wind.from)));if(a<CH)v+=q.d*.8;if(v<bv){bv=v;b=e}}return b}
 // 要不要靠上去夺船：看两边的人数、斗志和这家海军的习惯
-export function grab(S,s,t){if(s.c.tb||t.c.L<14&&s.c.L>26)return false;const k=s.n*(1+s.N.bd)/max(1,t.n*(1+t.N.bd)*(.6+.4*min(1.4,t.thr0-t.stress)));let f=0;for(const o of S.ships)if(o!==s&&o.side===s.side&&S.ok(o)&&o.ord.T===t.id&&hypot(o.x-t.x,o.z-t.z)<260)f+=o.n/max(1,t.n);return (k+f*.7)*s.N.brd>.62||t.stress>.75*t.thr0&&k*s.N.brd>.2}
+export function grab(S,s,t){if(S.old)return grabOld(S,s,t);if(s.c.tb||t.c.L<14&&s.c.L>26)return false;const k=s.n*(1+s.N.bd)/max(1,t.n*(1+t.N.bd)*(.6+.4*min(1.4,t.thr0-t.stress)));let f=0;for(const o of S.ships)if(o!==s&&o.side===s.side&&S.ok(o)&&o.ord.T===t.id&&hypot(o.x-t.x,o.z-t.z)<260)f+=o.n/max(1,t.n);return (k+f*.7)*s.N.brd>.62||t.stress>.75*t.thr0&&k*s.N.brd>.2}
 // 不肯让人靠帮（都铎英国）：人多的敌船快贴上来时满帆拉开，把船艉侧面留给它，炮照打
 export function shun(S,s){let x=0,z=0,w=0;for(const q of s.near){if(q.d>s.N.shy*1.6)break;const e=q.e,r=e.n*(1+e.N.bd)/(s.n*(1+s.N.bd)+1),R=s.N.shy*(1+.6*cl(r-1.3,0,1));/* 人数差得越多躲得越远 */if(q.d>R||!S.ok(e)||e.c.L<18||r<1.15)continue;const k=1-q.d/R*.8;x+=(s.x-e.x)/q.d*k;z+=(s.z-e.z)/q.d*k;w+=k}if(!w)return false;const aw=atan2(x,z),wd=brg(S.wind.from);let b=s.h,bv=-1e9;for(let i=0;i<24;i++){const a=i*PI/12,o=abs(wrap(a-wd)),v=cos(a-aw)+(o<1.3?-3:o<1.55?-.25:0)+.35*cos(a-s.h);if(v>bv){bv=v;b=a}}turn(S,s,wrap(b));s.sail='full';s.thr=1;s.act_='engage';return true}
 export function brain(S,s,dt){const o=s.ord;let T=o.T!=null?S.ships[o.T]:null;const near=s.near.find(q=>S.ok(q.e)),nd=near?near.d:1e9;s.thr=1;
  if(s.fire>.5){s.sail='none';return}
  // 失去战力又能走的，自己脱离；玩家点名的命令除外
- const mob=s.cap_>.45&&!s.lock.length;if(!o.pl&&!S.sk&&s.side===0&&mob&&o.t!=='flee'&&s.stress>s.thr0*.72&&s.will<1&&nd>90&&S.R()<.05*dt*.25){s.ord={t:'flee'};S.say({k:'msg',s:`${s.nh}脱离战列`,u:s.id,side:s.side,bad:1});return}
+ const mob=s.cap_>.45&&!s.lock.length;if(!o.pl&&!S.sk&&s.side===0&&mob&&o.t!=='flee'&&s.stress>s.thr0*.72&&s.will<1&&nd>90&&S.R()<.05*dt*.25){s.ord={t:'flee'};S.say({k:'msg',s:`${s.nh}${S.old?'掉了队':'脱离战列'}`,u:s.id,side:s.side,bad:1});return}
  if((o.t==='engage'||o.t==='board')&&(!T||!S.ok(T))){s.ord={t:'free',pl:o.pl};return}
  switch(o.t){
   case'lead':S.lead_(S,s,nd);{const f=s.N.shy&&shun(S,s);avoid(S,s,-1);if(f){s.thr=1;turn(S,s,course(S,s,s.want))}return}

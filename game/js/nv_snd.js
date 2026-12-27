@@ -17,5 +17,11 @@ function pipe(){const sr=LO,T=2.7,d=mk(T,sr);let p=0;const F=t=>t<.55?2050:t<.75
 function fire(){const sr=LO,T=5,d=nz(T,sr,t=>.35*(.7+.3*sin(2*PI*t*.8)));slp(d,sr,()=>520);for(let i=0;i<90;i++){const c=nz(.03,sr,t=>exp(-t/.003));bq(c,sr,'bp',rr(1200,5000),1.5);wrapAdd(d,c,R()*T*sr,rr(.2,1.1))}return rmsTo(lp(d,sr,.4),.16)}
 // 一侧炮位连着放：远听滚成一片
 function broad(){const sr=LO,T=3.6,d=mk(T,sr);for(let i=0;i<13;i++){const o=mk(1.6,sr);const k=nz(1.5,sr,t=>min(1,t/.006)*(exp(-t/.05)+.4*exp(-t/.3)));slp(k,sr,t=>240+1300*exp(-t/.06));add(o,k,0,1.2);tone(o,sr,95,42,.06,.28,1);add(d,o,sr*(i*.105+R()*.09),rr(.55,1),rr(.88,1.15))}return fade(norm(sat(d,1.7)),sr,.002,.7)}
+// 一排桨同时入水：桨柄磕在桨架上一声闷响，跟着哗的一下
+function row(){const sr=LO,T=1.25,d=nz(T,sr,t=>min(1,max(0,t-.05)/.10)*(exp(-max(0,t-.15)/.16)+.35*exp(-(((t-.75)/.16)**2))));slp(d,sr,t=>500+1500*exp(-max(0,t-.1)/.2));bq(d,sr,'hp',180);for(let i=0;i<9;i++){const k=nz(.05,sr,t=>exp(-t/.007));bq(k,sr,'bp',rr(260,620),2.4);add(d,k,sr*(.02+R()*.07),rr(.25,.6))}return fade(norm(d,.7),sr,.004,.25)}
+// 领桨的大鼓
+function beat(){const sr=LO,T=.9,d=nz(T,sr,t=>.25*exp(-t/.012));slp(d,sr,()=>900);tone(d,sr,118,66,.05,.20,1);return fade(norm(sat(d,1.3),.8),sr,.001,.3)}
+// 双管笛：希腊罗马桨船上吹拍子的
+function aulos(){const sr=LO,T=.55,d=mk(T,sr),f=[294,392,440][R()*3|0]*rr(.99,1.01);let p=0;for(let i=0;i<d.length;i++){const t=i/sr;p+=f*(1+.004*sin(2*PI*5.5*t))/sr;let v=0;for(let h=1;h<9;h++)v+=sin(2*PI*p*h)*[1,.75,.9,.5,.45,.25,.2,.12][h-1];for(let h=1;h<6;h++)v+=.5*sin(2*PI*p*1.4983*h)*[1,.7,.8,.4,.3][h-1];d[i]=(v+N()*.12)*min(1,t/.03)*min(1,max(0,T-.02-t)/.14)}bq(d,sr,'pk',1100,1.2,5);slp(d,sr,()=>3200);return fade(norm(d,.5),sr,.006,.06)}
 const q=(k,n,f)=>({k,sr:LO,n,f});
-export const NLIST=[q('sea',1,sea),q('wash',1,wash),q('creak',5,creak),q('splash',3,splash),q('smash',4,smash),q('crack',2,crack),q('pipe',1,pipe),q('fire',1,fire),q('broad',3,broad)];
+export const NLIST=[q('sea',1,sea),q('wash',1,wash),q('creak',5,creak),q('splash',3,splash),q('smash',4,smash),q('crack',2,crack),q('pipe',1,pipe),q('fire',1,fire),q('broad',3,broad),q('row',4,row),q('beat',2,beat),q('aulos',3,aulos)];
