@@ -195,7 +195,7 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  uz(){for(let i=0;i<13;i++){x.fillStyle=i%2?'#ddd6c6':'#9a2226';x.fillRect(0,i*h/13,w,h/13+1)}x.fillStyle='#22305a';x.fillRect(0,0,232,h*7/13);for(let j=0;j<6;j++){const n=j%2?7:8;for(let i=0;i<n;i++)star(x,16+(j%2?14:0)+i*28.5,21+j*39.5,5,10.5,4.2,'#ddd6c6')}},
  zu(){fill('#6b4a2c');const e=(a,b,r,t,q)=>{x.fillStyle=q;x.beginPath();x.ellipse(a,b,r,t,0,0,7);x.fill()};x.fillStyle='#5a3d24';for(let i=0;i<16;i++)x.fillRect(i*32,0,3,h);x.fillStyle='#4a2f1a';x.fillRect(250,6,12,h-12);e(256,224,132,204,'#e0d9c8');x.save();x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.clip();x.fillStyle='#1a1614';for(const[a,b,r,t,g]of[[176,110,70,60,.4],[338,190,60,84,-.3],[190,300,64,54,.2],[320,370,80,46,0]]){x.beginPath();x.ellipse(a,b,r,t,g,0,7);x.fill()}for(const q of[-1,1])for(let i=0;i<14;i++){x.fillStyle='#e0d9c8';x.fillRect(256+q*26-13,44+i*27,26,13);x.fillStyle='#1a1614';x.fillRect(256+q*26-13,57+i*27,26,9)}x.restore();x.strokeStyle='#8a7a62';x.lineWidth=5;x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.stroke()},
  jp(){fill('#dcd7ca');disc('#a3221f',124)}};
- (D[k]||D.nl)();
+ if(D[k])D[k]();else{console.warn('缺旗 '+k);fill('#b9b3a2')}
  const g=x.getImageData(0,0,w,h),d=g.data;for(let i=0;i<d.length;i+=4){const n=(R()-.5)*14;d[i]+=n;d[i+1]+=n;d[i+2]+=n}x.putImageData(g,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t}
 // 旗帜按国家现做，用到才画
 export class Flags{constructor(S){this.g=new T.Group;this.s={};this.S=S}

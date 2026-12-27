@@ -44,7 +44,7 @@ python3 -m http.server 8000 --directory game
 
 然后打开 http://localhost:8000 。three.js 从 jsdelivr 加载，需要联网。
 
-在线版由 GitHub Pages 提供，内容取自 `gh-pages` 分支。推完 `main` 后在仓库里运行 `./pages.sh`，就会把最新的 `game/` 放上去，几分钟后生效。
+在线版由 GitHub Pages 提供，内容取自 `gh-pages` 分支。推完 `main` 后在仓库里运行 `./pages.sh`，就会把最新的 `game/` 放上去，几分钟后生效。脚本会给每个 JS 文件按内容带上版本号，玩家更新后不会再碰上新旧文件混用。
 
 ## 目录
 
@@ -76,6 +76,7 @@ python3 -m http.server 8000 --directory game
 
 ```bash
 node t_skirm.mjs desk       # 遭遇战界面测试
+node t_fold.mjs 1280 760    # 「地图与设置」折叠、拖动镜头、点兵种看人
 node t_era.mjs dis          # 某个年代走一遍（bz / ia / gp / rr / re / em / hm / lm / dis / tyw / syw / nap / in / bx）
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
 node worth.mjs bw,qg bx 1 5  # 电脑对打里各兵种平均杀伤和损失

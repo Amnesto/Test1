@@ -67,6 +67,8 @@ def west(C):
     W['qb_mon']=uh(qb,'#6b3a2a','#4a4236','qingw','mlance',penn=('#c2952a','#a8281f'),hatc='#8e2420',furc='#2a1c14',plume='#a8281f',edge='#17171a',shab='#7a2a22',horse='#8a6a44',boot=1,skirt=(.56,.40,.28),dye=(['#6b3a2a','#3f5a7a','#7a6a3a','#5b4a5a'],['#4a4236','#5b5344']))
     W['qb_art']=u(qb,'#2a4a78','#4a5560','qingh','staff',edge='#a8281f',disc='#ddd6c4',**q)
     W['qb_gen']=uh(qb,'#1f2a44','#24406b','qingh','scim',hatc=ST,plume='#a8281f',edge='#1f2a44',yellow=1,rank=1,gild=1,shab='#24406b',horse='#17110e',skirt=(.50,.45,.30),boot=1)
+    # ---- 新建陆军（1895 小站，1899 年起称武卫右军）：兵丁号衣鞋袜一律黑色，不缀号补不镶边，黑布包头，奥地利曼利夏步枪 ----
+    W['qg_new']=u(qg,'#25272d','#25272d','qingt','bolt',hatc='#141417',wbelt='#5b3a20',pouches='#5b3a20',kitc='#8a7f62',pipe='#25272d',button='#17171a',boot=1,bootl=1,skirt=(.72,0,.05),queue=1)
     # ---- 法国，1890 年代 ----
     fz=C_(U_,hair='#3a2a1c',stache=1,pipe='#c2a23f'); CAP='#46566e'; GAR='#9a2a22'; BL=dict(wbelt='#141112',pouches='#141112',brace='#141112',pack='fr',packc7='#1c1a19')
     W['fz_line']=u(fz,CAP,GAR,'kepi','bolt',hatc=GAR,hatb='#1f2a48',collar=GAR,dbl=1,skirt=(.50,.05,.12),gaits='#17130f',**BL)
