@@ -7,6 +7,8 @@ const mulb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.
 // 各国：装填秒数（生力时）、疲劳后的倍数、打帆桅的比例、坚持的底线
 export const NAT={gb:{re:128,ft:1.85,rig:.12,will:2.0,name:'英国'},fr:{re:215,ft:1.6,rig:.55,will:1.30,name:'法国'},sp:{re:250,ft:1.6,rig:.42,will:1.12,name:'西班牙'}};
 export const HITP=r=>{const T=[[0,.90],[50,.85],[100,.70],[200,.50],[400,.25],[800,.09],[1200,.035],[1500,0]];for(let i=1;i<T.length;i++)if(r<T[i][0]){const a=T[i-1],b=T[i],t=(r-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t}return 0};
+// 各炮最远开火距离（米）；ARC：离正侧面最多偏多少弧度
+export const REACH=b=>b.car?(b.w>60?420:480):b.w<14?1000:1250,ARC=.60;
 export const SHOTS={round:{name:'实心弹',max:1250},dbl:{name:'双弹',max:170},chain:{name:'链弹',max:420},grape:{name:'葡萄弹',max:260}};
 const polar=a=>{/* 离风角 → 相对航速 */const d=a*180/PI,T=[[0,-.12],[40,-.05],[62,.12],[68,.48],[80,.66],[95,.82],[115,.97],[140,1],[165,.92],[180,.82]];for(let i=1;i<T.length;i++)if(d<=T[i][0]){const p=T[i-1],q=T[i];return p[1]+(q[1]-p[1])*(d-p[0])/(q[0]-p[0])}return .82};
 export const NOGO=68*PI/180;
@@ -39,13 +41,15 @@ export class NavalSim{
     else if(a.lock.includes(b.id)){const w=(a.ord.t==='board'&&a.ord.T===b.id||b.ord.t==='board'&&b.ord.T===a.id);const near=hypot(dx,dz)<a.c.L*.9;const pull=w?.4:.15;if(near&&md<=0){const d=hypot(dx,dz);a.x+=dx/d*pull*NDT*.3;a.z+=dz/d*pull*NDT*.3;b.x-=dx/d*pull*NDT*.3;b.z-=dz/d*pull*NDT*.3}if(!near||!w&&this.R()<((a.struck||b.struck||a.side===b.side)?.0012:.00025))this.free(a,b)}}}}
  free(a,b){a.lock=a.lock.filter(i=>i!==b.id);b.lock=b.lock.filter(i=>i!==a.id)}
  // ---------- 炮 ----------
+ // 这一舷剩下的炮里最远能打多远；界面上的扇面用的就是它
+ reach(s,sd){let m=0;for(const b of s.bat)if(b.g[sd])m=max(m,REACH(b));return s.fp==='close'?min(m,260):m}
  gunsUp(s,sd){let n=0;for(const b of s.bat)n+=b.g[sd];return n}
  // 视线上有没有自己人
  clear(s,T){const dx=T.x-s.x,dz=T.z-s.z,d=hypot(dx,dz)||1;for(const o of this.ships){if(o===s||o===T||o.gone||o.fled||(o.side!==s.side&&!o.struck))continue;const t=((o.x-s.x)*dx+(o.z-s.z)*dz)/d;if(t<15||t>d-15)continue;const p=abs((o.x-s.x)*dz-(o.z-s.z)*dx)/d,al=abs(sin(wrap(o.h-atan2(dx,dz)))),w=o.c.B*.5+al*o.c.L*.42;if(p<w)return false}return true}
  arc(s,sd,T){const[lx,lz]=this.loc(s,T.x,T.z),d=hypot(lx,lz);if((sd?-lx:lx)<=0)return 9;/* 目标船身任何一段落进射界都算 */const half=atan2(T.c.L*.38*abs(sin(wrap(T.h-atan2(T.x-s.x,T.z-s.z)))),d);return max(0,abs(atan2(lz,abs(lx)))-half)}
  pick(s,sd){let best=null,bs=1e9;for(const q of s.near){const T=q.e;if(!this.ok(T)||q.d>1250)continue;const a=this.arc(s,sd,T);if(a>.62)continue;if(s.fp==='hold')continue;if(s.fp==='close'&&q.d>260)continue;let v=q.d*(1+a*.6);if(s.ord.T===T.id)v*=.45;const rk=abs(cos(wrap(T.h-atan2(T.x-s.x,T.z-s.z))));if(q.d<350)v*=1-.35*rk;if(v<bs&&(q.d<90||this.clear(s,T))){bs=v;best=q}}return best}
  guns(s,dt){if(s.struck||s.gone)return;const both=this.t-(s.sf?.[0]??-999)<150&&this.t-(s.sf?.[1]??-999)<150;const need=s.bat.reduce((q,b)=>q+(b.g[0]+b.g[1])*(b.w>30&&!b.car?7:b.w>17?5.5:4),0)*(both?1:.55),cr=cl((s.n*.82-(s.brd?.length?s.n*.35:0))/max(1,need),.12,1.05),sk=.55+.45*s.sk;s.sf??=[-999,-999];
-  for(let sd=0;sd<2;sd++){let q=null,got=false;for(const b of s.bat){if(b.r[sd]>0)b.r[sd]-=dt*cr*(.55+.45*s.sk0/ (s.nat==='gb'?1:.65));if(b.r[sd]>0||!b.g[sd])continue;if(!got){q=(this.tick+s.id+sd*3)%4===0||s.hot?.[sd]>this.t?this.pick(s,sd):null;got=true}if(!q)break;const r=q.d,max_=b.car?(b.w>60?420:480):b.w<14?1000:1250;if(r>max_)continue;/* 甲板上的船员会等炮位靠近再放 */if(this.arc(s,sd,q.e)>.60)continue;(s.hot??=[0,0])[sd]=this.t+3;this.fireBat(s,sd,b,q.e,r,cr,sk)}}}
+  for(let sd=0;sd<2;sd++){let q=null,got=false;for(const b of s.bat){if(b.r[sd]>0)b.r[sd]-=dt*cr*(.55+.45*s.sk0/ (s.nat==='gb'?1:.65));if(b.r[sd]>0||!b.g[sd])continue;if(!got){q=(this.tick+s.id+sd*3)%4===0||s.hot?.[sd]>this.t?this.pick(s,sd):null;got=true}if(!q)break;const r=q.d,max_=REACH(b);if(r>max_)continue;/* 甲板上的船员会等炮位靠近再放 */if(this.arc(s,sd,q.e)>ARC)continue;(s.hot??=[0,0])[sd]=this.t+3;this.fireBat(s,sd,b,q.e,r,cr,sk)}}}
  fireBat(s,sd,b,T,r,cr){const N=s.N,fat=1+(N.ft-1)*cl(s.ft/2400,0,1);b.r[sd]=N.re*(b.w>30&&!b.car?1.15:b.w<14||b.car?.82:1)*fat*(.88+.24*this.R());s.ft+=6;s.sf[sd]=this.t;s.act=this.t;T.act=this.t;s.fireT=this.t;
   let sh=s.shot;if(sh==='auto')sh=r<120?'dbl':'round';if(r>SHOTS[sh].max)sh='round';if(b.car&&sh==='chain')sh='round';const S={round:[1,1,1,1],dbl:[1.55,1.4,1.25,.88],chain:[.12,.35,3.6,.75],grape:[.10,2.6,.7,1.0]}[sh];/* 船壳、伤亡、帆桅、命中 */
   const to=atan2(T.x-s.x,T.z-s.z),asp=wrap(T.h-to),rk=abs(cos(asp)),rake=rk>.80&&r<420,nar=r>140?.55+.45*sqrt(1-rk*rk):1,smk=1-.22*cl((s.smk||0),0,1);let p=HITP(r)*(.40+.60*s.sk)*nar*S[3]*smk*(b.car?r<250?1:.6:1);const rig=s.aim==='rig'?.72:s.aim==='hull'?(r>450?.30:.12):N.rig*(r>450?1.15:1),pen=b.car?cl(1.05-r/600,.3,1):cl(1.12-r/1900,.45,1);

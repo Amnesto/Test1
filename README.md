@@ -83,6 +83,7 @@ node t_fold.mjs 1280 760    # 「地图与设置」折叠、拖动镜头、点�
 node t_era.mjs dis          # 某个年代走一遍（bz / ia / gp / rr / re / em / hm / lm / dis / tyw / syw / nap / in / bx）
 node t_nav.mjs /tmp/nav 1280 720 1   # 历史战役界面和特拉法加的操作走一遍（宽、高、阵营）
 node nav_war.mjs 1         # 特拉法加双方都由电脑打一场，不画画面
+node t_fan.mjs              # 海战舷炮扇面与真实开火条件逐点比对
 node snd_nav.mjs /tmp/nav.wav 2300 90  # 录一段海战混音
 node eramat.mjs es,az 1 4   # 两国电脑对打 4 场
 node worth.mjs bw,qg bx 1 5  # 电脑对打里各兵种平均杀伤和损失
