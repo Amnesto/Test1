@@ -4,7 +4,7 @@ from man import *
 D=dict; BZ='#b08544'; IR='#8d9094'; TN='#c9b98a'
 C_=lambda b,**k:{**b,**k}
 B5=D(type='med',cl=1,strap='coat',turn='coat',mud=.35,neck='skin',nocol=1,belt='#4a2f1c',hair='#2c1f16',pipe='#5b4a30',legs5='bare',arm5=.15,shoe5='sandal',hmet=BZ,trou='#8a2a20')
-SETS={'dory':('swd','spr'),'framea':('swd','spr'),'jis':('swd','spr'),'jav':('swd','jav'),'pila':('swd','leg'),'soli':('swd','leg'),'gaes':('swd','leg'),'glad':('swd','swd'),'kopis':('swd','swd'),'celt':('swd','swd'),'jian':('swd','swd'),'hdao':('swd','swd'),'club':('swd','swd'),'sag':('swd','swd'),'pike':('pike','pik'),'pi':('pike','pik'),'ji':('pike','axe'),'xbow':('gun',None),'rbow':('bow','bow')}
+SETS={'dory':('swd','spr'),'framea':('swd','spr'),'jis':('swd','spr'),'jih':('pike','axe'),'jav':('swd','jav'),'pila':('swd','leg'),'soli':('swd','leg'),'gaes':('swd','leg'),'glad':('swd','swd'),'kopis':('swd','swd'),'celt':('swd','swd'),'jian':('swd','swd'),'hdao':('swd','swd'),'club':('swd','swd'),'sag':('swd','swd'),'pike':('pike','pik'),'pi':('pike','pik'),'ji':('pike','axe'),'xbow':('gun',None),'rbow':('bow','bow'),'goad':('swd','swd'),'whip':('swd','swd')}
 def f(b,coat,hat,arm,**k):
     d=C_(b,coat=coat,hat=hat,arm=arm,cuff=coat,collar=coat,skc=k.pop('skc',coat),**k); a,s=SETS[arm]; d.setdefault('foot',a); d.setdefault('skirt',(.60,0,0)); (d.setdefault('sset',s) if s else 0); return d
 def h(b,coat,hat,arm='lance0',**k):
@@ -136,6 +136,25 @@ N['xn_gd']=h(xn,'#7a3a26','furcap','rbow',hatc='#7a2a22',furc='#2c2018',quiver=2
 N['xn_lan']=h(xn,'#4a5a6b','furcap','lance0',hatc='#4a4236',furc='#5b4028',lapelx=1,trim='#8a7352',trou='#5b4a34',body='lam',lamc='#5b4434',lacec='#c9b88a',arms='cloth',shab='#4a4236',horse='#6b4a2a',dye=XND)
 N['xn_inf']=f(xn,'#5b5a44','furcap','rbow',hatc='#6b4a30',furc='#8a7352',quiver=2,lapelx=1,trim='#8a7352',trou='#4a4236',skirt=(.60,.16,.24),dye=XND)
 N['xn_gen']=h(xn,'#8a2a20','furcap','hdaoc',hatc='#8a2a20',furc='#17120f',eagle5=1,lapelx=1,trim='#c2a23f',trou='#3f3a34',cape='#5b4028',capef=1,gild=1,shab='#c2a23f',horse='#c9c2ae',grey=1)
+# ======== 战象、战车的乘员与挽马（beast.py / combine.py 用，不单独成兵种） ========
+N['ca_el1']=f(ca,'#cfc09a','bareh','goad',trou='#b89a64',skirt=(.68,0,0),barefoot=1,trim='#8a2a20',dye=(['#cfc09a','#a88450','#e0d8c2','#a8442f'],['#b89a64']))
+N['ca_el2']=f(ca,'#a8442f','bareh','jav',trou='#ddd4bc',skirt=(.66,0,0),barefoot=1,trim='#e0d8c2',dye=(['#a8442f','#cfc09a','#8a5a7a','#e0d8c2'],['#ddd4bc','#8a6a44']))
+N['se_el1']=f(C_(se,hair='#120e0c',stache=1),'#e6e0d0','turban','goad',hatc='#e6dcc8',body='nude',arms='bare',nudesk=1,skirt=(.62,0,0),skc='#e6e0d0',trou='#e6e0d0',barefoot=1,belt='#8a2a20')
+N['se_el2']=f(se,'#8a2a5a','phryg','jav',hmet=BZ,trou='#c9b88a',lincol='#ddd4bc',linb='#26406b',**LINO)
+N['se_el3']=f(C_(se,beard=1),'#5b6a86','bareh','rbow',quiver=2,trim='#e0d8c2',band='#e0d8c2',skirt=(.66,0,0),trou='#c9b88a')
+N['pe_chd']=f(pe,'#8a2f5a','chalc','whip',hmet=BZ,body5='scale',scalec='#a8792f',trou='#a83a2a',skirt=(.58,0,0),slvb='#c2952a',trim='#c2952a',zig='#e0d0a0',cuir=1)
+N['se_chd']=f(se,'#5b2a5a','pilosf','whip',hmet='#b9bcc0',trou='#c9b88a',lincol='#ddd4bc',linb='#5b2a5a',**LINO)
+N['qn_chd']=f(qn,'#4a7a52','zeh','whip',hatc='#7a3428',trou='#7a4a5a',skirt=(.56,.20,.12),skb='cloth',dye=QND,trim='#c98a7a',**QL)
+N['qn_cha']=f(qn,'#7a3f7a','qinb','rbow',quiver=2,trou='#5b6a4a',skirt=(.56,.20,.12),skb='cloth',dye=QND,trim='#c98a7a',**QL)
+N['qn_chj']=f(qn,'#a83a2e','qinb','jih',trou='#4a5a7a',skirt=(.56,.20,.12),skb='cloth',dye=QND,trim='#c98a7a',**QL)
+N['zo_chd']=f(zo,'#8a2f26','fut','whip',hatc='#2c2420',trou='#4a4a5a',skirt=(.60,.20,.20),dye=ZOD,**ZL)
+N['zo_cha']=f(zo,'#3f5a7a','lamh','rbow',quiver=2,trou='#6b5a44',skirt=(.60,.20,.20),dye=ZOD,**ZL)
+N['zo_chj']=f(zo,'#8a2f26','lamh','jih',trou='#4a4a5a',skirt=(.62,.20,.20),dye=ZOD,**ZL)
+N['ga_chd']=f(C_(ga,torc=None),'#5b7a4a','bareh','whip',trou='#8a4a2a',plaid=1,skirt=(.70,0,0),dye=GAD)
+N['ga_chw']=f(ga,'#8a3a2a','monte','jav',crest='tail',crestc='#1c1a19',shield='ide',dev='swirl',devc='#e0cf9a',trou='#3f5a7a',plaid=1,dye=GAD,**MAIL)
+for a_,h1_,h2_,k_ in(('qn','#4a2412','#2a1710',{}),('zo','#6b3a1a','#3a1f12',{}),('pe','#5b2f16','#3a1f12',dict(bard='cf',bardk='lam',lamc='#b08544')),('se','#3a1f12','#6b3a1a',dict(bard='cf',bardk='lam',lamc='#a8a9aa')),('ga','#6b4a2a','#8a6a44',{})):
+    N[a_+'_h1']=h(C_(B5),'#7a5a34','bareh','glad',horse=h1_,draft=1,**k_); N[a_+'_h2']=h(C_(B5),'#7a5a34','bareh','glad',horse=h2_,draft=1,**k_)
+N['ga_h2'].update(grey=1)
 def apply(C,G):
     import eracfg2 as E
     for k,c in N.items():
@@ -170,7 +189,7 @@ def extra(A,c):
     return A
 def weap(c):
     import era5 as E,era2 as E2; a=c['arm']; sw={'kopis':lambda:E.kopis(),'celt':lambda:E.gladius(.72,.024,0,'cel')}.get(c.get('sword5'),lambda:E.gladius())
-    J=E.joinp; M={'dory':lambda:E.dory(),'framea':E.framea,'lance0':lambda:E.dory(-.98,1.52,.22,.022,.0125),'jav':E.jav5,'jis':lambda:E.ji5(-.80,1.15),'pila':lambda:J(E.pilum()+sw()),'soli':lambda:J(E.soliferro()+sw()),'gaes':lambda:J(E.javr()+sw()),'glad':lambda:E.gladius(),'kopis':E.kopis,'kopisc':lambda:E.kopis(.60),'celt':lambda:E.gladius(.72,.024,0,'cel'),'celtc':lambda:E.gladius(.74,.024,0,'cel'),'jian':lambda:E.gladius(.70,.018,0,'jian'),'jianc':lambda:E.gladius(.78,.018,0,'jian'),'hdao':lambda:E.gladius(.72,.017,-.02,'ring'),'hdaoc':lambda:E.gladius(.76,.017,-.02,'ring'),'club':E.club5,'sag':E.sagaris,'pi':E.pi5,'ji':lambda:E.ji5(),'kontos':E.kontos,'jih':lambda:E.ji5(-.95,1.62)}
+    J=E.joinp; M={'goad':E.goad,'whip':E.whip,'dory':lambda:E.dory(),'framea':E.framea,'lance0':lambda:E.dory(-.98,1.52,.22,.022,.0125),'jav':E.jav5,'jis':lambda:E.ji5(-.80,1.15),'pila':lambda:J(E.pilum()+sw()),'soli':lambda:J(E.soliferro()+sw()),'gaes':lambda:J(E.javr()+sw()),'glad':lambda:E.gladius(),'kopis':E.kopis,'kopisc':lambda:E.kopis(.60),'celt':lambda:E.gladius(.72,.024,0,'cel'),'celtc':lambda:E.gladius(.74,.024,0,'cel'),'jian':lambda:E.gladius(.70,.018,0,'jian'),'jianc':lambda:E.gladius(.78,.018,0,'jian'),'hdao':lambda:E.gladius(.72,.017,-.02,'ring'),'hdaoc':lambda:E.gladius(.76,.017,-.02,'ring'),'club':E.club5,'sag':E.sagaris,'pi':E.pi5,'ji':lambda:E.ji5(),'kontos':E.kontos,'jih':lambda:E.ji5(-.95,1.62)}
     if a=='glad' and c.get('mount') and c['hair']!='#33241a': return E.gladius(.62,.021,0,'gre')
     return M[a]() if a in M else None
 # ---------- 上色 ----------

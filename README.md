@@ -50,6 +50,8 @@ python3 -m http.server 8000 --directory game
 | `assets-src/` | 士兵、战马、动作、地形贴图的生成脚本（Python，需要 bpy、numba、opencv、scipy） |
 | `assets-src/eracfg*.py`、`era*.py`、`paint.py` | 各兵种的服装、盔帽、武器配置与绘制；`eracfg3.py` 是史实修正、染色表和细化兵种 |
 | `assets-src/wrist.py`、`wristfix.py` | 握持武器时的手腕求解：限制弯折方向与幅度 |
+| `game/js/big.js` | 战象与战车的规则：耐力、踩踏、受惊发狂、马怕象、刀轮、边跑边射 |
+| `assets-src/eleph.py`、`beast.py`、`bigsets.py`、`combine.py` | 战象、战车、套马的建模，骨架与动作，人畜车拼装 |
 | `game/units/` | 兵种包：每个兵种一个 JSON（参数、模型、两张贴图） |
 | `game/assets/` | 地形、天空、建筑、动作 |
 | `assets-src/raw/`、`game-bin/` | 模型与贴图的中间文件，由 `pack.py` 打包成 `game/units/` 和 `game/assets/*.b64.json` |
@@ -69,6 +71,8 @@ node snd_era.mjs e_hm cr,mo,hm south 12 "准备js" "镜头js"   # 录一段战�
 ./emat.sh hm 1 4           # 一个年代里所有国家两两对打
 node duo.mjs "mo_ha cr_kn 200 shoot charge"   # 两支部队单挑
 node newk.mjs 6 vk_hird    # 新兵种性价比：同国内战，带与不带各半
+node t_big.mjs              # 战象战车走位：到位、掉头、横滑、抖动
+node zg.mjs out rr ro,ca '{}' '{"ca_ele":3}' ca_ele contact 22 .7   # 战象战车截图
 node t_far.mjs              # 细节距离设置：各档生效、换画质与刷新后保留
 node t_pick.mjs             # 配兵界面：每个年代的国家两两点一遍，每种兵加减一次
 node dist.mjs /tmp/a.png en,fq,lm "40,120,260"   # 同一支部队在几个距离上的样子

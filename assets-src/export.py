@@ -63,9 +63,9 @@ T0=dict(kilt=420,torso=760,cuirass=420,armL=360,armR=360,legL=460,legR=460,shoeL
 T1=dict(kilt=110,torso=190,cuirass=110,armL=92,armR=92,legL=120,legR=120,shoeL=26,shoeR=26,bootL=60,bootR=60,handL=28,handR=28,head=130,collar=24,tailL=12,tailR=12,hat=72,visor=12,front=20,pom=10,plume=14,crest=14,mane=14,pack=30,roll=26,cbox=12,canteen=14,haver=12,stock=28,barrel=14,bay=6,blade=12,hilt=8,linst=10,sponge=14)
 T2=dict(kilt=36,torso=46,cuirass=30,armL=22,armR=22,legL=28,legR=28,shoeL=6,shoeR=6,bootL=14,bootR=14,handL=6,handR=6,head=26,tailL=4,tailR=4,hat=30,front=6,pom=4,plume=6,crest=6,mane=6,pack=14,roll=10,cbox=6,stock=10,barrel=6,bay=3,blade=4,linst=6,sponge=6)
 import eracfg as EC, eracfg2 as E2C; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2)
-H0=dict(caps=620,capt=760,bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
-H1=dict(caps=170,capt=240,bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
-H2=dict(caps=52,capt=64,bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
+H0=dict(harn=220,caps=620,capt=760,bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
+H1=dict(harn=70,caps=170,capt=240,bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
+H2=dict(harn=24,caps=52,capt=64,bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
 _sh=lambda a,b,t,r=.020:[('shaft',[(a,r),(b,r),(t,.004)],0)]
 _sw=lambda l:[('blade',[(0,.024),(l,.006)],0)]
 WP5=dict(dory=_sh(-1.12,1.24,1.50),framea=_sh(-.85,.95,1.20),lance0=_sh(-1.1,1.5,1.78),jav=_sh(-.58,.66,.89,.017),jis=_sh(-.80,1.04,1.33),pi=_sh(-.95,1.65,2.04),kontos=_sh(-1.35,2.0,2.32,.022),jih=_sh(-.95,1.5,1.80),ji=_sh(-.85,1.25,1.53),
@@ -136,11 +136,15 @@ def horse_parts(kind):
         else: A=V[:,[2,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5); q[:,1]=1-q[:,1]
         if n in('valise','cloak'): A=V[:,[0,1]]; lo,hi=A.min(0),A.max(0); q=(A-lo)/np.maximum(hi-lo,1e-5)
         uv=np.c_[x+w*(.03+.94*q[:,0]),y+h*(.03+.94*q[:,1])]; P.append(Part(n,V,F,[uv[f] for f in F],W,'h'))
+    if CFG[kind].get('draft'): # 挽马：只留笼头，加胸带和肚带
+        P=[p for p in P if p.name in('horse','mane','tailh','br1','br2','br3','br4')]; X,Y,Z=np.abs(Zh[:,0]),Zh[:,1],Zh[:,2]
+        for g in(np.max([np.abs(Y-1.13-.05*np.clip(Z,0,1))-.030,-.10-Z,Z-1.0],axis=0),np.max([np.abs(Z+.06)-.026,.70-Y],axis=0),np.max([np.abs(Z-.42+.55*(Y-1.35))-.022,1.10-Y,Z-.95],axis=0)): v,f,_,w=clipf(Zh+Nh*.013,FH,[np.zeros((len(a),2)) for a in FH],z['W'],g); P.append(Part('harn',v,f,side(v,f),w,'h'))
     if CFG[kind].get('noroll'): P=[p for p in P if p.name not in('valise','cloak')]
     if CFG[kind].get('capar'): P=caparison(P,z,FH,side)
     if CFG[kind].get('bard'):
         V,F0_,W=z['V'],FH,z['W']; X,Y,Z=np.abs(V[:,0]),V[:,1],V[:,2]; n=normals(V,F0_); box_=lambda *a:np.max(a,axis=0); k=CFG[kind]
         G=dict(cr=box_(Z+.42+.10*np.sin(Y*14),1.02+.10*np.sin(Z*16)-Y,-.86-Z+.30*np.clip(1.4-Y,0,1)),pe=box_(.40+.35*np.clip(Y-1.25,0,1)-Z,.98+.06*np.cos(X*22)-Y,Y-1.46-.0*Z,Z-.95),ne=box_(1.40-Y+.30*(Z-.6),.50-Z,Z-1.09,(1.60+.95*(Z-.72))-Y+0*X),fa=box_(1.17-Z,1.48-Y,X-.075-.05*np.clip(Y-1.7,0,1),-n[:,2]-.10-0*Y))
+        if k['bard']=='cf': G={q:G[q] for q in('pe','fa')}
         for g in G.values():
             v,f,_,w=clipf(V+n*.030,F0_,[np.zeros((len(a),2)) for a in F0_],W,g)
             if len(f)>3: v,f,w=hem(v,f,w,.03); P.append(Part('bard',v,f,side(v,f),w,'h'))
@@ -177,7 +181,7 @@ def paint_horse(parts,kind,S):
     sd=mk('saddle'); C=np.where(sd[...,None],(hx(CFG[kind].get('sheep','#c9c1ae')) if fr else hx('#1c1a1a'))*(1+.35*f2+.3*f1)[...,None],C); Rg=np.where(sd|sh,.95,Rg); H+=sd*f2*4
     if kind=='fr_cuir': X1=(xx-.59)/.18; Y1=(yy-.72)/.17; e=np.minimum(np.minimum(X1-.03,.97-X1),(.97-Y1)); C=np.where((sd&(e<.05))[...,None],hx('#8e2420'),C)
     va=mk('valise'); C=np.where(va[...,None],(hx(CFG[kind].get('shab','#1c2745' if fr else '#1f2c56')))*(1+.15*f2)[...,None],C); cl=mk('cloak'); C=np.where(cl[...,None],(hx(CFG[kind]['shab'])*.8 if CFG[kind].get('era') else hx('#cdc6b4') if fr else hx('#6a6a6c'))*(1+.2*f2)[...,None],C); Rg=np.where(va|cl,.95,Rg); H+=(va|cl)*f2*4
-    lt=mk('girth','strapb','br1','br2','br3','br4','rein','leather'); C=np.where(lt[...,None],hx('#15100c')*(1+.4*f2)[...,None],C); Rg=np.where(lt,.45,Rg); ir=mk('iron'); C=np.where(ir[...,None],np.array([.5,.5,.5]),C); Mt=np.where(ir,1.,Mt); Rg=np.where(ir,.35,Rg)
+    lt=mk('girth','harn','strapb','br1','br2','br3','br4','rein','leather'); C=np.where(lt[...,None],hx('#15100c')*(1+.4*f2)[...,None],C); Rg=np.where(lt,.45,Rg); ir=mk('iron'); C=np.where(ir[...,None],np.array([.5,.5,.5]),C); Mt=np.where(ir,1.,Mt); Rg=np.where(ir,.35,Rg)
     cp=mk('caps','capt')
     if cp.any():
         k=CFG[kind]; fine=f1; C=np.where(cp[...,None],hx(k['capar'])*(1+.10*f1+.10*f2+.08*f3)[...,None],C); Rg=np.where(cp,.93,Rg); Mt=np.where(cp,0,Mt); sk=mk('caps'); X=np.where(sk,(xx-.0)/.49*2.2,z); Y=np.where(sk,(yy-.724)/.262*.77,1.24-y)

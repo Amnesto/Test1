@@ -6,7 +6,8 @@ const FADE={aim:.14,aimK:.2,fire:.05,fireK:.05,thrust:.10,thrustH:.10,butt:.10,p
 // 动作里会出声的时刻(秒)：扳机、通条、捣膛、倒地、马嘶。只对镜头近处的人触发
 const CUE={aim:[[.24,'cock']],aimK:[[.4,'cock']],reload:[[1.5,'pouch'],[3.6,'pan'],[4.4,'butt'],[5.5,'rod'],[6.8,'rodin'],[8.4,'tamp'],[8.82,'tamp'],[9.24,'tamp'],[9.5,'rod'],[10.9,'rodin'],[12.1,'slap']],gram:[[.6,'sponge'],[1.25,'ram'],[1.75,'ram'],[2.35,'sponge']],gload:[[1.9,'load']],dieF:[[.95,'fall']],dieB:[[.8,'fall']],dieS:[[1.1,'fall']],dieK:[[.45,'knee'],[2.0,'fall']],dieT:[[.95,'fall']],dieX:[[.75,'fall']],die:[[.12,'neigh'],[.95,'horsefall']],dieR:[[.95,'fall']],rear:[[.12,'neigh']],cheer:[],duck:[[.25,'knee']],span:[[1.75,'crank'],[2.95,'pouch'],[3.65,'cock']]};
 // 弓、枪、盾没有扳机和通条声
-const CUE2={jav:{},leg:{},hjv:{},bow:{aim:[[.3,'draw']],aimK:[[.3,'draw']],reload:[[2.1,'pouch']]},pik:{},swd:{},spr:{},axe:{},hbw:{aim:[[.3,'draw']],reload:[[2.2,'pouch']]},rif:{aim:[[.24,'cock']],aimK:[[.4,'cock']],reload:[[.7,'bolt'],[2.0,'pouch'],[3.5,'bolt']]}},MUTE={aim:1,aimK:1,reload:1};
+const CUE2={elt:{die:[[.1,'bara'],[1.7,'bigfall']],goreL:[[.35,'gruff']],goreR:[[.35,'gruff']],stomp:[[.8,'bigstep']],trumpet:[[.35,'bara']]},chs:{},chq:{},chc:{},jav:{},leg:{},hjv:{},bow:{aim:[[.3,'draw']],aimK:[[.3,'draw']],reload:[[2.1,'pouch']]},pik:{},swd:{},spr:{},axe:{},hbw:{aim:[[.3,'draw']],reload:[[2.2,'pouch']]},rif:{aim:[[.24,'cock']],aimK:[[.4,'cock']],reload:[[.7,'bolt'],[2.0,'pouch'],[3.5,'bolt']]}},MUTE={shoot:1,aim:1,aimK:1,reload:1};
+CUE2.elj=CUE2.elt;
 // 上弩：俯身踩镫，来回绞几把，再搭箭
 const span=x=>x<.10?x*7:x<.60?.7+.95*(.5-.5*cos((x-.10)/.50*2*PI*5)):x<.70?.7+1.7*sm((x-.60)/.10):x<.84?2.4+.6*(x-.70)/.14:3+1.2*(x-.84)/.16;
 // 炮组站位：炮的局部坐标 (右 -x, 左 +x, 前 +z) 与朝向
@@ -20,10 +21,14 @@ export class Act{
  // ---------- 事件：旁人中弹、炮弹落近、敌军溃退、马匹拒进 ----------
  near(x,z,r,side,fn){const s=this.s,G=s.GW,a0=(x-r+720)>>2,a1=(x+r+720)>>2,b0=(z-r+720)>>2,b1=(z+r+720)>>2;for(let b=max(0,b0);b<=min(G-1,b1);b++)for(let a=max(0,a0);a<=min(G-1,a1);a++)for(let j=s.head[b*G+a],n=0;j>=0&&n<40;j=s.next[j],n++)if(s.alive[j]&&(side<0||s.units[s.un[j]].side===side)&&hypot(s.x[j]-x,s.z[j]-z)<r)fn(j)}
  dodge(j,o,t){const S=this.s.st[j];if(t-this.oT[j]>1.4&&(S===A.idle||S===A.ready||S===A.guard)){this.ov[j]=o;this.oT[j]=t+R()*.14}}
- event(e){const s=this.s,t=s.t;if(e.k==='die'){const i=e.i,u=s.units[s.un[i]];this.how[i]=e.how==='c'?2:e.how==='x'?1:0;this.dv[i]=s.v[i];if(u.hs){if(this.riderShot(i)&&this.loose.length<this.free)this.loose.push({k:u.k.model||u.kind,set:this.sets[u.id],lk:(u.k.look||0)+s.rnd[i]*.98,sc:.97+.06*s.rnd[i],x:s.x[i],z:s.z[i],d:s.dir[i],v:max(1.5,s.v[i]),t:0,ph:this.ph[i],w:(s.rnd[i]-.5)*1.2,h:s.sc.sides[u.side].home>0?0:PI,c:-1});else this.how[i]|=4}
+ event(e){const s=this.s,t=s.t;if(e.k==='die'){const i=e.i,u=s.units[s.un[i]];this.how[i]=e.how==='c'?2:e.how==='x'?1:0;this.dv[i]=s.v[i];if(u.big)this.how[i]|=4;else if(u.hs){if(this.riderShot(i)&&this.loose.length<this.free)this.loose.push({k:u.k.model||u.kind,set:this.sets[u.id],lk:(u.k.look||0)+s.rnd[i]*.98,sc:.97+.06*s.rnd[i],x:s.x[i],z:s.z[i],d:s.dir[i],v:max(1.5,s.v[i]),t:0,ph:this.ph[i],w:(s.rnd[i]-.5)*1.2,h:s.sc.sides[u.side].home>0?0:PI,c:-1});else this.how[i]|=4}
    if(e.how!=='x'){const c=e.how==='c';this.near(s.x[i],s.z[i],c?3.4:1.9,u.side,j=>{if(j!==i&&R()<(c?.55:.42))this.dodge(j,c&&R()<.5?2:1,t)})}}
   else if(e.k==='dirt'&&e.s>.9)this.near(e.x,e.z,6,-1,j=>{if(R()<.5)this.dodge(j,2,t)});
   else if(e.k==='msg'&&e.good!==undefined&&/溃退/.test(e.s)){for(const u of s.units)if(u.side===e.good&&u.cls==='inf'&&u.state==='ok'&&hypot(u.x-s.units[e.u].x,u.z-s.units[e.u].z)<150)this.cheer[u.id]=t}
+  // 战象挨疼、发狂、起冲：扬鼻长鸣
+  else if(e.k==='hurt'){const u=s.units[s.un[e.i]];if(u.big==='ele'){if(R()<.16&&t-this.oT[e.i]>5){this.ov[e.i]=4;this.oT[e.i]=t}if(R()<.3)this.cue('bara',e.i)}else if(R()<.3)this.cue('neigh',e.i)}
+  else if(e.k==='mad'){this.ov[e.i]=4;this.oT[e.i]=t;this.cue('bara',e.i)}
+  else if(e.k==='msg'&&/冲不动/.test(e.s)&&s.units[e.u].big);
   else if(e.k==='msg'&&/冲不动/.test(e.s)){const u=s.units[e.u];for(let i=u.o;i<u.o+u.n0;i++)if(s.alive[i]&&(u.slots[s.slot[i]]?.[1]??-9)>-1.6&&R()<.6){this.ov[i]=3;this.oT[i]=t+R()*.25;this.hx[i]=s.x[i];this.hz[i]=s.z[i];this.od[i]=s.dir[i]}}}
  row(i,u){return u.slots[this.s.slot[i]]?.[3]||0}
  riderShot(i){return this.s.rnd[i]*37%1<.5}
@@ -38,7 +43,7 @@ export class Act{
  // 每个作战单位每帧一次：队列的公共步点
  unit(u,gdt){const C=this.C[this.sets[u.id]],v=u.speed;if(v>.1&&u.cls==='inf'){const K=v>1.25?C.march:C.step;u.vph=fr((u.vph??this.s.rnd[u.o])+gdt*clamp(v/K.v,.5,1.5)/K.T)}u._cheer=this.cheer[u.id]!==undefined&&this.s.t-this.cheer[u.id]<6||this.s.over?.win===u.side&&u.state==='ok'}
  // 返回动作名；this.t 为一次性动作的时间，this.f 为循环相位(<0 表示按时间走)
- man(i,u,now,gdt,al,bear){const s=this.s,S=s.st[i],rn=s.rnd[i],age=max(0,now-s.t0[i]),isCav=u.hs,set=this.sets[u.id],C=this.K=this.C[set];this.t=age;this.f=-1;
+ man(i,u,now,gdt,al,bear){if(u.big)return this.big(i,u,now,gdt);const s=this.s,S=s.st[i],rn=s.rnd[i],age=max(0,now-s.t0[i]),isCav=u.hs,set=this.sets[u.id],C=this.K=this.C[set];this.t=age;this.f=-1;
   if(!s.alive[i]){const h=this.how[i],q=rn*23%1;if(isCav)return h&4?'die':'dieR';const f=s.fall[i];let n;if((h&3)===2&&f===1&&q<.8)n='dieX';else if(f===1)n=q<.62?'dieB':'dieT';else if(f===0)n=q<.55?'dieF':'dieK';else n=q<.6?'dieS':'dieK';if(n==='dieB'&&(rn*71%1)<.16&&age>1.3&&age<12+rn*30){this.f=fr((age-1.3)/C.hurt.T);return'hurt'}return n}
   let v=s.v[i];const ix=this.ix[set],cur=this.clip[i];
   if(S===A.thr){this.t=max(0,now-s.t0[i]);return now<s.t0[i]?'ready':'throw'}
@@ -64,6 +69,14 @@ export class Act{
   if(u._cheer&&rn<.85)return rn<.5?'cheer':'cheer2';
   const w=abs(wrap(s.dir[i]-s.pdir[i]))/DT;if((w>.35||v>.1)&&u.form!=='garrison')return'turn';
   return u.still>5+rn*2.5&&u.form!=='garrison'?(rn<.3?'order2':'order'):'idle'}
+ // 战象与战车：象按快慢换步子，挑、踩、长鸣各有各的段落；车上放箭跟模拟里的出手时刻对齐
+ big(i,u,now,gdt){const s=this.s,set=this.sets[u.id],C=this.K=this.C[set],ix=this.ix[set],cur=this.clip[i],age=max(0,now-s.t0[i]),E=u.big==='ele',g=(n,a)=>cur===ix[n]?a:0;this.t=age;this.f=-1;if(!s.alive[i])return'die';const mad=s.alive[i]===2,turn=now-s.tw[i]<.25,v=max(s.v[i],turn?E?.75:.6:0),run=n=>{const K=C[n];this.ph[i]=fr(this.ph[i]+gdt*clamp(v/K.v,.3,1.45)/K.T);this.f=this.ph[i];return n};
+  const bs=s.bs[i],c=bs>0&&u.canFire?now-bs:-9,sh=c>-2.45,shot=n=>{this.f=fr(c/4.5+.4445);this.ph[i]=this.f;return n};
+  if(E){if(s.st[i]===A.melee&&age<(s.bg[i]===2?1.95:1.65))return s.bg[i]===2?'stomp':s.bg[i]?'goreR':'goreL';if(v<1.3&&this.ov[i]===4&&now-this.oT[i]<2.55){this.t=max(0,now-this.oT[i]);return'trumpet'}
+   if(v>.25){if(mad&&v>1.5)return run('mad');if(sh&&!turn&&v<2.1)return shot('wshoot');return run(v>3.7+g('trot',.3)-g('charge',.3)?'charge':v>1.95+g('walk',.2)-g('trot',.2)?'trot':'walk')}
+   if(sh)return shot('shoot');return u.engaged>0?'guard':s.rnd[i]*7.7%1<.55?'idle':'idle2'}
+  if(v>.25){if(sh&&!turn&&C.gshoot){if(v>4.3+g('wshoot',.4)-g('gshoot',.4))return shot('gshoot');if(v>1)return shot('wshoot')}const q=u.charge||!C.gallop;return run(v>7+g('canter',.4)-g('gallop',.4)-g('charge',.4)?q?'charge':'gallop':v>4.4+g('trot',.3)-g('canter',.3)?'canter':v>2.3+g('walk',.2)-g('trot',.2)?'trot':'walk')}
+  if(sh&&C.shoot)return shot('shoot');return u.engaged>0?'guard':'idle'}
  // 不转身的挪步：k 为 '' 肩枪、'P' 端枪、'B' 旗手
  side(i,mo,v,gdt,k){const n=mo===2?(k==='B'?'bmarch':'step'):(mo===3?'sideL':mo===4?'sideR':'back')+k,K=this.K[n]||this.K.step;this.ph[i]+=gdt*clamp(v/K.v,.32,1.6)/K.T;this.f=fr(this.ph[i]);return this.K[n]?n:'step'}
  // 白刃：出招提前量对准命中时刻，对手同时招架
