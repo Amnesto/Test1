@@ -25,13 +25,17 @@ export class Naval{
  pause(p){if(this.over)return;this.paused=p??!this.paused;this.ui.speed()}
  setSpeed(k){this.speed=k;this.paused=false;this.ui.speed()}
  faster(d){const L=[1,5,10,20],i=L.indexOf(this.speed)+d;if(L[i])this.setSpeed(L[i])}
+ // 谁在最前面：沿这几条船的平均航向排
+ ahead(S){const a=S.reduce((q,s)=>q+sin(s.h),0),b=S.reduce((q,s)=>q+cos(s.h),0);return[...S].sort((p,q)=>q.x*a+q.z*b-p.x*a-p.z*b)}
+ // 同一队里的船按队里的次序走
+ rank(S){const o=this.ui.gr.order(S.map(s=>s.id));return o&&o.map(i=>this.sim.ships[i])}
  ships(){return[...this.sel].map(i=>this.sim.ships[i]).filter(s=>this.sim.ok(s))}
  // ---------- 命令 ----------
- move(p,h){const S=this.ships();if(!S.length)return;this.did.move=1;const sim=this.sim;if(S.length===1){sim.order(S[0],{t:'move',x:p.x,z:p.z,h},1)}else{/* 几条船一起走：最靠前的领头，其余依次跟上 */const cx=S.reduce((a,s)=>a+s.x,0)/S.length,cz=S.reduce((a,s)=>a+s.z,0)/S.length,l=hypot(p.x-cx,p.z-cz)||1,ux=(p.x-cx)/l,uz=(p.z-cz)/l,L=S.sort((a,b)=>(b.x*ux+b.z*uz)-(a.x*ux+a.z*uz));L.forEach((s,i)=>sim.order(s,i?{t:'follow',lead:L[i-1].id,gap:215}:{t:'move',x:p.x,z:p.z,h},1))}this.mk={x:p.x,z:p.z,t:performance.now(),a:0};this.g.audio.play('pipe',S[0].x,S[0].z,.22,{ref:60,nd:1,bus:'mus',var:.02});this.ui.sync()}
+ move(p,h){const S=this.ships();if(!S.length)return;this.did.move=1;const sim=this.sim;if(S.length===1){sim.order(S[0],{t:'move',x:p.x,z:p.z,h},1)}else{/* 几条船一起走：最靠前的领头，其余依次跟上 */const cx=S.reduce((a,s)=>a+s.x,0)/S.length,cz=S.reduce((a,s)=>a+s.z,0)/S.length,l=hypot(p.x-cx,p.z-cz)||1,ux=(p.x-cx)/l,uz=(p.z-cz)/l,L=this.rank(S)||S.sort((a,b)=>(b.x*ux+b.z*uz)-(a.x*ux+a.z*uz));L.forEach((s,i)=>sim.order(s,i?{t:'follow',lead:L[i-1].id,gap:215}:{t:'move',x:p.x,z:p.z,h},1))}this.mk={x:p.x,z:p.z,t:performance.now(),a:0};this.g.audio.play('pipe',S[0].x,S[0].z,.22,{ref:60,nd:1,bus:'mus',var:.02});this.ui.sync()}
  attack(T,bd){const S=this.ships();if(!S.length)return;this.did.atk=1;const sim=this.sim;S.sort((a,b)=>hypot(a.x-T.x,a.z-T.z)-hypot(b.x-T.x,b.z-T.z));const near=sim.ships.filter(e=>e.side===T.side&&e!==T&&sim.ok(e)&&e.k!=='frig'&&hypot(e.x-T.x,e.z-T.z)<900).sort((a,b)=>hypot(a.x-T.x,a.z-T.z)-hypot(b.x-T.x,b.z-T.z));S.forEach((s,i)=>{const e=i<3?T:near[(i-3)/2|0]||T;sim.order(s,{t:bd&&i<2?'board':'engage',T:e.id},1)});this.mk={x:T.x,z:T.z,t:performance.now(),a:1};this.mode=null;this.ui.sync()}
  cmd(k){const S=this.ships(),sim=this.sim;if(!S.length)return;this.did[k]=1;const cyc=(p,L)=>{const i=L.indexOf(S[0][p])+1,v=L[i%L.length];for(const s of S)s[p]=v};
   if(k==='free')for(const s of S)sim.order(s,{t:'free'},1);else if(k==='stop')for(const s of S)sim.order(s,{t:'stop'},1);else if(k==='flee')for(const s of S)sim.order(s,{t:'flee',h:this.side?brg_(265):brg_(28)},1);
-  else if(k==='line'){const L=S.sort((a,b)=>(b.x*sin(S[0].h)+b.z*cos(S[0].h))-(a.x*sin(S[0].h)+a.z*cos(S[0].h)));L.forEach((s,i)=>i&&sim.order(s,{t:'follow',lead:L[i-1].id,gap:205},1));if(S.length<2)this.ui.msg('多选几条船，它们会跟着领头的排成一列','')}
+  else if(k==='line'){const L=this.rank(S)||this.ahead(S);L.forEach((s,i)=>i&&sim.order(s,{t:'follow',lead:L[i-1].id,gap:205},1));if(S.length<2)this.ui.msg('多选几条船，它们会跟着领头的排成一列','')}
   else if(k==='board'){this.mode=this.mode==='board'?null:'board';if(this.mode)this.ui.msg('点一条敌舰，靠上去夺船','')}
   else if(k==='sail')cyc('so',[undefined,'full','battle']);else if(k==='fire')cyc('fp',['free','close','hold']);else if(k==='shot')cyc('shot',['auto','round','dbl','chain','grape']);else if(k==='aim')cyc('aim',this.sim.ships[0]&&S[0].aim==='mix'?['mix','hull','rig']:['hull','rig','mix']);this.ui.sync()}
  setAuto(v){this.auto=v;if(v)for(const s of this.sim.ships)if(s.side===this.side&&this.sim.ok(s)&&s.ord.pl)s.ord={t:'free'};this.ui.sync()}

@@ -138,6 +138,8 @@ export class Sim{
  // u 能不能打到 e：与 fight()/guns() 的条件一致
  reach(u,e){const d=hyp(e.x-u.x,e.z-u.z),art=u.cls==='art',q=this.near[u.id].find(q=>q.e===e),R=(u.k.range||0)+(art?0:e.hd)+(u.form==='garrison'?40:0),off=abs(wrap(Math.atan2(e.x-u.x,e.z-u.z)-u.dir)),all=u.form==='square'||u.form==='garrison',a=abs(wrap(Math.atan2(u.x-e.x,u.z-e.z)-e.dir));
   const F=!all&&!u.big&&!u.ha&&this.fan(u,e,d);return{d,gap:F?min(0,d-R):d-R,los:q?q.l:this.tick<6&&this.w.los(u.x,u.z,1.7,e.x,e.z,1.6),arc:all||!!F||off<=(art?.62:.75),block:d>1&&this.blocked(u,e,d,art),face:e.form==='square'||e.form==='garrison'?0:a>1.9?2:a>1.1?1:0}}
+ // 射程弧上每个方向能不能打到头：1 能 · 2 被自己人挡住 · 0 地形挡住看不见
+ rays(u,x,z,dir,h,n,R){const O=[],art=u.cls==='art',me=x===u.x&&z===u.z;for(let i=0;i<n;i++){const q=dir-h+(i+.5)*2*h/n,X=x+sin(q)*R,Z=z+cos(q)*R;let v=u.k.lob||this.w.los(x,z,1.7,X,Z,1.6)?1:0;if(v&&!u.k.lob&&u.form!=='garrison'){const p={id:u.id,x,z,side:u.side,k:u.k,hd:u.hd};if(this.blocked(p,{x:X,z:Z},R,art,u))v=2}O.push(v)}return O}
  loaded(u){let l=0,m=0;for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]&&this.elig(u,i)){m++;if(this.load[i])l++}return m?l/m:0}
  bounce(u,e){this.dm(u,'sq',9);u.shocked=null;const a=Math.atan2(u.x-e.x,u.z-e.z)+(this.r()-.5)*.9;u.charge=false;u.order={t:'move',x:clamp(u.x+sin(a)*130,-590,590),z:clamp(u.z+cos(a)*130,-600,600),dir:wrap(a+PI)};u.run=true;u.path=[[u.order.x,u.order.z]];this.say({k:'msg',side:u.side,s:`${u.name} 冲不动${e.form==='square'?'方阵':e.pk?'枪阵':e.sp?'盾墙':'木桩'}，被迫折返`,good:e.side,u:u.id})}
  // 骑兵冲不动的正面：站稳的方阵，或者枪尖朝着来路的长枪阵

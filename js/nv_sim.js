@@ -41,6 +41,10 @@ export class NavalSim{
     else if(a.lock.includes(b.id)){const w=(a.ord.t==='board'&&a.ord.T===b.id||b.ord.t==='board'&&b.ord.T===a.id);const near=hypot(dx,dz)<a.c.L*.9;const pull=w?.4:.15;if(near&&md<=0){const d=hypot(dx,dz);a.x+=dx/d*pull*NDT*.3;a.z+=dz/d*pull*NDT*.3;b.x-=dx/d*pull*NDT*.3;b.z-=dz/d*pull*NDT*.3}if(!near||!w&&this.R()<((a.struck||b.struck||a.side===b.side)?.0012:.00025))this.free(a,b)}}}}
  free(a,b){a.lock=a.lock.filter(i=>i!==b.id);b.lock=b.lock.filter(i=>i!==a.id)}
  // ---------- 炮 ----------
+ // 扇面每个方向能打到多远：被自己的船挡住就到那条船为止（和 clear() 同一套尺寸；90 米内不算挡）
+ shade(s,sd,n){const bm=s.h+(sd?-PI/2:PI/2),D=new Array(n+1).fill(1e9);for(const o of this.ships){if(o===s||o.gone||o.fled||(o.side!==s.side&&!o.struck))continue;const dx=o.x-s.x,dz=o.z-s.z,d=hypot(dx,dz);if(d>1350)continue;for(let i=0;i<=n;i++){const q=bm+(sd?-1:1)*ARC*(i/n*2-1),a=sin(q),b=cos(q),t=dx*a+dz*b;if(t<15||t>D[i])continue;if(abs(dx*b-dz*a)<o.c.B*.5+abs(sin(wrap(o.h-q)))*o.c.L*.42)D[i]=max(90,t)}}return D}
+ // s 现在的位置能不能朝 e 开炮（不管装没装好）
+ bears(s,e){if(s.fp==='hold'||s.struck)return false;const sd=this.loc(s,e.x,e.z)[0]>0?0:1,d=hypot(e.x-s.x,e.z-s.z);return d<=this.reach(s,sd)&&this.arc(s,sd,e)<=ARC&&(d<90||this.clear(s,e))}
  // 这一舷剩下的炮里最远能打多远；界面上的扇面用的就是它
  reach(s,sd){let m=0;for(const b of s.bat)if(b.g[sd])m=max(m,REACH(b));return s.fp==='close'?min(m,260):m}
  gunsUp(s,sd){let n=0;for(const b of s.bat)n+=b.g[sd];return n}
