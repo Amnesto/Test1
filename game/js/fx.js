@@ -181,7 +181,7 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  // 镶黄旗：黄地红边，蓝龙
  qb(){fill('#c9a02c');rim('#a02a1c',40);dragon(x,'#2f6a97','#1b3c60')},
  // 三叶葵：德川家的家纹
- bk(){fill('#ddd8ca');x.fillStyle='#1b2540';x.fillRect(0,0,w,34);x.fillRect(0,h-34,w,34);D.aoi()},aoi(){disc2(256,224,142,'#1b2540');disc2(256,224,126,'#ddd8ca');for(let i=0;i<3;i++){x.save();x.translate(256,224);x.rotate(i*PI*2/3);x.fillStyle='#1b2540';x.beginPath();x.moveTo(0,-14);x.quadraticCurveTo(-74,-26,-56,-86);x.quadraticCurveTo(-38,-122,0,-104);x.quadraticCurveTo(38,-122,56,-86);x.quadraticCurveTo(74,-26,0,-14);x.fill();x.strokeStyle='#ddd8ca';x.lineWidth=5;for(const q of[-.55,0,.55]){x.beginPath();x.moveTo(0,-22);x.quadraticCurveTo(q*46,-56,q*62,-94+abs(q)*14);x.stroke()}x.restore()}},
+ bk(){fill('#ddd8cb');disc('#a5241f',128)},bk_ai(){fill('#ddd8ca');han('會','#17130f',300)},aoi(){disc2(256,224,142,'#1b2540');disc2(256,224,126,'#ddd8ca');for(let i=0;i<3;i++){x.save();x.translate(256,224);x.rotate(i*PI*2/3);x.fillStyle='#1b2540';x.beginPath();x.moveTo(0,-14);x.quadraticCurveTo(-74,-26,-56,-86);x.quadraticCurveTo(-38,-122,0,-104);x.quadraticCurveTo(38,-122,56,-86);x.quadraticCurveTo(74,-26,0,-14);x.fill();x.strokeStyle='#ddd8ca';x.lineWidth=5;for(const q of[-.55,0,.55]){x.beginPath();x.moveTo(0,-22);x.quadraticCurveTo(q*46,-56,q*62,-94+abs(q)*14);x.stroke()}x.restore()}},
  // 同国内战时另一边的旗：武田割菱、上杉“毘”、今川二引两、德川葵、石田“大一大万大吉”、毛利一文字三星、国王军红底连队旗
  jn_tk(){fill('#9c2a20');x.fillStyle='#17130f';for(const[a,b]of[[-102,0],[102,0],[0,-70],[0,70]]){x.beginPath();x.moveTo(256+a-94,224+b);x.lineTo(256+a,224+b-64);x.lineTo(256+a+94,224+b);x.lineTo(256+a,224+b+64);x.fill()}},
  jn_ue(){fill('#ddd8ca');han('毘','#17130f',300)},
