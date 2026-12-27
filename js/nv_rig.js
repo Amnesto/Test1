@@ -13,6 +13,7 @@ export function rigB(Y){const{c,F,m,hi}=Y,wd=c.pl.mast||'#8a6a3c',M=[0,1,2].map(
   if(s.lat){const[f,l,a]=s.lat,y=H*f,z=zt(y),x=r+.18,A=[x,y-l*.40*sin(a*D),z+l*.40*cos(a*D)],P=[x,y+l*.60*sin(a*D),z-l*.60*cos(a*D)];q.la=A;q.lp=P;m.m=[s.i,1,0];m.set(c.pl.yard||'#5a4a33',K.PAINT);m.tube([A,[x,y,z],P],[.09+l*.004,.10+l*.007,.05],hi?6:4)}
   if(s.gf){const[f,l,b]=s.gf,y=H*f,by=dk+2.2;q.gy=y;q.gz=zt(y);q.g1=[0,y+l*.62,zt(y)-l*.72];q.by=by;m.m=[s.i,1,0];m.set(c.pl.yard||'#5a4a33',K.PAINT);m.tube([[0,y,zt(y)-r],q.g1],[.07+l*.006,.06],hi?6:4);if(b){q.b1=[0,by+.7,zt(by)-b];m.tube([[0,by,zt(by)-r],q.b1],[.08+b*.006,.06],hi?6:4)}}
   m.m=P0}
+ for(const i in Y.mm||{})M[i]=Y.mm[i];
  // 斜桅
  const X={en:c.en};if(c.bs){const[len,rise,sp]=c.bs,q0=c.bsq??F.fb*.95,a=F.at(1,q0,1),b0=[0,a[1]-1,a[2]-3],b1=[0,a[1]+len*sin(rise*D),a[2]+len*cos(rise*D)];Y.tube([b0,[0,a[1]+.3,a[2]+.6],b1],[.012*len+.08,.012*len+.09,.05+.004*len],wd,8);X.b1=b1;X.b0=[0,a[1]+.3,a[2]+.6];if(sp){/* 斜桅底下的方帆 */const t=.58,p=[0,mx(X.b0[1],b1[1],t)-.6,mx(X.b0[2],b1[2],t)+.25];X.sp=[p,sp];m.set('#4a3a26',K.PAINT);m.tube([[-sp/2,p[1],p[2]],[0,p[1],p[2]],[sp/2,p[1],p[2]]],[.05,.012*sp+.03,.05],hi?6:4);if(c.sptop){const y=b1[1]+c.sptop;Y.tube([[0,b1[1]-.3,b1[2]-.5],[0,y,b1[2]-.5]],[.16,.07],wd,6);Y.prism(circ(0,b1[2]-.5,.55,10),b1[1]+.5,b1[1]+1.1,wd,K.PAINT,{sm:1,tp:1.3});X.st=[y*.96+b1[1]*.04,sp*.62,b1[2]-.3];m.set('#4a3a26',K.PAINT);m.tube([[-sp*.31,X.st[0],X.st[2]],[sp*.31,X.st[0],X.st[2]]],.07,4)}}}
  return{M,Q,X}}

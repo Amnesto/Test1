@@ -4,13 +4,14 @@ import {NAT as LN} from './data.js';
 import {Land} from './nv_land.js';
 import {brg} from './nv_data.js';
 import {skcmd} from './nv_skai.js';
+import {MAPS0,ERAS0} from './nv_maps0.js';
 const {sin,cos,min,max,abs,PI,ceil,round,hypot}=Math,D=PI/180,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 没有自带漆色的风帆舰按国家和年代上漆
 const PT={gb:['gb'],fr:['fy','fy','fr2','fy1'],ge:['geo'],fk:['lou'],rs:['rus']};
-export const ERAS=['dis','tyw','syw','nap','in','bx'];
+export const ERAS=[...ERAS0,'dis','tyw','syw','nap','in','bx'];
 // n 名称 y 年份 nat 当年的双方（不在可选国家里的留空） ax 从第一方看第二方的方位 pos 两边各在哪 w 风向风力（节） s 涌浪高、长、来向 bio 地貌 base 水深 land 海岸与浅滩 fm 当年的队形 T 开打的钟点
 
-export const MAPS={
+export const MAPS={...MAPS0,
  dis:[
   {n:'第乌',tw:[[6,46,420,'s'],[352,20,300,'s'],[28,16,260,'v']],ft:[[10,70,'s']],y:1509,nat:['pt',null],ax:10,pos:['外海','港口一侧'],w:[205,9],s:[.7,90,215],T:11,bio:'dry',base:22,land:[{b:4,d:2500,h:26,w:1500,n:420,s:60},{x:-300,z:-2100,r:900,q:3.2,a:92,h:16,w:300,cl:7,n:120,s:50}],tip:'印度西北角的小岛港口。葡萄牙人趁海风冲进来，把埃及和古吉拉特的舰队堵在岸边打光。'},
   {n:'特斯科科湖',tw:[[281,120,620,'s'],[268,50,420,'a'],[95,22,300,'a'],[205,18,260,'a']],py:[-2700,-480],y:1521,nat:['es','az'],lake:1,ax:285,pos:['东岸','城那边'],w:[95,7],s:[.06,14,95],T:9,bio:'mex',base:11,land:[{x:-2600,z:-500,r:900,q:1,h:5,w:300,n:160,s:120},{b:85,d:2600,h:420,w:2600,n:300,s:160,rl:2200},{b:200,d:2900,h:300,w:2400,n:260,s:160,rl:2000}],tip:'墨西哥城四面都是湖。科尔特斯把十三条双桅船拆开运过山，在这里撞翻了成百条独木舟。真的湖更浅，这里挖深了些，好让别的船也开得进来。'},
@@ -37,9 +38,10 @@ export const MAPS={
   {n:'大东沟',tw:[[352,18,300,'v'],[8,16,300,'v']],y:1894,nat:['jp','qg'],ax:32,pos:['西南，外海','东北，鸭绿江口'],w:[80,8],s:[.45,60,90],T:12.8,bio:'north',base:26,land:[{b:350,d:7200,h:240,w:2600,n:500,s:75,rl:2000},{x:3900,z:-6200,r:520,q:1.5,h:90,w:300,cl:14,n:100,s:30}],tip:'北洋舰队排成横阵迎上来，联合舰队纵队从阵前穿过去，专打两翼。打了四个半小时，两边都快打光了弹药。'},
   {n:'马尼拉湾',tw:[[178,50,460,'w'],[196,26,320,'v'],[82,60,520,'w']],ft:[[172,80,'g']],y:1898,nat:['uz',null],ax:182,pos:['湾内','靠甲米地'],w:[60,5],s:[.12,25,60],T:5.7,wx:'sun',bio:'trop',base:24,land:[{b:176,d:5200,h:16,w:1500,n:420,s:75},{b:272,d:8200,h:900,w:3200,n:400,s:40,rl:2600},{b:80,d:8600,h:60,w:2600,n:300,s:75}],tip:'杜威天亮前溜进湾口，绕着西班牙舰队来回走了五趟，中间还停下来吃早饭。'},
   {n:'圣地亚哥',tw:[[14,16,240,'w']],ft:[[3,80,'s'],[352,46,'s']],y:1898,nat:['uz',null],ax:5,pos:['外海，封锁线','港口一侧'],w:[120,9],s:[.6,70,130],T:9.6,wx:'sun',bio:'trop',base:60,land:[{b:2,d:4600,h:980,w:4200,cl:24,n:260,s:10,rl:2600}],tip:'西班牙四条巡洋舰挨个冲出港口往西跑，三小时里全被追上，烧着了冲上海滩。'}]};
-export const FORM={line:{name:'一字纵列',tip:'一条跟一条，侧面对着敌人。舷侧炮最多，最不容易乱。'},two:{name:'两路纵队',tip:'并排两列直插过去，把对方截成几段。冲的时候挨打，冲进去以后近战占便宜。'},row:{name:'横队',tip:'一字排开，船头朝前。桨帆船和船头炮重的铁甲舰这么打。'},wedge:{name:'楔形',tip:'中间在前、两翼在后，靠撞角和近战撕开口子。'}};
+export const FORM={line:{name:'一字纵列',tip:'一条跟一条，侧面对着敌人。舷侧炮最多，最不容易乱。',old:'一条跟一条。方便赶路和绕到侧面，正面迎敌时后面的船帮不上忙。'},two:{name:'两路纵队',tip:'并排两列直插过去，把对方截成几段。冲的时候挨打，冲进去以后近战占便宜。',old:'并排两列直插过去，穿过敌人的横队再回头撞它的船尾。'},row:{name:'横队',tip:'一字排开，船头朝前。桨帆船和船头炮重的铁甲舰这么打。',old:'一字排开，船头朝前。撞角、弓手都对着敌人，桨船的本行。'},wedge:{name:'楔形',tip:'中间在前、两翼在后，靠撞角和近战撕开口子。'}};
 export const DIST={near:[.62,'近'],std:[1,'标准'],far:[1.5,'远']},WIND={map:[0,'照当年'],lt:[5,'微风'],mid:[10,'和风'],hi:[17,'劲风']},SKY={map:'照当年',sun:'晴天',clear:'多云',dull:'阴天',mist:'薄雾'};
-const SEP={dis:1500,tyw:1900,syw:2200,nap:2300,in:2700,bx:6200},RAD={dis:3300,tyw:3900,syw:4500,nap:4700,in:5000,bx:9000};
+const SEP={bz:1000,ia:1000,gp:1100,rr:1100,re:1100,em:1100,hm:1150,lm:1200,dis:1500,tyw:1900,syw:2200,nap:2300,in:2700,bx:6200},RAD={bz:2900,ia:2900,gp:3000,rr:3000,re:3000,em:3000,hm:3100,lm:3200,dis:3300,tyw:3900,syw:4500,nap:4700,in:5000,bx:9000};
+export const yr=y=>y<0?'前'+-y:''+y;
 export const mapOf=c=>MAPS[c.era].find(m=>m.n===c.map)||MAPS[c.era][0];
 // 自动选队形
 export function autoF(n,A){const L=Object.keys(A);let oar=0,all=0;for(const k of L){const c=ALL[k],w=A[k]*(c.pack||1)*c.L;all+=w;if(c.prop!=='sail'&&c.prop!=='steam')oar+=w}if(oar>all*.55)return'row';return{gb:'two',ah:'wedge',qg:'wedge',az:'row',jn:'row'}[n]||'line'}
@@ -58,9 +60,9 @@ function array(L,f,era){const tb=L.filter(s=>ALL[s.cls].tb),B=L.filter(s=>!ALL[s
  if(tb.length){tb.forEach((s,i)=>O.push({s,u:((i+1>>1)*(i&1?1:-1))*90,v:back-500,div:di,li:i,fm:'free'}));div.push('鱼雷艇')}return{O,div}}
 export function scen(c){const m=mapOf(c),era=c.era,R=RAD[era],R0=RN(c.seed||m.y),sep=SEP[era]*(DIST[c.dist]||DIST.std)[0],kn=(WIND[c.wind]||WIND.map)[0]||m.w[1],sw=kn/m.w[1],wx=c.wx&&c.wx!=='map'?c.wx:m.wx||'clear',ld=landOf(m,era);const fw=[[sin(m.ax*D),-cos(m.ax*D)],[-sin(m.ax*D),cos(m.ax*D)]],wf=brg(m.w[0]);const sides=[],all=[];
  for(const k of[0,1]){const i=k===c.me?0:1,n=c.nat[i],A=c.army[i],L=crewUp(A,n,R0).sort((a,b)=>b.cost-a.cost),f=c.fm?.[i]&&c.fm[i]!=='auto'?c.fm[i]:autoF(n,A),N=NAT[n],Ln=LN[n],same=c.nat[0]===c.nat[1]&&i===1;const{O,div}=L.length?array(L,f,era):{O:[],div:[]};const[fx,fz]=fw[k],rx=-fz,rz=fx;/* 左手边 */const cx=-fx*sep/2,cz=-fz*sep/2,h0=Math.atan2(fx,fz);
-  const mir=c.nat[0]===c.nat[1],W=mir&&m.who&&m.nat[0]===n?m.who[k]:'',sh=W?W.slice(0,2):same?'敌方'+Ln.short:Ln.short;sides.push({name:W||sh+'舰队',short:sh,css:same?'#8a6420':Ln.css,l:lite(same?'#b98a34':Ln.css),div,nat:n,f});
+  const mir=c.nat[0]===c.nat[1],W=mir&&m.who&&m.nat[0]===n?m.who[k]:!mir&&m.nm&&m.nat[k]===n&&(m.nat[1-k]==null||m.nat[1-k]===c.nat[1-i])?m.nm[k]||'':'',en=W&&m.fg?.[k]||ENS[n],sh=W?W.replace(/舰队$|水军$|军$/,''):same?'敌方'+Ln.short:Ln.short;sides.push({name:W||sh+'舰队',short:sh,css:same?'#8a6420':Ln.css,l:lite(same?'#b98a34':Ln.css),div,nat:n,f});
   /* 纵列开场就侧着走：挑不顶风、朝着开阔水面的那一头 */let dir=1;if(f==='line'&&O.length){const v=e=>{const h=wrap(h0+e*1.05);let q=abs(wrap(h-wf))<1.2?3:0;for(const d of[400,900])q+=ld.dep(cx+sin(h)*d,cz+cos(h)*d)<11?1:0;return q};dir=v(1)<=v(-1)?1:-1}
   for(const o of O){const s=o.s,C=ALL[s.cls],u=o.turn?-o.u*dir:o.u;let x=cx-rx*u+fx*o.v,z=cz-rz*u+fz*o.v,h=o.turn?wrap(h0+dir*1.05):h0;if(C.prop==='sail'&&abs(wrap(h-wf))<1.22)h=wrap(wf+(wrap(h-wf)<0?-1:1)*1.25);/* 站在浅水或岸上：朝战场中间挪 */for(let q=0;q<40&&ld.dep(x,z)<C.dr*1.5+1;q++){x*=.94;z*=.94}
-   const sk=N.sk*(.94+.12*R0()),wl=N.wl*(.94+.12*R0());all.push({...s,side:k,nat:n,x,z,h,div:o.div,li:o.li,fm:o.fm==='free'?'free':f==='row'||f==='wedge'?f:f==='two'?'two':'line',aux:o.aux,k:'line',g:C.g||0,cap:'',crew:max(6,round(C.crew*(.95+.08*R0()))),sk,will:wl,pt:C.pt||PT[n]?.[all.length%PT[n].length],ens:ENS[n],v:min(2,C.prop==='steam'?C.vk*.3:C.kt?C.kt*.25:.9),fh:Math.atan2(-fx,-fz)})}
-  const q=all.filter(s=>s.side===k).sort((a,b)=>b.cost-a.cost)[0];if(q){q.adm=true;q.flag=ENS[n]==='-'?null:'a:'+ENS[n];q.at=1}}
- const T=c.time===0?1e9:(c.time||40)*60;return{id:'sk',era,title:m.n+' '+m.y,date:'',map:m,cfg:c,sides,t0:m.T*3600,t1:1e9,T,wx,vis:wx==='mist'?(era==='bx'?2600:1100):0,wind:{from:m.w[0],kn},swell:{from:m.s[2],h:m.s[0]*max(.5,min(1.7,sw)),L:m.s[1]},R,land:ld,bio:m.bio,sep,cmd:skcmd,ships:()=>all}}
+   const sk=N.sk*(.94+.12*R0()),wl=N.wl*(.94+.12*R0());all.push({...s,side:k,nat:n,x,z,h,div:o.div,li:o.li,fm:o.fm==='free'?'free':f==='row'||f==='wedge'?f:f==='two'?'two':'line',aux:o.aux,k:'line',g:C.g||0,cap:'',crew:max(6,round(C.crew*(.95+.08*R0()))),sk,will:wl,pt:C.pt||PT[n]?.[all.length%PT[n].length],ens:en,v:min(2,C.prop==='steam'?C.vk*.3:C.kt?C.kt*.25:.9),fh:Math.atan2(-fx,-fz)})}
+  const q=all.filter(s=>s.side===k).sort((a,b)=>b.cost-a.cost)[0];if(q){q.adm=true;q.flag=en==='-'?null:'a:'+en;q.at=1}}
+ const T=c.time===0?1e9:(c.time||40)*60;return{id:'sk',era,title:m.n+' '+yr(m.y),date:'',map:m,cfg:c,sides,t0:m.T*3600,t1:1e9,T,wx,vis:wx==='mist'?(era==='bx'?2600:1100):0,wind:{from:m.w[0],kn},swell:{from:m.s[2],h:m.s[0]*max(.5,min(1.7,sw)),L:m.s[1]},R,land:ld,bio:m.bio,sep,cmd:skcmd,ships:()=>all}}
