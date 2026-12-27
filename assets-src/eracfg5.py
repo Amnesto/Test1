@@ -168,7 +168,7 @@ def apply(C,G):
         c.setdefault('skb','cloth'); c.setdefault('armc',c['coat'])
         if c.get('mount') and c['legs5']=='bare' and not c.get('boot'): c.setdefault('skirt',(.66,.14,.28))
     C.update(N); G['NEW5']=list(N); Z=1024
-    json.dump(dict(bare=[k for k,c in N.items() if c['legs5']=='bare' or c.get('body5')=='nude' or c.get('arm5',9)<1 or c.get('arms5')=='bare'],beard={k:c['hair'] for k,c in N.items() if c.get('beard')}),open(os.path.dirname(os.path.abspath(__file__))+'/cl.json','w')) if not os.path.exists(os.path.dirname(os.path.abspath(__file__))+'/cl.json') or os.environ.get('CLJ') else 0
+    json.dump(dict(bare=[k for k,c in N.items() if c['legs5']=='bare' or c.get('body5')=='nude' or c.get('arm5',9)<1 or c.get('arms5')=='bare'],beard={k:c['hair'] for k,c in N.items() if c.get('beard')},keepf=__import__('eracfg6').KEEPF),open(os.path.dirname(os.path.abspath(__file__))+'/cl.json','w')) if not os.path.exists(os.path.dirname(os.path.abspath(__file__))+'/cl.json') or os.environ.get('CLJ') else 0
 HATD5={'corinth':(.19,.13),'chalc':(.18,.12),'phryg':(.22,.12),'pilosh':(.23,.12),'pilosf':(.18,.12),'boeo':(.17,.15),'monte':(.20,.12),'gallic':(.17,.13),'lamh':(.18,.12),'qinb':(.18,.10),'heguan':(.24,.13),'zeh':(.15,.12),'wubian':(.22,.13),'suebi':(.12,.11),'limeh':(.16,.12),'cone5':(.25,.12),'tiara5':(.17,.13),'bareh':(.10,.10),'ibcap':(.14,.12),'pibian':(.14,.11)}
 # ---------- 组装 ----------
 def extra(A,c):
@@ -375,7 +375,7 @@ def gear5b_(g,c):
     # ================= 盾 =================
     m_=mk('shield')
     if m_.any() and c.get('shp')=='cl':
-        su,sv=uv('shield'); X,Y=(su-.5)*2.04,(sv-.5)*2.04; r=np.hypot(X,Y); a_=np.arctan2(X,-Y); kd=c['shield']; base=c.get('shc5') if (c.get('shc5') and not c.get('dye')) else c['trou']; asp={'hop':1,'sar':1,'rpar':1,'num':1,'pel':1,'thu':1.96,'scu':1.79,'scr':1.57,'hex':2.04,'ide':1.55,'spa':2.6,'han':1.54,'dip':1.5}[kd]; Yr=Y*asp; dv=c.get('dev','plain'); dc=hx(c.get('devc','#e0d8c2')); wd=S1(1+.16*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2+.12*mid); ed2=lambda d,w=.014:ed(d,w)
+        su,sv=uv('shield'); X,Y=(su-.5)*2.04,(sv-.5)*2.04; r=np.hypot(X,Y); a_=np.arctan2(X,-Y); kd=c['shield']; base=c.get('shc5') if (c.get('shc5') and not c.get('dye')) else c['trou']; asp={'hop':1,'sar':1,'rpar':1,'num':1,'pel':1,'thu':1.96,'scu':1.79,'scr':1.57,'hex':2.04,'ide':1.55,'spa':2.6,'han':1.54,'dip':1.5}.get(kd) or (lambda q:(q[1]+q[2])/2/q[0])(__import__('era5').SH[kd]); Yr=Y*asp; dv=c.get('dev','plain'); dc=hx(c.get('devc','#e0d8c2')); wd=S1(1+.16*(fbm(X*3,Y*.6+X*12,3,s=61)-.5)*2+.12*mid); ed2=lambda d,w=.014:ed(d,w)
         irn=kd in('scu','scr','thu','ide','hex','rpar','num'); bs=mk('boss')
         if not irn: # 盾心的小圆片跟着盾面图案走
             import era5 as E; r_,H_,d_=E.SH[kd][:3]; bu_,bv_=uv('boss'); rb=.052 if kd in('hop','sar','pel','spa','han') else .062; X=np.where(bs,(bu_-.5)*2.8*rb/r_,X); Y=np.where(bs,((bv_-.5)*2.8*rb+(H_-d_)/2)/((H_+d_)/2),Y); m_=m_|bs

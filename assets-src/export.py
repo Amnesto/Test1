@@ -71,6 +71,9 @@ _sw=lambda l:[('blade',[(0,.024),(l,.006)],0)]
 WP5=dict(dory=_sh(-1.12,1.24,1.50),framea=_sh(-.85,.95,1.20),lance0=_sh(-1.1,1.5,1.78),jav=_sh(-.58,.66,.89,.017),jis=_sh(-.80,1.04,1.33),pi=_sh(-.95,1.65,2.04),kontos=_sh(-1.35,2.0,2.32,.022),jih=_sh(-.95,1.5,1.80),ji=_sh(-.85,1.25,1.53),
  pila=[('shaft5',[(-.62,.018),(.42,.022),(.55,.010),(1.09,.004)],1)]+_sw(.56),soli=[('pil',[(-.62,.012),(0,.013),(1.01,.004)],1)]+_sw(.60),gaes=[('shaft5',[(-.62,.015),(.72,.015),(.91,.004)],1)]+_sw(.76),
  glad=_sw(.62),kopis=_sw(.60),kopisc=_sw(.64),celt=_sw(.76),celtc=_sw(.78),jian=_sw(.74),jianc=_sw(.82),hdao=_sw(.76),hdaoc=_sw(.80),club=[('shaft',[(-.14,.018),(.55,.034),(.70,.02)],0)],sag=[('shaft',[(-.14,.018),(.42,.018),(.47,.07),(.53,.02)],0)])
+BOW_=('bow','xbow','rbow','lbow','pila','soli','gaes','yumi','abow','sbow') # 多一根“弦/重标枪”骨骼的兵器
+WP5.update(niao=[('stock',[(-.20,.03),(.2,.026),(1.10,.012)],0)],kata=[('blade',[(-.26,.017),(.02,.017),(.06,.022),(.72,.005)],0)],naga=_sh(-1.06,3.3,3.60,.018),yari=_sh(-1.0,1.4,1.66),jumonji=_sh(-1.0,1.4,1.66),yaric=_sh(-1.0,1.6,1.86),nagi=[('shaft',[(-.72,.02),(.84,.02),(1.1,.035),(1.40,.006)],0)],nodachi=[('blade',[(-.30,.018),(.24,.018),(.30,.024),(1.15,.006)],0)],tachi=_sw(.78),tane=[('stock',[(-.20,.03),(.2,.026),(1.04,.012)],0)],
+ spr6=_sh(-.92,1.05,1.29),spr6l=_sh(-.98,1.42,1.66),lspr=_sh(-1.0,1.5,1.76),ge1=[('shaft',[(-.30,.018),(.70,.018),(.76,.10),(.80,.02)],0)],ge2=[('shaft',[(-.95,.018),(1.34,.018),(1.40,.10),(1.45,.02)],0)],jit=[('shaft',[(-.95,.018),(1.38,.018),(1.44,.10),(1.68,.004)],0)],geh=[('shaft',[(-.95,.018),(1.62,.018),(1.69,.10),(1.76,.02)],0)],yue=[('ahead',[(-.42,.018),(.66,.018),(.80,.14),(.92,.02)],0)],khop=_sw(.56),egaxe=[('shaft',[(-.16,.016),(.38,.016),(.45,.06),(.50,.02)],0)],naue=_sw(.62),assw=_sw(.64))
 def lod3(kind,mounted):
     """最远一级: 手工棱柱 -> parts(颜色按最近点取)"""
     P=[]; J=lambda n:RJ[BI[n]]; U=lambda F:[np.zeros((len(f),2)) for f in F]
@@ -86,7 +89,7 @@ def lod3(kind,mounted):
     if CFG[kind].get('kilt'):
         V,F=tubeg([(0,.99,-.01),(0,.54,-.01)],[(.155,.135),(.225,.195)],6,False); W=np.zeros((len(V),NB)); W[:6,0]=1; W[6:,0]=.4; W[6:,BI['thighL']]=.6*(V[6:,0]>=-1e-6); W[6:,BI['thighR']]=.6*(V[6:,0]<-1e-6); P.append(Part('kilt',V,F,U(F),W/W.sum(1,keepdims=True),'x'))
     if ec and (ec.get('skirt') or ec.get('puff') or ec.get('tass')):
-        k_=ec.get('skirt'); nm='skirt' if k_ else 'tasset' if ec.get('tass') else 'legL'; lo=k_[0] if k_ else ec.get('tass') or ec['puff'][0]; q=(.225,.20) if k_ else (.215,.165)
+        k_=ec.get('skirt'); nm='kusa' if ec.get('kusa') else 'skirt' if k_ else 'tasset' if ec.get('tass') else 'legL'; lo=k_[0] if k_ else ec.get('tass') or ec['puff'][0]; q=(.225,.20) if k_ else (.215,.165)
         V,F=tubeg([(0,.99,-.01),(0,lo+(.10 if not k_ else 0),-.01),(0,lo,-.01)],[(.165,.135),q,(q[0]*(1 if k_ else .8),q[1]*(1 if k_ else .8))],6,False); W=np.zeros((len(V),NB)); W[:6,0]=1; W[6:,0]=.35; W[6:,BI['thighL']]=.65*(V[6:,0]>=-1e-6); W[6:,BI['thighR']]=.65*(V[6:,0]<-1e-6); P.append(Part(nm,V,F,U(F),W/W.sum(1,keepdims=True),'x'))
     if ec and ec.get('shield'):
         q=[p for p in EC.build2(kind)[0] if p.name=='shield'][0]; c_=q.V.mean(0); rm=np.linalg.norm(q.V-c_,axis=1); ids=[np.argmin(np.where(rm>rm.max()*.93,np.linalg.norm(q.V-c_-(math.cos(a)*e1+math.sin(a)*e2)*rm.max(),axis=1),9)) for e1,e2 in [np.linalg.svd(q.V-c_)[2][:2]] for a in np.arange(6)*math.pi/3]; V=q.V[ids]; F=[list(range(6)),list(range(6))[::-1]]; P.append(Part('shield',V,F,U(F),one('handL',6),'x'))
@@ -94,6 +97,10 @@ def lod3(kind,mounted):
         V=np.array([(-.17,1.43,-.13),(.17,1.43,-.13),(-.25,.95,-.21),(.25,.95,-.21),(-.29,.58,-.27),(.29,.58,-.27)]); F=[[0,2,3,1],[2,4,5,3],[0,1,3,2],[2,3,5,4]]; P.append(Part('cape',V,F,U(F),one('chest',6),'x'))
     if ec:
         a=ec['arm']; pr={'pike':('shaft',[(-1.06,.024),(1.2,.026),(3.55,.022),(3.75,.004)]),'lance':('shaft',[(-.72,.03),(-.1,.045),(2.4,.022),(2.55,.004)]),'lance0':('shaft',[(-1.0,.02),(1.6,.02),(1.75,.003)]),'macua':('stock',[(-.15,.02),(.15,.045),(.78,.05)]),'xbow':('stock',[(-.30,.035),(.55,.03)]),'bow':('bowst',[(-.70,.012),(0,.022),(.70,.012)]),**{k:v for k,v in E2C.WPR.items() if k not in('msw','scim')}}.get(a)
+        if ec.get('sashi') or ec.get('horo'): # 背旗、母衣：远处一眼认得出
+            q=np.concatenate([p.V for p in EC.build2(kind)[0] if p.name=='sashf']); x0,x1=q[:,0].min(),q[:,0].max(); y0,y1=q[:,1].min(),q[:,1].max(); z0=q[:,2].min() if ec.get('horo') else q[:,2].mean(); V=np.array([(x0,y1,z0),(x1,y1,z0),(x1,y0,z0),(x0,y0,z0)]); F=[[0,1,2,3],[3,2,1,0]]; P.append(Part('sashf',V,F,U(F),one('chest',4),'x'))
+        if a in('yumi','abow','sbow'):
+            up,lo,dz=dict(yumi=(1.38,-.72,-.17),abow=(.62,-.62,-.16),sbow=(.82,-.82,-.16))[a]; V,F=tubeg([(0,lo,dz),(0,0,.012),(0,up,dz)],[.010,.018,.010],3,False); P.append(Part('bowst',V,F,U(F),one('weapon',len(V)),'x')); return P
         if a in WP5: # 古典兵器：简模一根杆/一片刃；重标枪和短剑各在自己的骨骼上
             for n5,pp,ex in WP5[a]:
                 V,F=tubeg([(0,y,0) for y,_ in pp],[(r_,r_) for _,r_ in pp],3,False); W=np.zeros((len(V),NB+1)); W[:,NB if ex else BI['weapon']]=1; P.append(Part(n5,V,F,U(F),W if ex else W[:,:NB],'x'))
@@ -221,7 +228,7 @@ def main(kind,S):
     d=lambda q:cv2.resize(q.astype(np.float32),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA); c_=cat(0); cv2.imwrite(OUT+f'{kind}_c.webp',(d(c_)[...,::-1]*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); nn=d(cat(1)); nn/=np.linalg.norm(nn,axis=-1,keepdims=True); r,m=d(cat(2)),d(cat(3)); b=np.where(m>.5,.52+.48*r,.48*r); cv2.imwrite(OUT+f'{kind}_n.webp',(np.stack([b,nn[...,1]*.5+.5,nn[...,0]*.5+.5],-1)*255+.5).clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
     lvl=lambda q:np.where(q[...,1]>np.maximum(q[...,0],.22),255,np.where(q[...,0]>.22,145,200)).astype(np.uint8) # 外衣 145 · 不染 200 · 裤子 255：两头带符号，缩小混色时不会串
     if dy: cv2.imwrite(OUT+f'{kind}_d.png',cv2.resize(lvl(np.concatenate(D_,1) if mounted else D_[0]),(2048 if mounted else 1024,1024),interpolation=cv2.INTER_AREA)) # 染色蒙版，skin.py 并进颜色贴图的透明通道
-    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in('bow','xbow','rbow','lbow','pila','soli','gaes') else 0) if mounted else 1 if c.get('arm') in('bow','xbow','rbow','lbow','pila','soli','gaes') else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
+    print(kind,'atlas',round(time.time()-t,1)); lods=[]; nbt=NB+(HS.HN+(1 if c.get('arm') in BOW_ else 0) if mounted else 1 if c.get('arm') in BOW_ else 0); full=lambda W,o:np.pad(W,((0,0),(o,nbt-o-W.shape[1]))) if not(mounted and o==0 and W.shape[1]>NB) else np.concatenate([W[:,:NB],np.zeros((len(W),HS.HN)),W[:,NB:NB+1]],1) # 骑射手的弦/箭骨放在最后
     from scipy.spatial import cKDTree
     refs=[]
     for si_,(P_,TT,o,C_,*_) in enumerate(sets):

@@ -1,6 +1,7 @@
 // 火炮总表：每种炮用哪个模型、打什么弹、炸多大。data.js 合并完兵种后套上来。
 // am 弹种配比：ball 实心弹 · shell 爆炸弹（落地炸） · shr 榴霰弹（空中炸开，弹丸向前洒） · he 立德炸药高爆弹
 // R 爆炸半径 · kp 中心杀伤 · nb 榴霰弹里的弹丸数 · fe 空炸远近误差（米） · tf 时间引信失灵的比例 · dud 哑弹 · can 改打霰弹的距离（0 不配霰弹）
+// pen_ 实心弹能穿透的余力 · sm 小炮：烟小、散子少
 // near 最近射程 · lob 曲射，能越过自己人头顶 · bl 后装，不用炮刷 · ns 无烟火药 · rc 后坐幅度
 export const SHOT={ball:'实心弹',shell:'爆炸弹',shr:'榴霰弹',he:'高爆弹',can:'霰弹'};
 const old=(gun,o)=>({gun,am:{ball:1},...o}),S='实心弹，不会爆炸，落地弹跳着穿过队列；敌人靠近后改打霰弹';
@@ -24,7 +25,15 @@ export const ARM={
  jp_art:{gun:'jp_gun',am:{shr:.55,shell:.45},R:5.4,kp:.35,nb:95,fe:11,dud:.08,can:140,bl:1,label:'七厘野炮',shot:'榴霰弹空中炸，爆炸弹落地炸'},
  bw_art:{gun:'p15_gun',am:{shr:1},nb:200,fe:8,can:120,bl:1,ns:1,rc:.55,shot:'榴霰弹：在敌人前上方炸开，约 200 颗弹丸往前洒；没有高爆弹，打不动房子里的人'},
  bw_how:{gun:'h5_gun',am:{he:1},R:10.5,kp:.38,dud:.13,can:0,near:80,lob:1,bl:1,ns:1,rc:.6,shot:'立德炸药高爆弹，落地大爆炸，专打房屋和密集队伍；能从自己人头顶打过去，八十米内打不了'},
- bx_gat:{bl:1},qg_gat:{bl:1},bw_mg:{bl:1,ns:1}};
+ pt_art:old('rn_gun'),ec_art:old('rn_gun'),nd_art:old('rn_gun'),
+ qb_art:old('qo_gun'),bk_art:old('bk_gun',{shot:'实心弹，不会爆炸，落地弹跳着穿过队列；照荷兰书铸的滑膛炮，比洋人的线膛炮差一大截'}),
+ qb_tq:{gun:'tq_gun',am:{ball:1},pen_:3,sm:1,can:120,rc:.25,shot:'一两多重的大铅丸，一枪能穿两三个人；近处改装一把散子'},
+ fz_art:{gun:'c75_gun',am:{shr:.55,he:.45},R:6.4,kp:.36,nb:260,fe:8,dud:.04,can:120,bl:1,ns:1,rc:.12,shot:'榴霰弹空中炸，高爆弹落地炸；炮身自己缩回来，不用重新瞄，打得飞快'},
+ fz_how:{gun:'c120_gun',am:{he:1},R:10.5,kp:.38,dud:.10,can:0,near:80,lob:1,bl:1,ns:1,rc:.4,shot:'苦味酸高爆弹，落地大爆炸，专打房屋和密集队伍；能从自己人头顶打过去，八十米内打不了'},
+ gz_art:{gun:'k77_gun',am:{shr:.72,he:.28},R:5.6,kp:.35,nb:220,fe:8,dud:.06,can:120,bl:1,ns:1,rc:.55,shot:'榴霰弹空中炸，约 300 颗弹丸往前洒；也带一些高爆弹'},
+ gz_how:{gun:'f105_gun',am:{he:1},R:9.6,kp:.38,dud:.08,can:0,near:80,lob:1,bl:1,ns:1,rc:.6,shot:'高爆弹，落地大爆炸，能从自己人头顶打过去，八十米内打不了'},
+ uz_art:{gun:'m32_gun',am:{shr:.6,shell:.4},R:5.6,kp:.35,nb:160,fe:10,tf:.08,dud:.08,can:140,bl:1,rc:.7,shot:'榴霰弹空中炸，爆炸弹落地炸；用的还是黑火药，一开炮就暴露'},
+ bx_gat:{bl:1},qg_gat:{bl:1},uz_gat:{bl:1,ns:1},bw_mg:{bl:1,ns:1}};
 export const GUNS=new Set(['br_gun','kr_gun','np_gun','gat_gun','mx_gun',...Object.values(ARM).map(a=>a.gun).filter(Boolean)]);
 export function arm(KIND){for(const k in ARM)if(KIND[k]){const a=ARM[k],o=KIND[k];Object.assign(o,a);if(!o.mg&&!o.am)o.am={ball:1};if(!o.shot&&!o.mg)o.shot=S;delete o.shell}
- for(const k in KIND)if(/^bw_/.test(k)&&KIND[k].cls!=='gen')KIND[k].ns=1}
+ for(const k in KIND)if(/^(bw|fz|gz|uz)_/.test(k)&&!/^uz_(vol|art)$/.test(k)&&KIND[k].cls!=='gen')KIND[k].ns=1}

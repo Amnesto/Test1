@@ -5,7 +5,8 @@ from anim import *; from moves import P,sm; import horse as HS,eleph as EL
 from animbake import bake; RAW='/home/user/total-war/assets-src/raw/'
 Rx,Ry,Rz=HS.Rx,HS.Ry,HS.Rz; HN=HS.HN; pi2=2*math.pi; FPS=20
 LAY={'elt':[('A',NB),('E',EL.EN+1),('B1',NB),('B2',NB),('C1',NB+1),('C2',NB+1)],'elj':[('A',NB),('E',EL.EN+1),('B1',NB)],
- 'chs':[('A',NB),('V',3)]+[(f'H{i}',HN) for i in range(1,5)],'chq':[('A',NB),('V',3)]+[(f'H{i}',HN) for i in range(1,5)]+[('B1',NB+1),('C1',NB)],'chc':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB)]}
+ 'chs':[('A',NB),('V',3)]+[(f'H{i}',HN) for i in range(1,5)],'chq':[('A',NB),('V',3)]+[(f'H{i}',HN) for i in range(1,5)]+[('B1',NB+1),('C1',NB)],'chc':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB)],
+ 'che':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB+1)],'chm':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB)],'chh':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB),('C1',NB)],'cht':[('A',NB),('V',3),('H1',HN),('H2',HN),('B1',NB+1),('C1',NB)],'chn':[('A',NB),('V',3)]+[(f'H{i}',HN) for i in range(1,5)]+[('B1',NB+1),('C1',NB)]}
 OFF={s:dict((k,sum(n for _,n in L[:i])) for i,(k,_) in enumerate(L)) for s,L in LAY.items()}
 E_={0:EL.Ele(0),1:EL.Ele(1)}; SC={'elt':1.,'elj':.86}
 def T4(t=(0,0,0),R=None): M=np.eye(4); M[:3,3]=t; M[:3,:3]=np.eye(3) if R is None else R; return M
@@ -31,7 +32,9 @@ def rest(s):
         else: R.append(np.concatenate([RJ,RJ[BI['weapon']][None]]) if n==NB+1 else RJ)
     return np.concatenate(R)
 TWR=np.array([0,2.90,-.20])
-CART=dict(chq=dict(x=.94,r=.675,z=-1.36,fl=.80,ns=30,hx=(.37,-.37,1.13,-1.13),hz=(.36,.36,.20,.20),hs=.90),chs=dict(x=1.02,r=.66,z=-1.36,fl=.82,ns=12,hx=(.37,-.37,1.10,-1.10),hz=(.38,.38,.38,.38),hs=.92),chc=dict(x=.70,r=.46,z=-1.02,fl=.56,ns=12,hx=(.32,-.32),hz=(.34,.34),hs=.80))
+CART=dict(chq=dict(x=.94,r=.675,z=-1.36,fl=.80,ns=30,hx=(.37,-.37,1.13,-1.13),hz=(.36,.36,.20,.20),hs=.90),chs=dict(x=1.02,r=.66,z=-1.36,fl=.82,ns=12,hx=(.37,-.37,1.10,-1.10),hz=(.38,.38,.38,.38),hs=.92),chc=dict(x=.70,r=.46,z=-1.02,fl=.56,ns=12,hx=(.32,-.32),hz=(.34,.34),hs=.80),
+ # 青铜时代双马：che 御手+弓手（埃及、埃兰）；chm 御手+矛手（迈锡尼）；chh 三人（赫梯）；cht 三人（商）；chn 四马三人（亚述）。D 御手站位
+ che=dict(x=.82,r=.48,z=-1.34,fl=.56,ns=6,hx=(.34,-.34),hz=(.34,.34),hs=.82,D=(.21,-1.14)),chm=dict(x=.80,r=.47,z=-1.14,fl=.56,ns=4,hx=(.34,-.34),hz=(.34,.34),hs=.82,D=(.21,-1.04)),chh=dict(x=.90,r=.50,z=-1.24,fl=.60,ns=6,hx=(.35,-.35),hz=(.34,.34),hs=.84,D=(.25,-.92)),cht=dict(x=1.04,r=.70,z=-1.36,fl=.80,ns=18,hx=(.37,-.37),hz=(.36,.36),hs=.90,D=(0,-1.08)),chn=dict(x=.98,r=.72,z=-1.46,fl=.82,ns=8,hx=(.37,-.37,1.10,-1.10),hz=(.38,.38,.38,.38),hs=.92,D=(.25,-1.04)))
 def att(M,Rj,m,comp=.6,at=None):
     """把人固定在动物骨骼上：M 骨骼矩阵，Rj 该骨骼静止位置，m 人的矩阵（静止坐标），comp 抵消掉多少倾斜"""
     R=M[:3,:3]; p=np.array(Rj if at is None else at,float); w=M[:3,3]+R@(p-Rj); Q=slerp(R,np.array([[R[2,2],0,R[0,2]],[0,1,0],[-R[0,2],0,R[2,2]]])/max(1e-6,math.hypot(R[2,2],R[0,2]))+np.array([[0,0,0],[0,1-1/max(1e-6,math.hypot(R[2,2],R[0,2])),0],[0,0,0]]),comp); S=T4(w-Q@p,Q); return S@m
@@ -165,14 +168,14 @@ def elephants(st):
 def driver(st,k,n,mode='idle'):
     c=CART[st]; w=math.sin(pi2*k/n); fl=c['fl']; q=.5+.5*math.sin(pi2*k/n)
     if st=='chc': hip=(0,fl+.20,-.80); F=dict(fL=(.17,fl-.05,-.34,8,8),fR=(-.17,fl-.05,-.34,-8,8),knL=6,knR=-6); H=np.array([0,fl+.20,-.80])
-    else: z=-1.10 if st=='chq' else -1.40; hip=(0,fl+.875+.006*w,z); F=dict(fL=(.13,fl,z+.10,14,0),fR=(-.13,fl,z-.12,-18,0)); H=np.array([0,fl+.875,z])
+    else: x_,z=c.get('D',(0,-1.10 if st=='chq' else -1.40)); hip=(x_,fl+.875+.006*w,z); F=dict(fL=(x_+.13,fl,z+.10,14,0),fR=(x_-.13,fl,z-.12,-18,0)); H=np.array([x_,fl+.875,z])
     lean=dict(idle=0,go=6,whip=9)[mode]; g=dict(idle=0,go=.05,whip=.08)[mode]; hy=.27 if st!='chc' else .30
     wp=H+[-.16,hy+.02,.36+g]; wd=(.10,.85,.55); wu=(0,-.5,.85)
     if mode=='whip': wp=H+[-.24,hy+.10+.34*q,.40-.10*q]; wd=(.05,.25+.8*q,1-1.2*q); wu=(0,1,.15) if q<.5 else (0,.3,1)
     return P(hip=hip,hipR=(0,lean+1.5*w,0),spR=(0,lean*.6+1.*w,0),wf='abs',wp=wp,wd=wd,wu=wu,hR=('w',(0,0,0),(0,1,0),(.35,-.3,1),(-1,-.6,-.4)),hL=('a',H+[.13,hy,.38+g],(-.5,.85,.2),(-.35,-.2,1),(1,-.6,-.4)),**F)
 def chariots(st):
-    c=CART[st]; HC=HS.clipsH(); C={}; nh=len(c['hx']); hs=c['hs']; o_=OFF[st]; tot=sum(n for _,n in LAY[st]); men={'chq':[('B1','bow',(.42,c['fl'],-1.46),.25),('C1','axe',(-.42,c['fl'],-1.50),-.20)],'chc':[('B1','jav',(.0,c['fl'],-1.24),.12)],'chs':[]}[st]; HP=[0,.5,.27,.77][:nh]
-    pole=dict(chq=1.10,chs=1.10,chc=1.02)[st]
+    c=CART[st]; HC=HS.clipsH(); C={}; nh=len(c['hx']); hs=c['hs']; o_=OFF[st]; tot=sum(n for _,n in LAY[st]); men={'chq':[('B1','bow',(.42,c['fl'],-1.46),.25),('C1','axe',(-.42,c['fl'],-1.50),-.20)],'chc':[('B1','jav',(.0,c['fl'],-1.24),.12)],'chs':[],'che':[('B1','bow',(-.21,c['fl'],-1.17),.10)],'chm':[('B1','axe',(-.22,c['fl'],-1.10),-.10)],'chh':[('B1','axe',(.05,c['fl'],-1.46),0.),('C1','swd',(-.26,c['fl'],-.98),-.12)],'cht':[('B1','bow',(.42,c['fl'],-1.46),.25),('C1','axe',(-.42,c['fl'],-1.50),-.20)],'chn':[('B1','bow',(-.25,c['fl'],-1.10),.08),('C1','swd',(.04,c['fl'],-1.66),.05)]}[st]; HP=[0,.5,.27,.77][:nh]
+
     def horse(i,M):
         M=M.copy(); M[:,:3,3]*=hs; M[:,:3,:3]*=hs; return T4((c['hx'][i],0,c['hz'][i]))@M # 马按比例缩小
     def cartm(k,n,dist,b=0.,r=0.,p=0.):
@@ -203,12 +206,12 @@ def chariots(st):
     C['charge']=C['gallop']; del C['gallop']; gg=C['charge']
     if st!='chs': gt('gallop','gallop',9.5*hs,.5,10,'go',lambda name,s,k:lp(s,'guard',k,40),4,.024); C['charge'],C['gallop']=C['gallop'],gg
     # 站着射 / 跑着射 / 站着打 / 跑着打
-    if men:
-        L,rel=90,40; sh=lambda name,s,k:thrower(s,k,L,rel) if s!='axe' else lp(s,'ready',k,L)
+    if any(s in('bow','jav') for _,s,*_ in men):
+        L,rel=90,40; sh=lambda name,s,k:thrower(s,k,L,rel) if s in('bow','jav') else lp(s,'ready' if s=='axe' else 'guard',k,L)
         C['shoot']=(np.array([build(k,L,[hf('idle',k,i,L) for i in range(nh)],cartm(k,L,0,0,.002*S(k,L)),'idle',sh) for k in range(L)]),1,0,L/FPS)
-        gt('wshoot','trot',3.6*hs,.72,15,'go',sh,6,.010); gt('gshoot','canter',6.*hs,.58,12,'go',lambda name,s,k:thrower(s,k*90/84,L,rel) if s!='axe' else lp(s,'ready',k,84),7,.018)
+        gt('wshoot','trot',3.6*hs,.72,15,'go',sh,6,.010); gt('gshoot','canter',6.*hs,.58,12,'go',lambda name,s,k:thrower(s,k*90/84,L,rel) if s in('bow','jav') else lp(s,'ready' if s=='axe' else 'guard',k,84),7,.018)
     hit=lambda name,s,k,m:samp(s,'thrust' if s=='axe' else 'throw' if s=='jav' and 0 else 'thrust' if s=='jav' else 'ready',k%m*1.)
-    n=60; mt=lambda name,s,k:(samp(s,'thrust',(k%30)) if s=='axe' else samp(s,'thrust',(k%30)) if s=='jav' else thrower(s,k*1.5,90,40))
+    n=60; mt=lambda name,s,k:(samp(s,'thrust',(k%30)) if s in('axe','swd') else samp(s,'thrust',(k%30)) if s=='jav' else thrower(s,k*1.5,90,40))
     rock=lambda k,i:hf('idle',(k*2)%N,i,N)
     fr=[]
     for k in range(n): # 陷在人堆里：马踏步、扬头，车前后晃

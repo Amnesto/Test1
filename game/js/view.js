@@ -11,7 +11,7 @@ export const Q={
  high:{name:'精细',px:1.75,sh:3072,msaa:4,terr:1,grassN:380,tuftN:280,cropN:380,treeR:300,smokeN:6500,lod:[34,150,520],sh0:65,sh1:400,corp:1e9},
  ultra:{name:'极致',px:2,sh:4096,msaa:4,terr:1,grassN:460,tuftN:360,cropN:480,treeR:420,smokeN:9000,lod:[60,260,900],sh0:80,sh1:460,corp:1e9}};
 const TYPES={fr_line:'inf',br_line:'inf',br_rifle:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
-const GUN=Object.fromEntries([...GUNS].map(k=>[k,1])),SETS=['pik','swd','bow','lan','spr','axe','hbw','rif','jav','leg','hjv','elt','elj','chs','chq','chc'],BG={elt:2.2,elj:2.1,chs:1.75,chq:1.75,chc:1.7}/* 战象战车：细节按个头留得更远 */;
+const GUN=Object.fromEntries([...GUNS].map(k=>[k,1])),SETS=['pik','swd','bow','lan','spr','axe','hbw','rif','jav','leg','hjv','elt','elj','chs','chq','chc','che','chm','chh','cht','chn'],BG={elt:2.2,elj:2.1,chs:1.75,chq:1.75,chc:1.7,che:1.7,chm:1.7,chh:1.72,cht:1.72,chn:1.8}/* 战象战车：细节按个头留得更远 */;
 const CV=s=>s==='cav'||s==='lan'||s==='hbw'||s==='hjv',setOf=k=>TYPES[k]||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k;
 // c 草色 w 强度 nc 不种庄稼 rd 道路留几成 g 草高 t 树留几成 l 晴天的日光、天顶、天边、雾色
 export const BIO={mx:{c:[0,0,0],w:0,nc:0,rd:1,t:1,l:[[3.45,3.02,2.36],[.25,.40,.72],[.56,.56,.56],[.60,.62,.66]]},
@@ -52,7 +52,7 @@ export class View{
  attach(sim,side){this.muster(sim);this.sim=sim;this.side=side;const N=sim.N;this.rouse();this.bear=sim.units.map(u=>-1);for(const u of sim.units)this.fl.need(this.flag(u));this.place(sim.sc.bio,sim.sc.open);this.trX.fillStyle='#000';this.trX.fillRect(0,0,1024,1024);this.fx.n=0;this.fx.head=0;this.sk.clear()}
  // 开战时重新计时：动作状态从头来，别带着部署时的时间戳
  rouse(){this.act=new Act(this.tp.clips,this.sim,this.W);this.act.free={low:12,mid:22,high:36,ultra:36}[this.qn]}
- flag(u){return u.kind==='nl_line'?'nl':u.k.nat}
+ flag(u){return u.kind==='nl_line'?'nl':this.sim?.sc.sides[u.side].flag||u.k.nat}
  // 地貌：换草色、收庄稼、疏树、加远山；bio 见 skirm.js 的 region()
  place(k,open){const B=BIO[k],h=!!(open||B);this.bld.visible=!h;for(const m of this.bld.userData.sh)m.visible=!h;U.uBio.value.set(...(B?.c||[0,0,0]),B?.w||0);U.uBi2.value.set(B?.nc?1:0,B?B.rd:1,B?.g||0,B?.d??1);this.tree.userData.thin(B?B.t:1);for(const m of Object.values(this.mt||{}))m.visible=false;if(B){const m=(this.mt??={})[k]??=k==='mx'?volcano():hills(k);if(!m.parent)this.sc.add(m);m.visible=true}if(k!==this.bio){this.bio=k;this.weather(this.wx||'clear')}}
  ground(x,z){return this.W.y(x,z)}
@@ -103,7 +103,7 @@ export class View{
  hide(u){return this.fog!==false&&this.sim.hidden(u,this.side)}
  // 战场事件 -> 特效
  event(e){this.act?.event(e);const s=this.sim,t=U.uTime.value,W=this.W;if(e.k==='shot'){const i=e.i;let X=s.x[i],Z=s.z[i];if(s.units[e.u].form==='garrison'){if(X>-39&&X<-5&&Z>17.5)Z=27.9;else if(X<-43&&Z>-24&&Z<12)X=-50.6;else if(X>-39&&X<-9&&Z<-30)Z=-39.2;else if(X>1&&(Z>-1&&Z<15||Z<-7.3&&Z>-12.7))X=Z>0?5.6:6.8}const gy=W.y(X,Z);if(e.p){const j=e.p==='jav'||e.p==='pil';this.fx.arrow(X+sin(e.d)*(j?.6:.3),gy+(s.units[e.u].big==='ele'?s.units[e.u].k.nsh?4.1:2.9:s.units[e.u].hs?2.3:j?1.75:1.5),Z+cos(e.d)*(j?.6:.3),e.d,e.r,e.p,s.t);return}this.fx.musket(X+sin(e.d)*.25,W.y(X,Z)+(s.units[e.u].form==='garrison'?1.75:1.42),Z+cos(e.d)*.25,e.d,t,hypot(X-this.cam.position.x,Z-this.cam.position.z)>220,s.units[e.u].k.ns)}
-  else if(e.k==='cannon'){{const k=s.units[e.u].k;this.fx.cannon(e.x,e.y,e.z,e.d,t,e.can,k.ns,k.lob)}const d=hypot(e.x-this.cam.position.x,e.z-this.cam.position.z);this.c.sh=max(this.c.sh,.14*exp(-d/60))}
+  else if(e.k==='cannon'){{const k=s.units[e.u].k;k.sm?this.fx.jing(e.x,e.y+.05,e.z,e.d,t):this.fx.cannon(e.x,e.y,e.z,e.d,t,e.can,k.ns,k.lob)}const d=hypot(e.x-this.cam.position.x,e.z-this.cam.position.z);this.c.sh=max(this.c.sh,.14*(s.units[e.u].k.sm?.3:1)*exp(-d/60))}
   else if(e.k==='mg')this.fx.mg(e.x,e.y,e.z,e.d,t,s.units[e.u].k.ns);
   else if(e.k==='burst'){const he=e.t==='he',d=hypot(e.x-this.cam.position.x,e.z-this.cam.position.z);if(he){this.fx.he(e.x,e.y,e.z,t);this.scar(e.x,e.z,7)}else if(e.t==='shr')this.fx.shrap(e.x,e.y,e.z,e.d,e.L,e.sl,e.n,t);else{this.fx.shell(e.x,e.y,e.z,t,e.s);this.scar(e.x,e.z,2.6*e.s)}this.c.sh=max(this.c.sh,he?.34*exp(-d/80):.10*exp(-d/40))}
   else if(e.k==='dirt')this.fx.dirt(e.x,e.z,e.s,t);

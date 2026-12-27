@@ -163,13 +163,15 @@ def wheel(K,b,sx,x,y,z,r,ns,L,rim,hub,tyre,kw,mw,stud=0,sr=.017):
         a=2*math.pi*(i+.5)/n; d=np.array([0,math.cos(a),math.sin(a)]); p=np.array(c); w=sr*(1 if L<2 else ns/n*.8 if L==2 else 2.4); K.tube('spoke',[p+d*.07,p+d*(r-rim+.01)],[(w,w*.62),(w*.8,w*.62)],kw+'spk',mw,b,[5,4,3,3][L],False)
     if stud and L<2:
         for i in range(stud): a=2*math.pi*i/stud; d=np.array([0,math.cos(a),math.sin(a)]); K.box('stud',np.array(c)+d*(r+.004),(.014,.010,.010),kw+'stud',tyre,b,np.stack([[1,0,0],d,np.cross([1,0,0],d)],1))
+import cart6; C6=cart6.mk(wheel)
 NBC=3; CARTS={}
 def cart(kind,L,K):
     """骨骼 0 车体 1 左轮 2 右轮"""
     I=np.eye(3)
-    if kind in('qn','zo'): # 四马单辕：轮径 1.35 米、三十辐，漆木车舆，后面开口
+    if kind in C6: return C6[kind](L,K)
+    if kind in('qn','zo','zw','ji','cu'): # 四马单辕：轮径 1.35 米、三十辐，漆木车舆，后面开口
         r,x,zc=.675,.94,-1.36; fl=.80; hx_,z0,z1=.70,-1.92,-.76
-        for b,sx in((1,1),(2,-1)): wheel(K,b,sx,x,r,zc,r,30,L,.075,.17,'iron2','w','lacq',0,.0135)
+        for b,sx in((1,1),(2,-1)): wheel(K,b,sx,x,r,zc,r,24 if kind=='zw' else 30,L,.075,.17,'iron2' if kind in('qn','zo') else 'lacq','w','lacq',0,.0135)
         K.tube('axle',[(-x-.20,r,zc),(x+.20,r,zc)],.048,'axle','lacq',0,[8,6,4,3][L]); K.tube('pole',[(0,.70,-2.02),(0,.70,-1.4),(0,.71,-.78),(0,.80,-.30),(0,1.00,.22),(0,1.24,.74),(0,1.34,1.08),(0,1.36,1.20)],[.045,.048,.046,.042,.038,.034,.030,.02],'pole','lacq',0,[8,6,4,3][L])
         K.box('floor',(0,fl-.02,(z0+z1)/2),(hx_,.022,(z1-z0)/2),'floor','plank',0)
         for s in(1,-1): K.box('sill',(s*hx_,fl,(z0+z1)/2),(.030,.040,(z1-z0)/2+.03),'sill','lacq',0)
@@ -227,6 +229,7 @@ def cart(kind,L,K):
         if L<2:
             for s in(-.42,-.20,.20,.42): K.tube('ter',[(s,1.07,1.02),(s,1.115,1.02)],[.012,.024],'ter','bronze',0,7)
 STY={'qn':dict(lacq='#33201a',pat='#a83226',pat2='#d8c9a4',pn='#3a2018'),'zo':dict(lacq='#6e1f18',pat='#1c1614',pat2='#d8c28a',pn='#7a241a'),'pe':dict(wood='#64462c',wal='#8a3a2a',pat='#d8b45a',pat2='#2f5a6a'),'se':dict(wood='#5f452e',wal='#5b2a5a',pat='#d8b45a',pat2='#e0d6bc'),'ga':dict(wood='#6b5136',wal='#7a5a36',pat='#a83a2a',pat2='#d8c28a')}
+STY.update(cart6.STY6)
 def paint_cart(kind,K,S=SS):
     q=STY[kind]; C=np.full((S,S,3),.2); Rg=np.full((S,S),.8); Mt=np.zeros((S,S)); H=np.zeros((S,S)); ok=np.zeros((S,S),bool); yy,xx=np.mgrid[0:S,0:S]/S; g=fbm(xx*1100,yy*90,3,s=5)-.5; f=fbm(xx*50,yy*50,4,s=6)-.5; fu=fbm(xx*400,yy*400,2,s=7)-.5
     for k,(m,w,h,(x,y,rw,rh)) in K.R.items():
@@ -247,7 +250,10 @@ def paint_cart(kind,K,S=SS):
         elif m in('iron','iron2'): o=L('#5e5c5a' if m=='iron' else '#6a5a48',1+.35*F_+.2*U); me=1 if m=='iron' else 0; ro=.55
         elif m=='steel': o=L('#a9adb0',1+.12*F_+.08*U); eg=np.minimum(u,1-u)<.12; o=np.where(eg[...,None],o*1.25,o); me=1; ro=.30
         elif m=='leather': o=L('#4a2e1c',1+.25*F_+.2*U); ro=.6
-        elif m=='hide': o=L('#6a2f22',1+.35*F_+.15*U); e2=(ed_>.03)&(ed_<.05); X,Y=(v-.5)*h,(u-.5)*w; sw=np.abs(np.hypot(X-.10*np.sign(X)*(np.abs(X)>.0),Y)-.055)<.010; o=np.where((e2|sw)[...,None],L(q['pat2'],.95+.2*F_),o); ro=.65
+        elif m=='ivory': o=L('#d8ccae',1+.15*F_); ro=.45
+        elif m=='hide2': o=L('#4a3422',1+.35*F_+.15*U); ro=.7
+        elif m=='hide' and kind=='my': o=np.where((f[s]+.35*fu[s]>.10)[...,None],L('#d8ccb4',1+.12*U),L('#5b3222',1+.3*F_)); ro=.8; hh=U*2
+        elif m=='hide': o=L(q.get('hide','#6a2f22'),1+.35*F_+.15*U); e2=(ed_>.03)&(ed_<.05); X,Y=(v-.5)*h,(u-.5)*w; sw=np.abs(np.hypot(X-.10*np.sign(X)*(np.abs(X)>.0),Y)-.055)<.010; o=np.where((e2|sw)[...,None],L(q['pat2'],.95+.2*F_),o); ro=.65
         elif m=='rope': o=L('#6b5436',.7+.6*np.abs(((v*h*40+u*2)%1)-.5)*2); hh=np.abs(((v*h*40+u*2)%1)-.5)*5
         elif m=='weave': a1=np.sin(v*h*160); a2=np.sin(u*w*160); ov=np.where(((np.floor(v*h*160/np.pi)+np.floor(u*w*160/np.pi))%2)<1,np.abs(a1),np.abs(a2)); o=L('#7a5630',.55+.6*ov+.2*F_); hh=ov*4
         C[s]=o; Rg[s]=ro; Mt[s]=me; H[s]=hh
@@ -273,7 +279,7 @@ def main_(k):
     bpy.ops.wm.read_factory_settings(use_empty=True); t=time.time()
     if k in('as','af'):
         af=int(k=='af'); Q=ele_parts(af); E,P=Q; tex=list(paint_ele(Q,af)); a=ao(P,n=24,dist=.9); b_=ao([p for p in P if p.name!='ear'],n=24,dist=.9); it=iter(b_); a=[q if p.name=='ear' else .35*q+.65*next(it) for p,q in zip(P,a)]; a=[.45+.55*q if p.name=='ear' else q for p,q in zip(P,a)]; tex[0]=tex[0]*(.34+.66*raster_scalar(P,a,SS)**1.1)[...,None]; lv=[[(p,T[p.name]) for p in P if p.name in T] for T in TB+(T3,)]; emit(k,lv,tex,SS,P)
-    elif k in('qn','zo','pe','se','ga'):
+    elif k in STY:
         K0=Kit(); cart(k,0,K0); K0.pack(); P=K0.parts(NBC); tex=list(paint_cart(k,K0)); a=ao(P,n=24,dist=.5); tex[0]=tex[0]*(.42+.58*raster_scalar(P,a,SS)**1.1)[...,None]; lv=[]
         for L in range(4):
             K=Kit(); cart(k,L,K); 

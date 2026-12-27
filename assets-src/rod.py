@@ -10,7 +10,7 @@ for k in(sys.argv[1:] or ('br_line','fr_line')):
     for li,e in enumerate(J['lods']):
         D={q:np.frombuffer(b,t,e[q][1],e[q][0]).reshape(-1,n).copy() for q,(t,n) in ID.items()}; I=np.frombuffer(b,'<u4' if e['idx32'] else '<u2',e['I'][1],e['I'][0]).copy()
         if li<2:
-            w=(D['J'][:,0]==19)&(np.abs(D['V'][:,1]-1.0)<.10)&(D['V'][:,2]<.012)&(np.abs(D['V'][:,0])<.012); w=w if w.any() else (D['J'][:,0]==19)&(D['V'][:,1]>1.1); q=np.flatnonzero(w)[0]; ns=6 if li==0 else 3; pr=[(.075,.0075),(.10,.0075),(.105,.0048),(1.12,.0048)] if li==0 else [(.075,.0062),(1.12,.0062)]; V=[];N=[];F=[]
+            w=(D['J'][:,0]==19)&(np.abs(D['V'][:,1]-1.0)<.10)&(D['V'][:,2]<.012)&(np.abs(D['V'][:,0])<.012); w=w if w.any() else (D['J'][:,0]==19)&(D['V'][:,1]>1.1); w=w if w.any() else (D['J'][:,0]==19)&(D['V'][:,1]>.6); q=np.flatnonzero(w)[0]; ns=6 if li==0 else 3; pr=[(.075,.0075),(.10,.0075),(.105,.0048),(1.12,.0048)] if li==0 else [(.075,.0062),(1.12,.0062)]; V=[];N=[];F=[]
             for y,r in pr:
                 for i in range(ns): a=2*math.pi*i/ns; V.append((r*math.sin(a),y,-.004+r*math.cos(a))); N.append((math.sin(a)*127,0,math.cos(a)*127,0))
             for j in range(len(pr)-1):

@@ -1,0 +1,3 @@
+#!/bin/bash
+# 批量导出：batch.sh <导出目录> <并行数> 兵种...
+D=$1; N=$2; shift 2; mkdir -p $D; cd "$(dirname "$0")"; printf '%s\n' "$@" | xargs -P $N -I{} bash -c 'S=1024; OUT='$D'/ python3 export.py {} $S > '$D'/{}.log 2>&1 || echo "失败 {}"'; echo 完

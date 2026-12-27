@@ -84,10 +84,12 @@ def hat6(k,c):
     return joinp(P)
 # ---------- 盾：名字 → (半宽, 上高, 下高, 鼓起, 离手距离, 形状, 弯法) ----------
 SH={'hop':(.45,.45,.45,.115,.035,'o','ball'),'sar':(.31,.31,.31,.075,.05,'o','ball'),'pel':(.30,.24,.34,.045,.045,'pel','ball'),'spa':(.27,.66,.74,.03,.055,'box','cyl'),'thu':(.29,.56,.58,.035,.050,'o','cyl'),'scu':(.34,.60,.62,.145,.055,'sq2','cyl'),'scr':(.33,.50,.54,.165,.055,'box','cyl'),'hex':(.27,.54,.56,.020,.050,'hex','cyl'),'han':(.24,.36,.38,.050,.045,'han','ridge'),'rpar':(.37,.37,.37,.055,.045,'o','ball'),'num':(.30,.30,.30,.030,.045,'o','ball'),'ide':(.29,.44,.46,.030,.050,'o','cyl'),'dip':(.27,.42,.46,.050,.050,'dip','ball')}
+EDGE={}
 def shield5(kind,tilt=0.,yaw=0.):
     r,H,dn,cur,off,sh,be=SH[kind]; c0,up,fd,n=lhand(); up=np.array([0,1.,0])*.75+up*.25; up=up-n*(n@up); up/=np.linalg.norm(up); t_=math.radians(tilt); up=up*math.cos(t_)-np.cross(up,n)*math.sin(t_); x=np.cross(up,n); y_=math.radians(yaw); n=n*math.cos(y_)+x*math.sin(y_); x=np.cross(up,n); C=c0-up*(.10 if yaw else 0)+n*(off+.012+(.04 if be=='cyl' and cur>.1 else 0))-fd*.06
     def edge(a):
         s,c=math.sin(a),math.cos(a); Q=H if c>0 else dn
+        if sh in EDGE: return EDGE[sh](sh,r,H,Q,s,c)
         if sh=='o': return s*r,c*Q
         if sh=='sq2': q=(abs(s)**2.7+abs(c)**2.7)**(-1/2.7); return s*q*r,c*q*Q                                    # 共和国长盾：两头圆的长椭圆
         if sh=='dip': return s*r*(1-.34*math.exp(-(c/.26)**2)),c*Q
