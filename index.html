@@ -54,7 +54,7 @@ select{background:#2a2822;border:1px solid var(--ln);height:44px;padding:0 10px;
 /* 战场界面 */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}#hud>*{pointer-events:auto}
 #bns{position:absolute;inset:0;z-index:0;isolation:isolate;pointer-events:none!important}#top,#log,#pau,#bot{z-index:2}#box{z-index:1}
-.bn{position:absolute;left:0;top:0;pointer-events:auto;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 4px;padding:2px 6px 5px 4px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);will-change:transform;font-size:13px;line-height:18px;opacity:.93}
+.bn{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;display:grid;grid-template-columns:auto auto;align-items:center;gap:0 4px;padding:2px 6px 5px 4px;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);will-change:transform;font-size:13px;line-height:18px;opacity:.93}
 .bn.fr{background:var(--bfr,#31509f)}.bn.br{background:var(--bbr,#a83027)}.bn .i{width:16px;height:16px}.bn b{font-weight:700;font-variant-numeric:tabular-nums}.bn i{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.5)}.bn s{display:block;height:100%}
 .bn.sel{outline:2px solid #fff;opacity:1}.bn.hit{outline:2px solid #ff9e38;opacity:1}.bn.hv{filter:brightness(1.25)}.bn.rt{opacity:.5}
 #top{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr minmax(260px,520px) 1fr;gap:12px;align-items:start;padding:calc(10px + var(--t)) calc(12px + var(--r)) 0 calc(12px + var(--l));pointer-events:none!important}#top>*{pointer-events:auto}
@@ -94,7 +94,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 @media(prefers-reduced-motion:reduce){.m{animation:none}}
 .cl{display:flex;gap:8px;--claude-color:var(--ink);--claude-background:rgba(239,233,218,.12);--claude-radius:0px;--claude-height:40px}.cl:not(:has(>:not([hidden]))){display:none}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","./js/act.js":"./js/act.js?v=28e91985","./js/ai.js":"./js/ai.js?v=9b2576db","./js/ai2.js":"./js/ai2.js?v=0cd9014c","./js/audio.js":"./js/audio.js?v=db09a5da","./js/big.js":"./js/big.js?v=366f9000","./js/data.js":"./js/data.js?v=ef8314f3","./js/eras.js":"./js/eras.js?v=81992c1b","./js/eras2.js":"./js/eras2.js?v=e1f41faf","./js/eras3.js":"./js/eras3.js?v=b0a1c4f9","./js/eras4.js":"./js/eras4.js?v=fac15877","./js/eras5.js":"./js/eras5.js?v=adfe522a","./js/eras6.js":"./js/eras6.js?v=ef5484e3","./js/fx.js":"./js/fx.js?v=faa3ae85","./js/gfx.js":"./js/gfx.js?v=b1cb97ac","./js/glsl.js":"./js/glsl.js?v=eeb4426e","./js/grp.js":"./js/grp.js?v=a7742407","./js/guns.js":"./js/guns.js?v=29aafc8f","./js/input.js":"./js/input.js?v=23fc8eaf","./js/main.js":"./js/main.js?v=53edc1f1","./js/nv.js":"./js/nv.js?v=c053c263","./js/nv_ai.js":"./js/nv_ai.js?v=e86c9746","./js/nv_crew.js":"./js/nv_crew.js?v=4a7c5276","./js/nv_data.js":"./js/nv_data.js?v=f3d7b07b","./js/nv_sea.js":"./js/nv_sea.js?v=6ade1fd4","./js/nv_ship.js":"./js/nv_ship.js?v=d6237846","./js/nv_sim.js":"./js/nv_sim.js?v=ac1fd09e","./js/nv_snd.js":"./js/nv_snd.js?v=65231cf8","./js/nv_ui.js":"./js/nv_ui.js?v=6f612eda","./js/nv_view.js":"./js/nv_view.js?v=d902bbfd","./js/setup.js":"./js/setup.js?v=664f7ba2","./js/sim.js":"./js/sim.js?v=99f6eaf3","./js/skirm.js":"./js/skirm.js?v=9363f2dc","./js/synth.js":"./js/synth.js?v=f815b6a7","./js/ui.js":"./js/ui.js?v=d1f2f132","./js/view.js":"./js/view.js?v=d2beafa7"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js","./js/act.js":"./js/act.js?v=28e91985","./js/ai.js":"./js/ai.js?v=1ed3ad0c","./js/ai2.js":"./js/ai2.js?v=0cd9014c","./js/audio.js":"./js/audio.js?v=db09a5da","./js/big.js":"./js/big.js?v=366f9000","./js/data.js":"./js/data.js?v=8a042107","./js/eras.js":"./js/eras.js?v=81992c1b","./js/eras2.js":"./js/eras2.js?v=e1f41faf","./js/eras3.js":"./js/eras3.js?v=24f60e83","./js/eras4.js":"./js/eras4.js?v=fac15877","./js/eras5.js":"./js/eras5.js?v=adfe522a","./js/eras6.js":"./js/eras6.js?v=ef5484e3","./js/fx.js":"./js/fx.js?v=faa3ae85","./js/gfx.js":"./js/gfx.js?v=b1cb97ac","./js/glsl.js":"./js/glsl.js?v=eeb4426e","./js/grp.js":"./js/grp.js?v=a7742407","./js/guns.js":"./js/guns.js?v=29aafc8f","./js/input.js":"./js/input.js?v=156539fc","./js/main.js":"./js/main.js?v=c1377545","./js/nv.js":"./js/nv.js?v=c053c263","./js/nv_ai.js":"./js/nv_ai.js?v=e86c9746","./js/nv_crew.js":"./js/nv_crew.js?v=4a7c5276","./js/nv_data.js":"./js/nv_data.js?v=f3d7b07b","./js/nv_sea.js":"./js/nv_sea.js?v=6ade1fd4","./js/nv_ship.js":"./js/nv_ship.js?v=d6237846","./js/nv_sim.js":"./js/nv_sim.js?v=ac1fd09e","./js/nv_snd.js":"./js/nv_snd.js?v=65231cf8","./js/nv_ui.js":"./js/nv_ui.js?v=6f612eda","./js/nv_view.js":"./js/nv_view.js?v=d902bbfd","./js/setup.js":"./js/setup.js?v=664f7ba2","./js/sim.js":"./js/sim.js?v=407dbafd","./js/skirm.js":"./js/skirm.js?v=9363f2dc","./js/synth.js":"./js/synth.js?v=f815b6a7","./js/ui.js":"./js/ui.js?v=c605cdcd","./js/view.js":"./js/view.js?v=d2beafa7","./js/wat.js":"./js/wat.js?v=77933ea4"}}</script>
 </head>
 <body>
 <canvas id="cv" tabindex="-1" aria-label="战场"></canvas>
@@ -119,8 +119,8 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 <button data-b="traf" aria-pressed="false"><img src="assets/card_traf.webp" alt="" width="960" height="480"><b>特拉法加</b><span>1805 年 10 月 21 日 · 海战</span></button>
 </div>
 <div id="hd">
-<section data-b="wat"><p>下午一点半，拉海圣农庄。戴尔隆的步兵纵队走下山坡，前面是一座白墙农庄和一道树篱。皮克顿的红衫营趴在山脊背面，看不见人。</p>
-<div class="sides"><button class="side f" data-go="0"><b>指挥法军</b><span>皇帝就在身后的高地上看着。用火炮打散横队，用胸甲骑兵逼出方阵，再让纵队压上去。</span><em>夺下农庄和十字路口，守住 80 秒</em></button><button class="side e" data-go="1"><b>指挥英荷联军</b><span>人少，但占着反斜面。藏住主力，等纵队爬上棱线再开火，重骑兵留给最要紧的一刻。</span><em>撑到普鲁士军抵达，或打垮法军</em></button></div></section>
+<section data-b="wat"><p>从下午一点五十打到天黑，约十六分钟。戴尔隆的纵队先上，接着是内伊的骑兵，最后是近卫军；普鲁士人正从东边赶来。援军按当天的钟点到场。</p>
+<div class="sides"><button class="side f" data-go="0"><b>指挥法军</b><span>皇帝就在身后的高地上看着。用火炮打散横队，用胸甲骑兵逼出方阵，再让纵队压上去。</span><em>夺下农庄和十字路口，守住 80 秒</em></button><button class="side e" data-go="1"><b>指挥英荷联军</b><span>人少，但占着反斜面。藏住主力，等纵队爬上棱线再开火，重骑兵留给最要紧的一刻。</span><em>撑到天黑，或打垮法军</em></button></div></section>
 <section data-b="traf"><p>上午十一点三刻，西班牙外海，微风，长涌。三十三艘法西战列舰排成一条长线向北走，纳尔逊把二十七艘分成两列，正对着它的腰部开过来。六十多艘船全部按当天的舰名、炮数和船员上场。</p>
 <div class="sides"><button class="side e" data-nv="1"><b>指挥英国舰队</b><span>先硬着头皮挨半小时炮，冲进敌线，从船艉后面穿过去。近了，炮手的快手就是你的优势。</span><em>天黑前俘虏得越多越好</em></button><button class="side f" data-nv="0"><b>指挥法西联合舰队</b><span>船多，炮也多，手却慢。趁他们船头朝着你、还不了手的时候狠狠干，再把前卫早点叫回来。</span><em>带着尽量多的船回加的斯</em></button></div></section>
 <div class="opt" style="margin-top:12px"><label for="diff">对手</label><select id="diff"><option value="easy">从容</option><option value="std" selected>标准</option><option value="hard">严酷</option></select></div>
@@ -138,7 +138,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 <div id="hud" hidden>
 <div id="bns"></div>
 <div id="top">
-<div id="time" class="pan"><span id="clk">13:30</span><small id="tml"><span class="lg">距</span>普军<span class="lg">抵达</span> <span id="left">25:00</span></small><small id="tms" hidden></small></div>
+<div id="time" class="pan"><span id="clk">13:30</span><small id="tml"><span class="lg">距</span><span id="tmn">天黑</span> <span id="left">16:00</span></small><small id="tms" hidden></small></div>
 <div id="bal" class="pan"><div class="row"><span><span id="nf">法军</span> <span id="pf">100%</span></span><div class="tr a"><div class="f" style="width:100%"></div></div><div class="tr"><div class="b" style="width:100%"></div></div><span><span id="pb">100%</span> <span id="nb">联军</span></span></div><div id="pts"><span id="pfarm" class="pt">拉海圣<small></small></span><span id="pcross" class="pt">十字路口<small></small></span></div><p id="hold" hidden></p></div>
 <div id="ctl"><div id="sp"><button class="ib" data-s="p" title="暂停（空格）" aria-label="暂停"><svg class="i" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button><button class="ib" data-s="1">1×</button><button class="ib" data-s="2">2×</button><button class="ib" data-s="4">4×</button></div><button class="ib" id="bhelp" title="操作说明" aria-label="操作说明">?</button><button class="ib" id="bset" title="设置" aria-label="设置"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h9v2H3zM16 6h5v2h-5zM13 4h2v6h-2zM3 16h4v2H3zM11 16h10v2H11zM8 14h2v6H8z"/></svg></button></div>
 </div>
@@ -158,6 +158,6 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 
 <div id="res" class="scr" hidden><h1 id="rt"></h1><p id="rw"></p><div id="rs"></div><p id="rb"></p><p id="rd"></p><div class="act"><button id="again">再战一次</button><button id="swap">换一方指挥</button><button id="look">看看战场</button></div></div>
 <button id="back" hidden>回到战报</button>
-<script type="module" src="js/main.js?v=53edc1f1"></script>
+<script type="module" src="js/main.js?v=c1377545"></script>
 </body>
 </html>

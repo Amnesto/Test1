@@ -57,26 +57,4 @@ KIND.kg_lite={...KIND.br_line,model:'br_rifle',label:'德意志军团轻步兵'}
 export const kinds=(nat,foe,era)=>NAT[nat].kinds.filter(k=>{const K=KIND[k];return(!K.vs||[].concat(K.vs).includes(foe))&&(!K.not||![].concat(K.not).includes(foe))&&(!K.eras||!era||K.eras.includes(era))});
 // 蒙古军横跨两个年代
 export const inEra=(k,e)=>!!NAT[k]&&[].concat(NAT[k].era).includes(e),nats=e=>Object.keys(NAT).filter(k=>inEra(k,e)).sort((a,b)=>([].concat(NAT[a].era)[0]!==e)-([].concat(NAT[b].era)[0]!==e));
-const S=Math.PI, N=0; // dir: 0 = 朝南(+z), PI = 朝北(-z)
-export const SCEN={
- id:'waterloo',title:'滑铁卢 · 拉海圣',date:'1815年6月18日 13:30',time:1500,
- farm:{x0:-51.6,x1:6.8,z0:-40,z1:28.8,name:'拉海圣农庄'},
- cross:{x:17,z:-250,r:60,name:'十字路口'},
- sides:[
-  {name:'法军',cmd:'戴尔隆',home:680,units:[
-   ['fr_line','第54团 1营',160,-150,372,S,'column'],['fr_line','第55团 1营',160,-85,372,S,'column'],
-   ['fr_line','第28团 1营',160,75,352,S,'column'],['fr_line','第105团 1营',160,140,352,S,'column'],['fr_line','第45团 1营',160,215,352,S,'column'],['fr_line','第21团 1营',160,290,352,S,'column'],
-   ['fr_line','第46团 2营',160,110,410,S,'column'],['fr_line','第19团 1营',160,250,410,S,'column'],
-   ['fr_cuir','第1胸甲骑兵团',52,-240,400,S,'line'],['fr_cuir','第4胸甲骑兵团',52,-190,455,S,'line'],['fr_cuir','第7胸甲骑兵团',52,370,400,S,'line'],
-   ['fr_art','第10炮连',24,100,268,S,'battery'],['fr_art','第11炮连',24,190,262,S,'battery'],['fr_art','近卫第4炮连',24,285,268,S,'battery'],
-   ['fr_gen','戴尔隆伯爵',9,40,425,S,'line']]},
-  {name:'英荷联军',cmd:'皮克顿',home:-680,units:[
-   ['kg_lite','国王德意志军团 第2轻步兵营',114,-22,-6,N,'garrison',1],
-   ['br_rifle','第95来复枪团',75,72,-92,N,'skirm'],
-   ['br_line','第28团 北格洛斯特',143,95,-292,N,'line'],['br_line','第32团 康沃尔',143,172,-296,N,'line'],['br_line','第1团 皇家苏格兰',143,262,-300,N,'line'],['br_line','第44团 东埃塞克斯',143,350,-298,N,'line'],
-   ['br_line','国王德意志军团 第5营',143,-75,-272,N,'line'],['nl_line','荷兰第7民兵营',135,215,-243,N,'line'],
-   ['br_roy','第1皇家龙骑兵团',52,130,-372,N,'line'],['br_grey','苏格兰灰骑兵团',52,215,-378,N,'line'],['br_roy','第6因尼斯基伦龙骑兵团',52,-10,-368,N,'line'],
-   ['br_art','罗杰斯炮连',24,52,-262,N,'battery'],['br_art','拜勒费尔德炮连',24,305,-262,N,'battery'],
-   ['br_gen','皮克顿中将',9,140,-330,N,'line']]}
- ]
-};
+export {SCEN} from './wat.js';
