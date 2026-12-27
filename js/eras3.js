@@ -74,9 +74,10 @@ export const MORE={
  bx_gd:[BRE({w:.35,range:235,reload:6.3,acc:.80,atk:1.50,def:1.18,mor:118,label:'近卫步兵'}),128,1075,'熊皮帽红上衣，常驻本土，枪稳人硬',['掷弹兵近卫团 1营','冷溪近卫团 1营','苏格兰近卫团 1营','掷弹兵近卫团 2营','冷溪近卫团 2营','苏格兰近卫团 2营','掷弹兵近卫团 3营']],
  zu_gun:[inf({skirm:1,noflag:1,nosq:1,w:.35,spd:1.16,range:130,reload:22,acc:.62,ranks:3,atk:.86,def:.76,mor:92,label:'火枪散兵'}),110,390,'缴来买来的旧枪，打得响、打不准',N_(['乌迪','因戈巴马科西','乌姆比西波'],4,'火枪')],
  qg_mao:[inf({...PK,nosq:1,w:.4,atk:.86,def:.88,mor:70,label:'长矛练勇'}),140,520,'枪不够分，还端着长矛',N_(['练军','奉天','盛字'],4,'长矛')],
+ qg_new:[BRE({w:.4,range:250,reload:6.2,acc:.62,atk:1.10,def:1.06,mor:95,ns:1,label:'新建陆军'}),136,955,'朝廷在小站新练的洋操军，曼利夏连珠枪',['左翼第1营','左翼第2营','右翼第1营','右翼第2营','右翼第3营'].flatMap(a=>[...'前后左右'].map(b=>`${a} ${b}队`))],
  jp_kob:[BRE({w:.35,model:'jp_inf',range:230,reload:7.4,acc:.52,atk:1.02,def:.98,mor:94,label:'后备步兵'}),146,745,'召回的老兵，用旧枪，纪律还在',B_(['后备步兵第10联队','后备步兵第6联队','后备步兵第20联队'],2,'大队')]};
 // 商店里排在谁后面
-const AFTER={mf_scar:'mf_axe',um_sword:'um_spear',vk_hird:'vk_shield',ag_thgn:'ag_fyrd',tg_tiao:'tg_modao',ay_axe:'ay_spear',es_land:'es_pike',es_zwei:'es_sword',es_tlax:'es_sword',fv_halb:'fv_pike',az_cua:'az_jag',px_fus:'px_line',au_hun:'au_line',fk_sui:'fk_line',ge_high:'ge_gren',fr_yg:'fr_light',br_lite:'br_line',pr_fus:'pr_line',us_iron:'us_inf',us_shar:'us_iron',cs_shar:'cs_tex',fi_chas:'fi_gd',jp_kob:'jp_inf',bx_nav:'bx_high',bx_gd:'bx_inf',qg_mao:'qg_dao',cr_hosp:'cr_kn',sp_arq:'sp_musk',fb_gard:'fb_musk'};
+const AFTER={mf_scar:'mf_axe',um_sword:'um_spear',vk_hird:'vk_shield',ag_thgn:'ag_fyrd',tg_tiao:'tg_modao',ay_axe:'ay_spear',es_land:'es_pike',es_zwei:'es_sword',es_tlax:'es_sword',fv_halb:'fv_pike',az_cua:'az_jag',px_fus:'px_line',au_hun:'au_line',fk_sui:'fk_line',ge_high:'ge_gren',fr_yg:'fr_light',br_lite:'br_line',pr_fus:'pr_line',us_iron:'us_inf',us_shar:'us_iron',cs_shar:'cs_tex',fi_chas:'fi_gd',jp_kob:'jp_inf',bx_nav:'bx_high',bx_gd:'bx_inf',qg_mao:'qg_dao',qg_new:'qg_inf',cr_hosp:'cr_kn',sp_arq:'sp_musk',fb_gard:'fb_musk'};
 const NATOF={fr:'fr',br:'gb',pr:'pr'};
 export function more(KIND,NAT){for(const k in MORE){const[K,n,cost,tip,names]=MORE[k],q=k.slice(0,2),nat=NATOF[q]||q,N=NAT[nat],a=AFTER[k];KIND[k]={...K,n,cost,tip,nat};N.names[k]=names;const L=N.kinds,i=a?L.indexOf(a):L.map(z=>KIND[z].cls).lastIndexOf(K.cls);if(!L.includes(k))L.splice(i<0?L.length:i+1,0,k)}
  // 番号跟着新兵种各归各队

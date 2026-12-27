@@ -6,14 +6,14 @@ const SUN=new V3(-.55,.60,.50).normalize();
 u('uFg',new T.Vector4(1,1,0,1));u('uFgC',new T.Color().setRGB(.545,.61,.69,T.LinearSRGBColorSpace));u('uSun',SUN);u('uSunC',new T.Color(3.05,2.78,2.35));u('uZen',new T.Color(.34,.45,.68));u('uHor',new T.Color(.52,.56,.62));u('uGnd',new T.Color(.17,.155,.115));u('uCam',new V3);u('uTime',0);u('uBio',new T.Vector4(0,0,0,0));u('uBi2',new T.Vector4(0,1,0,0));u('uSh0',null);u('uSh1',null);u('uSM0',new T.Matrix4);u('uSM1',new T.Matrix4);u('uShT',new T.Vector2(1/2048,1/2048));u('uNoise',null);u('uSky',null);u('uShOn',1);u('uGT',null);u('uTr',null);u('uHT',null);u('uGM',null);u('uGC',null);
 export const mat=(o)=>{const m=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,...(o.u||{})},vertexShader:LIT+(o.d||'')+o.v,fragmentShader:'#define FRAG\n'+LIT+(o.d||'')+'layout(location=0) out vec4 oC;\n'+o.f,side:o.side??T.FrontSide,transparent:!!o.tr,depthWrite:o.dw??true,depthTest:o.dt??true,defines:o.def||{}});if(o.blend){m.blending=T.CustomBlending;m.blendSrc=T.OneFactor;m.blendDst=o.blend==='add'?T.OneFactor:T.OneMinusSrcAlphaFactor;m.blendEquation=T.AddEquation}if(o.a2c)m.alphaToCoverage=true;return m};
 // ---------- 载入 ----------
-const base=new URL('../assets/',import.meta.url).href;
+const base=new URL('../assets/',import.meta.url).href,FRESH={cache:'no-cache'}; // 先问服务器变没变：没变就用本地存的，变了才重下，免得新旧文件混着用
 const bytes=t=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(t).buffer;const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 export class Loader{constructor(cb){this.cb=cb;this.n=0;this.d=0}
  tick(p){this.n++;return p.then(r=>{this.d++;this.cb?.(this.d/this.n,this.d,this.n);return r})}
- json(f){return this.tick(fetch(base+f).then(r=>r.json()))}
- bin(f){return this.tick(fetch(base+f.replace('.bin','.b64.json')).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).then(([t])=>bytes(t)))}
+ json(f){return this.tick(fetch(base+f,FRESH).then(r=>r.json()))}
+ bin(f){return this.tick(fetch(base+f.replace('.bin','.b64.json'),FRESH).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).then(([t])=>bytes(t)))}
  // 兵种包：一个文件里装着 [参数, 模型, 颜色贴图, 法线贴图]，见 pack.py
- unit(k){return this.tick(fetch(new URL(`../units/${k}.json`,import.meta.url)).then(r=>{if(!r.ok)throw new Error(k);return r.json()}).then(async([m,b,c,n])=>{const w=s=>'data:image/webp;base64,'+s,[tc,tn]=await Promise.all([c&&this.img(w(c),{srgb:true,an:4}),n&&this.img(w(n),{an:4})]);return{m,b:bytes(b),c:tc,n:tn}}))}
+ unit(k){return this.tick(fetch(new URL(`../units/${k}.json`,import.meta.url),FRESH).then(r=>{if(!r.ok)throw new Error(k);return r.json()}).then(async([m,b,c,n])=>{const w=s=>'data:image/webp;base64,'+s,[tc,tn]=await Promise.all([c&&this.img(w(c),{srgb:true,an:4}),n&&this.img(w(n),{an:4})]);return{m,b:bytes(b),c:tc,n:tn}}))}
  tex(f,o){return this.tick(this.img(base+f,o))}
  img(f,o={}){return new Promise((ok,no)=>new T.TextureLoader().load(f,t=>{t.flipY=false;if(o.srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=o.rep?T.RepeatWrapping:T.ClampToEdgeWrapping;if(o.wx)t.wrapS=T.RepeatWrapping;t.anisotropy=o.an||4;t.generateMipmaps=o.mip!==false;t.minFilter=o.mip===false?T.LinearFilter:T.LinearMipmapLinearFilter;ok(t)},undefined,()=>no(new Error(f.slice(0,80)))))}}
 const attr=(buf,e,Ty,n,norm)=>new T.BufferAttribute(new Ty(buf,e[0],e[1]),n,norm);

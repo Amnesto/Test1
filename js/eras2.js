@@ -186,7 +186,7 @@ export const FAME3={
  hm:[{n:'阿尔苏夫',y:1191,nat:['cr','ay'],field:'east'},{n:'艾因贾鲁特',y:1260,nat:['ay','mo'],field:'west'},{n:'丁家洲',y:1275,nat:['sg','mo'],field:'south'}],
  lm:[{n:'克雷西',y:1346,nat:['en','fq'],field:'south',g:['爱德华三世','腓力六世']},{n:'阿金库尔',y:1415,nat:['en','fq'],field:'east'},{n:'尼科波利斯',y:1396,nat:['fq','ot'],field:'west',g:['勇敢的约翰','巴耶济德一世']},{n:'忽兰忽失温',y:1414,nat:['mg','mo'],field:'west'}],
  in:[{n:'索尔费里诺',y:1859,nat:['fi','ah'],field:'west',g:['拿破仑三世','弗朗茨·约瑟夫']},{n:'葛底斯堡',y:1863,nat:['us','cs'],field:'farm',me:1,rule:'hold',att:'foe'},{n:'克尼格雷茨',y:1866,nat:['pk','ah'],field:'east'},{n:'格拉沃洛特',y:1870,nat:['pk','fi'],field:'farm'}],
- bx:[{n:'伊散德尔瓦纳',y:1879,nat:['bx','zu'],field:'south',g:['普莱恩中校','恩钦瓦约·科扎']},{n:'平壤',y:1894,nat:['jp','qg'],field:'west'}]};
+ bx:[{n:'伊散德尔瓦纳',y:1879,nat:['bx','zu'],field:'south',g:['普莱恩中校','恩钦瓦约·科扎']},{n:'平壤',y:1894,nat:['jp','qg'],field:'west',no:['qg_new']}]};
 export const ERA3={
  em:{name:'中世纪早期',yr:'500–1066',tip:'盾墙对盾墙，长斧、骑枪和弓箭，还有大唐的陌刀与劲弩。'},
  hm:{name:'十字军与蒙古',yr:'1071–1291',tip:'骑士冲锋与骑射手来回拉扯，长枪和强弩顶在前面。'},
