@@ -15,6 +15,7 @@ export class World{ // 高程与地物
  los(x0,z0,e0,x1,z1,e1){const d=hyp(x1-x0,z1-z0),n=max(2,min(40,d/9|0)),a=this.y(x0,z0)+e0,b=this.y(x1,z1)+e1;for(let i=1;i<n;i++){const t=i/n;if(this.y(x0+(x1-x0)*t,z0+(z1-z0)*t)>a+(b-a)*t)return false}return true}
 }
 const FANP=[[-.92,0],[-.5,0],[0,0],[.5,0],[.92,0],[0,-.92],[0,.92],[-.92,.92],[.92,.92]];
+const PX={x:0,z:0,m:0};
 export class Sim{
  constructor(world,scen,seed=1){
   this.w=world;this.sc=scen;this.t=0;this.tick=0;this.s=seed>>>0||1;this.ev=[];this.units=[];this.over=null;this.balls=[];this.arr=[];this.farmRect=scen.farm;this.farm={owner:-1,cap:0,unit:null};this.cross={owner:-1,cap:0};this.kills=[0,0];this.hold=0;
@@ -209,7 +210,7 @@ export class Sim{
     else if(rout){const a=(hz>0?0:PI)+(rn-.5)*.9+sin(t*.45+rn*50)*.22;let ax=sin(a),az=cos(a);if(x[i]>R.x0-6&&x[i]<R.x1+6&&z[i]>R.z0-6&&z[i]<R.z1+6||(abs(x[i]+22)<38&&(hz>0?z[i]<R.z1&&z[i]>R.z0-30:z[i]>R.z0&&z[i]<R.z1+30))){ax=x[i]<-22?-1:1;az*=.35}hd=Math.atan2(ax,az);if(f>=0&&this.sw[i]>0)this.sw[i]-=DT;q=vm*(this.spd[i]||1);M=1}
     else{const p=S[this.slot[i]]||S[0];if(RF){const f=RF[min(RF.length-1,this.slot[i]/RN|0)];c=f.c;s=f.s;bx=f.x;bz=f.z;bd=f.d;vx=f.wx;vz=f.wz;vo=f.om;ox=f.ox;oz=f.oz}const a=p[0]-ox+jx[i]*JX;let b=p[1]-oz+jz[i]*JZ;if(us>.5&&!sq&&!art)b+=(sin(t*.33+p[0]*(cav?.16:.24)+u.id*2.1)*.5+sin(t*.55+rn*40)*.24)*(cav?1.7:sk?1.6:1);dx=bx+c*a+s*b-x[i];dz=bz-s*a+c*b-z[i];d=hyp(dx,dz);td=bd+p[2]+fa;let own=0;const hold=t<this.dl[i];if(hold)td=dir[i];
      if(cs===A.thr){own=1;M=0;const w=u.thE;if(w)td=Math.atan2(w.x-x[i]+(rn-.5)*w.hw,w.z-z[i]);tw[i]=1}
-     else if(f>=0){const ex=x[f]-x[i],ez=z[f]-z[i],ef=U[this.un[f]],e=ef.big?max(.2,hyp(ex,ez)-BR[ef.big]):hyp(ex,ez);const reach=cav?(u.k.lance&&u.chargeT>0?3.3:2.5):gar||ef.form==='garrison'?4.4:pk?3.5:u.sp?2.1:1.75;
+     else if(f>=0){const ex=x[f]-x[i],ez=z[f]-z[i],ef=U[this.un[f]],e=ef.big?max(.2,hyp(ex,ez)-BR[ef.big]):hyp(ex,ez);const reach=cav?(u.k.lance&&u.chargeT>0?3.4:2.7):gar||ef.form==='garrison'?4.4:pk?3.5:u.sp?2.25:1.95;
       if(e<reach){eng++;hit=own=1;td=Math.atan2(ex,ez);if(cav&&u.charge&&u.speed>4){M=1;hd=u.dir;q=vm}else{if(M===1)M=0;tw[i]=1;if(!cav&&!gar&&ng[i]<=0&&this.sw[i]>.75){if(e<(pk?1.6:.8)&&rn*31%1<.7){M=5;ng[i]=.35}else if(e>(pk?3.1:1.45)&&ef.form!=='garrison'){M=2;ng[i]=.3}}}
        this.sw[i]-=DT;if(this.sw[i]<=0){this.sw[i]=(cav&&u.speed>4?.55:1.35)+this.r()*.7;let at=u.k.atk*(1-.5*u.fat),df=ef.k.def*(1-.25*ef.fat);if(u.chargeT>0)at*=cav?(u.k.lance?2.1:1.5):u.k.fury?1.55:1.35;if(ef.pin>t&&ef.k.shd)df*=.88;if(pk)at*=ef.hs?1:e>2.1?(u.k.sar?1.38:1.3):.5;else if(ef.k.sar&&!cav&&ef.dis<2&&ef.state==='ok'&&abs(wrap(td+PI-ef.dir))<.9)at*=min(1,.80+.012*(ef.mT||0));/* 萨里沙方阵：正面五排枪尖；侧后没这回事，打久了阵里也会出缺口 */else if(ef.pk&&!ef.hs&&(u.k.shd||u.k.steel))at*=u.k.steel?1.3:.8;if(cav&&ef.cls==='inf'){if(ef.form==='square'&&ef.dis<2)at*=.13;else if(ef.form==='garrison')at*=.05;else if(ef.pk&&ef.dis<2&&ef.state==='ok'&&abs(wrap(td+PI-ef.dir))<1.05)at*=.3;else if((ef.sp||this.staked(ef))&&ef.dis<2&&ef.state==='ok'&&ef.still>2&&abs(wrap(td+PI-ef.dir))<1)at*=.5;else if(!ef.k.acav)at*=1.35}if(!cav&&ef.hs){if(sq)at*=1.7;else if(pk&&abs(wrap(td-u.dir))<1.05)at*=1.9;else at*=u.k.acav?1.55:u.sp?1.1:.62}if(ef.big)at*=ef.big==='ele'?(cav?.4:pk?.85:u.k.jn||u.k.pil?1.25:1):this.v[f]>2.2?(u.k.acav||pk?.9:.5):1.7;/* 停住的战车任人宰割 */if(this.swall(ef)&&abs(wrap(td+PI-ef.dir))<1.1)df*=1.22;if(ef.form==='garrison')df*=2.3;if(ef.state==='rout')at*=1.6;if(this.w.y(x[i],z[i])>this.w.y(x[f],z[f])+.35)at*=1.12;if(this.r()<.15*at/df)this.kill(f,i,u,'x')}
        this.set(i,A.melee)}
@@ -227,21 +228,28 @@ export class Sim{
        else if(d>T0+T1*(rn*5.3%1)){wt[i]+=DT;if(wt[i]>(.08+1.25*(rn*11.9%1))*W0){wt[i]=0;M=cav||art||d>1.25?1:abs(el)>abs(ef)*1.1?(el>0?3:4):ef>0?2:5}}else wt[i]=0}}}
     // 迈步
     if(ng[i]>0){ng[i]-=DT;if(ng[i]<=0&&M>=2)M=0}
-    let V=v[i],nx=x[i],nz=z[i];const a=(nx+720)>>2,b=(nz+720)>>2,G=this.GW,rr=cav?1.3:.56;let ax=0,az=0,am=0;
-    if(M||hit||(this.tick+i)%5===0){if(a>=0&&b>=0&&a<G&&b<G)for(let j=this.head[b*G+a],n=0;j>=0&&n<16;j=this.next[j],n++){if(j===i||!alive[j])continue;const ex=nx-x[j],ez=nz-z[j],e2=ex*ex+ez*ez;if(e2<rr*rr&&e2>1e-5){const e=Math.sqrt(e2),k=(rr-e)/e;ax+=ex*k;az+=ez*k;if(k*e>am&&(i>j||M===1))am=k*e}}}
-    if(M===1){if(am){const k=cav?1.6:2.6;const ux=sin(hd)*q+ax*k,uz=cos(hd)*q+az*k;if(ux*sin(hd)+uz*cos(hd)>q*.3)hd=Math.atan2(ux,uz)}
+    let V=v[i],nx=x[i],nz=z[i],ax=0,az=0,am=0;
+    if(M||hit||f>=0||(this.tick+i)%4===0){if(this.press(i,nx,nz,cav,M===1?hd:null)){ax=PX.x;az=PX.z;am=PX.m}}
+    if(M===1){if(am){const bk=-(ax*sin(hd)+az*cos(hd))/hyp(ax,az);if(bk>.35)q*=max(.12,1-am*bk*(cav?1.7:2.4));/* 前头有人挡着就收住脚 */const k=cav?2.2:3;const ux=sin(hd)*q+ax*k,uz=cos(hd)*q+az*k;if(ux*sin(hd)+uz*cos(hd)>q*.3)hd=Math.atan2(ux,uz)}
      let da=wrap(hd-dir[i]);const tr=cav?(V>5?.17:V>2?.22:.26):V>2.6?.30:.36;dir[i]=wrap(dir[i]+clamp(da*.65,-tr,tr));da=abs(wrap(hd-dir[i]));let k=da<.4?1:da>1.25?0:(1.25-da)/.85;if(cav&&V>3)k=max(k,.45);V+=(q*k-V)*(cav?.2:q*k<V?.45:.32);if(q===0&&V<.12)V=0;nx+=sin(dir[i])*V*DT;nz+=cos(dir[i])*V*DT}
     else{if(am>(cav?.35:.2)&&!M&&!cav&&!art&&ng[i]<=0&&cs!==A.aim&&cs!==A.fire){const sn=sin(dir[i]),cn=cos(dir[i]),ef=ax*sn+az*cn,el=ax*cn-az*sn;M=abs(el)>abs(ef)*.8?(el>0?3:4):ef>0?2:5;ng[i]=.3+.4*(rn*3.3%1)}
      const da=wrap(td-dir[i]);if(M){dir[i]=wrap(dir[i]+clamp(da*.5,-.13,.13));const sp=(M===2?.85:M===5?.66:.55)*pc[i]*(sq&&us>.2?1.35:1);if(mo[i]===1)V=min(V,.3);V+=(sp-V)*.4;const h=dir[i]+(M===2?0:M===3?PI/2:M===4?-PI/2:PI);nx+=sin(h)*V*DT;nz+=cos(h)*V*DT}
-     else{if(abs(da)>(tw[i]>0?.03:.13)){tw[i]+=DT;if(hit||tw[i]>.5*(rn*23.1%1))dir[i]=wrap(dir[i]+clamp(da*.6,-(cav?.2:.27),cav?.2:.27));mov++}else tw[i]=0;if(V>0){V*=cav?(V<3.6?.6:.78):.5;if(V<.1)V=0;const h=dir[i]+(mo[i]===3?PI/2:mo[i]===4?-PI/2:mo[i]===5?PI:0);if(mo[i]<2){nx+=sin(h)*V*DT;nz+=cos(h)*V*DT}else V=0}}
-     if(cav&&hit&&am){const k=min(.045,am*.12)/hyp(ax,az);nx+=ax*k;nz+=az*k}}
+     else{if(abs(da)>(tw[i]>0?.03:.13)){tw[i]+=DT;if(hit||tw[i]>.5*(rn*23.1%1))dir[i]=wrap(dir[i]+clamp(da*.6,-(cav?am>.2?.05:.2:.27),cav?am>.2?.05:.2:.27));mov++}else tw[i]=0;if(V>0){V*=cav?(V<3.6?.6:.78):.5;if(V<.1)V=0;const h=dir[i]+(mo[i]===3?PI/2:mo[i]===4?-PI/2:mo[i]===5?PI:0);if(mo[i]<2){nx+=sin(h)*V*DT;nz+=cos(h)*V*DT}else V=0}}
+     if(cav&&am&&!V){const k=min(hit||close?.13:.05,am*.5)/hyp(ax,az);nx+=ax*k;nz+=az*k}else if(!cav&&!art&&hit&&am>.1&&!V){const k=min(.05,am*.3)/hyp(ax,az);nx+=ax*k;nz+=az*k}}
     if(M||V)mov++;mo[i]=M;v[i]=V;
     if(!gar&&nx>R.x0-.6&&nx<R.x1+.6&&nz>R.z0-.6&&nz<R.z1+.6){const a=[nx-R.x0+.6,R.x1+.6-nx,nz-R.z0+.6,R.z1+.6-nz],b=a.indexOf(min(...a));if(b===0)nx=R.x0-.6;else if(b===1)nx=R.x1+.6;else if(b===2)nz=R.z0-.6;else nz=R.z1+.6}
+    if(V>.05&&this.press(i,nx,nz,cav,null)){const k=min(PX.m,V*DT*1.15+(cav?.06:.02))/(hyp(PX.x,PX.z)||1);nx+=PX.x*k;nz+=PX.z*k;if(M===1&&PX.x*sin(dir[i])+PX.z*cos(dir[i])<-PX.m*.6)V*=.8}
     x[i]=nx;z[i]=nz;
     const go=M===1&&V>.3;
     if(cs===A.thr)continue;if(cs===A.aim||cs===A.fire){if(go&&!u.ha)this.set(i,A.march);continue}if(this.st[i]===A.melee&&f>=0&&V<1.2)continue;
     let ns;if(go)ns=art&&u.guns&&!rout?A.push:V>2.9&&!cav?(u.charge&&!rout?A.charge:A.run):cav?(V>7?(u.charge?A.charge:A.run+100):V>3.6?A.run:A.march):A.march;else if(cs===A.reload&&!this.load[i]&&!u.spent)ns=A.reload;else if(cav)ns=A.idle;else if(art)ns=cs===A.ram&&t-this.t0[i]<rn*4+6?A.ram:A.idle;else if((sq||pk&&u.speed<.3&&N.length&&N[0].e.hs&&N[0].d<95)&&S[this.slot[i]]&&S[this.slot[i]][3]===0&&!M)ns=A.kneel;else if(!this.load[i]&&!u.spent&&u.state==='ok'&&u.speed<.3)ns=A.reload;else if(u.charge||u.engaged>0||pk&&N.length&&N[0].d<60||u.k.wall&&N.length&&N[0].d<150&&this.swall(u))ns=A.guard;else if(u.tgt||N.length&&N[0].d<190&&N[0].l)ns=A.ready;else ns=A.idle;if(ns===102)ns=20;this.set(i,ns)}
    u.mov=mov;u.dis=m?dis/m:0;u.engaged=eng>max(2,m*.03)?1:max(0,u.engaged-DT*.7);if(u.k.sar)u.mT=max(0,min(30,(u.mT||0)+(u.engaged>0?DT:-DT*.5)));if(u.engaged>0&&!rout&&u.cls==='inf'&&!u.charge&&u.order.t==='hold')u.fire=1}}
+ // 身体占地方：人是一个圆，马是一长条。返回往外让的方向和压进去的深度
+ press(i,X,Z,cav,hd){const{x,z,dir,alive,un}=this,U=this.units,G=this.GW,side=U[un[i]].side,a=(X+720)/4,b=(Z+720)/4,a0=a-.5|0,b0=b-.5|0,ra=cav?.40:.265,la=cav?.80:0,sa=cav?sin(dir[i]):0,ca=cav?cos(dir[i]):0;let ax=0,az=0,am=0;
+  for(let q=b0;q<b0+2;q++)for(let p=a0;p<a0+2;p++){if(p<0||q<0||p>=G||q>=G)continue;for(let j=this.head[q*G+p];j>=0;j=this.next[j]){if(j===i||!alive[j])continue;let ex=X-x[j],ez=Z-z[j];const e2=ex*ex+ez*ez;if(e2>6.8||!cav&&e2>1.7)continue;const u=U[un[j]];if(u.big||u.guns)continue;const cb=u.hs;let r=ra+(cb?.40:.265)+(u.side!==side?.12:0);
+    if(cb||cav){const sb=cb?sin(dir[j]):0,kb=cb?cos(dir[j]):0,lb=cb?.80:0;let p=0,o=0;for(let n=0;n<(cb&&cav?2:1);n++){o=lb?clamp((ex+sa*p)*sb+(ez+ca*p)*kb,-lb,lb):0;p=la?clamp((sb*o-ex)*sa+(kb*o-ez)*ca,-la,la):0}ex+=sa*p-sb*o;ez+=ca*p-kb*o}
+    const e=hyp(ex,ez);if(e>=r)continue;const d=r-e;if(e<1e-3){const w=(i-j)*2.4;ex=sin(w);ez=cos(w)}else{ex/=e;ez/=e}ax+=ex*d;az+=ez*d;if(d>am&&(i>j||hd!==null||u.side!==side||d>.12))am=d}}
+  if(!am)return false;PX.x=ax;PX.z=az;PX.m=am;return true}
  around(x,z,tx,tz){const R=this.farmRect,e=1.2,L=R.x0-e,Q=R.x1+e,T=R.z0-e,B=R.z1+e;let t0=0,t1=1;for(const[p,d,l,h]of[[x,tx-x,L+.4,Q-.4],[z,tz-z,T+.4,B-.4]]){if(abs(d)<1e-6){if(p<l||p>h)return null}else{let a=(l-p)/d,b=(h-p)/d;if(a>b)[a,b]=[b,a];t0=max(t0,a);t1=min(t1,b);if(t0>=t1)return null}}let bd=1e9,bp=null;for(const c of[[L-1,T-1],[Q+1,T-1],[Q+1,B+1],[L-1,B+1]]){const a=hyp(c[0]-x,c[1]-z);if(a<2.2)continue;const mx=(c[0]+x)/2,mz=(c[1]+z)/2;const cr=mx>L+.5&&mx<Q-.5&&mz>T+.5&&mz<B-.5;const l=a+hyp(tx-c[0],tz-c[1])+(cr?300:0);if(l<bd){bd=l;bp=c}}return bp}
  // ---------- 火炮 ----------
  guns(u){const k=u.k;const crew=new Array(u.guns.length).fill(0);for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i])crew[(i-u.o)/6|0]++;const mv=u.speed>.15;

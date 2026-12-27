@@ -4,3 +4,4 @@ node_modules/
 assets-src/cache/world.npz
 assets-src/cache/sky.npy
 assets-src/cache/pc_*.npz
+assets-src/cache/drape/
