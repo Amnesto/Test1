@@ -40,6 +40,7 @@ export class FX{
   if(R()<.5)this.add(x+s*.2,y+.05,z+c*.2,(R()-.5)*.4,.7,(R()-.5)*.4,3+R()*2,.06,.5,0,.34,t)}
  cannon(x,y,z,d,t,can,ns,lob){const s=sin(d),c=cos(d);if(ns){/* 无烟火药：火光亮，烟薄，炮口气浪掀起一片尘土 */const u=lob?.55:0;this.flash(x+s*.3,y+u*.5,z+c*.3,d,lob?3.4:3.0,24,u);for(let i=0;i<5;i++){const v=5+R()*9;this.add(x+s*(.5+i*.2),y+u*.6,z+c*(.5+i*.2),s*v+(R()-.5)*2,.6+R()+v*u*.5,c*v+(R()-.5)*2,2.2+R()*2.2,.35,1.6+R()*1.1,0,.16,t)}for(let i=0;i<9;i++){const a=(R()-.5)*2.6,v=2+R()*4;this.add(x+sin(d+a)*(.6+R()),y-.85,z+cos(d+a)*(.6+R()),sin(d+a)*v,.35+R()*.5,cos(d+a)*v,2.4+R()*2.4,.3,1.5+R()*.9,3,.24,t)}return}this.flash(x+s*.3,y,z+c*.3,d,3.6,26);for(let i=0;i<17;i++){const v=3+R()*15*(i/17+.25),a=(R()-.5)*(can?7:4.2);this.add(x+s*(.4+i*.1),y+(R()-.4)*.4,z+c*(.4+i*.1),s*v+c*a*.5,.5+R()*1.5,c*v-s*a*.5,15+R()*15,.45,2.5+R()*2.3,0,.42+R()*.18,t)}for(let i=0;i<5;i++)this.add(x-s*1.5+(R()-.5)*3,y-.8,z-c*1.5+(R()-.5)*3,(R()-.5)*2.5,.3,(R()-.5)*2.5,4+R()*3,.4,1.6,3,.22,t)}
  // 机枪：连续小火舌，枪口一缕缕烟
+ jing(x,y,z,d,t){const s=sin(d),c=cos(d);this.flash(x+s*.3,y,z+c*.3,d,1.5,18);for(let i=0;i<8;i++){const v=2.4+R()*8*(i/8+.25),a=(R()-.5)*3;this.add(x+s*(.3+i*.1),y+(R()-.4)*.2,z+c*(.3+i*.1),s*v+c*a*.4,.35+R()*.8,c*v-s*a*.4,12+R()*12,.28,1.7+R()*1.5,0,.42+R()*.16,t)}}
  mg(x,y,z,d,t,ns){const s=sin(d),c=cos(d);this.flash(x+s*.35,y,z+c*.35,d,ns?.7:.95,ns?12:15);if(ns){if(R()<.35)this.add(x+s*.6,y,z+c*.6,s*3,.4,c*3,1.2+R(),.10,.7,0,.12,t);return}const v=2.5+R()*3;this.add(x+s*.6,y,z+c*.6,s*v+(R()-.5),.3+R()*.4,c*v+(R()-.5),6+R()*8,.18,1.5+R()*.9,0,.26,t)}
  // 黑火药爆炸弹：一闪、掀土、一团灰白烟。q 大小（1 = 半径五米）
  shell(x,y,z,t,q=1){for(let i=0;i<4;i++)this.flash(x,y+.3,z,R()*6.28,2.4*q,22,.7);this.dirt(x,z,1.9*q,t);for(let i=0;i<9*q;i++){const a=R()*6.28,v=(1+R()*4)*q;this.add(x+cos(a)*.4,y+.3,z+sin(a)*.4,cos(a)*v*.5,(4+R()*7)*q,sin(a)*v*.5,1.6+R()*1.4,.3*q,(1.0+R()*.8)*q,3,.55,t)}for(let i=0;i<15*q;i++){const a=R()*6.28,v=(1.5+R()*5)*q;this.add(x+cos(a)*.4,y+.5+R()*.9,z+sin(a)*.4,cos(a)*v,1.4+R()*3.8*q,sin(a)*v,6+R()*9,.45*q,(2.4+R()*1.8)*q,i%4?0:4,.46,t)}}
@@ -127,6 +128,20 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  de(){fill('#8a7d5e');x.fillStyle='#7a6d50';for(let j=0;j<h;j+=14)x.fillRect(0,j,w,5);x.fillStyle='#4a2a1c';x.fillRect(0,0,w,26);x.fillRect(0,h-26,w,26);wolf(x,270,224,212,'#1c1713');tails(5,420,.7)},
  ha(){fill('#a3281b');rim('#d8b24a',28);fire('#d8b24a');han('漢','#ecdca8',240)},
  xn(){fill('#2a2436');x.fillStyle='#cda54a';disc2(150,196,64,'#d6ac4c');for(let i=0;i<12;i++){x.save();x.translate(150,196);x.rotate(i*PI/6);x.fillRect(74,-6,24,12);x.restore()}x.fillStyle='#d9d2c0';x.beginPath();x.arc(300,224,66,0,7);x.fill();x.fillStyle='#2a2436';x.beginPath();x.arc(326,210,55,0,7);x.fill();rim('#7a2a1e',18);tails(6,390,.8)},
+ // ---- 青铜时代、亚述与春秋 ----
+ // 带翼日盘：法老军团杆头的神徽
+ eg(){fill('#8e2a1e');x.fillStyle='#2f6f86';x.fillRect(0,0,w,30);x.fillRect(0,h-30,w,30);x.fillStyle='#d6ac4c';x.fillRect(0,34,w,9);x.fillRect(0,h-43,w,9);for(const q of[-1,1])for(let j=0;j<3;j++)for(let i=0;i<9-j;i++){x.save();x.translate(256+q*(50+i*20),204+j*30);x.rotate(-q*(.22+i*.035));x.fillStyle=(i+j)%2?'#d6ac4c':'#2f6f86';x.beginPath();x.ellipse(0,18,9,30,0,0,7);x.fill();x.restore()}disc2(256,212,62,'#d6ac4c');disc2(256,212,46,'#b8421f');for(const q of[-1,1]){x.strokeStyle='#2f6f86';x.lineWidth=13;x.lineCap='round';x.beginPath();x.moveTo(256+q*48,248);x.quadraticCurveTo(256+q*104,300,256+q*74,344);x.stroke();disc2(256+q*74,346,13,'#d6ac4c')}},
+ // 双头鹰：雅济勒卡亚与阿拉贾许于克的石刻
+ ht(){fill('#c7a45c');for(let i=0;i<w;i+=32)for(const Y of[0,h]){x.fillStyle=i%64?'#6e2434':'#2f3f5a';x.beginPath();x.moveTo(i,Y);x.lineTo(i+32,Y);x.lineTo(i+16,Y+(Y?-1:1)*40);x.fill()}eagle(x,256,236,158,'#5e1f2c',1,'#5e1f2c','');rim('#5e1f2c',12)},
+ // 双面斧与连续螺旋纹：迈锡尼壁画的边饰
+ my(){fill('#d9cda8');x.strokeStyle='#8e3a24';x.lineWidth=8;for(const Y of[42,h-42])for(let i=0;i<8;i++){const X=32+i*64;x.beginPath();for(let t=0;t<=22;t++){const r=26-t,a=t*.55;x.lineTo(X+cos(a)*r,Y+sin(a)*r)}x.stroke()}x.fillStyle='#2a4f66';for(const Y of[80,h-88])x.fillRect(0,Y,w,8);x.fillStyle='#6b4a2c';x.fillRect(247,116,18,216);for(const q of[-1,1]){x.fillStyle='#8e3a24';x.beginPath();x.moveTo(256,176);x.quadraticCurveTo(256+q*66,168,256+q*112,120);x.quadraticCurveTo(256+q*146,202,256+q*112,284);x.quadraticCurveTo(256+q*66,236,256,228);x.fill()}},
+ yi(){fill('#e0dac8');rim('#1d1a18',26);fire('#1d1a18');han('商','#1d1a18',240)},
+ zw(){fill('#a2301f');rim('#d8b24a',18);han('周','#ecdca8',250);tails(4,400,.6)},
+ // 圆环里张弓的阿舒尔神，外加八角星
+ nv(){fill('#264a80');for(let i=0;i<w;i+=40)for(const Y of[22,h-22]){star(x,i+20,Y,8,17,8,'#d9cfb0');disc2(i+20,Y,5,'#c8872a')}x.strokeStyle='#d6ac4c';x.lineWidth=20;x.beginPath();x.arc(256,224,132,0,7);x.stroke();x.lineWidth=5;x.beginPath();x.arc(256,224,108,0,7);x.stroke();star(x,256,224,4,104,26,'#d6ac4c');x.save();x.translate(256,224);x.rotate(PI/4);star(x,0,0,4,82,20,'#b8421f');x.restore();disc2(256,224,26,'#264a80');disc2(256,224,16,'#d6ac4c')},
+ el(){fill('#7a2a22');x.strokeStyle='#cda54a';x.lineWidth=11;for(const Y of[34,h-34]){x.beginPath();for(let i=0;i<=w;i+=8)x.lineTo(i,Y+sin(i/20)*13);x.stroke()}lion(x,262,238,168,'#d6ac4c')},
+ ji(){fill('#24484c');rim('#c9a03a',22);fire('#c9a03a');han('晉','#ecdca8',236)},
+ cu(){fill('#8c1f22');rim('#1b1718',28);fire('#1b1718');han('楚','#ecdca8',240)},
  // ---- 中世纪 ----
  mf(){fill('#24527e');for(const[a,b]of[[96,116],[226,116],[96,330],[226,330],[330,224]]){x.fillStyle='#8f2422';x.beginPath();x.arc(a,b,46,0,7);x.fill();star(x,a,b,8,44,20,'#cfa23c');x.fillStyle='#24527e';x.beginPath();x.arc(a,b,9,0,7);x.fill()}x.strokeStyle='#cfa23c';x.lineWidth=12;x.strokeRect(6,6,w+20,h-12);tails(3,340)},
  um(){fill('#e0dbcc');x.fillStyle='#b9a77a';for(const y of[26,h-34])x.fillRect(0,y,w,8);x.fillStyle='#cdbf98';for(const y of[42,h-46])x.fillRect(0,y,w,4)},
@@ -142,6 +157,15 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  fq(){fill('#233f86');for(const[a,b]of[[142,132],[370,132],[256,318]])lis(x,a,b,98,'#cfa23c')},
  ot(){fill('#93221c');for(const[a,b,r]of[[120,130,74],[120,318,74],[290,224,74]]){x.fillStyle='#d8cfae';x.beginPath();x.arc(a,b,r,0,7);x.fill();x.fillStyle='#93221c';x.beginPath();x.arc(a+26,b,r*.80,0,7);x.fill()}x.strokeStyle='#c9a03a';x.lineWidth=12;x.strokeRect(6,-20,w+40,h+40);cut(()=>{x.moveTo(0,0);x.lineTo(w,190);x.lineTo(w,258);x.lineTo(0,h)})},
  mg(){fill('#c9a02c');rim('#8f2418',42);fire('#8f2418');han('明','#8f2418',250)},
+ // ---- 葡萄牙、日本、英国议会军、荷兰 ----
+ // 王国纹章：红边金堡，白盾上五枚蓝盾，每枚五点
+ pt(){fill('#d9d4c6');const sh=(X,Y,s,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(X-s,Y-s*1.1);x.lineTo(X+s,Y-s*1.1);x.lineTo(X+s,Y+s*.2);x.quadraticCurveTo(X+s,Y+s*1.15,X,Y+s*1.35);x.quadraticCurveTo(X-s,Y+s*1.15,X-s,Y+s*.2);x.fill()};sh(256,240,130,'#9c2320');sh(256,236,88,'#e2ddd0');for(const[a,b]of[[256,170],[204,232],[256,232],[308,232],[256,294]]){sh(a,b,21,'#24428a');for(const[c,d]of[[0,0],[-9,-10],[9,-10],[-9,10],[9,10]])disc2(a+c,b+d,3.6,'#e2ddd0')}x.fillStyle='#d6ac4c';for(const[a,b]of[[146,116],[256,112],[366,116],[145,206],[367,206],[164,308],[348,308]]){x.fillRect(a-12,b-8,24,20);for(const q of[-10,0,10])x.fillRect(a+q-3,b-15,6,8)}crown(x,256,52,40,'#d6ac4c')},
+ // 永乐钱：织田信长的旗印
+ jn(){fill('#d0a62e');for(const Y of[84,224,364])for(const X of[166,346]){x.strokeStyle='#17130f';x.lineWidth=11;x.beginPath();x.arc(X,Y,56,0,7);x.stroke();x.lineWidth=7;x.strokeRect(X-15,Y-15,30,30);x.fillStyle='#17130f';x.font="700 26px 'STKaiti','KaiTi','Kaiti SC','SimSun','Noto Serif CJK SC',serif";x.textAlign='center';for(const[t,a,b]of[['永',0,-24],['樂',0,42],['通',33,9],['寶',-33,9]])x.fillText(t,X+a,Y+b)}},
+ // 团旗：蓝底，左上角圣乔治十字
+ ec(){fill('#2a4676');x.fillStyle='#d9d4c6';x.fillRect(0,0,218,190);x.fillStyle='#a02522';x.fillRect(90,0,38,190);x.fillRect(0,76,218,38);for(const[a,b]of[[318,96],[420,96],[318,310],[420,310],[206,310],[96,310]])star(x,a,b,5,30,12,'#d9d4c6')},
+ // 亲王旗：橙白蓝三横条
+ nd(){x.fillStyle='#d07a22';x.fillRect(0,0,w,150);x.fillStyle='#d9d4c6';x.fillRect(0,150,w,149);x.fillStyle='#27488c';x.fillRect(0,299,w,149)},
  // ---- 十九世纪 ----
  us(){for(let i=0;i<13;i++){x.fillStyle=i%2?'#ddd6c6':'#9a2226';x.fillRect(0,i*h/13,w,h/13+1)}x.fillStyle='#22305a';x.fillRect(0,0,220,h*7/13);for(let j=0;j<5;j++)for(let i=0;i<7;i++)if(j*7+i<35)star(x,20+i*30,26+j*47,5,12,4.8,'#ddd6c6')},
  cs(){for(let i=0;i<3;i++){x.fillStyle=i%2?'#ddd6c6':'#9a2226';x.fillRect(0,i*h/3,w,h/3+1)}x.fillStyle='#22305a';x.fillRect(0,0,h*2/3,h*2/3);for(let i=0;i<12;i++){const a=i/12*2*PI;star(x,149+sin(a)*96,149-cos(a)*96,5,19,7.6,'#ddd6c6')}star(x,149,149,5,24,9.6,'#ddd6c6')},
@@ -152,6 +176,23 @@ function flagTex(k){const c=document.createElement('canvas');c.width=512;c.heigh
  bc(){D.gb();disc('#8e1f22',62,G,9);crown(x,256,112,46,G)},
  rs(){fill('#23523a');wedge('#d8d2c4',176,150);disc('#c87a2a',100,'#4f7a3c',14);eagle(x,256,232,82,'#101014',1,'#a5281f','crown');for(const[a,b]of[[44,42],[468,42],[44,404],[468,404]])crown(x,a,b,22,G)},
  qg(){fill('#c9a02c');disc2(222,74,30,'#a02a1c');x.strokeStyle='#a02a1c';x.lineWidth=6;for(const q of[-.7,0,.7]){x.beginPath();x.moveTo(222+sin(q)*30,74-cos(q)*30);x.quadraticCurveTo(222+sin(q)*46+8,74-cos(q)*46,222+sin(q)*58,74-cos(q)*62);x.stroke()}dragon(x,'#2f6a97','#1b3c60')},
+ // 镶黄旗：黄地红边，蓝龙
+ qb(){fill('#c9a02c');rim('#a02a1c',40);dragon(x,'#2f6a97','#1b3c60')},
+ // 三叶葵：德川家的家纹
+ bk(){fill('#ddd8ca');x.fillStyle='#1b2540';x.fillRect(0,0,w,34);x.fillRect(0,h-34,w,34);D.aoi()},aoi(){disc2(256,224,142,'#1b2540');disc2(256,224,126,'#ddd8ca');for(let i=0;i<3;i++){x.save();x.translate(256,224);x.rotate(i*PI*2/3);x.fillStyle='#1b2540';x.beginPath();x.moveTo(0,-14);x.quadraticCurveTo(-74,-26,-56,-86);x.quadraticCurveTo(-38,-122,0,-104);x.quadraticCurveTo(38,-122,56,-86);x.quadraticCurveTo(74,-26,0,-14);x.fill();x.strokeStyle='#ddd8ca';x.lineWidth=5;for(const q of[-.55,0,.55]){x.beginPath();x.moveTo(0,-22);x.quadraticCurveTo(q*46,-56,q*62,-94+abs(q)*14);x.stroke()}x.restore()}},
+ // 同国内战时另一边的旗：武田割菱、上杉“毘”、今川二引两、德川葵、石田“大一大万大吉”、毛利一文字三星、国王军红底连队旗
+ jn_tk(){fill('#9c2a20');x.fillStyle='#17130f';for(const[a,b]of[[-102,0],[102,0],[0,-70],[0,70]]){x.beginPath();x.moveTo(256+a-94,224+b);x.lineTo(256+a,224+b-64);x.lineTo(256+a+94,224+b);x.lineTo(256+a,224+b+64);x.fill()}},
+ jn_ue(){fill('#ddd8ca');han('毘','#17130f',300)},
+ jn_im(){fill('#ddd8ca');disc2(256,224,158,'#17130f');disc2(256,224,136,'#ddd8ca');x.save();x.beginPath();x.arc(256,224,140,0,7);x.clip();x.fillStyle='#17130f';x.fillRect(100,146,312,50);x.fillRect(100,252,312,50);x.restore()},
+ jn_to(){fill('#ddd8ca');D.aoi()},
+ jn_is(){fill('#ddd8ca');for(const[c,X,Y]of[['大',414,122],['一',414,322],['大',256,122],['万',256,322],['大',98,122],['吉',98,322]]){x.save();x.translate(X-256,Y-232);han(c,'#17130f',168);x.restore()}},
+ bk_ch(){fill('#ddd8ca');x.fillStyle='#1b2540';x.beginPath();x.moveTo(108,92);x.quadraticCurveTo(256,112,404,92);x.quadraticCurveTo(414,118,404,144);x.quadraticCurveTo(256,124,108,144);x.quadraticCurveTo(98,118,108,92);x.fill();for(const[a,b]of[[256,212],[186,326],[326,326]])disc2(a,b,60,'#1b2540')},
+ ec_r(){fill('#8f2420');x.fillStyle='#d9d4c6';x.fillRect(0,0,172,h);x.fillStyle='#a02522';x.fillRect(68,0,36,h);x.fillRect(0,206,172,36);crown(x,342,150,62,'#cfa23c');x.fillStyle='#cfa23c';x.font='700 120px Georgia,serif';x.textAlign='center';x.fillText('CR',342,330)},
+ fz(){fill(W);x.fillStyle='#23366e';x.fillRect(0,0,171,h);x.fillStyle='#96201f';x.fillRect(341,0,171,h);curved(['RÉPUBLIQUE','FRANÇAISE','HONNEUR','ET','PATRIE'],256,134,27,'#a07a26');rim(G,9);for(const[a,b]of[[76,70],[436,70],[76,378],[436,378]]){x.strokeStyle=G;x.lineWidth=9;x.beginPath();x.arc(a,b,36,0,7);x.stroke();x.fillStyle=G;x.font='700 34px Georgia,serif';x.textAlign='center';x.fillText('RF',a,b+12)}},
+ // 黑白红：帝国国旗
+ gz(){x.fillStyle='#17171a';x.fillRect(0,0,w,150);x.fillStyle='#dcd7ca';x.fillRect(0,150,w,149);x.fillStyle='#a3221f';x.fillRect(0,299,w,149)},
+ // 四十五星：1896–1908
+ uz(){for(let i=0;i<13;i++){x.fillStyle=i%2?'#ddd6c6':'#9a2226';x.fillRect(0,i*h/13,w,h/13+1)}x.fillStyle='#22305a';x.fillRect(0,0,232,h*7/13);for(let j=0;j<6;j++){const n=j%2?7:8;for(let i=0;i<n;i++)star(x,16+(j%2?14:0)+i*28.5,21+j*39.5,5,10.5,4.2,'#ddd6c6')}},
  zu(){fill('#6b4a2c');const e=(a,b,r,t,q)=>{x.fillStyle=q;x.beginPath();x.ellipse(a,b,r,t,0,0,7);x.fill()};x.fillStyle='#5a3d24';for(let i=0;i<16;i++)x.fillRect(i*32,0,3,h);x.fillStyle='#4a2f1a';x.fillRect(250,6,12,h-12);e(256,224,132,204,'#e0d9c8');x.save();x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.clip();x.fillStyle='#1a1614';for(const[a,b,r,t,g]of[[176,110,70,60,.4],[338,190,60,84,-.3],[190,300,64,54,.2],[320,370,80,46,0]]){x.beginPath();x.ellipse(a,b,r,t,g,0,7);x.fill()}for(const q of[-1,1])for(let i=0;i<14;i++){x.fillStyle='#e0d9c8';x.fillRect(256+q*26-13,44+i*27,26,13);x.fillStyle='#1a1614';x.fillRect(256+q*26-13,57+i*27,26,9)}x.restore();x.strokeStyle='#8a7a62';x.lineWidth=5;x.beginPath();x.ellipse(256,224,132,204,0,0,7);x.stroke()},
  jp(){fill('#dcd7ca');disc('#a3221f',124)}};
  (D[k]||D.nl)();

@@ -15,7 +15,7 @@ export class General{
   // 祖鲁人的牛角阵：两翼的青年团远远绕过去
   if(sim.sc.sides[side].nat==='zu'){const Z=L.filter(u=>u.k.spd>1.1).sort((a,b)=>a.x-b.x);if(Z.length>3)for(let i=0;i<max(1,Z.length>>2);i++){Z[i].ai.horn=-1;Z[Z.length-1-i].ai.horn=1}}
   const A=M.filter(u=>u.cls==='art'),E=sim.units.filter(u=>u.side!==side),g=l=>l.filter(u=>u.cls==='art').reduce((s,u)=>s+worth(u),0);this.gun=g(M)-g(E);this.deep=L.some(u=>!u.k.range);this.wait=A.length&&this.gun>350?130:A.length&&this.gun>=0?55:18;
-  if(!['gp','rr','re','em','hm','lm','bx'].includes(sim.sc.era))return;
+  if(!['bz','ia','gp','rr','re','em','hm','lm','bx'].includes(sim.sc.era))return;
   // 弓弩明显占优：站住等对方来，别自己往上凑
   const sh=l=>l.reduce((s,u)=>s+(foot(u)&&u.k.proj?worth(u)*(u.k.range/125)**2:0),0),q=sh(M),w=sh(E);if(q>1500&&q>w*1.5)this.wait=max(this.wait,150);
   // 对面只有刀矛、自己有枪炮：站稳了等他们冲过来
