@@ -109,6 +109,10 @@ def apply(C,G):
      fr_lanc=uh(n15,'#a8281f','#24407c','czap','mlance',hatc='#121214',czc='#a8281f',plume='#e0dccf',plast='#24407c',cuff='#24407c',collar='#24407c',stripe='#a8281f',epau='#c2a23f',shab='#24407c',lace='#c2a23f',horse='#5b2f16',penn=('#a8281f','#e0dccf'),skirt=(.86,.02,.10),glove='white'),
      fr_hus=uh(n15,'#2c5a3a','#9a2a22','shako_fr','sword',pom='#c2a23f',plume=None,hus=1,braid19='#c2a23f',cuff='#9a2a22',collar='#9a2a22',stripe='#c2a23f',shab='#2c5a3a',lace='#c2a23f',horse='#7a4a26',skirt=(.90,.02,.10),sheep='#c9c1ae'),
      br_hus=uh(n15,'#1f2d52','#6d6e76','kolpak','sword',furc='#4a2f1c',bagc='#a8281f',plume='#d8d4c8',hus=1,braid19='#d8d4c8',cuff='#a8281f',collar='#a8281f',stripe='#a8281f',shab='#1f2d52',lace='#d8d4c8',horse='#4a2412',skirt=(.90,.02,.10)),
+     # 1815 线列枪骑兵：绿衣，第3团玫红、第4团绛红翻领；铜盔黑毛冠，枪旗上红下白
+     fl_lanc=uh(n15,'#22402c','#22402c','helm','mlance',helmc='#a8823c',plume=None,nomane=1,crest9='#121013',plast='#8a2436',cuff='#8a2436',collar='#8a2436',stripe='#8a2436',shab='#22402c',lace='#d8d4c8',horse='#4a2412',penn=('#a8281f','#e0dccf'),skirt=(.86,.02,.10),glove='white'),
+     # 英国禁卫骑兵（近卫骑兵第1、2团）：红衣蓝翻边金饰，钢盔铜件，蓝红毛冠，黑马
+     br_lg=uh(n15,'#861f1a','#6d6e76','helm','sword',helmc='#8f9092',plume='#d8d4c8',nomane=1,crest9='#24366b',cuff='#24366b',collar='#24366b',stripe='#a8281f',glove='white',belts='#e4dfd2',nb=1,shab='#24366b',lace='#c2a23f',horse='#17120f',skirt=(.86,.02,.10)),
      pr_ula=uh(n15,'#20283f','#77777c','shako_fr','mlance',cover=1,plume=None,cuff='#9a2620',collar='#9a2620',stripe='#9a2620',epau='#cfc9b8',shab='#20283f',lace='#9a2620',horse='#3a1f12',penn=('#d8d4c8','#17171a'),skirt=(.80,.02,.10)))
     # ---- 1853–1871 ----
     N.update(

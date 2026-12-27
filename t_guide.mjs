@@ -2,8 +2,8 @@
 import {open} from './shot.mjs';const o=await open({w:1280,h:720});const p=o.p;await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:40000});
 await p.evaluate(()=>{window.f1=G.frame.bind(G);G.loop=()=>{};window.fr=(n=1,d=.05)=>{const g=G.view.draw;for(let i=0;i<n;i++){G.view.draw=(dt)=>{G.view.camera(dt);window.dn_=G.view.dn;G.view.dn=0};f1(d,0)}G.view.draw=g}});
 const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),E=f=>p.evaluate(f),T=s=>p.textContent(s),pt=i=>E(`(()=>{const u=G.sim.units[${i}],v=G.view;return v.proj(u.x,v.W.y(u.x,u.z)+.5,u.z)})()`);
-await E(()=>{G.seed=1});await p.click('#ghist');await p.click('[data-go="0"]');await E(()=>fr(60));ok('首次开局有引导',await p.isVisible('#coach')&&(await T('#con')).startsWith('1'));
-let a=await pt(3);await p.mouse.click(a[0],a[1]);await E(()=>fr(6));ok('选中后进第 2 步',(await T('#con')).startsWith('2'),await T('#cot'));
+await E(()=>{G.seed=1});await p.click('#ghist');await p.click('[data-go="0"]');await p.waitForFunction('G.state!=="menu"&&document.querySelector("#load").hidden',null,{timeout:40000});await E(()=>fr(60));ok('首次开局有引导',await p.isVisible('#coach')&&(await T('#con')).startsWith('1'));
+let a=await pt(5);await p.mouse.click(a[0],a[1]);await E(()=>fr(6));ok('选中后进第 2 步',(await T('#con')).startsWith('2'),await T('#cot'));
 await E(()=>fr(1));ok('选中有射程弧',await E(()=>dn_)>30,await E(()=>dn_));
 await p.mouse.click(700,330,{button:'right'});await E(()=>fr(6));ok('下令后进第 3 步',(await T('#con')).startsWith('3'),await T('#cot'));
 await p.keyboard.press('Space');await E(()=>fr(6));ok('开战后进第 4 步',(await T('#con')).startsWith('4'),await T('#cot'));await p.keyboard.press('1');await E(()=>fr(6));ok('变队后进第 5 步',(await T('#con')).startsWith('5'));

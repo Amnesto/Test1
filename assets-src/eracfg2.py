@@ -345,7 +345,7 @@ def gear2_(g,c):
     if k=='czap': put(ht,hx('#0d0c0d')*S1(1+.3*mid),1.,rough=.35,metal=0); f_=mk('front'); put(f_,cloth(c['czc']),1.,rough=.92,metal=0); put(f_,hx('#c2a23f' if c['czc']!='#d8d4c8' else '#8e2420'),ed(np.abs(hy-.156)-.004,.0015),rough=.6,h=1.); put(ht&fz,gold,ed(np.hypot(x/.034,(hy-.045)/.034)-1+.25*np.abs(np.sin(np.arctan2(x,hy-.045)*6)),.1),rough=.35,metal=1.,h=2.4)
     if k=='pith': put(ht|br,hx(c['hatc'])*S1(1+.10*mid+.08*fine),1.,rough=.95,metal=0); s6=.5-np.abs((ah/(2*np.pi)*6)%1-.5); put(ht,hx(c['hatc'])*.72,ed(s6-.010,.008)*(hy>.022),h=-1.); put(ht,hx(c['hatc'])*.86,ed(np.abs(hy-.004)-.016,.002),h=1.4); put(ht&fz,gold,ed(np.hypot(x/.018,(hy-.046)/.022)-1,.12)*(0 if c.get('nobadge') else 1),rough=.35,metal=1.,h=2.)
     if k=='bicorne19': pass
-    if k=='helm': put(ht,hx(c.get('helmc','#9a9b9d'))*scr,1.,rough=.28,metal=1.); put(mk('crest'),gold,1.,rough=.34,metal=1.); put(mk('mane'),hx('#17110e'),1.,rough=.8)
+    if k=='helm': put(ht,hx(c.get('helmc','#9a9b9d'))*scr,1.,rough=.28,metal=1.); put(mk('crest'),gold,1.,rough=.34,metal=1.); put(mk('mane'),hx('#17110e'),1.,rough=.8); (put(mk('crest'),hx(c['crest9'])*S1(1+.5*(fbm(xx*300,yy*90,3,s=77)-.5)),1.,rough=.95,metal=0) if c.get('crest9') else 0)
     if c.get('type')=='c19' and k in('wide','wide0'): put(ht,hx(c['hatc'])*.6,ed(np.abs(hy+.012)-.012,.002),h=1.); (put(ht,gold,ed(np.abs(hy+.012)-.005,.002),rough=.4,metal=.8) if c.get('gild') else 0)
     pm=mk('plume')
     if c.get('plume') and k in('pickelp','jagh','czap','shako66','wide','bear','helm','mam','bicorne19'): st=fbm(xx*300,yy*60,3,s=93)-.5; put(pm,hx(c['plume'])*S1(1+.35*st),1.,rough=.95,metal=0); H[:]=H+pm*st*6

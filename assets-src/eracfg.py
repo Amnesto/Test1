@@ -169,6 +169,9 @@ def build2(kind):
     if c.get('putt') and not boot: eracfg4.wrapleg(A)
     if c.get('noplume'): A=[p for p in A if p.name!='plume']
     if c.get('nomane'): A=[p for p in A if p.name!='mane']
+    if c.get('crest9'): # 毛冠：从额前到后颈一条粗绒，替掉光溜溜的盔脊
+        A=[p for p in A if p.name!='crest']; import eracfg8 as E8
+        A+=E8.plume([(0,.100,.128),(0,.158,.112),(0,.196,.050),(0,.194,-.030),(0,.156,-.098),(0,.085,-.128)],[(.012,.014),(.024,.024),(.030,.028),(.030,.028),(.026,.025),(.010,.012)],'crest',(.55,.93,.2,.07),10)
     if c['hat'] in eracfg8.HAT9: A+=eracfg8.hat9(c['hat'],c)
     A=eracfg7.geo(A,c)
     return joinp(A),c

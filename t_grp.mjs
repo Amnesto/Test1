@@ -5,10 +5,10 @@ await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunct
 const sea=M==='sea';if(sea){await E(()=>G.naval(1));await p.waitForFunction('G.nv&&G.nv.on&&document.querySelector("#load").hidden',null,{timeout:30000})}else await E(()=>G.start(1));await E(()=>fr(8));
 await E(s=>{window.U=s?G.nv.ui:G.ui;window.SEL=s?G.nv.sel:G.input.sel;window.names=()=>U.gr.L.map(g=>g.name+g.ids.length).join(' ')},sea);const box=sea?'#nf_':'#cards',mk=sea?'#ngm':'#bgm',bk=sea?'#ngb':'#bgb',tap=s=>T?p.tap(s):p.click(s),key=(k)=>p.keyboard.press(k);
 console.log('起始',await E(()=>names()));ok('没改过时不显示恢复',await E(b=>document.querySelector(b).hidden,bk));
-const ids=await E(()=>U.gr.L[0].ids.slice(1,4));await E(I=>{SEL.clear();I.forEach(i=>SEL.add(i));U.sync()},ids);await E(()=>fr(2));
+const ids=await E(()=>U.gr.L.find(g=>g.ids.length>4).ids.slice(1,4));await E(I=>{SEL.clear();I.forEach(i=>SEL.add(i));U.sync()},ids);await E(()=>fr(2));
 if(await p.isVisible(mk))await tap(mk);else ok('有编队按钮',false);ok('编成一队',await E(()=>U.gr.L.at(-1).ids.length===3&&U.gr.L.at(-1).own===1),await E(()=>names()));await p.screenshot({path:out+'_a.png'});
 const n=await E(()=>U.gr.L.length);await E(()=>{SEL.clear();U.sync()});await key((sea?'':'Shift+')+'Digit'+n);ok('数字键选回来',await E(I=>SEL.size===3&&I.every(i=>SEL.has(i)),ids));
-await E(()=>{SEL.clear();SEL.add(U.gr.L[0].ids[0]);U.sync()});await key('Control+Digit'+n);ok('Ctrl+数字编进去',await E(()=>U.gr.L.at(-1).ids.length===4),await E(()=>names()));await E(()=>{SEL.clear();U.sync()});
+await E(()=>{SEL.clear();SEL.add(U.gr.L.find(g=>g.ids.length>1&&!g.own).ids[0]);U.sync()});await key('Control+Digit'+n);ok('Ctrl+数字编进去',await E(()=>U.gr.L.at(-1).ids.length===4),await E(()=>names()));await E(()=>{SEL.clear();U.sync()});
 // 拖动换次序
 const pos=async i=>E(i=>{const e=U.gr.card(i);U.gr.see(e.closest('.gq'));const r=e.getBoundingClientRect();return[r.left,r.top,r.width,r.height]},i);const L0=await E(()=>U.gr.L.at(-1).ids);await pos(L0[3]);const a=await pos(L0[3]),b=await E(i=>{const r=U.gr.card(i).getBoundingClientRect();return[r.left,r.top,r.width,r.height]},L0[0]);
 if(!T){await p.mouse.move(a[0]+a[2]/2,a[1]+a[3]/2);await p.mouse.down();await p.mouse.move(a[0]+a[2]/2-12,a[1]+a[3]/2,{steps:3});await p.mouse.move(b[0]+6,b[1]+b[3]/2,{steps:6});await p.screenshot({path:out+'_b.png'});await p.mouse.up();ok('拖到最前面',await E(()=>U.gr.L.at(-1).ids[0])===L0[3],JSON.stringify(await E(()=>U.gr.L.at(-1).ids)));ok('拖完不会误选',await E(()=>SEL.size===0))}

@@ -54,8 +54,10 @@ export const MORE={
  // ---- 拿破仑战争 ----
  fr_yg:[FL({w:.45,skirm:2,reload:14.2,acc:1.10,atk:1.22,def:1.10,mor:101,label:'青年近卫'}),146,850,'近卫的新兵，能散开也敢冲',B_(['近卫第1选锋团','近卫第1腾跃兵团','近卫第3选锋团','近卫第3腾跃兵团'],2)],
  fr_lanc:[lan({spd:1.12,atk:2.12,def:1.46,mor:99,label:'近卫红枪骑兵'}),54,680,'红衣方顶帽，近卫里的长枪手，方阵外也够得着',N_(['近卫红枪骑兵团'],8,'','中队')],
+ fl_lanc:[lan({spd:1.13,atk:2.04,def:1.36,mor:90,label:'线列枪骑兵'}),52,600,'绿衣铜盔，滑铁卢上追着英国重骑兵扎',L(['第3','第4','第1','第2','第5','第6'],'枪骑兵团')],
  fr_hus:[cav({spd:1.15,atk:1.80,def:1.34,mor:86,label:'骠骑兵'}),58,515,'最快最张扬，抄后路、追溃兵',L(['第7','第1','第4','第5','第6','第2'],'骠骑兵团')],
  br_lite:[FL({w:.6,skirm:2,ranks:2,range:125,reload:13.6,acc:1.13,atk:1.06,def:1.03,mor:97,label:'轻步兵'}),136,750,'第52团那样的老兵，能散能聚',['第52团 牛津郡轻步兵','第71团 高地轻步兵','第51团 约克郡轻步兵','第85团 巴克斯轻步兵','第43团 蒙茅斯轻步兵','第68团 达勒姆轻步兵']],
+ br_lg:[cav({spd:1.0,atk:2.36,def:1.60,mor:97,label:'禁卫骑兵'}),50,670,'国王身边的重骑兵，黑马红衣，一冲到底',['第1禁卫骑兵团','第2禁卫骑兵团','皇家近卫骑兵团（蓝衣）','国王龙骑近卫团']],
  br_hus:[cav({spd:1.14,atk:1.84,def:1.34,mor:86,label:'骠骑兵'}),58,525,'高毛帽，反冲锋好手',L(['第7','第10','第15','第18'],'骠骑兵团')],
  pr_fus:[FL({w:.5,skirm:2,ranks:3,range:122,reload:15.2,acc:1.02,atk:1.02,def:.98,mor:87,label:'燧发枪营'}),148,765,'每个团的第三营，散兵战的行家',L(['第2','第9','第12','第15','第18','第24','第25','第26'],'步兵团 燧发枪营')],
  pr_ula:[lan({spd:1.08,atk:1.90,def:1.36,mor:82,label:'枪骑兵'}),56,600,'骑枪冲锋，追击好手',L(['第1西普鲁士','第2西里西亚','第3勃兰登堡','第6','第7','第8'],'枪骑兵团')],
@@ -78,7 +80,7 @@ export const MORE={
  jp_kob:[BRE({w:.35,model:'jp_inf',range:230,reload:7.4,acc:.52,atk:1.02,def:.98,mor:94,label:'后备步兵'}),146,745,'召回的老兵，用旧枪，纪律还在',B_(['后备步兵第10联队','后备步兵第6联队','后备步兵第20联队'],2,'大队')]};
 // 商店里排在谁后面
 const AFTER={mf_scar:'mf_axe',um_sword:'um_spear',vk_hird:'vk_shield',ag_thgn:'ag_fyrd',tg_tiao:'tg_modao',ay_axe:'ay_spear',es_land:'es_pike',es_zwei:'es_sword',es_tlax:'es_sword',fv_halb:'fv_pike',az_cua:'az_jag',px_fus:'px_line',au_hun:'au_line',fk_sui:'fk_line',ge_high:'ge_gren',fr_yg:'fr_light',br_lite:'br_line',pr_fus:'pr_line',us_iron:'us_inf',us_shar:'us_iron',cs_shar:'cs_tex',fi_chas:'fi_gd',jp_kob:'jp_inf',bx_nav:'bx_high',bx_gd:'bx_inf',qg_mao:'qg_dao',qg_new:'qg_inf',cr_hosp:'cr_kn',sp_arq:'sp_musk',fb_gard:'fb_musk'};
-const NATOF={fr:'fr',br:'gb',pr:'pr'};
+const NATOF={fr:'fr',fl:'fr',br:'gb',pr:'pr'};
 export function more(KIND,NAT){for(const k in MORE){const[K,n,cost,tip,names]=MORE[k],q=k.slice(0,2),nat=NATOF[q]||q,N=NAT[nat],a=AFTER[k];KIND[k]={...K,n,cost,tip,nat};N.names[k]=names;const L=N.kinds,i=a?L.indexOf(a):L.map(z=>KIND[z].cls).lastIndexOf(K.cls);if(!L.includes(k))L.splice(i<0?L.length:i+1,0,k)}
  // 番号跟着新兵种各归各队
  {const G=NAT.ge.names.ge_cav,B=NAT.gb.names.br_line,r=(L,o)=>{for(const a in o){const i=L.findIndex(s=>s.startsWith(a));if(i>=0)L[i]=o[a]}};r(G,{'蓝衣近卫骑':'第2近卫龙骑'});r(B,{'第52团':'第35团 苏塞克斯','第51团':'第54团 西诺福克','第71团':'第59团 第二诺丁汉'})}

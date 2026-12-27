@@ -1,7 +1,7 @@
 import {open} from './shot.mjs';const o=await open({w:390,h:844,touch:true,dpr:2});const p=o.p;p.setDefaultTimeout(40000);await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:40000});
 await p.evaluate(()=>{window.f1=G.frame.bind(G);G.loop=()=>{};window.fr=(n=1,d=.05,real)=>{const g=G.view.draw;for(let i=0;i<n;i++){if(!(real&&i===n-1))G.view.draw=(dt)=>{G.view.camera(dt);G.view.dn=0};else G.view.draw=g;f1(d,0)}G.view.draw=g}});
 const ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const E=f=>p.evaluate(f);
-await p.tap('#ghist');await p.tap('[data-go="0"]');await E(()=>fr(60));await p.tap('#pau');ok('点击开战',await E(()=>!G.paused));
+await p.tap('#ghist');await p.tap('[data-go="0"]');await p.waitForFunction('G.state!=="menu"&&document.querySelector("#load").hidden',null,{timeout:40000});await E(()=>fr(60));await p.tap('#pau');ok('点击开战',await E(()=>!G.paused));
 const w=await E(()=>document.documentElement.scrollWidth);ok('无横向溢出',w<=390,w);
 await p.locator('#cards .cd').nth(3).tap();ok('兵牌点选',await E(()=>[...G.input.sel].join()==='3'));await p.touchscreen.tap(200,300);ok('点地面行军',await E(()=>G.sim.units[3].order.t==='move'),await E(()=>JSON.stringify(G.sim.units[3].order)));
 p.setDefaultTimeout(4000);await p.tap('#ord [data-o="line"]');ok('点横队',await E(()=>G.sim.units[3].form==='line'));
