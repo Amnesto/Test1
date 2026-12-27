@@ -2,12 +2,12 @@
 // 局部坐标：+z 船头，+y 向上，+x 左舷，原点在水线中央。单位米
 import * as T from 'three';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,pow}=Math,cl=(x,a,b)=>x<a?a:x>b?b:x,mx=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-export const K={GEN:0,SIDE:1,DECK:2,MAST:3,STERN:4,IRON:5,LID:6,TRIM:7,INNER:8,NET:9,GLASS:10,GRATE:11};
+export const K={PLATE:12,PAINT:13,PLANK:14,GEN:0,SIDE:1,DECK:2,MAST:3,STERN:4,IRON:5,LID:6,TRIM:7,INNER:8,NET:9,GLASS:10,GRATE:11};
 const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255].map(v=>v/255)};
 // 收集顶点
-class Mesh{constructor(){this.P=[];this.N=[];this.C=[];this.S=[];this.M=[];this.I=[];this.c=[1,1,1];this.k=0;this.m=[3,0,0]}
+export class Mesh{constructor(){this.P=[];this.N=[];this.C=[];this.S=[];this.M=[];this.I=[];this.c=[1,1,1];this.k=0;this.m=[3,0,0]}
  get n(){return this.P.length/3}
- v(x,y,z,nx,ny,nz,s=0,t=0){const l=hypot(nx,ny,nz)||1;this.P.push(x,y,z);this.N.push(nx/l,ny/l,nz/l);this.C.push(...this.c,this.k/16);this.S.push(s,t);this.M.push(...this.m);return this.n-1}
+ v(x,y,z,nx,ny,nz,s=0,t=0){const l=hypot(nx,ny,nz)||1;this.P.push(x,y,z);this.N.push(nx/l,ny/l,nz/l);this.C.push(...this.c,this.k/16);this.pv?this.S.push(...this.pv):this.S.push(s,t);this.M.push(...this.m);return this.n-1}
  set(c,k=0){this.c=typeof c==='string'?hex(c):c;this.k=k;return this}
  q(a,b,c,d){this.I.push(a,b,c,a,c,d)}
  // 四边形面，自动法线

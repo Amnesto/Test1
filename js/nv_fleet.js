@@ -1,0 +1,32 @@
+// 各年代各国的舰队：船型总表、编制、舰名、旗号
+import {CLS,TRAF} from './nv_data.js';
+import {CL1} from './nv_cls1.js';
+import {CL2} from './nv_cls2.js';
+import {GUN,groups} from './nv_guns.js';
+import {NAT} from './nv_nat.js';
+export {GUN,NAT};
+const {round,min,max,floor}=Math;
+export const ALL={...CLS,...CL1,...CL2};
+// 特拉法加那批船型放进遭遇战：价钱、满编、名字
+const O={b100:['一级舰 100 炮',1500,837,100,'三层炮甲板，海军上将的座舰。胜利号就是这一级。','不列颠尼亚|Britannia'],b98:['二级舰 98 炮',1230,738,98,'三层甲板里的便宜货，下层照样是 32 磅炮，近战很硬，跑得慢。','巴夫勒|Barfleur;光荣|Glory;威尔士亲王|Prince of Wales'],b80:['三级舰 80 炮',1060,719,80,'从法国人手里缴来的大两层甲板舰。','卡诺珀斯|Canopus;恺撒|Caesar;福德罗扬|Foudroyant;纪律|Gibraltar'],b74:['三级舰 74 炮',900,590,74,'皇家海军的主力。炮组一分半钟一轮，是当时世界上最快的。',''],b64:['三级舰 64 炮',640,491,64,'老式的轻战列舰，下层只有 24 磅炮。','阿尔戈斯|Argus;狮子|Lion;雷索卢申|Resolution'],bf:['巡航舰 38 炮',380,264,38,'舰队的眼睛。能追能跑，不该去和战列舰对轰。','安菲翁|Amphion;不倦|Indefatigable;香农|Shannon'],
+ f80:['80 炮舰',1060,840,80,'下层 36 法磅重炮，一舷投射量比英国的三层甲板舰不差多少。','勇士|Vaillant;伯兰|Berlin'],f74:['74 炮舰',870,690,74,'船造得比英国的又大又快，炮手常年被封锁在港里，练得少。',''],ff:['巡航舰 40 炮',370,330,40,'18 磅炮的大型巡航舰。','坚毅|Constance;贝洛娜|Bellone;弗洛尔|Flore']};
+const T0=TRAF.ships();for(const k in O){const[n,cost,crew,g,t,x]=O[k],c=ALL[k]={...ALL[k]};Object.assign(c,{shop:n,cost,crew,g,t,nm:[...new Set([...T0.filter(s=>s.cls===k).map(s=>s.zh+'|'+s.en),...(x?x.split(';'):[])])]})}
+for(const k in ALL){const c=ALL[k];c.key=k;c.mg=c.fam?groups(c):[];c.prop??='sail';c.dr??=round(c.L*1.28)/10;c.hp??=round(c.L*c.B*(.62+.2*(c.d||1)));c.crew??=typeof c.n==='number'?c.n:600;c.max=c.pack||c.nmf?99:c.nm?.length||99}
+export const cls=k=>ALL[k];
+// 舰旗
+export const ENS={es:'burgE',fv:'frLys',az:'-',pt:'ptE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qgT',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
+const by=p=>Object.keys(ALL).filter(k=>k.startsWith(p+'_'));
+// 一国能选的船，贵的在前
+export const LIST={};for(const n in NAT)if(n!=='sp5'){const L=n==='gb'?['b100','b98','b80','b74','b64','bf']:n==='fr'?['fr_118','f80','f74','ff']:by(n);LIST[n]=L.sort((a,b)=>ALL[b].cost-ALL[a].cost)}
+export const MAXU=24,MAXN=56;
+export const unit=k=>ALL[k].cost*(ALL[k].pack||1);
+export const cost=A=>Object.entries(A).reduce((s,[k,n])=>s+unit(k)*n,0),count=A=>Object.values(A).reduce((a,b)=>a+b,0),hulls=A=>Object.entries(A).reduce((s,[k,n])=>s+n*(ALL[k].pack||1),0),crews=A=>Object.entries(A).reduce((s,[k,n])=>s+n*(ALL[k].pack||1)*ALL[k].crew,0),guns=A=>Object.entries(A).reduce((s,[k,n])=>s+n*(ALL[k].pack||1)*(ALL[k].g||0),0);
+// 轻重：按本国最贵的船分三档，鱼雷艇单算
+const tier=(k,m)=>ALL[k].tb?3:unit(k)>m*.6?0:unit(k)>m*.27?1:2;
+export const PRE={bal:{name:'均衡',w:[.46,.36,.14,.04]},big:{name:'重舰',w:[.82,.14,.04,0]},lite:{name:'轻舰',w:[.10,.46,.36,.08]}};
+// 按资金自动编一支舰队
+export function fill(n,B,pre='bal',R=Math.random,lake=0){const L=(LIST[n]||[]).filter(k=>k!=='es_bri'||lake),A={};if(!L.length)return A;if(lake&&n==='es'){A.es_bri=13;return A}const m=max(...L.map(unit)),G=[[],[],[],[]];for(const k of L)G[tier(k,m)].push(k);let W=PRE[pre].w.slice();if(!G[0].length)W[1]+=W[0];if(!G[1].length){W[0]+=W[1]*.6;W[2]+=W[1]*.4}if(!G[3].length)W[2]+=W[3];if(!G[2].length)W[1]+=W[2];let left=B;const add=k=>{if((A[k]||0)>=ALL[k].max||count(A)>=MAXU||hulls(A)+(ALL[k].pack||1)>MAXN||unit(k)>left)return 0;A[k]=(A[k]||0)+1;left-=unit(k);return 1};
+ for(const t of[0,1,2,3]){let q=B*W[t]*1.04;const P=G[t].slice();let i=R()*P.length|0,f=0;while(P.length&&f<P.length){const k=P[i++%P.length];if(unit(k)<=q&&add(k)){q-=unit(k);f=0}else f++}if(t<2)W[t+1]+=q/B*.8}
+ const S=[...L].reverse();for(let j=0;j<40;j++){const P=L.filter(k=>unit(k)<=left&&(A[k]||0)<ALL[k].max&&!ALL[k].tb&&tier(k,m)<=(pre==='big'?1:2));if(!P.length||!add(P[R()*P.length|0]))break}if(!count(A))add(S[0]);return A}
+// 给一支舰队的每条船起名
+export function crewUp(A,n,R=Math.random){const o=[];for(const k of LIST[n]){const c=ALL[k],N=(A[k]||0)*(c.pack||1);for(let i=0;i<N;i++){let zh,en='';const L=c.nm||[];if(c.nmf&&i>=L.length)zh=c.nmf(i-L.length);else if(L.length){const q=L[i%L.length].split('|');zh=q[0]+(i>=L.length?` ${floor(i/L.length)+1}`:'');en=q[1]}else zh=c.name;o.push({cls:k,zh,en:en||'',cost:c.cost})}}return o}
