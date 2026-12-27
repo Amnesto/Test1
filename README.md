@@ -2,6 +2,8 @@
 
 浏览器里玩的三维即时战术会战游戏，全面战争类，写实风格。
 
+**在线玩：https://amnesto.github.io/Test1/**（电脑上的 Chrome、Edge、Safari、Firefox 较新版本，第一次打开要下载素材）
+
 ## 内容
 
 - **战役**：1815 年滑铁卢，拉海圣农庄。可指挥法军或英军。
@@ -35,6 +37,8 @@ python3 -m http.server 8000 --directory game
 ```
 
 然后打开 http://localhost:8000 。three.js 从 jsdelivr 加载，需要联网。
+
+在线版由 GitHub Pages 提供，内容取自 `gh-pages` 分支。推完 `main` 后在仓库里运行 `./pages.sh`，就会把最新的 `game/` 放上去，几分钟后生效。
 
 ## 目录
 
