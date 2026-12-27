@@ -11,7 +11,7 @@ CUE2.elj=CUE2.elt;
 // 上弩：俯身踩镫，来回绞几把，再搭箭
 const span=x=>x<.10?x*7:x<.60?.7+.95*(.5-.5*cos((x-.10)/.50*2*PI*5)):x<.70?.7+1.7*sm((x-.60)/.10):x<.84?2.4+.6*(x-.70)/.14:3+1.2*(x-.84)/.16;
 // 炮组站位：炮的局部坐标 (右 -x, 左 +x, 前 +z) 与朝向
-const POST={rest:[[-1.2,1.3,0],[1.2,1.3,0],[-.72,-1.35,0],[.92,-1.55,-.2],[-1.25,-3.1,.1],[1.9,-3.5,-.1]],ram:[-.55,2.30,PI/2],stand:[-.95,2.15,PI/2.4],load:[.52,1.93,-PI/2],vent:[-.42,-.81,.9],touch:[.74,-1.25,-.75],aim:[.02,-3.25,0],heave:[[-.92,-1.2,0],[.92,-1.2,0]]};
+const POST={back:[[1.75,-2.5,-.1],[1.45,-.75,-.25]],brk:[-.44,-.95,.75],feed:[.40,-1.45,-.12],rest:[[-1.2,1.3,0],[1.2,1.3,0],[-.72,-1.35,0],[.92,-1.55,-.2],[-1.25,-3.1,.1],[1.9,-3.5,-.1]],ram:[-.55,2.30,PI/2],stand:[-.95,2.15,PI/2.4],load:[.52,1.93,-PI/2],vent:[-.42,-.81,.9],touch:[.74,-1.25,-.75],aim:[.02,-3.25,0],heave:[[-.92,-1.2,0],[.92,-1.2,0]]};
 const recoil=t=>t<0||t>1.95?0:t<.25?-.9*sm(t/.25):t<.95?-.9:-.9*(1-sm((t-.95)/1.0));
 export class Act{
  constructor(clips,sim,W){this.C=clips;this.s=sim;this.W=W;const N=sim.N,F=()=>new Float32Array(N),I=()=>new Int16Array(N);this.nm={};for(const k in clips)if(k!=='gun')this.nm[k]=Object.keys(clips[k]);this.sets=sim.units.map(u=>u.k.set||(u.hs?'cav':'inf'));this.ix={};for(const k in this.nm)this.ix[k]=Object.fromEntries(this.nm[k].map((n,i)=>[n,i]));
@@ -89,11 +89,12 @@ export class Act{
   if(f>=0&&w<H){this.t=max(0,H-w);if(w<.26&&s.alive[f]&&s.st[f]===A.melee&&s.sw[f]>.5&&now-this.pT[f]>.9){this.pT[f]=now;this.cue('clash',f,cav?1:0)}return n}
   const p=now-this.pT[i];if(!cav&&p<.7){this.t=p;return h<.5?'parry':'parryB'}return'guard'}
  // 炮组分工。写入 this.gx/gz/gd（目标站位），返回动作名
- gunner(i,u,now,al){const s=this.s,c=(i-u.o)%6,g=u.guns[(i-u.o)/6|0];this.t=0;this.f=-1;const t=now-g.t0,r=g.tm-al*DT,RS=u.k.reload,tg=u.tgt&&u.tgt.n>0,q=u.k.reload/17.5;let P=POST.rest[c],n=c===0?'gstaff':c===3?'ghold':'gidle',z=0;
+ gunner(i,u,now,al){const s=this.s,c=(i-u.o)%6,g=u.guns[(i-u.o)/6|0];this.t=0;this.f=-1;const t=now-g.t0,r=g.tm-al*DT,RS=u.k.reload,tg=u.tgt&&u.tgt.n>0,q=u.k.reload/17.5;let P=u.k.bl&&c<2?POST.back[c]:POST.rest[c],n=c===0?u.k.bl?'gidle':'gstaff':c===3?'ghold':'gidle',z=0;
   if(u.k.mg){// 机枪组：一人摇把，一人换弹，一人瞄准，其余递弹警戒
    if(c===2){P=[-.36,-.95,.35];n='gvent'}else if(c===1){P=[.56,-.35,-PI/2];if(g.bt>0||r>RS-.2||r<RS-3.1)n='gidle';else{n='gload';this.t=clamp(RS-.2-r,0,2.8)}}else if(c===4){P=[.04,-2.5,0];n=tg?'gaim':'gidle'}else if(c===3)P=[1.25,-1.9,-.25];else if(c===0)P=[-1.5,-.4,.1]}
   else if(t<.95){z=0;if(c===3){P=POST.touch;n='gtouch';this.t=.98+t}else{n='gcover';this.t=1.5+t}if(c===4)P=[-1.5,-3.3,0]}
-  else if(t<2.3&&(c===2||c===3)){P=POST.heave[c-2];n='gheave';this.f=fr(now/1.15+i*.13);z=recoil(t)}
+  else if(t<2.3&&(c===2||c===3)){P=POST.heave[c-2];n='gheave';this.f=fr(now/1.15+i*.13);z=recoil(t)*(u.k.rc||1)}
+  else if(u.k.bl&&r>5.2*q){/* 后装炮：一人开闩，一人从炮尾塞弹，不用炮刷 */if(c===2){P=POST.brk;n='gvent'}else if(c===1){P=POST.feed;if(r<11.6*q&&r>8.8*q){n='gload';this.t=clamp((11.6*q-r)/q,0,2.8)}}else if(c===4&&tg){P=POST.aim;n='gaim'}}
   else if(r>11.8*q){if(c===0){P=POST.ram;n='gram';this.t=clamp((RS*1.0-2.4*q-r)*.9,0,3.2);if(this.t<=0||this.t>=3.2)this.t=fr(now/3.4)*3.2}else if(c===2){P=POST.vent;n='gvent'}}
   else if(r>8.8*q){if(c===1){P=POST.load;n='gload';this.t=clamp((11.6*q-r)/q,0,2.8)}else if(c===0)P=POST.stand;else if(c===2){P=POST.vent;n='gvent'}}
   else if(r>5.2*q){if(c===0){P=POST.ram;n='gram';this.t=clamp((8.6*q-r)/q,0,3.2)}else if(c===2){P=POST.vent;n='gvent'}else if(c===4&&tg){P=POST.aim;n='gaim'}}
