@@ -14,7 +14,7 @@ const T0=TRAF.ships();for(const k in O){const[n,cost,crew,g,t,x]=O[k],c=ALL[k]={
 for(const k in ALL){const c=ALL[k];c.key=k;c.mg=c.fam?groups(c):[];c.prop??='sail';c.dr??=round(c.L*1.28)/10;c.hp??=round(c.L*c.B*(.62+.2*(c.d||1)));c.crew??=typeof c.n==='number'?c.n:600;c.max=c.pack||c.nmf?99:c.nm?.length||99}
 export const cls=k=>ALL[k];
 // 舰旗
-export const ENS={es:'burgE',fv:'frLys',az:'-',pt:'ptE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qgT',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
+export const ENS={es:'burgE',fv:'frLys',az:'-',pt:'ptE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qbG',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
 const by=p=>Object.keys(ALL).filter(k=>k.startsWith(p+'_'));
 // 一国能选的船，贵的在前
 export const LIST={};for(const n in NAT)if(n!=='sp5'){const L=n==='gb'?['b100','b98','b80','b74','b64','bf']:n==='fr'?['fr_118','f80','f74','ff']:by(n);LIST[n]=L.sort((a,b)=>ALL[b].cost-ALL[a].cost)}
@@ -25,7 +25,7 @@ export const cost=A=>Object.entries(A).reduce((s,[k,n])=>s+unit(k)*n,0),count=A=
 const tier=(k,m)=>ALL[k].tb?3:unit(k)>m*.6?0:unit(k)>m*.27?1:2;
 export const PRE={bal:{name:'均衡',w:[.46,.36,.14,.04]},big:{name:'重舰',w:[.82,.14,.04,0]},lite:{name:'轻舰',w:[.10,.46,.36,.08]}};
 // 按资金自动编一支舰队
-export function fill(n,B,pre='bal',R=Math.random,lake=0,no){const L=(LIST[n]||[]).filter(k=>(k!=='es_bri'||lake)&&!no?.includes(k)),A={};if(!L.length)return A;if(lake&&n==='es'){A.es_bri=13;return A}const m=max(...L.map(unit)),G=[[],[],[],[]];for(const k of L)G[tier(k,m)].push(k);let W=PRE[pre].w.slice();if(!G[0].length)W[1]+=W[0];if(!G[1].length){W[0]+=W[1]*.6;W[2]+=W[1]*.4}if(!G[3].length)W[2]+=W[3];if(!G[2].length)W[1]+=W[2];let left=B;const add=k=>{if((A[k]||0)>=ALL[k].max||count(A)>=MAXU||hulls(A)+(ALL[k].pack||1)>MAXN||unit(k)>left)return 0;A[k]=(A[k]||0)+1;left-=unit(k);return 1};
+export function fill(n,B,pre='bal',R=Math.random,lake=0,no){const L=(LIST[n]||[]).filter(k=>(k!=='es_bri'||lake)&&!ALL[k].own&&!no?.includes(k)),A={};if(!L.length)return A;if(lake&&n==='es'){A.es_bri=13;return A}const m=max(...L.map(unit)),G=[[],[],[],[]];for(const k of L)G[tier(k,m)].push(k);let W=PRE[pre].w.slice();if(!G[0].length)W[1]+=W[0];if(!G[1].length){W[0]+=W[1]*.6;W[2]+=W[1]*.4}if(!G[3].length)W[2]+=W[3];if(!G[2].length)W[1]+=W[2];let left=B;const add=k=>{if((A[k]||0)>=ALL[k].max||count(A)>=MAXU||hulls(A)+(ALL[k].pack||1)>MAXN||unit(k)>left)return 0;A[k]=(A[k]||0)+1;left-=unit(k);return 1};
  for(const t of[0,1,2,3]){let q=B*W[t]*1.04;const P=G[t].slice();let i=R()*P.length|0,f=0;while(P.length&&f<P.length){const k=P[i++%P.length];if(unit(k)<=q&&add(k)){q-=unit(k);f=0}else f++}if(t<2)W[t+1]+=q/B*.8}
  const S=[...L].reverse();for(let j=0;j<40;j++){const P=L.filter(k=>unit(k)<=left&&(A[k]||0)<ALL[k].max&&!ALL[k].tb&&tier(k,m)<=(pre==='big'?1:2));if(!P.length||!add(P[R()*P.length|0]))break}if(!count(A))add(S[0]);return A}
 // 给一支舰队的每条船起名
