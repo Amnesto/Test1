@@ -23,7 +23,7 @@ export function sep(a,b,k=0,far=0){const A=plan(a.c,k),B=plan(b.c,k),dx=b.x-a.x,
 export const gap=(a,b)=>{const q=sep(a,b,0,1e6);return q?q.g:1e9};
 // ---------- 每一步：碰了就分开 ----------
 const loc=(s,x,z)=>{const dx=x-s.x,dz=z-s.z,c=cos(s.h),n=sin(s.h);return[dx*c-dz*n,dx*n+dz*c]};
-const out=s=>s.gone||s.fled||s.sink>.4||s.dive>0;/* 潜在水下的潜艇不碍事 *//* 甲板没到水下的沉船不再挡路 */
+const out=s=>s.gone||s.away||s.sink>.4||s.dive>0;/* 潜在水下的潜艇不碍事 *//* 甲板没到水下的沉船不再挡路 */
 const wtq=(S,s)=>s.c.L*s.c.B*(s.agT>S.t?50:1);
 // 只管位置：把叠在一起的推开。自己人之间多留一点，别让桁和桨搅在一起
 function part(S,a,b,q,pad){const g=-q.g;if(g<=-pad)return;const A=wtq(S,a),B=wtq(S,b),e=g>0?min(g,4)+min(.12,pad):min(.12,(pad+g)*.25),u=e*B/(A+B),v=e*A/(A+B);a.x-=q.x*u;a.z-=q.z*u;b.x+=q.x*v;b.z+=q.z*v}
@@ -36,10 +36,10 @@ export function bump(S,H){const A=S.ships,n=A.length,MV=S.MV,near=[];
    if(!q){if(lk)S.free(a,b);continue}
    if(q.g>0){if(q.g<pad){near.push(a,b);part(S,a,b,q,pad)}if(lk){/* 缠着的：互相拽过来 */const w=a.ord.t==='board'&&a.ord.T===b.id||b.ord.t==='board'&&b.ord.T===a.id,p=min(q.g,(w?.12:.05)),k=wtq(S,b)/(wtq(S,a)+wtq(S,b));a.x+=q.x*p*k;a.z+=q.z*p*k;b.x-=q.x*p*(1-k);b.z-=q.z*p*(1-k);if(q.g>14||!w&&S.R()<((a.struck||b.struck||a.side===b.side)?.0012:.00025))S.free(a,b)}continue}
    near.push(a,b);const nx=q.x,nz=q.z,la=loc(a,q.px,q.pz),lb=loc(b,q.px,q.pz),ma=wtq(S,a),mb=wtq(S,b),fa=sin(a.h)*nx+cos(a.h)*nz,fb=-(sin(b.h)*nx+cos(b.h)*nz),vr=((a.vx||0)-(b.vx||0))*nx+((a.vz||0)-(b.vz||0))*nz,rv=hypot((a.vx||0)-(b.vx||0),(a.vz||0)-(b.vz||0)),g=-q.g;part(S,a,b,q,pad);
-   const foe=a.side!==b.side,rm=foe&&S.sk&&(S.old&&H.touch(S,a,b)||S.swamp(a,b,la[1]/a.c.L)||S.swamp(b,a,lb[1]/b.c.L)||H.ram(S,a,b)||H.ram(S,b,a));if(lk)continue;
+   const foe=a.side!==b.side&&!a.fled&&!b.fled,rm=foe&&S.sk&&(S.old&&H.touch(S,a,b)||S.swamp(a,b,la[1]/a.c.L)||S.swamp(b,a,lb[1]/b.c.L)||H.ram(S,a,b)||H.ram(S,b,a));if(lk)continue;
    if(rv>.5*MV&&!rm&&S.t-(a.bt||-99)>40){a.bt=b.bt=S.t;S.say({k:'crash',a:a.id,b:b.id})}
    if(!rm){/* 顶住的那点速度没了，船头从碰着的地方被别开，然后擦着船壳滑过去 */const J=max(0,vr),da=J*mb/(ma+mb),db=J*ma/(ma+mb);if(fa>0)a.v-=da*fa;if(fb>0)b.v-=db*fb;/* 力矩：接触点相对船中 × 推力方向 */const ra=[q.px-a.x,q.pz-a.z],rb=[q.px-b.x,q.pz-b.z],K=(J*.5+g*.4)*3.2;a.w-=cl((ra[1]*nx-ra[0]*nz)*K*mb/(ma+mb)/(a.c.L*a.c.L),-.02*MV,.02*MV);b.w+=cl((rb[1]*nx-rb[0]*nz)*K*ma/(ma+mb)/(b.c.L*b.c.L),-.02*MV,.02*MV);a.v*=.995;b.v*=.995}
    const bo=foe&&(a.ord.t==='board'&&a.ord.T===b.id||b.ord.t==='board'&&b.ord.T===a.id);/* 没打算接舷的，一次擦碰只掷一回：多半蹭着船壳滑过去 */const rub=S.sk&&foe&&!bo&&!a.struck&&!b.struck,ky=a.id*99+b.id;if(rub){const L=S.rub_??=new Map,t0=L.get(ky)??-99;L.set(ky,S.t);if(S.t-t0<8)continue}
-   if(S.E.nb)continue;if((foe||a.struck||b.struck||S.R()<.02)&&S.R()<(foe&&!a.struck&&!b.struck?(bo&&S.sk?.4:S.E.lk)*(S.sk&&min(a.c.L,b.c.L)<18&&max(abs(a.v),abs(b.v))>1.3*MV?.12:1):.002)){a.lock.push(b.id);b.lock.push(a.id);const id=a.id*99+b.id;if(foe&&!a.struck&&!b.struck&&S.t-((S.lkT??={})[id]??-9e3)>1800){S.lkT[id]=S.t;S.say({k:'msg',s:`${a.nh}与${b.nh}缠在了一起`,u:a.id,side:-1})}}}}
+   if(S.E.nb||a.fled||b.fled)continue;if((foe||a.struck||b.struck||S.R()<.02)&&S.R()<(foe&&!a.struck&&!b.struck?(bo&&S.sk?.4:S.E.lk)*(S.sk&&min(a.c.L,b.c.L)<18&&max(abs(a.v),abs(b.v))>1.3*MV?.12:1):.002)){a.lock.push(b.id);b.lock.push(a.id);const id=a.id*99+b.id;if(foe&&!a.struck&&!b.struck&&S.t-((S.lkT??={})[id]??-9e3)>1800){S.lkT[id]=S.t;S.say({k:'msg',s:`${a.nh}与${b.nh}缠在了一起`,u:a.id,side:-1})}}}}
  // 推开一条可能又挤到另一条：再理两遍
  if(near.length>2)for(let t=0;t<3;t++){let any=0;for(let i=0;i<near.length;i+=2)for(const a of[near[i],near[i+1]])for(const b of A){if(a===b||out(b)||out(a))continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>22500)continue;const q=sep(a,b,0,0);if(q&&q.g<-.02){part(S,a,b,q,0);any=1}}if(!any)break}}
