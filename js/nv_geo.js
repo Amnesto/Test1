@@ -7,6 +7,7 @@ import {woodShip,galley,yamato,canoe,junk} from './nv_wood.js';
 import {steamShip,fullRig} from './nv_iron.js';
 import {poly,longship,cog,louchuan,raft2,reed} from './nv_old.js';
 import {balsa} from './nv_raft.js';
+import './nv_iron8.js';
 import {GUN} from './nv_guns.js';
 const {min,max}=Math,FAM={wood:woodShip,oar:galley,jp:yamato,can:canoe,jk:junk,iron:steamShip,pol:poly,clk:longship,cog,lou:louchuan,fan:raft2,reed,raft:balsa};
 const join=(a,b)=>{const g=new T.BufferGeometry,n=a.attributes.position.count;for(const k in a.attributes){const p=a.attributes[k],q=b.attributes[k],o=new p.array.constructor(p.array.length+q.array.length);o.set(p.array);o.set(q.array,p.array.length);g.setAttribute(k,new T.BufferAttribute(o,p.itemSize,p.normalized))}const i=a.index.array,j=b.index.array,I=new Uint32Array(i.length+j.length);I.set(i);for(let k=0;k<j.length;k++)I[i.length+k]=j[k]+n;g.setIndex(new T.BufferAttribute(I,1));g.boundingSphere=a.boundingSphere;return g};

@@ -23,7 +23,7 @@ export function sep(a,b,k=0,far=0){const A=plan(a.c,k),B=plan(b.c,k),dx=b.x-a.x,
 export const gap=(a,b)=>{const q=sep(a,b,0,1e6);return q?q.g:1e9};
 // ---------- 每一步：碰了就分开 ----------
 const loc=(s,x,z)=>{const dx=x-s.x,dz=z-s.z,c=cos(s.h),n=sin(s.h);return[dx*c-dz*n,dx*n+dz*c]};
-const out=s=>s.gone||s.fled||s.sink>.4;/* 甲板没到水下的沉船不再挡路 */
+const out=s=>s.gone||s.fled||s.sink>.4||s.dive>0;/* 潜在水下的潜艇不碍事 *//* 甲板没到水下的沉船不再挡路 */
 const wtq=(S,s)=>s.c.L*s.c.B*(s.agT>S.t?50:1);
 // 只管位置：把叠在一起的推开。自己人之间多留一点，别让桁和桨搅在一起
 function part(S,a,b,q,pad){const g=-q.g;if(g<=-pad)return;const A=wtq(S,a),B=wtq(S,b),e=g>0?min(g,4)+min(.12,pad):min(.12,(pad+g)*.25),u=e*B/(A+B),v=e*A/(A+B);a.x-=q.x*u;a.z-=q.z*u;b.x+=q.x*v;b.z+=q.z*v}
@@ -32,7 +32,7 @@ const oarK=(a,b)=>a.side===b.side&&!a.struck&&!b.struck&&(a.c.oa||b.c.oa)&&!a.lo
 // 开战前把摆得太挤的船先挪开
 export function settle(S,n=80){const A=S.ships;for(let t=0;t<n;t++){let any=0;for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],p=padOf(a,b),q=sep(a,b,oarK(a,b),p);if(q&&q.g<p){part(S,a,b,q,p);if(q.g<0)any=1}}if(!any)break}for(const s of A){s.px=s.x;s.pz=s.z}}
 export function bump(S,H){const A=S.ships,n=A.length,MV=S.MV,near=[];
- for(let i=0;i<n;i++){const a=A[i];if(out(a))continue;for(let j=i+1;j<n;j++){const b=A[j];if(out(b))continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>22500)continue;const lk=a.lock.includes(b.id),pad=padOf(a,b),q=sep(a,b,oarK(a,b),lk?60:pad);
+ for(let i=0;i<n;i++){const a=A[i];if(out(a))continue;for(let j=i+1;j<n;j++){const b=A[j];if(out(b))continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz>(a.c.ww?6e4:22500))continue;const lk=a.lock.includes(b.id),pad=padOf(a,b),q=sep(a,b,oarK(a,b),lk?60:pad);
    if(!q){if(lk)S.free(a,b);continue}
    if(q.g>0){if(q.g<pad){near.push(a,b);part(S,a,b,q,pad)}if(lk){/* 缠着的：互相拽过来 */const w=a.ord.t==='board'&&a.ord.T===b.id||b.ord.t==='board'&&b.ord.T===a.id,p=min(q.g,(w?.12:.05)),k=wtq(S,b)/(wtq(S,a)+wtq(S,b));a.x+=q.x*p*k;a.z+=q.z*p*k;b.x-=q.x*p*(1-k);b.z-=q.z*p*(1-k);if(q.g>14||!w&&S.R()<((a.struck||b.struck||a.side===b.side)?.0012:.00025))S.free(a,b)}continue}
    near.push(a,b);const nx=q.x,nz=q.z,la=loc(a,q.px,q.pz),lb=loc(b,q.px,q.pz),ma=wtq(S,a),mb=wtq(S,b),fa=sin(a.h)*nx+cos(a.h)*nz,fb=-(sin(b.h)*nx+cos(b.h)*nz),vr=((a.vx||0)-(b.vx||0))*nx+((a.vz||0)-(b.vz||0))*nz,rv=hypot((a.vx||0)-(b.vx||0),(a.vz||0)-(b.vz||0)),g=-q.g;part(S,a,b,q,pad);

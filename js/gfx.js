@@ -152,7 +152,7 @@ export class Troops{
     c*=1.+(f-.5)*mix(.20,.18,me)*co*k1;ro=clamp(ro+(f-.5)*.30*me*k1,.1,1.);N=normalize(mix(N,grain(N,vP,(w*.008*cl+f*.0014*cl)*co+f*.0006*me),k1*.8));if(k2>.01){float t=tri(q*31.,n);c*=1.+(t-.5)*.22*cl*co*k2;}}}
     #endif
     #if CAV
-    if(vU.x>.5){float w=1.-smoothstep(.0,.02,vU.y-.71);c*=mix(vec3(1.),mix(vec3(.72,.70,.70),vec3(1.35,1.22,1.05),fract(vI.y*5.17)),w);if(me<.5)ro=max(ro,.62);float h1=fract(vI.y*17.31),lg=smoothstep(.62+.3*h1,.05,vB.y)*(.30+.45*h1+.3*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.4*h1),min(lg*.8,.85)*(1.-me));}
+    if(vU.x>.5){float w=1.-smoothstep(.0,.02,vU.y-.71);c*=mix(vec3(1.),mix(vec3(.72,.70,.70),vec3(1.35,1.22,1.05),fract(vI.y*5.17)),w);if(me<.5)ro=max(ro,.62);float h1=fract(vI.y*17.31),lg=smoothstep(.62+.3*h1,.05,vB.y)*max(0.,.30+.45*h1+.3*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.4*h1),min(lg*.8,.85)*(1.-me));}
     #endif
     #else
     c=dye(vec4(pow(clamp(vC.rgb,0.,1.),vec3(2.2)),vC.a),vI);/* 抗锯齿边缘会把插值外推出 0..1，不钳住远处就闪白点 */
@@ -165,7 +165,7 @@ export class Troops{
     tr=mix(vec3(1.),tr,.45);
     #endif
     c=mix(c,c*tr,wh);float lu=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(lu)*vec3(1.05,1.,.95),.05+.16*h2);
-    float md=smoothstep(.34+.36*h3+.25*uWorn,.03,vB.y)*(.35+.6*h2+.25*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.5*h1),min(md*.8,.9));/* 走久了一身土 */c=mix(c,uDst*.40,uWorn*(.06+.16*h1)*smoothstep(1.35,.3,vB.y));
+    float md=smoothstep(.34+.36*h3+.25*max(uWorn,0.),.03,vB.y)*max(0.,.35+.6*h2+.25*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.5*h1),min(md*.8,.9));/* 走久了一身土 */c=mix(c,uDst*.40,max(uWorn,0.)*(.06+.16*h1)*smoothstep(1.35,.3,vB.y));
     float fc=smoothstep(1.40,1.43,vB.y)*smoothstep(.10,.08,abs(vB.x))*smoothstep(.02,.05,vB.z);
     #if BARE==0
     if(h2<.46){float yy=vB.y+abs(vB.x)*.22,mo=smoothstep(1.4955,1.500,yy)*smoothstep(1.526,1.519,yy)*smoothstep(.034,.026,abs(vB.x))*step(.09,vB.z);c=mix(c,mix(vec3(.030,.018,.011),vec3(.13,.075,.035),h3*h3),mo*.88);}

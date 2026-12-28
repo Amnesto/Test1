@@ -75,10 +75,11 @@ const DRAW={
  qbG:(x,W,H,r)=>{/* 绿营旗：三角绿旗镶红边 */const T=(k,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,H*k);x.lineTo(W*(1-k*2.2),H*(.92-k*.35));x.lineTo(0,H*(1-k));x.fill()};T(0,'#a5281f');T(.10,'#2f5f43');x.fillStyle='#d8b04a';x.beginPath();x.arc(W*.24,H*.56,34,0,7);x.fill();x.fillStyle='#2f5f43';x.beginPath();x.arc(W*.24,H*.56,24,0,7);x.fill();x.fillStyle='#d8b04a';x.beginPath();x.arc(W*.24,H*.56,11,0,7);x.fill()},
  jpH:(x,W,H,r)=>{r(WT,0,0,W,H);x.fillStyle='#a5281f';x.beginPath();x.arc(W/2,H/2,H*.30,0,7);x.fill()},
  jpN:(x,W,H,r)=>{r(WT,0,0,W,H);const X=W*.42,Y=H/2;x.fillStyle='#a5281f';for(let i=0;i<16;i++){const a=(i-.25)/16*2*PI;x.beginPath();x.moveTo(X,Y);x.lineTo(X+cos(a)*600,Y+sin(a)*600);x.lineTo(X+cos(a+PI/16)*600,Y+sin(a+PI/16)*600);x.fill()}x.beginPath();x.arc(X,Y,H*.25,0,7);x.fill()},
- us34:(x,W,H,r)=>us(x,W,H,r,34),us45:(x,W,H,r)=>us(x,W,H,r,45),
+ us34:(x,W,H,r)=>us(x,W,H,r,34),us45:(x,W,H,r)=>us(x,W,H,r,45),us48:(x,W,H,r)=>us(x,W,H,r,48),
+ /* 意大利王国海军旗：三色旗中间是萨伏依盾徽（红底白十字、蓝边），上面有王冠 */itN:(x,W,H,r)=>{r('#2f6b45',0,0,W/3+1,H);r(WT,W/3,0,W/3+1,H);r(RD,W*2/3,0,W/3+1,H);const X=W/2,Y=H*.56,s=H*.17,P=k=>{x.beginPath();x.moveTo(X-s*k,Y-s*k);x.lineTo(X+s*k,Y-s*k);x.lineTo(X+s*k,Y+s*.35*k);x.quadraticCurveTo(X+s*.9*k,Y+s*1.05*k,X,Y+s*1.35*k);x.quadraticCurveTo(X-s*.9*k,Y+s*1.05*k,X-s*k,Y+s*.35*k);x.closePath()};x.fillStyle='#2f55a0';P(1.22);x.fill();x.save();P(1);x.clip();r(RD,X-s*1.2,Y-s*1.2,s*2.4,s*2.8);r(WT,X-s*.24,Y-s*1.2,s*.48,s*2.8);r(WT,X-s*1.2,Y-s*.24,s*2.4,s*.48);x.restore();crown(x,X,Y-s*1.75,s*.72,G1)},
  csaE:(x,W,H,r)=>{/* 1861 年「星杠旗」 */r(RD,0,0,W,H);r(WT,0,H/3,W,H/3);r(BU,0,0,W*.38,H*2/3);for(let i=0;i<11;i++){const a=i/11*2*PI;star(x,W*.19+sin(a)*H*.21,H/3-cos(a)*H*.21,13,WT)}}};
 const G1='#c9a03a';
-function us(x,W,H,r,n){for(let i=0;i<13;i++)r(i%2?WT:RD,0,H*i/13,W,H/13+1);r(BU,0,0,W*.44,H*7/13);const R=n>40?[8,7,8,7,8,7]:[7,7,6,7,7],h=H*7/13/R.length;R.forEach((k,j)=>{for(let i=0;i<k;i++)star(x,W*.44*(i+.5+(k<8&&n>40?.25:0))/(n>40?8:7),h*(j+.5),8,WT)})}
+function us(x,W,H,r,n){for(let i=0;i<13;i++)r(i%2?WT:RD,0,H*i/13,W,H/13+1);r(BU,0,0,W*.44,H*7/13);const R=n>45?[8,8,8,8,8,8]:n>40?[8,7,8,7,8,7]:[7,7,6,7,7],h=H*7/13/R.length;R.forEach((k,j)=>{for(let i=0;i<k;i++)star(x,W*.44*(i+.5+(k<8&&n>40&&n<46?.25:0))/(n>40?8:7),h*(j+.5),8,WT)})}
 // ---------- 火药以前：彩带、军旗、将旗 ----------
 const HF="'STKaiti','KaiTi','Kaiti SC','STSong','Songti SC','SimSun','Noto Serif CJK SC',serif",cut=(x,f)=>{x.globalCompositeOperation='destination-in';x.beginPath();f();x.fill();x.globalCompositeOperation='source-over'};
 // 几条细长的带子
