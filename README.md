@@ -145,7 +145,8 @@ python3 -m http.server 8000 --directory game
 | `assets-src/skies.py` | 实拍天空 |
 | `game/units/` | 兵种包：每个兵种一个 JSON（参数、模型、两张贴图） |
 | `game/assets/` | 地形、天空、建筑、动作 |
-| `assets-src/raw/`、`game-bin/` | 模型与贴图的中间文件，由 `pack.py` 打包成 `game/units/` 和 `game/assets/*.b64.json` |
+| `assets-src/raw/` | 模型与贴图的原始素材 |
+| `game-bin/`（不进仓库） | 打包用的中间文件：`pack.py` 把它打包成 `game/units/` 和 `game/assets/*.b64.json`，`python3 unpack.py` 反过来从游戏包一字节不差地还原。跑 `tests_sim.mjs`、`wat_run.mjs`、`drill.mjs`、`duel.mjs`、`slide.mjs`、`turn.mjs` 或改模型之前先跑一次 |
 | `page/`、`art/` | 设计框架页与早期氛围图 |
 | `*.mjs` | 测试与平衡工具（Node + Playwright） |
 

@@ -1,4 +1,4 @@
-"""打包：game-bin/ 里的中间文件 → 网页能读的 JSON（公开链接下 .bin 会被当下载拦掉，.json 不会）
+"""打包（反向是 unpack.py）：game-bin/ 里的中间文件 → 网页能读的 JSON（公开链接下 .bin 会被当下载拦掉，.json 不会）
 兵种/火炮：<k>.bin + <k>.json + <k>_c.webp + <k>_n.webp 合成一个 game/units/<k>.json = [参数, 模型, 颜色贴图, 法线贴图]，后三项是 base64。
 线上一个版本最多 512 个文件，所以一个兵种只占一个。地形、动作等仍是 game/assets/<名>.b64.json。没变的不重写"""
 import base64,glob,json,os
