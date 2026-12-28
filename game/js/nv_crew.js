@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {Loader,Troops,U} from './gfx.js';
 import {KIND} from './data.js';
-const {sin,cos,min,max,abs,hypot,PI,atan2,sqrt}=Math,V3=T.Vector3,cl=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};
+const {sin,cos,min,max,abs,hypot,PI,atan2,sqrt,sign}=Math,V3=T.Vector3,cl=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI};
 const KS=['sm_tar','sm_jack','sm_mar','sm_fus','sm_sp','sm_off'],CAP={sm_tar:900,sm_jack:620,sm_mar:420,sm_fus:420,sm_sp:320,sm_off:80};
 const FAR={low:260,mid:480,high:760,ultra:1000};
 // 遭遇战里各国船上的人：[水手兼炮手, [士兵…], 军官]。没有专门水兵的年代，用陆战里同一国的炮手和火枪手
@@ -54,7 +54,7 @@ export class Crew{constructor(nv,v){this.nv=nv;this.v=v;const cp={};for(const k 
   const q=this.q??=new V3;for(const o of W){const s=o.s,K=o.cr??=this.fig(o),F=o.G.F,c=s.c,al=s.n/s.n0,h=o.h;o.cn=1;
    // 朝哪边打：最近开火或装弹的一舷
    if(abs(wrap(s.brace-(o.bp??s.brace)))>.02){o.bw=now+4;o.bp=s.brace}o.bp??=s.brace;const E=s.near?.[0],eh=E&&E.d<500?wrap(atan2(E.e.x-s.x,E.e.z-s.z)-h):null,es=eh==null?(o.es||1):sin(eh)>0?1:-1;if(eh!=null&&abs(sin(eh))>.3&&es!==o.es){o.ew=o.es==null?9:(o.ew||0)+vt;if(o.ew>5){o.es=es;o.ew=0}}else o.ew=0;const S=o.es||1;const sdI=S>0?0:1;const near=E&&E.d<240,mus=o.mus>this.nav,chr=o.chr>this.nav,fgt=s.lock.length>0&&s.brdT>sim.t-6&&!s.struck;
-   for(const m of K){const p=m.p;if((cnt[m.t]||0)>=(this.cap[m.t]||0)-2)continue;let C=tp.types[m.t].clips,n='idle',a=p.a,x=p.x,y=p.y,z=p.z,f=-1,wk=0;const gone=m.s*.96+.02>al+.02;
+   for(const m of K){const p=m.p;if((cnt[m.t]||0)>=(this.cap[m.t]||0)-2)continue;let C=tp.types[m.t].clips,n='idle',a=p.a,x=p.x,y=p.y,z=p.z,f=-1,wk=0;const gone=m.s*.96+.02>al+.02;if(m.fal&&now-m.fal>2.5)continue;
     if(gone&&!s.struck){if(!m.die){m.die=now;m.dc=['dieB','dieF','dieS','dieT','dieK'][m.s*97%5|0]}if(now-m.die>45)continue}else if(gone&&(!m.die||now-m.die>45))continue;
     if(p.k==='gun'){// 炮手：按这门炮装到哪一步分工
      const g=p.g,X=g.x*S;const b=o.ub??=s.bat.find(b=>b.row===p.row)||s.bat.find(b=>b.row>=c.d)||null,r=b?b.r[sdI]:0,k=b?1-cl(r/(s.N.re*1.15*(b.w>15?1:.8)),0,1):1;let u=p.u,w=p.v;const ft=this.nav-(o.ft?.[sdI]??-99)-m.s*.0-(g.z/F.L2*.5+.5)*1.2;
@@ -68,6 +68,7 @@ export class Crew{constructor(nv,v){this.nv=nv;this.v=v;const cp={};for(const k 
     else if(p.ab||!p.rail){/* 站在战斗平台上的兵 */const w=p.sg&&eh!=null&&sin(eh)*p.sg<-.2;if(eh!=null&&!w)a=eh;if(chr)n='cheer';else if(s.struck)n='order';else if(fgt){n=melee(m,C,now);if(n[1]>=0)f=n[1];n=n[0]}else if(mus&&!m.ns&&!w&&(m.pj!=='jav'&&m.pj!=='bola'||o.mg<34)){const T=shoot(m,C,now);n=T[0];f=T[1];if(n==='fire'&&m.c!=='fire')o.shot=[...(o.shot||[]),m]}else n=near?(m.ns&&m.s>.6?'cheer':'ready'):m.s>.4?'order':'idle'}
     else{// 陆战队
      const wq=F.at(F.sAt(p.z,p.q_),p.q_,1);x=(wq[0]-.62)*S;y=wq[1]+.05;a=S>0?PI/2:-PI/2;if(chr)n='cheer';else if(s.struck)n='order';else if(fgt){n=melee(m,C,now);if(n[1]>=0)f=n[1];n=n[0];if(eh!=null)a=eh}else if(mus&&!m.ns&&(m.pj!=='jav'&&m.pj!=='bola'||o.mg<34)){const T=shoot(m,C,now);n=T[0];f=T[1];if(eh!=null)a=eh;if(n==='fire'&&m.c!=='fire')o.shot=[...(o.shot||[]),m]}else n=near?'ready':'order'}
+    /* 脚下的甲板、舷侧没了：人跟着掉下去 */if(o.hn&&m.hn!==o.hn){m.hn=o.hn;if(!m.fal&&this.nv.hv?.dead(o,0,x,y+.12,z)){m.fal=now;m.die??=now;m.dc??=['dieB','dieF','dieS','dieT','dieK'][m.s*97%5|0]}}if(m.fal){const d=now-m.fal;x+=sign(x||1)*1.1*d;y-=4.9*d*d;if(y<-1.6)continue}
     if(!C[n]){n=FB[n]||'idle';if(!wk)f=-1}if(m.die){n=m.dc;f=min(1,(now-m.die)/C[n].T)}
     // 换舷、跟着炮转：站位挪远了才走过去，转身也有个过程
     if((p.k==='gun'||p.k==='mt'||p.rail)&&!m.die){if(m.wx==null||now-m.wt>1){m.wx=x;m.wz=z;m.wa=a;m.wl=0}const dx=x-m.wx,dz=z-m.wz,L=hypot(dx,dz);if(L>(m.wl?.04:.4)){m.wl=1;const st=min(L,vt*(p.rail?2.2:1.35));m.wx+=dx/L*st;m.wz+=dz/L*st;n=p.rail?'jog':C.gwalk?'gwalk':'march';a=atan2(dx,dz);wk=1}else m.wl=0;x=m.wx;z=m.wz;m.wt=now;m.wa+=cl(wrap(a-m.wa),-vt*5,vt*5);a=m.wa}

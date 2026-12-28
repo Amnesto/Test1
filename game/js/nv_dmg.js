@@ -51,7 +51,7 @@ export function shot(S,T,lb,sh,she,tsd,z,ak,o){const c=T.c,fb=deckH(c),y=-.5+S.R
 // 鱼雷：水线下撕开十来平方米，邻舱的隔壁也震裂
 export function torpedo(S,T,z,sd){const F=T.fl,z1=cl(z,-.47,.47);gird(S,T,z1,4.2,1.7);hole(S,T,z1,-2.2,F.fe?8.5:12,sd,{hull:1});for(const e of[-1,1])if(S.R()<.55)hole(S,T,cl(z1+e/F.n,-.49,.49),-1.8,.5+1.2*S.R(),sd,{hull:1});F.dr*=2.2;F.x+=(sd?-1:1)*F.RB*.05;if(abs(z1)<.24)T.eng=T.eng<.45?0:max(0,T.eng-.25-.4*S.R());if(T.eng<.12)T.eng=0;if(z1<-.36){T.rudT=1e9;T.eng=min(T.eng,.5)}}
 // 撞击：k 是撞得多狠，船头顶进去的口子一直开到水线下
-export function gore(S,T,z,sd,k){gird(S,T,cl(z,-.48,.48),1.4*sqrt(cl(k,.05,3)),1);hole(S,T,cl(z,-.48,.48),-1.6,cl(5.5*k,.15,16),sd,{hull:k>.4?1:0});if(T.fl)T.fl.dr*=1+.6*min(1.5,k);if(abs(z)<.2&&T.c.prop==='steam'&&k>.5)T.eng=max(0,T.eng-.3*k)}
+export function gore(S,T,z,sd,k){gird(S,T,cl(z,-.48,.48),1.4*sqrt(cl(k,.05,3)),1,1);hole(S,T,cl(z,-.48,.48),-1.6,cl(5.5*k,.15,16),sd,{hull:k>.4?1:0});if(T.fl)T.fl.dr*=1+.6*min(1.5,k);if(abs(z)<.2&&T.c.prop==='steam'&&k>.5)T.eng=max(0,T.eng-.3*k)}
 // ---------- 还打不打得下去 ----------
 // 一条船到什么地步才会降旗：炮哑了、动不了、水进来了、火控制不住、人打光了，各算一条
 export function lost(S,s){let h=0;if(S.gf(s)<.3)h++;if(s.c.prop==='steam'?s.eng<.12:s.mast.filter(m=>m.gone>1&&!m.no).length>=2)h++;if(s.water>.45||abs(s.list)>.2)h++;if(s.fire>.5)h++;if(s.n<s.n0*.6)h++;if(s.hp<0)h++;return h}
