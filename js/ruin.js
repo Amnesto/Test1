@@ -1,7 +1,7 @@
 // 炮弹打在建筑上会怎样：侵彻、破口、爆炸、起火、垮塌。纯规则，没有画面（画面在 wreck.js）。
 // 侵彻用庞赛莱公式：阻力 = 截面 × α(1+βv²)，α 是材料的强度（帕），于是 深度 = m/(2Aαβ)·ln(1+βv²)。
 // 弹丸飞行中按阻力掉速：v = v0·e^(-距离/Λ)。爆炸破坏的半径跟装药量的立方根走。
-import {WMAT,wallOf} from './ruinmat.js';import {prep} from './tac.js';
+import {WMAT,wallOf} from './ruinmat.js';import {reprep} from './tac.js';import {cored,cols,colAt,boxes as cbox,gapH,LOW} from './core.js';
 const {abs,min,max,hypot:hyp,sin,cos,atan2,PI,floor,sqrt,round,exp,log,cbrt,ceil}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 // 每种炮的弹丸：[弹重 kg, 口径 m, 初速 m/s, 装药 kg（折算成高爆药）, 1=长形弹]。没列的按 6 磅炮算
 const S12=[6.0,.118,430,.10],S9=[4.1,.103,425,.07],S8=[4.0,.102,425,.07],S6=[2.75,.090,430,.05],S4=[1.95,.081,430,.04];
@@ -18,7 +18,7 @@ const speed=(b)=>{const P=PH[b.u.kind]||S6,A=PI*P[1]*P[1]/4,L=2*P[0]/(1.225*A*(P
 // 一栋房子的结构：墙沿四周分成两米来宽的一片片，每片记还剩几成；屋顶单算
 const PW=2.2;
 function frame_(W,h){if(h.dm)return h.dm;const M=wallOf(W,h),n0=max(1,round(h.w/PW)),n1=max(1,round(h.d/PW)),P=[];for(let s=0;s<4;s++){const n=s%2?n1:n0,L=s%2?h.d:h.w;for(let i=0;i<n;i++)P.push({s,u:((i+.5)/n-.5)*L,w:L/n,k:1})}
- (W.hurt??=new Set).add(h);return h.dm={M,P,H:[],roof:1,down:0,c:cos(h.a),s:sin(h.a),hits:0}}
+ (W.hurt??=new Set).add(h);return h.dm={M,P,H:[],roof:1,down:0,c:cos(h.a),s:sin(h.a),hits:0,...(cored(h)?{K:new Float32Array(cols(h).length*2).fill(1),sg:'',sa:0}:0)}}
 const loc=(h,x,z)=>{const c=cos(h.a),s=sin(h.a),a=x-h.x,e=z-h.z;return[c*a-s*e,s*a+c*e]};
 const pos=(h,p)=>p.s===0?[p.u,h.d/2]:p.s===1?[h.w/2,p.u]:p.s===2?[p.u,-h.d/2]:[-h.w/2,p.u];
 const near=(h,D,X,Z)=>{const e=[h.d/2-Z,h.w/2-X,h.d/2+Z,h.w/2+X],s=e.indexOf(min(...e)),u=s%2?Z:X;let b=null,bd=1e9;for(const p of D.P)if(p.s===s&&abs(p.u-u)<bd){bd=abs(p.u-u);b=p}return b};
@@ -30,13 +30,13 @@ export const RUIN={
  // ---- 炮弹撞上一座房子的外墙（out：从里往外撞）。返回 true 表示这一发到此为止
  smack(b,q,g){const W=this.w,k=b.u.k;if(q.thin)return this.stake(b,q);let h=q.hs?.[0];if(q.hs?.length>1){let bd=1e9;for(const o of q.hs){const[X,Z]=loc(o,b.x,b.z),d=max(abs(X)-o.w/2,abs(Z)-o.d/2);if(d<bd){bd=d;h=o}}}
   if(!h||NOB[h.k])return this.thud(b);const D=frame_(W,h),[X,Z]=loc(h,b.x,b.z),y=b.y-q.y,out=b.bq===q,P=PH[b.u.kind]||S6;
-  if(b.bq!==q){/* 从屋顶落进来的：瓦和椽子挡不住炮弹 */const[X0,Z0]=loc(h,b.x-b.vx*g,b.z-b.vz*g);if(abs(X0)<h.w/2&&abs(Z0)<h.d/2&&y>h.h*.7){b.bq=q;D.roof=max(0,D.roof-.03);this.say({k:'hit',x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,rk:.35,rb:0,rf:1,o:h,J:P[0]*speed(b)*.4});if(b.sh==='ball')return false;return this.inside(b,q,h,D,.35)}}
+  if(b.bq!==q){/* 从屋顶落进来的：瓦和椽子挡不住炮弹 */const[X0,Z0]=loc(h,b.x-b.vx*g,b.z-b.vz*g);if(!D.K&&abs(X0)<h.w/2&&abs(Z0)<h.d/2&&y>h.h*.7){b.bq=q;D.roof=max(0,D.roof-.03);this.say({k:'hit',x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,rk:.35,rb:0,rf:1,o:h,J:P[0]*speed(b)*.4});if(b.sh==='ball')return false;return this.inside(b,q,h,D,.35)}}
   const p=near(h,D,X,Z),cl=y>h.h?1:0;/* 打在屋面、山尖上 */
   // 这儿的墙已经没了，或者正好从前一发的洞里钻过去
-  if(p.k<=0&&!cl){b.bq=out?null:q;return false}for(const o of D.H)if(hyp(o[0]-X,o[1]-y,o[2]-Z)<o[3]*.6){b.bq=out?null:q;return false}
-  const v=speed(b),M=D.M,t=cl?.12:M.t*(.3+.7*p.k)/* 啃薄了的墙下一发就容易穿 */,d=pen(P[0],P[1],v,cl?WMAT.wood:M),thru=d>t,rk=P[1]*.5+(thru?M.sp*min(t,1):min(d,1)*M.sp*.8),E=.5*P[0]*v*v;
+  if(!D.K&&p.k<=0&&!cl){b.bq=out?null:q;return false}if(!D.K)for(const o of D.H)if(hyp(o[0]-X,o[1]-y,o[2]-Z)<o[3]*.6){b.bq=out?null:q;return false}
+  const v=speed(b),M=D.M,t=cl?.12:D.K?M.t:M.t*(.3+.7*p.k)/* 啃薄了的墙下一发就容易穿 */,d=pen(P[0],P[1],v,cl?WMAT.wood:M),thru=d>t,rk=P[1]*.5+(thru?M.sp*min(t,1):min(d,1)*M.sp*.8),E=.5*P[0]*v*v;
   D.hits++;D.H.push([X,y,Z,thru?rk:rk*.5]);if(D.H.length>60)D.H.shift();
-  /* 掉的面积占这片墙的几成，加上震裂的；没打穿只啃掉一层 */const loss=min(.9,PI*rk*rk/(PW*2.6)*3.8*M.cr*(thru?1:.55+.45*d/t));if(cl){D.roof=max(0,D.roof-.05);this.lid(h,D)}else this.wear(h,D,p,loss);
+  /* 掉的面积占这片墙的几成，加上震裂的；没打穿只啃掉一层 */const loss=min(.9,PI*rk*rk/(PW*2.6)*3.8*M.cr*(thru?1:.55+.45*d/t));if(cl){D.roof=max(0,D.roof-.05);this.lid(h,D)}else this.wear(h,D,p,loss);if(D.K&&!cl)this.erode(h,D,X,Z,y,PI*rk*rk*min(d,t)*.9);
   this.say({k:'hit',x:b.x,y:b.y,z:b.z,vx:b.vx,vy:b.vy,vz:b.vz,rk:rk*(1+.25*this.r()),rb:0,th:thru?1:0,o:h,J:P[0]*v*(thru?1-sqrt(max(.02,1-t/d)):.6)});
   const he=b.sh==='he'||b.sh==='shell';if(he){if(!thru||out){this.blast(b.x-b.vx*.004,b.y,b.z-b.vz*.004,b,0);this.burst(b,b.x-b.vx*.004,b.y,b.z-b.vz*.004,1);return true}b.bq=q;return this.inside(b,q,h,D,t)}
   if(!thru)return true;const f=sqrt(max(.02,1-t/d));b.vf=(b.vf??1)*f;b.vx*=.35+.65*f;b.vz*=.35+.65*f;b.vy*=f;b.e-=2;if(b.vf<.18||b.e<=0)return true;b.bq=out?null:q;return false},
@@ -48,19 +48,28 @@ export const RUIN={
  // 在 x,y,z 炸开：半径按装药立方根，屋里炸更狠（气浪出不去，四面墙一起往外推）
  blast(x,y,z,b,inn){const P=PH[b.u.kind]||S6,W0=P[3];if(!(W0>0)||!this.tac&&!this.forts.length)return;const c=cbrt(W0),L=this.w.boxes?.(x,z),boom=(o,R)=>this.say({k:'hit',x,y,z,vx:b.vx,vy:b.vy,vz:b.vz,rk:0,rb:R,in:inn,o});const S=new Set;if(L)for(const q of L){if(q.thin){if(hyp(q.x-x,q.z-z)<q.r+c){const a=x-q.x,e=z-q.z,o=max(0,abs(q.c*a-q.s*e)-q.w),i=abs(q.s*a+q.c*e);if(hyp(o,i)<1.5*c){q.br=(q.br||0)+W0*.6+.25;(this.w.hurt??=new Set).add(q);boom(q,1.5*c);if(q.br>=1)S.add(q)}}continue}
    for(const h of q.hs||[]){if(NOB[h.k])continue;const[X,Z]=loc(h,x,z),M=wallOf(this.w,h),R=M.bl*c*(inn?1.35:1);const o=hyp(max(0,abs(X)-h.w/2),max(0,abs(Z)-h.d/2),max(0,y-q.y-h.h-2));if(o>R*1.15)continue;const D=frame_(this.w,h);boom(h,R);
-    for(const p of D.P){if(p.k<=0)continue;const e=pos(h,p),d=max(.6,hyp(e[0]-X,e[1]-Z,max(0,y-q.y-h.h)));this.wear(h,D,p,min(1,(R/d)**2*.62),1)}D.roof=max(0,D.roof-min(.6,(R/max(1.2,h.h-(y-q.y)))**2*.5*20/(20+h.w*h.d*.4)));this.lid(h,D);
+    for(const p of D.P){if(p.k<=0)continue;const e=pos(h,p),d=max(.6,hyp(e[0]-X,e[1]-Z,max(0,y-q.y-h.h)));this.wear(h,D,p,min(1,(R/d)**2*.62),1)}D.roof=max(0,D.roof-min(.6,(R/max(1.2,D.K?abs(h.h+1.5-(y-q.y)):h.h-(y-q.y)))**2*.5*20/(20+h.w*h.d*.4)));this.lid(h,D);if(D.K&&!D.er){D.er=1;this.erode(h,D,X,Z,y-q.y,2.1*R*R*R*max(0,1-o/R)*(.5+.5*min(1,(abs(X)<h.w/2&&abs(Z)<h.d/2)?1:.4)));D.er=0}
     /* 起火：爆炸弹里的火药、碎木和干草 */if(!h.fire&&this.r()<M.fi*(b.sh==='he'?.7:1)*(inn?1.5:.7)*(this.sc.mud?.3:1))this.ignite(h)}}
   for(const q of S)this.raze(q);this.fortBlast(x,y,z,c,b)},
  // 一片墙挨了多少；塌了的话旁边的跟着受力
  wear(h,D,p,k,q){if(p.k<=0||h.gone)return;p.k-=k;if(p.k>.34)return;p.k=0;const e=pos(h,p),x=h.x+D.c*e[0]+D.s*e[1],z=h.z-D.s*e[0]+D.c*e[1];this.say({k:'fall',x,z,w:p.w/2+.25,a:h.a+(p.s*PI/2),o:h});
   const n=D.P.length,i=D.P.indexOf(p);for(const j of[i-1,i+1]){const o=D.P[(j+n)%n];if(o.k>0)o.k-=.10*D.M.cr}D.roof=max(0,D.roof-.7/n);this.lid(h,D);
-  let f=0;const S=[0,0,0,0],N=[0,0,0,0];for(const o of D.P){N[o.s]++;if(o.k<=0){f++;S[o.s]++}}const sd=S.filter((v,i)=>v===N[i]&&N[i]>1).length;if(!D.M.solid&&(f/n>(D.roof>0?.45:.36)||sd>=2))this.raze(h)},
+  let f=0;const S=[0,0,0,0],N=[0,0,0,0];for(const o of D.P){N[o.s]++;if(o.k<=0){f++;S[o.s]++}}const sd=S.filter((v,i)=>v===N[i]&&N[i]>1).length;if(!D.K&&(f/n>(D.roof>0?.45:.36)||sd>=2))this.raze(h)},
+ // 厚墙的芯子：炸掉、啃掉多少方土石，就按底下掏空、上头垮下来算，记到最近的几段上。两边高差太大也跟着塌
+ erode(h,D,X,Z,y,V){if(h.gone||!(V>0))return;const L=cols(h),K=D.K,n=L.length,f=Z>=0?0:1,i0=colAt(L,X);V*=2.4-1.4*clamp(y/h.h,0,1);for(const[o,w]of[[0,.5],[-1,.25],[1,.25]]){const i=clamp(i0+o,0,n-1),e=L[i],cv=(e.b-e.a)*h.d/2*h.h*(e.sp?.35:1);let v=V*w;for(const q of[f,1-f]){const k=i*2+q,a=min(K[k],v/cv);K[k]-=a;v-=a*cv;if(v<=0)break}}
+  for(let i=0;i<n;i++)for(const q of[0,1]){const k=i*2+q;K[k]=min(K[k],K[i*2+1-q]+.6);for(const j of[i-1,i+1])if(L[j]&&L[j].sp===L[i].sp)K[k]=min(K[k],K[j*2+q]+.75)}
+  if(h.k==='gate'){/* 门洞两边的墩子垮了，拱顶就没了着落 */const S=L.map((e,i)=>e.sp?i:-1).filter(i=>i>=0),a=S[0]-1,b=S[S.length-1]+1,T=i=>max(K[i*2],K[i*2+1]);if(T(a)<.6||T(b)<.6||S.some(i=>T(i)*h.h<gapH(h)+1))for(const i of S)K[i*2]=K[i*2+1]=0}
+  let s=0,m=0,sg='',dn=[],a=null;for(let i=0;i<n;i++){const t=max(K[i*2],K[i*2+1])*h.h,u=t>LOW,w=L[i].sp?.35:1;s+=(K[i*2]+K[i*2+1])/2*w;m+=w;sg+=u?Math.ceil(t/1.4):'.';if(!u&&!L[i].sp){a??=L[i].a}if((u||L[i].sp||i===n-1)&&a!==null){dn.push([a,u||L[i].sp?L[i].a:L[i].b]);a=null}}
+  if(s/m<(h.k==='gate'?.45:.3)){for(let i=0;i<n*2;i++)K[i]=min(K[i],(.6+.7*this.r())/h.h);D.dn=null;this.say({k:'core',o:h,K:K.slice()});return this.raze(h)}
+  if(abs(s/m-D.sa)>.006||sg!==D.sg){D.sa=s/m;this.say({k:'core',o:h,K:K.slice()})}
+  if(sg!==D.sg){const W=this.w,o=D.sg,up=t=>t.replace(/[^.]/g,'#');D.sg=sg;D.dn=dn.length?dn:null;this.keepw();W.bx=W.bx.filter(q=>q.hs?.[0]!==h);W.bx.push(...cbox(W,h,K));W.bin(W.bx,'xb',(b,q)=>b.r+q);for(const b of this.balls)if(b.bq?.hs?.[0]===h)b.bq=null;if(up(sg)!==up(o)&&W.nv)reprep(W)}},
+ keepw(){const W=this.w;if(!W.sv)W.sv={bx:W.bx,gc:W.gc.slice()}},
  // 屋顶没了支撑，整个掉进屋里
- lid(h,D){if(D.roof>0||D.rf||h.gone)return;D.rf=1;this.say({k:'roof',x:h.x,z:h.z,o:h})},
+ lid(h,D){if(D.roof>0||D.rf||h.gone||D.K&&h.k==='cwall')return;D.rf=1;this.say({k:'roof',x:h.x,z:h.z,o:h})},
  // 整栋垮掉：不再挡人挡炮，地上留一堆瓦砾
- raze(o){const W=this.w;if(o.gone)return;o.gone=1;if(!W.sv)W.sv={bx:W.bx,gc:W.gc.slice()};let G=null;if(o.thin)W.bx=W.bx.filter(q=>q!==o);else{const q=W.bx.find(q=>q.hs?.includes(o));if(q){W.bx=W.bx.filter(e=>e!==q);/* 连排的只塌这一间，两头的还挡着 */const L=q.hs.filter(h=>!h.gone);if(q.hs.length>1){let g=[];for(const h of q.hs){if(h.gone){if(g.length)W.bx.push(W.box_(g));g=[]}else g.push(h)}if(g.length)W.bx.push(W.box_(g))}}
+ raze(o){const W=this.w;if(o.gone)return;o.gone=1;this.keepw();let G=null;if(o.thin)W.bx=W.bx.filter(q=>q!==o);else{const q=W.bx.find(q=>q.hs?.includes(o));if(q){W.bx=W.bx.filter(e=>e!==q&&!(e.hs?.length===1&&e.hs[0]===o));/* 连排的只塌这一间，两头的还挡着 */const L=q.hs.filter(h=>!h.gone);if(q.hs.length>1){let g=[];for(const h of q.hs){if(h.gone){if(g.length)W.bx.push(W.box_(g));g=[]}else g.push(h)}if(g.length)W.bx.push(W.box_(g))}}
    const c=cos(o.a),s=sin(o.a);for(let j=max(0,(o.z-o.r+700)>>2);j<=min(349,(o.z+o.r+700)>>2);j++)for(let i=max(0,(o.x-o.r+700)>>2);i<=min(349,(o.x+o.r+700)>>2);i++){const k=j*350+i;if(W.gc[k]!==8)continue;const x=-698+4*i-o.x,z=-698+4*j-o.z;if(abs(c*x-s*z)<o.w/2+3&&abs(s*x+c*z)<o.d/2+3)W.gc[k]=10}}
-  W.bin(W.bx,'xb',(b,q)=>b.r+q);if(W.nv){const o=W.nv.pas;W.nv=null;prep(W).pas=o}this.say({k:'raze',x:o.x,z:o.z,w:o.w*(o.thin?1:.5),d:o.d*(o.thin?1:.5),a:o.thin?atan2(o.s,o.c):o.a,o});for(const b of this.balls)if(b.bq)b.bq=null},
+  W.bin(W.bx,'xb',(b,q)=>b.r+q);if(W.nv)reprep(W);this.say({k:'raze',x:o.x,z:o.z,w:o.w*(o.thin?1:.5),d:o.d*(o.thin?1:.5),a:o.thin?atan2(o.s,o.c):o.a,o});for(const b of this.balls)if(b.bq)b.bq=null},
  // ---- 火 ----
  ignite(h){if(h.fire||h.gone||!this.fires)return;const M=wallOf(this.w,h);if(!(M.fi>0))return;h.fire=.02;(this.w.hurt??=new Set).add(h);this.fires.push(h);this.say({k:'fire',x:h.x,z:h.z,o:h})},
  // 每秒一次：火势往上长，草顶一分多钟烧穿，木屋烧塌，砖石屋只剩墙；挨得近的会引着
