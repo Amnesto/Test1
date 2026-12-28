@@ -1,0 +1,5 @@
+// 菜单（滑铁卢背景）→ 选年代 → 进场，看切换途中有没有报错：node t_sw.mjs ww 索姆河
+import {open} from './shot.mjs';const[,,E='ww',M='索姆河']=process.argv;const{p,port,log,done}=await open({w:900,h:520});
+await p.goto(`http://localhost:${port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:60000});
+await p.evaluate(()=>document.querySelector('#gosk').click());await p.waitForTimeout(200);await p.evaluate(e=>document.querySelector(`#ske [data-e=${e}]`).click(),E);await p.waitForTimeout(150);await p.evaluate(m=>[...document.querySelectorAll('#skw button')].find(b=>b.textContent.includes(m)).click(),M);await p.waitForTimeout(150);await p.evaluate(()=>{const h=document.querySelector('#skh2');if(h&&!h.hidden)h.click()});await p.waitForTimeout(150);await p.evaluate(()=>document.querySelector('#skgo').click());
+await p.waitForFunction('G.state==="play"&&G.deploy',null,{timeout:50000});await p.waitForTimeout(1500);console.log(log.filter(l=>/ERR /.test(l)).slice(0,4).join('\n')||'切换途中没有报错');await done();process.exit()
