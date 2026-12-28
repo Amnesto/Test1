@@ -48,7 +48,7 @@ export class Naval{
   else if(k==='smoke'){let n=0;for(const s of S)if(s.c.dd&&!(s.smo>sim.t)&&sim.t>(s.smC||0)){s.smo=sim.t+90;s.smC=sim.t+260;n++}this.ui.msg(n?`${n} 艘驱逐舰开始放烟幕`:'烟幕还没准备好','')}
   else if(k==='board'){this.mode=this.mode==='board'?null:'board';if(this.mode)this.ui.msg('点一条敌舰，靠上去夺船','')}
   else if(k==='sail')cyc('so',[undefined,'full','battle']);else if(k==='fire')cyc('fp',['free','close','hold']);else if(k==='shot')cyc('shot',['auto','round','dbl','chain','grape']);else if(k==='aim')cyc('aim',this.sim.ships[0]&&S[0].aim==='mix'?['mix','hull','rig']:['hull','rig','mix']);this.ui.sync()}
- setAuto(v){this.auto=v;if(v)for(const s of this.sim.ships)if(s.side===this.side&&this.sim.ok(s)&&s.ord.pl)s.ord={t:'free'};this.ui.sync()}
+ setAuto(v){this.auto=v;this.sim.adm[this.side].rt=v;if(v)for(const s of this.sim.ships)if(s.side===this.side&&this.sim.ok(s)&&s.ord.pl)s.ord={t:'free'};this.ui.sync()}
  // ---------- 事件 ----------
  event(e){const sim=this.sim,S=sim.ships,A=this.g.audio;if(e.k==='fire')this.broadside(e);else if(e.k==='mt')this.mount(e);else if(e.k==='mf')this.fireWW(e);else if(e.k==='ml')this.landWW(e);else if(e.k==='dc')this.depth(e.x,e.z);
   else if(e.k==='torp'){const s=S[e.u];A.play('splash',s.x,s.z,.7,{ref:40,pri:1,rate:.7})}
