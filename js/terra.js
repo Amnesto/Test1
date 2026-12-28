@@ -28,10 +28,10 @@ function lines(R,W,size){const P=[],A=[],K=[],I=[];const add=(L,w,paved,kind,R_)
  const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('aA',new T.BufferAttribute(new Float32Array(A),2));g.setAttribute('aK',new T.BufferAttribute(new Float32Array(K),2));g.setIndex(I);
  const m=raw({u:{},v:'in vec2 aA,aK;out vec2 vA,vK;void main(){vA=aA;vK=aK;gl_Position=vec4(position.xy,0.,1.);}',f:'in vec2 vA,vK;out vec4 o;void main(){float d=abs(vA.x);bool k=vK.y>0.;o=vec4(k?0.:clamp(1.-(d-vA.y)/8.,0.,1.),k?0.:clamp(1.-d/4.,0.,1.),k?clamp(1.-d/8.,0.,1.)*vK.y:0.,!k&&vK.x>.5?clamp(1.-(d-vA.y)/3.,0.,1.):0.);}'});m.side=T.DoubleSide;m.blending=T.CustomBlending;m.blendEquation=T.MaxEquation;m.blendSrc=m.blendDst=T.OneFactor;m.transparent=true;
  const rt=new T.WebGLRenderTarget(size,size,{depthBuffer:false}),s=new T.Scene,q=new T.Mesh(g,m);q.frustumCulled=false;s.add(q);R.setRenderTarget(rt);const cc=R.getClearColor(new T.Color),ca=R.getClearAlpha();R.setClearColor(0,0);R.clear();const a=R.autoClear;R.autoClear=false;R.render(s,CAM);R.autoClear=a;R.setClearColor(cc,ca);R.setRenderTarget(null);g.dispose();m.dispose();return rt}
-export function bake(R,W,size,hT){const D=W.D,P=PAL[D.gp]||P0,v=c=>new V3(...c),s1=half(W,['water','wood','yard','bush']),s2=half(W,['bog','rock',W.sf.ice,W.sf.pad]),ln=lines(R,W,size),A=D.cr||[],cm=P.cm;
- const u={uA:{value:s1},uB:{value:s2},uL:{value:ln.texture},uHT:{value:hT},uSd:{value:W.sd},uFs:{value:D.fs||1},uDen:{value:A.length?D.fl??.5:0},uGh:{value:D.gh??.2},uNc:{value:max(1,A.length)},uCr:{value:[...Array(8)].map((_,i)=>{const e=A[i]||A[0]||[3,.2],c=CC[e[0]];return new T.Vector4(c[0]*cm[0],c[1]*cm[1],c[2]*cm[2],e[1])})},uCk:{value:[...Array(8)].map((_,i)=>CC[(A[i]||[3])[0]][3])},uNf:{value:[0,1].map(i=>new T.Vector4(...(D.nf?.[i]||[1e5,1e5,1,1])))},
+export function bake(R,W,size,hT){const D=W.D,P=PAL[D.gp]||P0,v=c=>new V3(...c),s1=half(W,['water','wood','yard','bush']),s2=half(W,['bog','rock',W.sf.ice,W.sf.pad]),s3=W.sf.ch?half(W,['ch']):null,ln=lines(R,W,size),A=D.cr||[],cm=P.cm;
+ const u={uCw:{value:D.wetc?.95:P.cw??.35},uC:{value:s3},uSo:{value:v(D.so||P.so||P.s)},uA:{value:s1},uB:{value:s2},uL:{value:ln.texture},uHT:{value:hT},uSd:{value:W.sd},uFs:{value:D.fs||1},uDen:{value:A.length?D.fl??.5:0},uGh:{value:D.gh??.2},uNc:{value:max(1,A.length)},uCr:{value:[...Array(8)].map((_,i)=>{const e=A[i]||A[0]||[3,.2],c=CC[e[0]];return new T.Vector4(c[0]*cm[0],c[1]*cm[1],c[2]*cm[2],e[1])})},uCk:{value:[...Array(8)].map((_,i)=>CC[(A[i]||[3])[0]][3])},uNf:{value:[0,1].map(i=>new T.Vector4(...(D.nf?.[i]||[1e5,1e5,1,1])))},
   g1:{value:v(P.g[0])},g2:{value:v(P.g[1])},cd:{value:v(P.d)},cs:{value:v(P.s)},cr:{value:v(P.r)},ck:{value:v(P.k)},cl:{value:v(P.lf)},cb:{value:v(P.b)},uDn:{value:P.dn},uSn:{value:P.sn},uSea:{value:new V3(...(W.sea?[W.sea.nx,W.sea.nz,W.sea.d]:[0,0,1e6]))},uFw:{value:D.fw??.5},uWt:{value:v(P.wt)},uPd:{value:D.bogk==='ice'?1:D.bogk==='mud'?2:0}};
- const F=NOI+HGT+/* glsl */`in vec2 vU;uniform sampler2D uA,uB,uL;uniform int uSd,uNc;uniform float uFs,uDen,uGh,uDn,uSn,uFw,uPd;uniform vec4 uCr[8],uNf[2];uniform float uCk[8];uniform vec3 g1,g2,cd,cs,cr,ck,cl,cb,uSea,uWt;
+ const F=NOI+HGT+/* glsl */`in vec2 vU;uniform sampler2D uA,uB,uL,uC;uniform vec3 uSo;uniform float uCw;uniform int uSd,uNc;uniform float uFs,uDen,uGh,uDn,uSn,uFw,uPd;uniform vec4 uCr[8],uNf[2];uniform float uCk[8];uniform vec3 g1,g2,cd,cs,cr,ck,cl,cb,uSea,uWt;
  layout(location=0) out vec4 oC;
  #ifndef FAR
  layout(location=1) out vec4 oM;layout(location=2) out vec4 oN;layout(location=3) out vec4 oL;
@@ -73,6 +73,9 @@ export function bake(R,W,size,hT){const D=W.D,P=PAL[D.gp]||P0,v=c=>new V3(...c),
  float ce=(1.-L.g)*4.,r_=smoothstep(1.1,-.5,rd+(n3-.5)*1.1+(n2-.5)*1.3);float ru=exp(-pow((ce-.82)/.34,2.))*(1.-L.a),md=smoothstep(.45,.0,ce)*(1.-L.a)*smoothstep(.40,.62,n2);
  vec3 rc=cr*(.84+.32*n2)*(1.-.26*ru);rc=mix(rc,gr*.9,md*.6);if(L.a>.01){rc=mix(rc,ck*.92,smoothstep(.4,.8,L.a));}c=mix(c,rc,r_);dt=mix(dt,1.-md*.6,r_);h=mix(h,md*.10,r_);row*=1.-r_;lf*=1.-r_;ro*=1.-r_;sp*=1.-r_;cob=r_*smoothstep(.35,.75,L.a);wet*=1.-r_;wet=max(wet,r_*ru*.25*(1.-uDn));
  h=mix(h,uGh*.9,smoothstep(4.,1.,rd)*(1.-r_)*step(.4,h));
+ #ifdef CHN
+ float cu=smoothstep(.10,.75,texture(uC,vU).r*1.12+(n2-.5)*.55+(n3-.5)*.25);c=mix(c,mix(uSo*(.62+.6*n2),gr*.7,smoothstep(.55,.78,n1)*.35),cu*.94);dt=mix(dt,1.,cu);h*=1.-smoothstep(.12,.5,cu);row*=1.-cu;lf*=1.-cu*.8;ro*=1.-cu*.5;cob*=1.-cu*.6;wet=max(wet,cu*smoothstep(.60,.80,n2*.6+n1*.4)*uCw);
+ #endif
  // 岸
  float bw=smoothstep(1.9,.1,wa+(n3-.5)*1.2)*step(uSn,.9);c=mix(c,cb*(.8+.4*n2),bw);sh=bw;h=mix(h,0.,bw);h=mix(h,1.68*step(.55,n1),smoothstep(5.5,3.,wa)*smoothstep(1.2,2.4,wa)*(1.-uSn)*step(uDn,.55)*(1.-r_)*(1.-yw));dt*=1.-bw;row*=1.-bw;lf*=1.-bw;wet=mix(wet,.6,smoothstep(.9,-.2,wa));
  // 冰面
@@ -90,18 +93,42 @@ export function bake(R,W,size,hT){const D=W.D,P=PAL[D.gp]||P0,v=c=>new V3(...c),
  #endif
  oC=vec4(c,1.);}`;
  const FF=F.replace('float r_()','').replace('','');
- const rt=new T.WebGLRenderTarget(size,size,{count:4,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});rt.textures[0].colorSpace=T.SRGBColorSpace;blit(R,rt,raw({u,f:F}));
+ const rt=new T.WebGLRenderTarget(size,size,{count:4,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8});rt.textures[0].colorSpace=T.SRGBColorSpace;blit(R,rt,raw({u,f:F,def:s3?{CHN:1}:{}}));
  const fs=min(2048,size),fr=new T.WebGLRenderTarget(fs,fs,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:8,colorSpace:T.SRGBColorSpace});blit(R,fr,raw({u,f:F,def:{FAR:1}}));farWater(R,fr,W,P);
- s1.dispose();s2.dispose();ln.dispose();return{gC:rt.textures[0],gM:rt.textures[1],gN:rt.textures[2],gL:rt.textures[3],fC:fr.texture,P,free(){rt.dispose();fr.dispose()}}}
+ s1.dispose();s2.dispose();s3?.dispose();ln.dispose();return{gC:rt.textures[0],gM:rt.textures[1],gN:rt.textures[2],gL:rt.textures[3],fC:fr.texture,P,so:D.so||P.so||P.s,free(){rt.dispose();fr.dispose()}}}
 // 远景图上补画河
 function farWater(R,rt,W,P){const V=[],I=[];for(const r of W.rv){const L=r.L,n=L.length,o=V.length/3,w=max(r.hw*1.25,3.4);for(let i=0;i<n;i++){const a=L[max(0,i-1)],b=L[min(n-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1])||1;for(const s of[-1,1])V.push((L[i][0]-(b[1]-a[1])/l*s*w)/6000,(L[i][1]+(b[0]-a[0])/l*s*w)/6000,0);if(i<n-1){const k=o+i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}}if(!I.length)return;const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(V),3));g.setIndex(I);const m=raw({u:{c:{value:new V3(P.wt[0]*.5+.10,P.wt[1]*.5+.14,P.wt[2]*.5+.17)}},f:'out vec4 o;uniform vec3 c;void main(){o=vec4(c,1.);}'});m.side=T.DoubleSide;const s=new T.Scene,q=new T.Mesh(g,m);q.frustumCulled=false;s.add(q);const a=R.autoClear;R.autoClear=false;R.setRenderTarget(rt);R.render(s,CAM);R.autoClear=a;R.setRenderTarget(null);g.dispose();m.dispose()}
 // ---------- 地形着色 ----------
-export function groundMat(B,LY){return mat({d:'#define GAL .84\n',u:{uGN:{value:B.gN},uFC:{value:B.fC},uGL:{value:B.gL},uLC:{value:LY.c},uLN:{value:LY.n},uMn:{value:LY.m},uSnw:{value:B.P.sn}},v:`out vec3 vP;out vec3 vN;void main(){vP=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:/* glsl */`precision highp sampler2DArray;in vec3 vP;in vec3 vN;uniform sampler2D uGC,uGM,uTr,uGN,uFC,uGL;uniform sampler2DArray uLC,uLN;uniform vec3 uMn[7];uniform float uSnw;
+export function groundMat(B,LY,fine){return mat({def:fine?{FINE:1}:{},d:'#define GAL .84\n',u:{uSo:{value:new V3(...B.so)},uGN:{value:B.gN},uFC:{value:B.fC},uGL:{value:B.gL},uLC:{value:LY.c},uLN:{value:LY.n},uMn:{value:LY.m},uSnw:{value:B.P.sn}},v:`out vec3 vP;out vec3 vN;
+#ifdef FINE
+in vec4 aT;out vec4 vT;
+#endif
+void main(){vP=position;vN=normal;
+#ifdef FINE
+vT=aT;
+#endif
+gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:/* glsl */`precision highp sampler2DArray;in vec3 vP;in vec3 vN;uniform vec3 uSo;
+#ifdef FINE
+in vec4 vT;/* 采光、翻土、积水、细起伏 */
+#endif
+uniform sampler2D uGC,uGM,uTr,uGN,uFC,uGL;uniform sampler2DArray uLC,uLN;uniform vec3 uMn[7];uniform float uSnw;
  vec2 PX,PY;float FD;vec3 det(int l,vec2 p,float s,vec2 w,float sat){vec3 a=textureGrad(uLC,vec3(p/s+w,l),PX/s,PY/s).rgb/uMn[l];float s2=s*3.7;vec2 q=vec2(p.y,-p.x);vec3 b=textureGrad(uLC,vec3(q/s2+w*.6+.37,l),vec2(PX.y,-PX.x)/s2,vec2(PY.y,-PY.x)/s2).rgb/uMn[l];vec3 d=mix(b,a*.62+b*.38,FD);return mix(vec3(dot(d,vec3(.333))),d,sat);}
  vec2 nrm(int l,vec2 p,float s,vec2 w){return textureGrad(uLN,vec3(p/s+w,l),PX/s,PY/s).xy*2.-1.;}
  float lum(vec3 c){return dot(c,vec3(.333));}
- void main(){vec2 p=vP.xz;PX=dFdx(p);PY=dFdy(p);float dist=length(vP-uCam);vec2 gu=(p+700.)/1400.;float inn=smoothstep(698.,672.,max(abs(p.x),abs(p.y)));vec3 mac=mix(texture(uFC,(p+6000.)/12000.).rgb,texture(uGC,gu).rgb,inn);vec4 gm=texture(uGM,gu);gm=mix(vec4(0.,0.,0.,.5),gm,inn);vec4 gn=texture(uGN,gu),L=texture(uGL,gu)*inn;vec4 trp=texture(uTr,gu)*inn;
+ void main(){vec2 p=vP.xz;vec2 gu=(p+700.)/1400.;
+#ifdef FINE
+/* 陡壁上纹理别拉长：按高低顺着坡挪 */{float q=length(vN.xz);p+=vN.xz/max(q,.01)*vP.y*step(.62,q);}
+#endif
+PX=dFdx(p);PY=dFdy(p);
+#ifdef FINE
+{float m=max(dot(PX,PX),dot(PY,PY));if(m>4.){PX=dFdx(vP.xz);PY=dFdy(vP.xz);}}
+#endif
+float dist=length(vP-uCam);float inn=smoothstep(698.,672.,max(abs(p.x),abs(p.y)));vec3 mac=mix(texture(uFC,(p+6000.)/12000.).rgb,texture(uGC,gu).rgb,inn);vec4 gm=texture(uGM,gu);gm=mix(vec4(0.,0.,0.,.5),gm,inn);vec4 gn=texture(uGN,gu),L=texture(uGL,gu)*inn;vec4 trp=texture(uTr,gu)*inn;
  vec3 N=normalize(vN);if(inn>0.){vec2 q=gn.xy*2.-1.;N=normalize(mix(N,vec3(q.x,sqrt(max(.05,1.-dot(q,q))),q.y),inn*.85));}
+
+#ifdef FINE
+N=normalize(mix(N,normalize(vN),vT.w));gn.z=max(gn.z*(1.-vT.y*.6),vT.z);gm.x*=1.-smoothstep(.1,.5,vT.y);gm.y=max(gm.y,vT.y);gm.z*=1.-vT.y;gm.a=mix(gm.a,.5,vT.y);L.rb*=1.-vT.y;L.a*=1.-vT.y;mac=mix(mac,uSo*(.78+.5*texture(uNoise,p/9.7).g),vT.y*.9);
+#endif
  float wet=gn.z*inn,dirt=clamp(gm.y+trp.r*.72*(1.-uSnw*.4),0.,1.),cob=smoothstep(.35,.65,gm.z),crop=gm.x*(1.-trp.r);
  FD=1.-smoothstep(200.,900.,dist);float fn=1.-smoothstep(60.,320.,dist);
  vec2 w=(texture(uNoise,p/60.).rg-.5)*.45;float big=texture(uNoise,p/210.).g*.5+texture(uNoise,p/37.).b*.5;mac=mix(vec3(lum(mac)),mac,1.10)*GAL*(.80+.40*big);
@@ -117,8 +144,16 @@ export function groundMat(B,LY){return mat({d:'#define GAL .84\n',u:{uGN:{value:
  if(cob>.01){vec3 dc=det(2,p,2.6,vec2(0.),.7);a=mix(a,mac*dc*mix(.85,1.1,big),cob);nb=mix(nb,nrm(2,p,2.6,vec2(0.))*1.1,cob);ro=mix(ro,.66,cob);}
  float cg=smoothstep(.12,.5,crop);a*=mix(1.,.76,cg*fn);N=normalize(N+vec3(nb.x,0.,nb.y)*.78*FD);
  // 积水：洼地、车辙、水田
- float pud=smoothstep(.60,.74,texture(uNoise,p/23.).r*.6+texture(uNoise,p/7.).g*.4+wet*.18)*dk*(1.-cob)*FD*step(.02,wet+trp.r*.3);pud=max(pud,smoothstep(.70,.86,wet+(texture(uNoise,p/11.).g-.5)*.16-hg*.03));float ice=uSnw>.01?1.:0.;ro=mix(ro,mix(.07,.24,ice),pud);a=mix(a,a*mix(.55,.92,ice),pud);vec2 rp=(texture(uNoise,p/3.1+uTime*vec2(.031,.017)).rg+texture(uNoise,p/1.7-uTime*vec2(.022,.029)).gb-1.)*.07*(1.-ice);N=normalize(mix(N,vec3(rp.x,1.,rp.y),pud*.97));a*=1.-.28*min(wet,.8)*(1.-ice)-.12*dk*(1.-uSnw);
- float sh=min(shadow(vP,max(dot(N,uSun),0.)),1.)*cloudSh(p);float ao=1.-.35*cg*fn-.25*trp.g-.18*L.r*FD;vec3 c=shade(a,N,normalize(uCam-vP),ro,0.,sh,ao,vP);oC=vec4(fog(c,vP),1.);}`})}
+ float pud=smoothstep(.60,.74,texture(uNoise,p/23.).r*.6+texture(uNoise,p/7.).g*.4+wet*.18)*dk*(1.-cob)*FD*step(.02,wet+trp.r*.3);pud=max(pud,smoothstep(.70,.86,wet+(texture(uNoise,p/11.).g-.5)*.16-hg*.03))
+#ifdef FINE
+;pud*=smoothstep(.93,.985,normalize(vN).y)
+#endif
+;float ice=uSnw>.01?1.:0.;ro=mix(ro,mix(.07,.24,ice),pud);a=mix(a,a*mix(.55,.92,ice),pud);vec2 rp=(texture(uNoise,p/3.1+uTime*vec2(.031,.017)).rg+texture(uNoise,p/1.7-uTime*vec2(.022,.029)).gb-1.)*.07*(1.-ice);N=normalize(mix(N,vec3(rp.x,1.,rp.y),pud*.97));a*=1.-.28*min(wet,.8)*(1.-ice)-.12*dk*(1.-uSnw);
+ float sh=min(shadow(vP,max(dot(N,uSun),0.)),1.)*cloudSh(p);float ao=1.-.35*cg*fn-.25*trp.g-.18*L.r*FD;
+#ifdef FINE
+ao*=vT.x;
+#endif
+vec3 c=shade(a,N,normalize(uCam-vP),ro,0.,sh,ao,vP);oC=vec4(fog(c,vP),1.);}`})}
 export const GL_=(P,a)=>[{c:a.grC,n:a.grN,m:[.351,.327,.12]},{c:a.diC,n:a.diN,m:[.073,.044,.031]},{c:a.coC,n:a.coN,m:[.13,.12,.11]},'leaf','rock',P.sh,P.sp];
 // ---------- 水面 ----------
 export function water(W,P,q){const G=new T.Group,X=[],A=[],B=[],I=[];
