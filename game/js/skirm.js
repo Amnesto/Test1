@@ -1,5 +1,5 @@
 // 遭遇战：战场、编成、自动布阵、生成战斗。纯逻辑，不碰画面。
-import {KIND,NAT,ERA,FAME,nats,kinds} from './data.js';import {desc,lid} from './maps1.js';import {reach,price,snap} from './tac.js';
+import {KIND,NAT,ERA,FAME,nats,kinds} from './data.js';import {desc,lid} from './maps1.js';import {reach,price,snap} from './tac.js';import {fillW,deployW} from './w1_sk.js';
 const {PI,max,min,abs,round,ceil,floor,hypot}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const MAXU=16;
 // ---------- 地图 ----------
@@ -8,14 +8,14 @@ export const mapOf=c=>{const L=FAME[c.era]||[],w=L.find(w=>w.n===c.map)||L[0];re
 // 要紧的院子排在头一个：据点所在的，否则离中线最近的
 const forts=(D,P)=>(D.ft||[]).map(f=>({x0:f[0]-f[2]/2,x1:f[0]+f[2]/2,z0:f[1]-f[3]/2,z1:f[1]+f[3]/2,x:f[0],z:f[1],k:f[4],name:f[5]||'院子'})).sort((a,b)=>P?hypot(a.x-P[0],a.z-P[1])-hypot(b.x-P[0],b.z-P[1]):abs(a.z)+abs(a.x-(D.cx||0))*.2-abs(b.z)-abs(b.x-(D.cx||0))*.2);
 export const point=(D,def)=>{const s=def===0?1:-1,P=def===0?D.ps:D.pn;if(P)return{x:P[0],z:P[1],r:P[2]||85,name:P[3],farm:(D.ft||[]).some(f=>hypot(f[0]-P[0],f[1]-P[1])<45&&!P[4])?1:0};const f=forts(D).filter(f=>f.z*s>-70)[0];if(f)return{x:f.x,z:f.z,r:82,name:f.name,farm:1};return{x:D.cx||0,z:s*215,r:85,name:def===0?'南边阵地':'北边阵地',farm:0}};
-export const zone=(D,c,i)=>{const s=i?-1:1,w=D.zw||540,cx=D.cx||0,x0=max(-585,cx-w),x1=min(585,cx+w),B=(a,b)=>s>0?{x0,x1,z0:a,z1:b}:{x0,x1,z0:-b,z1:-a};const o=D.oz?.[i]||[200,565];if(c.rule!=='hold')return B(o[0],o[1]);const P=point(D,c.def),d=c.def?-1:1,a=clamp(P.z*d-165,-40,230);if(i===c.def)return B(a,min(565,a+355));const g=max(200,min(300,270-a));return B(D.hsz?min(g,D.hsz[1]<0?250:g):g,565)};
+export const zone=(D,c,i)=>{const s=i?-1:1,w=D.zw||540,cx=D.cx||0,x0=max(-585,cx-w),x1=min(585,cx+w),B=(a,b)=>s>0?{x0,x1,z0:a,z1:b}:{x0,x1,z0:-b,z1:-a};const o=D.oz?.[i]||[200,565];if(c.rule!=='hold'||D.ww)return B(o[0],o[1]);const P=point(D,c.def),d=c.def?-1:1,a=clamp(P.z*d-165,-40,230);if(i===c.def)return B(a,min(565,a+355));const g=max(200,min(300,270-a));return B(D.hsz?min(g,D.hsz[1]<0?250:g):g,565)};
 export const WX={sun:{name:'晴天'},clear:{name:'晴间多云'},dull:{name:'阴天'},mist:{name:'薄雾',sight:290}};
 export const PRE={bal:{name:'均衡',w:[.62,.2,.18]},inf:{name:'步兵',w:[.86,.04,.10]},cav:{name:'骑兵',w:[.44,.46,.10]},gun:{name:'炮兵',w:[.55,.10,.35]},rnd:{name:'随机'}};
 export const cost=a=>Object.entries(a).reduce((s,[k,n])=>s+KIND[k].cost*n,0),count=a=>Object.values(a).reduce((s,n)=>s+n,0);
-export const men=(k,size)=>{const K=KIND[k];return K.cls==='art'?max(2,round(4*size))*6:max(K.big?3:20,round(K.n*size))};
+export const men=(k,size)=>{const K=KIND[k];if(K.ww)return K.n;return K.cls==='art'?max(2,round(4*size))*6:max(K.big?3:20,round(K.n*size))};
 export const total=(a,size)=>Object.entries(a).reduce((s,[k,n])=>s+men(k,size)*n,0);
 // 按配方花光资金。步兵先保证主力，再掺精锐和散兵
-export function fill(nat,funds,pre='bal',rnd=Math.random,foe,era,no=[],must){const K=kinds(nat,foe,era).filter(k=>!no.includes(k)),by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=((pre==='bal'&&(NAT[nat].mixE?.[era]||NAT[nat].mix))||P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}if(!by('inf').length){W[1]+=W[0];W[0]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};for(const k in must||{})for(let q=0;q<must[k];q++)add(k);
+export function fill(nat,funds,pre='bal',rnd=Math.random,foe,era,no=[],must){if(NAT[nat].ww)return fillW(nat,funds,pre,rnd,foe,era,no,must);const K=kinds(nat,foe,era).filter(k=>!no.includes(k)),by=c=>K.filter(k=>KIND[k].cls===c),A={},P=PRE[pre],W=((pre==='bal'&&(NAT[nat].mixE?.[era]||NAT[nat].mix))||P.w||[.4+rnd()*.45,rnd()*.42,rnd()*.3]).slice();for(const[j,q]of[[1,'cav'],[2,'art']])if(!by(q).length){W[0]+=W[j];W[j]=0}if(!by('inf').length){W[1]+=W[0];W[0]=0}const S=W.reduce((a,b)=>a+b,0);let left=funds;const add=k=>{if(KIND[k].cost>left||count(A)>=MAXU)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;return true};for(const k in must||{})for(let q=0;q<must[k];q++)add(k);
  const wt={inf:k=>KIND[k].wv?.[foe]??KIND[k].w??(KIND[k].skirm?.42:KIND[k].cost>850?.38:KIND[k].cost<500?.35:1.25),cav:k=>KIND[k].big?KIND[k].w:1,art:()=>1},spent={};
  for(const[c,w]of[['inf',W[0]],['cav',W[1]],['art',W[2]]]){const B=funds*w/S,L=by(c),n={};let s=0;for(const k in must||{})if(L.includes(k)){n[k]=must[k];s+=KIND[k].cost*must[k]}for(let q=0;q<30;q++){const o=L.filter(k=>s+KIND[k].cost<=B*1.04).map(k=>[wt[c](k)*(P.w?1:.3+rnd()*1.4)/(1+(n[k]||0)),k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break;n[o[1]]=(n[o[1]]||0)+1;s+=KIND[o[1]].cost}spent[c]=s}
  for(let q=0;q<9;q++){const o=by('inf').concat(P.w?[]:by('cav')).filter(k=>KIND[k].cost<=left).map(k=>[KIND[k].cost/funds*2+(1/(1+(A[k]||0)))*.5+rnd()*.2,k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break}return A}
@@ -50,7 +50,7 @@ export function build(W,c){const{w,D}=mapOf(c),me=c.me,own=i=>i===me?0:1,def=c.r
  if(P)sc.point={...P,def};const Z=sc.zones,ok=[0,1].map(i=>{const o=Z[1-i];return reach(W,D.cx||0,(o.z0+o.z1)/2).has});
  const same=c.nat[0]===c.nat[1];
  for(let i=0;i<2;i++){const q=own(i),nat=c.nat[q],N=NAT[nat],home=i?-680:680,L=[];for(const k of N.kinds)for(let j=0;j<(c.army[q][k]||0);j++){const X=house(c.hs?.[q],k,j);if(X){L.push({k,n:men(k,c.size||1),name:X});continue}const P=N.names[k],off=same&&q?ceil(P.length/2):0,b=P[(j+off)%P.length],r=floor(j/P.length);L.push({k,n:men(k,c.size||1),name:(r?b.replace(/ ?(\d)(营|连队)$/,'')+(' '+(r+1)+(KIND[k].cls==='art'?'排':KIND[k].cls==='cav'?'中队':'营')):b)})}
-  L.push({k:N.gen[0],n:9,name:c.g?.[q]||N.vs?.[c.nat[1-q]]||N.gen[same&&q?2:1]});const role=def<0?'meet':i===def?'def':'att',U=deploy(W,L,sc.zones[i],home,D,{role,cx:def===i?clamp(P.x*.6+(D.cx||0)*.4,-260,260):D.cx||0,col:role!=='def'&&!!N.col,ok:ok[i]});
+  L.push({k:N.gen[0],n:N.ww?6:9,name:c.g?.[q]||N.vs?.[c.nat[1-q]]||N.gen[same&&q?2:1]});const role=def<0?'meet':i===def?'def':'att',U=(N.ww?deployW:deploy)(W,L,sc.zones[i],home,D,{role,cx:def===i?clamp(P.x*.6+(D.cx||0)*.4,-260,260):D.cx||0,col:role!=='def'&&!!N.col,ok:ok[i]});
   // 守农庄：先派一个营进去
   if(sc.point?.farm&&i===def){const g=U.filter(u=>KIND[u[0]].cls==='inf').sort((a,b)=>(KIND[b[0]].skirm?1:0)-(KIND[a[0]].skirm?1:0)||KIND[b[0]].mor-KIND[a[0]].mor)[0];if(g){g[6]='garrison';g[7]=1}}
   sc.sides.push({name:c.sn?.[q]||(same?(q?'敌方':'我方')+N.name:N.name),nat,home,role,flag:c.fg?.[q]||(same&&q?ALT[nat]:null),css:same&&q?'#8a6420':N.css,rgb:same&&q?[1,.78,.38]:N.rgb,units:U})}

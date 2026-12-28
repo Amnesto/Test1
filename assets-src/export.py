@@ -112,6 +112,7 @@ def lod3(kind,mounted):
             if a=='xbow': V,F=tubeg([(-.33,.42,.01),(0,.50,.01),(.33,.42,.01)],[.012,.02,.012],3,False); P.append(Part('prod',V,F,U(F),one('weapon',len(V)),'x'))
             return P
     if CFG[kind].get('pack'): V,F=box((0,1.22,-.19),(.165,.17,.06)); P.append(Part('pack',V,[f for i,f in enumerate(F) if i!=5],U(F[:5]),one('chest',len(V)),'x'))
+    if ec and ec['arm']=='none': return P
     if not mounted:
         V,F=tubeg([(0,-.38,-.03),(0,.1,.01),(0,1.05,.02),(0,1.5,.0)],[(.02,.045),(.018,.02),(.012,.014),(.002,.002)],3,False); P.append(Part('stock',V,F,U(F),one('weapon',len(V)),'x'))
     else: V,F=tubeg([(0,.0,0),(0,.95,0)],[(.01,.022),(.002,.004)],3,False); P.append(Part('blade',V,F,U(F),one('weapon',len(V)),'x'))

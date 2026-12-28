@@ -1,0 +1,132 @@
+// 第一次世界大战：英、法、德、美、意、俄、奥匈。一个单位是一个班、一门炮、一辆车或一个飞行小队
+import {VEH,AIR} from './w1_arms.js';
+const R=(a,n)=>Array(n).fill(a),sq=(sq,o)=>({cls:'inf',ww:1,noflag:1,set:'wwi',ranks:1,range:380,reload:4.6,acc:1,atk:1,def:1,mor:80,gr:2,sq,n:sq.length,...o}),
+ hq=(m,o)=>({cls:'gen',walk:1,ww:1,noflag:1,set:'wwi',range:45,reload:2,acc:1,atk:1,def:1,mor:100,gr:1,sq:['pst','pst',m,m,m,m],n:6,label:'连部',...o}),
+ mg=o=>({cls:'art',ww:1,set:'wwi',mg:1,ns:.9,range:620,near:0,reload:1.5,acc:1,atk:.7,def:1,mor:82,arm:'pst',n:6,su:4,nb:5,snd:'hmg',gr:1,label:'重机枪',...o}),
+ mor=o=>({cls:'art',ww:1,set:'wwi',mo:1,lob:1,ns:1,range:560,near:70,reload:5.2,acc:1,atk:.7,def:1,mor:80,arm:'pst',n:6,su:4,R:6.2,kp:.55,kg:4.8,W:1.0,am:{he:1},gr:1,label:'迫击炮',...o}),
+ gun=o=>({cls:'art',ww:1,set:'wwi',bl:1,ns:.9,range:1150,near:0,reload:6.5,acc:1,atk:.7,def:1,mor:82,arm:'pst',n:6,su:9,R:8.5,kp:.6,kg:6.8,W:.6,nb_:300,fe:.6,am:{shr:.45,he:.55},label:'野炮',...o}),
+ how=o=>gun({lob:1,near:170,reload:13,R:13,kp:.72,kg:15.8,W:2,su:14,am:{he:1},label:'榴弹炮',...o}),
+ veh=(v,o)=>({cls:'veh',ww:1,vh:v,range:560,reload:4,acc:1,atk:1,def:2,mor:110,n:1,label:'坦克',...o}),
+ air=(a,o)=>({cls:'air',ww:1,ac:a,n:AIR[a].big?1:AIR[a].bm?2:3,range:0,reload:1,acc:1,atk:1,def:1,mor:100,label:AIR[a].bm?'轰炸机':'战斗机',...o});
+export const KIND8={
+ // 英国
+ wb_rif:sq([...R('smle',9)],{rg:2,label:'步枪班',mor:84}),
+ wb_lew:sq(['lew',...R('smle',7)],{model:'wb_rif',label:'机枪班',w:.8,mor:84}),
+ wb_raid:sq(['pst',...R('smle',4),'lew',...R('pst',4)],{label:'突击班',model:'wb_sto',gr:7,atk:1.7,run:1.08,mor:98,w:.5,sto:1}),
+ wb_snp:sq(['snp','smle'],{label:'狙击组',model:'wb_rif',w:.22,snp:1,mor:82,acc:1.15,range:620}),
+ wb_vic:mg({gun:'wb_vic',model:'wb_crw',label:'维克斯机枪组'}),
+ wb_stk:mor({gun:'ww_stk',model:'wb_crw',label:'斯托克斯迫击炮',reload:4.2,range:520}),
+ wb_18:gun({gun:'wb_18p',model:'wb_crw',label:'18 磅野炮',kg:8.4,reload:6.2}),
+ wb_45:how({gun:'wb_h45',model:'wb_crw',label:'4.5 英寸榴弹炮',w:.5}),
+ wb_mk5:veh('mk5',{label:'马克 V 型坦克',pair:'mk5f'}),wb_whi:veh('whi',{label:'“惠比特”中型坦克',w:.7}),
+ wb_cam:air('cam',{label:'“骆驼”战斗机'}),wb_dh4:air('dh4',{label:'DH.4 轰炸机'}),wb_hq:hq('smle'),
+ // 法国
+ wf_rif:sq([...R('leb',2),...R('ber',7)],{rg:2,label:'步枪班',mor:82}),
+ wf_cha:sq(['cha','cha',...R('ber',7)],{model:'wf_rif',label:'绍沙机枪班',w:.8,mor:82}),
+ wf_net:sq(['pst',...R('ber',4),'cha',...R('pst',4)],{label:'清壕突击班',model:'wf_sto',gr:8,atk:1.7,run:1.06,mor:98,w:.5,sto:1}),
+ wf_leg:sq(['cha',...R('leb',9)],{label:'外籍军团班',atk:1.35,mor:108,w:.35,rg:1,gr:3}),
+ wf_snp:sq(['snp','leb'],{label:'狙击组',model:'wf_rif',w:.2,snp:1,acc:1.05,range:620}),
+ wf_hot:mg({gun:'wf_hot',model:'wf_crw',label:'哈奇开斯机枪组',su:3.6}),
+ wf_stk:mor({gun:'ww_stk',model:'wf_crw',label:'81 毫米迫击炮',reload:4.6,range:540}),
+ wf_75:gun({gun:'wf_75',model:'wf_crw',label:'75 毫米速射炮',reload:4.4,kg:6.2,su:7}),
+ wf_155:how({gun:'wf_155',model:'wf_crw',label:'155 毫米榴弹炮',reload:19,R:18,kp:.8,kg:43,W:6,su:20,near:230,w:.5}),
+ wf_ft:veh('ft',{label:'雷诺 FT 坦克',pair:'ftm'}),wf_sch:veh('sch',{label:'施耐德 CA1 坦克',w:.5}),
+ wf_spa:air('spa',{label:'斯帕德战斗机'}),wf_bre:air('bre',{label:'布雷盖轰炸机'}),wf_hq:hq('ber'),
+ // 德国
+ wd_rif:sq([...R('g98',9)],{rg:1,label:'步枪班',mor:86,acc:1.04}),
+ wd_m08:sq(['m08',...R('g98',7)],{model:'wd_rif',label:'轻机枪班',w:.85,mor:86}),
+ wd_sto:sq(['mp18','mp18','m08',...R('k98',7)],{label:'突击队',gr:7,atk:1.7,run:1.08,acc:1.08,mor:104,w:.6,sto:1}),
+ wd_flm:sq(['flm','flm',...R('k98',4)],{label:'火焰喷射器组',model:'wd_sto',gr:3,atk:1.2,mor:96,w:.22}),
+ wd_atr:sq(['atr','k98','k98'],{label:'反坦克枪组',model:'wd_rif',w:.2,gr:3,mor:88,foeV:1}),
+ wd_snp:sq(['snp','g98'],{label:'狙击组',model:'wd_rif',w:.22,snp:1,acc:1.15,range:640}),
+ wd_mg8:mg({gun:'wd_mg8',model:'wd_crw',label:'MG 08 重机枪组',su:4.6,acc:1.06}),
+ wd_mw:mor({gun:'wd_mw',model:'wd_crw',label:'7.58 厘米迫击炮',reload:5.6,range:640,su:5}),
+ wd_77:gun({gun:'wd_77',model:'wd_crw',label:'7.7 厘米野炮',kg:6.85}),
+ wd_105:how({gun:'wd_105',model:'wd_crw',label:'10.5 厘米榴弹炮',reload:11.5,w:.5}),
+ wd_a7v:veh('a7v',{label:'A7V 坦克'}),wd_mk4:veh('mk5',{label:'缴获的马克 IV',pair:'mk5f',cap:1,w:.8,slow:.9}),
+ wd_fok:air('dva',{label:'福克 D.VII 战斗机'}),wd_hal:air('hal',{label:'CL.II 强击机',n:3}),wd_hq:hq('g98'),
+ // 美国
+ wu_rif:sq([...R('m17',10)],{rg:1,label:'步枪班',mor:88,acc:.96}),
+ wu_aut:sq(['bar','bar',...R('m17',7)],{model:'wu_rif',label:'自动步枪班',w:.8,mor:88,acc:.98}),
+ wu_mar:sq(['bar',...R('m03',9)],{label:'海军陆战队班',acc:1.22,atk:1.4,mor:108,w:.45,gr:3}),
+ wu_sho:sq([...R('sho',5),...R('m17',4)],{label:'霰弹枪突击班',model:'wu_sto',gr:6,atk:1.6,run:1.05,mor:98,w:.45,sto:1}),
+ wu_snp:sq(['snp','m17'],{label:'狙击组',model:'wu_rif',w:.2,snp:1,acc:1.1,range:620}),
+ wu_brw:mg({gun:'wu_brw',model:'wu_crw',label:'勃朗宁重机枪组',su:3.6}),
+ wu_stk:mor({gun:'ww_stk',model:'wu_crw',label:'斯托克斯迫击炮',reload:4.4,range:520}),
+ wu_75:gun({gun:'wf_75',model:'wu_crw',label:'75 毫米速射炮',reload:4.8,kg:6.2,su:7}),
+ wu_155:how({gun:'wf_155',model:'wu_crw',label:'155 毫米榴弹炮',reload:20,R:18,kp:.8,kg:43,W:6,su:20,near:230,w:.5}),
+ wu_ft:veh('ft',{label:'雷诺 FT 坦克',pair:'ftm'}),wu_mk5:veh('mk5',{label:'马克 V 型坦克',pair:'mk5f',w:.5}),
+ wu_spa:air('spa',{label:'斯帕德战斗机'}),wu_dh4:air('dhu',{label:'DH-4“自由”轰炸机'}),wu_hq:hq('m17'),
+ // 意大利
+ wi_rif:sq([...R('car',10)],{rg:1,label:'步枪班',mor:76,acc:.94}),
+ wi_vil:sq(['vil','vil',...R('car',7)],{model:'wi_rif',label:'手提机枪班',w:.75,mor:78,acc:.96}),
+ wi_ber:sq([...R('car',10)],{label:'神射手班',run:1.12,acc:1.06,atk:1.25,mor:94,w:.5,gr:3}),
+ wi_ard:sq(['vil',...R('car',5),...R('pst',4)],{label:'阿尔迪蒂突击队',model:'wi_sto',gr:8,atk:1.95,run:1.1,mor:108,w:.5,sto:1}),
+ wi_alp:sq([...R('car',9)],{label:'阿尔卑斯山地兵班',acc:1.12,mor:98,w:.4,gr:3,hill:1}),
+ wi_snp:sq(['snp','car'],{label:'狙击组',model:'wi_rif',w:.2,snp:1,acc:1.05,range:620}),
+ wi_fia:mg({gun:'wi_fia',model:'wi_crw',label:'菲亚特-雷维利机枪组',nb:4,acc:.96}),
+ wi_stk:mor({gun:'ww_stk',model:'wi_crw',label:'斯托克斯迫击炮',reload:4.8,range:520}),
+ wi_75:gun({gun:'wi_75',model:'wi_crw',label:'75 毫米野炮',kg:6.3}),
+ wi_100:how({gun:'wa_100',model:'wi_crw',label:'100/17 榴弹炮',reload:12.5,kg:13,R:12,W:1.5,w:.5}),
+ wi_lan:veh('lan',{label:'兰恰装甲车'}),
+ wi_han:air('han',{label:'安里奥战斗机'}),wi_cap:air('cap',{label:'卡普罗尼重轰炸机'}),wi_hq:hq('car'),
+ // 俄国
+ wr_rif:sq([...R('mos',11)],{rg:1,label:'步枪班',mor:74,acc:.88}),
+ wr_mad:sq(['mad',...R('mos',8)],{model:'wr_rif',label:'麦德森机枪班',w:.7,mor:78,acc:.92}),
+ wr_sib:sq([...R('mos',10)],{label:'西伯利亚射手班',acc:1.12,atk:1.3,mor:94,w:.5,gr:3}),
+ wr_sho:sq(['pst','pst','mad',...R('mos',7)],{label:'掷弹突击队',model:'wr_sto',gr:8,atk:1.8,run:1.05,mor:102,w:.5,sto:1}),
+ wr_snp:sq(['snp','mos'],{label:'神枪手组',model:'wr_rif',w:.2,snp:1,acc:1.05,range:600}),
+ wr_max:mg({gun:'wr_max',model:'wr_crw',label:'马克西姆机枪组',su:3.4,spd:1.1}),
+ wr_mor:mor({gun:'wr_mor',model:'wr_crw',label:'堑壕迫击炮',reload:7.5,range:480,kg:7,R:7,W:1.6}),
+ wr_76:gun({gun:'wr_76',model:'wr_crw',label:'76 毫米野炮',kg:6.5,reload:6}),
+ wr_122:how({gun:'wr_122',model:'wr_crw',label:'122 毫米榴弹炮',reload:15,R:15,kg:23,W:3.4,su:16,w:.5}),
+ wr_aus:veh('aus',{label:'奥斯汀-普季洛夫装甲车'}),
+ wr_nie:air('nie',{label:'纽波特战斗机'}),wr_ily:air('ily',{label:'“伊利亚”重轰炸机'}),wr_hq:hq('mos'),
+ // 奥匈
+ wa_rif:sq([...R('m95',10)],{rg:1,label:'步枪班',mor:76,acc:.94}),
+ wa_szl:sq(['szl',...R('m95',7)],{model:'wa_rif',label:'轻机枪班',w:.75,mor:78}),
+ wa_kai:sq([...R('m95',9)],{label:'帝国猎兵班',acc:1.14,atk:1.2,mor:96,w:.45,gr:3,hill:1}),
+ wa_stu:sq(['pst','szl',...R('m95',5),...R('pst',3)],{label:'冲锋队',model:'wa_sto',gr:8,atk:1.65,run:1.06,mor:98,w:.55,sto:1}),
+ wa_snp:sq(['snp','m95'],{label:'狙击组',model:'wa_rif',w:.22,snp:1,acc:1.12,range:620}),
+ wa_mgs:mg({gun:'wa_sch',model:'wa_crw',label:'施瓦茨洛泽机枪组',nb:4,acc:1}),
+ wa_mw:mor({gun:'wa_mw',model:'wa_crw',label:'9 厘米迫击炮',reload:7,range:520,R:6.6,kg:6.5,W:1.4}),
+ wa_8:gun({gun:'wa_8',model:'wa_crw',label:'8 厘米野炮',kg:6.7}),
+ wa_100:how({gun:'wa_100',model:'wa_crw',label:'10 厘米榴弹炮',reload:12.5,kg:13.6,R:12,W:1.5,w:.5}),
+ wa_jun:veh('jun',{label:'尤诺维奇装甲车'}),
+ wa_alb:air('alb',{label:'信天翁战斗机'}),wa_bra:air('bra',{label:'勃兰登堡轰炸机'}),wa_hq:hq('m95')};
+for(const k in KIND8){const K=KIND8[k];if(K.cls==='veh'){const v=VEH[K.vh];K.range=Math.max(...v.w.map(w=>w.r))}if(K.cls==='art'&&K.kg&&!K.mg){K.ph=[K.kg,K.cal||{4.8:.081,7:.09,6.5:.09,8.4:.0838,6.2:.075,6.8:.077,6.85:.077,6.3:.075,6.7:.0765,15.8:.105,13:.1,13.6:.1,43:.155,23:.122}[K.kg]||.077,K.mo?80:K.lob?300:500,K.W,1]}}
+// 人数、价格、一句话特点
+export const BUY8={
+ wb_rif:[9,300,'打得最快的步枪，带枪榴弹'],wb_lew:[8,390,'一挺刘易斯，跟着步兵走'],wb_raid:[10,460,'一身手榴弹，专清战壕'],wb_snp:[2,210,'六百米外点名'],wb_vic:[6,420,'水冷重机枪，压得人抬不起头'],wb_stk:[6,400,'轻便，打得快，越过掩体砸下来'],wb_18:[6,640,'榴霰弹和高爆弹，直瞄能打坦克'],wb_45:[6,760,'高弹道，专轰战壕和房子'],wb_mk5:[1,1150,'能碾铁丝网、跨宽壕，怕野炮直瞄'],wb_whi:[1,820,'跑得快，三挺机枪追着打'],wb_cam:[3,720,'三机一队，扫射加小炸弹，也抢制空'],wb_dh4:[2,900,'两架，每架四枚 51 公斤炸弹'],
+ wf_rif:[9,290,'带 VB 枪榴弹，近处很凶'],wf_cha:[9,400,'两挺绍沙，火力够、爱卡壳'],wf_net:[10,460,'手榴弹、手枪和匕首'],wf_leg:[10,470,'外籍军团，死不后退'],wf_snp:[2,200,'六百米外点名'],wf_hot:[6,410,'气冷重机枪，架得快'],wf_stk:[6,400,'轻便，打得快'],wf_75:[6,680,'全场射速最高的野炮'],wf_155:[6,940,'一发掀掉一段战壕，装得慢'],wf_ft:[1,640,'小而灵活，炮塔能转一圈'],wf_sch:[1,800,'短管 75 炮，开路用'],wf_spa:[3,740,'三机一队，俯冲最快'],wf_bre:[2,900,'两架，小炸弹撒一大片'],
+ wd_rif:[9,300,'操练严，枪打得准'],wd_m08:[8,410,'重但能连着打的轻机枪'],wd_sto:[10,560,'冲锋枪开路，手榴弹跟上'],wd_flm:[6,360,'二十来米内谁也待不住'],wd_atr:[3,260,'打得穿坦克装甲'],wd_snp:[2,210,'六百米外点名'],wd_mg8:[6,440,'一挺就能封住一片开阔地'],wd_mw:[6,420,'打得远一点的迫击炮'],wd_77:[6,640,'直瞄打坦克的主力'],wd_105:[6,780,'高弹道，专轰战壕和房子'],wd_a7v:[1,1250,'装甲最厚，六挺机枪一门炮，越壕差'],wd_mk4:[1,1050,'缴获来的，涂上铁十字'],wd_fok:[3,760,'三机一队，空战最强'],wd_hal:[3,880,'贴着战壕飞的强击机'],
+ wu_rif:[10,315,'人多，士气旺'],wu_aut:[9,430,'两支勃朗宁自动步枪'],wu_mar:[10,480,'百步穿杨，贝洛森林的那帮人'],wu_sho:[9,470,'霰弹枪清战壕'],wu_snp:[2,205,'六百米外点名'],wu_brw:[6,430,'最可靠的重机枪'],wu_stk:[6,400,'轻便，打得快'],wu_75:[6,670,'法国造，射速极高'],wu_155:[6,940,'一发掀掉一段战壕，装得慢'],wu_ft:[1,640,'小而灵活，炮塔能转一圈'],wu_mk5:[1,1150,'能碾铁丝网、跨宽壕'],wu_spa:[3,740,'三机一队，俯冲最快'],wu_dh4:[2,920,'两架，每架四枚 51 公斤炸弹'],
+ wi_rif:[10,275,'便宜够用'],wi_vil:[9,390,'双管手提机枪，近处泼水一样'],wi_ber:[10,380,'插羽毛的快步兵'],wi_ard:[10,520,'咬着匕首冲进去的突击队'],wi_alp:[9,390,'山地兵，上坡如平地'],wi_snp:[2,200,'六百米外点名'],wi_fia:[6,400,'水冷重机枪'],wi_stk:[6,400,'轻便，打得快'],wi_75:[6,630,'榴霰弹和高爆弹'],wi_100:[6,740,'缴获的斯柯达榴弹炮'],wi_lan:[1,560,'路上飞快，下了泥地就慢'],wi_han:[3,690,'三机一队，灵活'],wi_cap:[1,860,'三个发动机，十枚炸弹排着丢'],
+ wr_rif:[11,270,'人多，刺刀从不卸下'],wr_mad:[9,380,'一挺麦德森轻机枪'],wr_sib:[10,385,'猎户出身，又准又硬'],wr_sho:[10,490,'每人一兜手榴弹'],wr_snp:[2,200,'六百米外点名'],wr_max:[6,410,'带轮子的马克西姆，挪得快'],wr_mor:[6,380,'弹重，打得慢'],wr_76:[6,630,'“三寸炮”，打榴霰弹出名'],wr_122:[6,820,'重榴弹炮，专轰工事'],wr_aus:[1,560,'两个斜着错开的机枪塔'],wr_nie:[3,670,'三机一队，灵活'],wr_ily:[1,900,'四个发动机的巨人'],
+ wa_rif:[10,280,'直拉枪机，打得快'],wa_szl:[8,390,'架上小脚架的重机枪'],wa_kai:[9,390,'高山猎兵，枪法好'],wa_stu:[10,500,'手榴弹加狼牙棒'],wa_snp:[2,205,'六百米外点名'],wa_mgs:[6,410,'水冷重机枪'],wa_mw:[6,390,'打得慢一点'],wa_8:[6,630,'榴霰弹和高爆弹'],wa_100:[6,750,'斯柯达造，专轰战壕'],wa_jun:[1,500,'卡车底盘加铁皮'],wa_alb:[3,730,'三机一队，比德国原版更结实'],wa_bra:[2,800,'两架，炸弹不多']};
+const X=(L,n,f=(a,j)=>`${a} ${j}班`)=>L.flatMap(a=>Array.from({length:n},(_,j)=>f(a,j+1))),T=(L,s)=>Array.from({length:12},(_,i)=>L[i%L.length]+(L.length>i?'':` 第${(i/L.length|0)+1}组`)+(s||''));
+const nm=(p,I,S,F,E)=>{// I 步兵团 S 突击队番号 F 飞行中队 E 其余
+ const o={};for(const k in KIND8){if(!k.startsWith(p+'_')||KIND8[k].cls==='gen')continue;const K=KIND8[k],e=E[k];o[k]=e?(e.length>=8?e:X(e,ceil(24/e.length))):K.cls==='air'?T(F[K.ac&&AIR[K.ac].bm?1:0]):K.sto?X(S,ceil(24/S.length)):K.cls==='art'?X(I,3,(a,j)=>`${a.split(' ')[0]} ${K.label}${j}`):K.cls==='veh'?Array.from({length:16},(_,i)=>`${K.label} ${i+1}号车`):X(I,ceil(24/I.length))}return o},ceil=Math.ceil;
+const W=(p,o)=>({era:'ww',ww:1,kinds:Object.keys(KIND8).filter(k=>k.startsWith(p+'_')&&KIND8[k].cls!=='gen'),mix:[.5,.16,.18,.16],...o});
+export const NAT8={
+ wb:W('wb',{name:'英军',short:'英国',css:'#8a7440',css2:'#6f5d33',rgb:[1,.88,.56],gen:['wb_hq','黑格元帅','普卢默将军'],names:nm('wb',['伍斯特郡团 1排','兰开夏燧发枪团 2排','皇家威尔士团 3排','苏格兰边民团 1排','阿尔斯特步枪团 2排','谢菲尔德营 3排','诺福克团 4排','黑卫士 1排'],['皇家燧发枪团突击队','达勒姆轻步兵突击队','戈登高地人突击队'],[['第3中队 A小队','第46中队 B小队','第65中队 C小队','第73中队 A小队','第80中队 B小队'],['第55中队 A小队','第57中队 B小队','第18中队 C小队']],{wb_mk5:['D1 “达芙妮”','D51 “德博拉”','G29 “大力士”','H45 “希拉斯”','C24 “克里奥帕特拉”','E17 “埃塞尔”','F4 “飞狐”','B23 “巴比伦”','A6 “阿贾克斯”','I33 “伊万霍”']})}),
+ wf:W('wf',{name:'法军',short:'法国',css:'#5b7396',css2:'#4a5f7e',rgb:[.62,.78,1],gen:['wf_hq','贝当将军','福煦元帅'],names:nm('wf',['第26步兵团 1排','第170步兵团 2排','第67步兵团 3排','第137步兵团 1排','第321步兵团 2排','第8步兵团 3排','第152步兵团 4排','第401步兵团 1排'],['第74团清壕队','第5猎兵营清壕队','殖民地团清壕队'],[['SPA.3 “鹳”中队','SPA.103 “鹳”中队','SPA.67中队','SPA.48中队','SPA.124中队'],['BR.29中队','BR.117中队','BR.66中队']],{wf_leg:['外籍军团 1营','外籍军团 2营','摩洛哥团 3营']})}),
+ wd:W('wd',{name:'德军',short:'德国',css:'#4c564b',css2:'#3d463d',rgb:[.72,.88,.72],gen:['wd_hq','鲁登道夫将军','胡蒂尔将军'],names:nm('wd',['第119预备步兵团 1排','第73燧发枪团 2排','第180步兵团 3排','巴伐利亚近卫团 1排','第84步兵团 2排','近卫第5步兵团 3排','第27步兵团 4排','第461步兵团 1排'],['罗尔突击营','第7突击营','近卫突击营','第4突击营'],[['第11战斗中队','第2战斗中队 “伯尔克”','第4战斗中队','第15战斗中队','第10战斗中队'],['第2强击中队','第23强击中队','第30强击中队']],{wd_a7v:['505 “巴登 I”','506 “梅菲斯特”','507 “独眼巨人”','542 “埃尔弗里德”','561 “尼克斯”','563 “沃坦”','501 “格蕾琴”','525 “齐格弗里德”','540 “海兰”','543 “哈根”']})}),
+ wu:W('wu',{name:'美军',short:'美国',css:'#6d6a3c',css2:'#58562f',rgb:[.92,.92,.58],gen:['wu_hq','潘兴将军','利格特将军'],names:nm('wu',['第16步兵团 1排','第28步兵团 2排','第38步兵团 3排','第308步兵团 1排','第328步兵团 2排','第165步兵团 3排','第369步兵团 4排','第9步兵团 1排'],['第1师突击队','第42师突击队','第77师突击队'],[['第94中队 “帽子戏法”','第95中队 “骡子”','第13中队','第22中队','第27中队'],['第11中队','第20中队','第96中队']],{wu_mar:['陆战第5团 A连','陆战第5团 B连','陆战第6团 C连','陆战第6团 D连']})}),
+ wi:W('wi',{name:'意军',short:'意大利',css:'#5d7362',css2:'#4b5e50',rgb:[.70,.95,.76],gen:['wi_hq','卡多尔纳将军','迪亚兹将军'],names:nm('wi',['“萨萨里”旅 1排','“卡塔尼亚”旅 2排','“布雷西亚”旅 3排','“比萨”旅 1排','“皮埃蒙特”旅 2排','“佛罗伦萨”旅 3排','“卡尔塔尼塞塔”旅 1排','掷弹兵旅 2排'],['第9阿尔迪蒂支队','第18阿尔迪蒂支队','第27阿尔迪蒂支队'],[['第91中队 “王牌”','第76中队','第78中队','第70中队'],['第1卡普罗尼中队','第5卡普罗尼中队','第11卡普罗尼中队']],{wi_ber:['第12神射手团 1排','第6神射手团 2排','第18神射手团 3排'],wi_alp:['“蒙特切尔维诺”营','“巴萨诺”营','“塞特科穆尼”营']})}),
+ wr:W('wr',{name:'俄军',short:'俄国',css:'#7a7048',css2:'#635a3a',rgb:[.98,.90,.58],gen:['wr_hq','勃鲁西洛夫将军','卡列金将军'],names:nm('wr',['第16步枪团 1排','第13步枪团 2排','第405步兵团 3排','第53步兵团 1排','第101步兵团 2排','第404步兵团 3排','第187步兵团 1排','第42步兵团 2排'],['“死亡”突击营','第4步枪师掷弹队','科尔尼洛夫突击团'],[['第19军航空队','第7战斗航空队','第1战斗航空队','第2战斗航空队'],['飞船大队 “基辅”号','飞船大队 II号','飞船大队 X号']],{wr_sib:['西伯利亚第3步枪团 1排','西伯利亚第17步枪团 2排','西伯利亚第55步枪团 3排']})}),
+ wa:W('wa',{name:'奥匈军',short:'奥匈',css:'#66727c',css2:'#525c65',rgb:[.76,.86,.96],gen:['wa_hq','博罗埃维奇将军','约瑟夫大公'],names:nm('wa',['第7“凯文许勒”团 1排','第1匈牙利国防团 2排','第17“克雷恩”团 3排','第61步兵团 1排','第4“条顿骑士”团 2排','第39德布勒森团 3排','第82塞凯伊团 1排','第28布拉格团 2排'],['第7突击营','第17突击营','第41突击营'],[['第41战斗航空连','第55战斗航空连','第42战斗航空连','第61战斗航空连'],['第101轰炸航空连','第19航空连','第23航空连']],{wa_kai:['帝国猎兵第1团 1排','帝国猎兵第2团 2排','帝国猎兵第4团 3排']})})};
+export const ERA8={ww:{name:'第一次世界大战',yr:'1914–1918',ww:1,tip:'没有队列了：一个班一个班地散开走，点到哪就近找掩体。机枪封锁开阔地，坦克开路，飞机从场外叫来。'}};
+export const FAME8={ww:[
+ {n:'索姆河',y:1916,nat:['wb','wd'],field:'',g:['罗林森将军','施泰因将军'],rule:'hold',att:'me',no:['wb_mk5','wb_whi','wb_cam','wd_a7v','wd_mk4','wd_atr','wd_fok']},
+ {n:'凡尔登',y:1916,nat:['wf','wd'],field:'',g:['尼维尔将军','克诺贝尔斯多夫将军'],no:['wf_ft','wf_sch','wd_a7v','wd_mk4','wd_atr','wd_fok']},
+ {n:'圣米凯莱山',y:1916,nat:['wi','wa'],field:'',g:['奥斯塔公爵','博罗埃维奇将军'],rule:'hold',att:'me',wx:'sun'},
+ {n:'卢茨克',y:1916,nat:['wr','wa'],field:'',g:['卡列金将军','约瑟夫·斐迪南大公'],rule:'hold',att:'me',wx:'sun'},
+ {n:'帕斯尚尔',y:1917,nat:['wb','wd'],field:'',g:['普卢默将军','阿尼姆将军'],rule:'hold',att:'me',wx:'dull',no:['wd_a7v','wb_whi']},
+ {n:'里加',y:1917,nat:['wd','wr'],field:'',g:['胡蒂尔将军','帕尔斯基将军'],rule:'hold',att:'me',wx:'mist'},
+ {n:'康布雷',y:1917,nat:['wb','wd'],field:'',g:['宾将军','马维茨将军'],rule:'hold',att:'me',wx:'dull',no:['wd_a7v']},
+ {n:'维莱布勒托讷',y:1918,nat:['wb','wd'],field:'',g:['罗林森将军','马维茨将军'],wx:'mist'},
+ {n:'贝洛森林',y:1918,nat:['wu','wd'],field:'',g:['哈博德准将','康塔将军'],rule:'hold',att:'me',wx:'sun',no:['wu_ft','wu_mk5','wd_a7v','wd_mk4']},
+ {n:'皮亚韦河',y:1918,nat:['wi','wa'],field:'',g:['迪亚兹将军','博罗埃维奇将军'],rule:'hold',att:'foe'},
+ {n:'苏瓦松',y:1918,nat:['wf','wd'],field:'',g:['芒然将军','胡蒂尔将军']},
+ {n:'蒙福孔',y:1918,nat:['wu','wd'],field:'',g:['利格特将军','加尔维茨将军'],rule:'hold',att:'me',wx:'mist'}]};

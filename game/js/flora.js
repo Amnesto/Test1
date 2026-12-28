@@ -4,7 +4,7 @@ const SET={a:['fir','pine','poplar','willow','sugi','larch','bamboo','bare'],b:[
 const OLD={oak:'oak',oak2:'oak2',ash:'ash',aspen:'aspen',haw:'bush',hedge:'hedge'};
 // 常青树不跟着季节变黄
 const EVER=/^(fir|pine|sugi|cypress|olive|palm|bamboo|cact|agave|ichu|dry|bare|sage)$/,BARK={bamboo:[.20,.27,.08,.9],palm:[.23,.19,.14,.55],aspen:[.42,.41,.37,.45]};
-const every=(W,f)=>{for(const L of[W.T,W.F,W.B])for(const e of L)f(e)};
+/* 一战里被炮打秃的树（sh）由 w1_field.js 画成断干 */const every=(W,f)=>{for(const L of[W.T,W.F,W.B])for(const e of L)if(!e.sh)f(e)};
 export const flora={
  async load(L,W,C){const S=new Set;every(W,e=>{if(OF[e[0]])S.add(OF[e[0]])});if(S.has('c'))S.add('c');const R={};await Promise.all([...S].map(async g=>{R[g]=await(C['fl'+g]??=(async()=>{const p='tree2/t2_'+g;const[b,m,l,c,n]=await Promise.all([L.bin(p+'.bin'),L.json(p+'.json'),L.tex(p+'_leaf.webp',{srgb:true,an:4}),L.tex(p+'_ic.webp',{srgb:true}),L.tex(p+'_in.webp')]);return{b,m,l,c,n}})().catch(e=>{delete C['fl'+g];throw e}))}));return R},
  plant(W,P,F,V,q){const G={};every(W,e=>{let k=e[0];if(k==='cact'&&(e[4]*17)%1<.38)k='agave';const g=OF[k];if(!g&&!OLD[k])k='oak';const s=G[g||'o']??=[];s.push(g?SET[g].indexOf(k):KO.indexOf(OLD[k]),e[1],W.y(e[1],e[2]),e[2],e[3],e[4])});

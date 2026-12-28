@@ -1,0 +1,26 @@
+// 一战的遭遇战：配兵方子、自动布阵。纯逻辑。
+import {KIND,NAT,kinds} from './data.js';
+const {PI,max,min,abs,hypot,sin,cos,round}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+export const MAXW=26;
+// 五类：步兵、机枪迫击炮、火炮、战车、空军
+export const kindOf=k=>{const K=KIND[k];return K.cls==='art'?(K.mg||K.mo?'wpn':'art'):K.cls};
+export const PREW={bal:{name:'均衡',w:null},inf:{name:'步兵',w:[.70,.16,.07,.03,.04]},veh:{name:'战车',w:[.44,.10,.08,.32,.06]},gun:{name:'炮兵',w:[.44,.20,.29,.03,.04]},air:{name:'空军',w:[.47,.14,.10,.09,.20]},rnd:{name:'随机'}};
+const BAL=[.52,.16,.13,.11,.08];
+export function fillW(nat,funds,pre='bal',rnd=Math.random,foe,era,no=[],must){const K=kinds(nat,foe,era).filter(k=>!no.includes(k)),by=c=>K.filter(k=>kindOf(k)===c),A={},C=['inf','wpn','art','veh','air'],P=PREW[pre]||PREW.bal,W=(P.w||(pre==='rnd'?[.35+rnd()*.35,.08+rnd()*.15,rnd()*.22,rnd()*.24,rnd()*.16]:BAL)).slice();C.forEach((c,i)=>{if(i&&!by(c).length){W[0]+=W[i]*.7;W[1]+=W[i]*.3;W[i]=0}});const S=W.reduce((a,b)=>a+b,0);let left=funds,n=0;const add=k=>{if(KIND[k].cost>left||n>=MAXW)return false;A[k]=(A[k]||0)+1;left-=KIND[k].cost;n++;return true};for(const k in must||{})for(let q=0;q<must[k];q++)add(k);
+ const lim={veh:3,air:2,art:3};for(const i of[3,4,2,1,0]){const c=C[i],B=funds*W[i]/S,L=by(c);let s=0,m=0;for(const k in must||{})if(L.includes(k)){s+=KIND[k].cost*must[k];m+=must[k]}for(let q=0;q<30;q++){const o=L.filter(k=>s+KIND[k].cost<=B*(i?1.35:1.04)&&!(KIND[k].w<.4&&A[k])).map(k=>[(KIND[k].w??1)*(.55+rnd()*.9)/(1+(A[k]||0)*(i?1:.55)),k]).sort((a,b)=>b[0]-a[0])[0];if(!o||m>=(P.w||pre==='rnd'?9:lim[c]||99)||!add(o[1]))break;m++;s+=KIND[o[1]].cost}}
+ for(let q=0;q<12;q++){const o=by('inf').filter(k=>KIND[k].cost<=left&&!(KIND[k].w<.4)).map(k=>[1/(1+(A[k]||0))+rnd()*.3,k]).sort((a,b)=>b[0]-a[0])[0];if(!o||!add(o[1]))break}return A}
+// 布阵：能进战壕的先进战壕，重机枪卡在当中，迫击炮在后面的坑里，火炮找看得远的地方，坦克在路边等，飞机在场外
+export function deployW(W,list,z,home,D,o={}){const S=home>0,f=S?-1:1,dir=S?PI:0,U=[],L=list.map(e=>({...e,c:KIND[e.k]})),put=(e,x,Z)=>U.push([e.k,e.name,e.n,clamp(x,z.x0+6,z.x1-6),clamp(Z,z.z0+4,z.z1-4),dir,e.c.cls==='art'?'battery':'line']);const cx=clamp(o.cx||0,z.x0+120,z.x1-120),fr=S?z.z0:z.z1,wid=min(z.x1-z.x0,o.role==='att'?460:540);
+ const cl=q=>L.filter(e=>q(e.c)),foot=cl(c=>c.cls==='inf'),mg=cl(c=>c.mg),mo=cl(c=>c.mo),gun=cl(c=>c.cls==='art'&&!c.mg&&!c.mo),veh=cl(c=>c.cls==='veh'),air=cl(c=>c.cls==='air'),gen=cl(c=>c.cls==='gen');
+ // 自己这块区里朝着敌人的射击壕
+ const T=[];for(const l of W.tr)if(l.k!=='c'&&l.dug>.5&&l.to*f>0)for(let s=4;s<l.len;s+=8){const p=l.pt(s);if(p[0]>z.x0+8&&p[0]<z.x1-8&&p[1]>z.z0+4&&p[1]<z.z1-4&&abs(p[0]-cx)<wid/2+30)T.push([p[0],p[1],(S?p[1]-z.z0:z.z1-p[1])])}
+ const taken=[],near=(x,Z,r)=>taken.some(q=>hypot(q[0]-x,q[1]-Z)<r),ok=(x,Z)=>{const c=W.at(x,Z);return c!==4&&c!==3&&c!==7&&!(W.boxes(x,Z)||[]).some(b=>W.inb(b,x,Z,2))};
+ const spot=(x,d,r,sc)=>{/* 没壕：在 (x,d) 附近挑隐蔽又看得远的地方 */let b=[x,fr-f*d],bs=-1e9;for(let q=0;q<60;q++){const a=q*2.4,R=q*.9,X=x+cos(a)*R*1.4,Z=fr-f*(d+sin(a)*R*.8);if(X<z.x0+6||X>z.x1-6||Z<z.z0+4||Z>z.z1-4||!ok(X,Z)||near(X,Z,r))continue;let s=-R*.05;if(W.cov){let n=0;for(const i of W.cov.near(X,Z,9)){n+=W.cov.kd(i).w;if(n>8)break}s+=min(n,8)*.22}s+=(sc?sc(X,Z):0);if(s>bs){bs=s;b=[X,Z]}}return b};
+ const eq=(x,Z)=>{let v=0;for(const q of[-130,0,130])for(const r of[160,300,460])if(W.los(x,Z,1.4,clamp(x+q,-590,590),Z+f*r,1.4))v++;return v*.22};
+ const tw=(x,r,dp=0)=>{let b=null,bs=1e9;for(const t of T){if(near(t[0],t[1],r))continue;const s=abs(t[0]-x)+abs(t[2]-dp)*.55;if(s<bs){bs=s;b=t}}return b&&bs<150?[b[0],b[1]]:null};
+ const lineUp=(E,g,dp,r,sc,share=1)=>{E.forEach((e,i)=>{const x=cx+((i+.5)/E.length-.5)*wid*g,p=tw(x,r,dp)||spot(x,14+dp*.8,r,sc);taken.push(p);put(e,p[0],p[1])})};
+ const deep=o.role==='att'?0:10;lineUp(mg,.72,deep,20,eq);const ord=foot.slice().sort((a,b)=>(b.c.snp?1:0)-(a.c.snp?1:0)),n1=o.role==='att'?Math.ceil(foot.length*.62):Math.ceil(foot.length*.66);/* 突击班居中偏后，普通班顶前 */const F=ord.filter(e=>!e.c.sto),X=ord.filter(e=>e.c.sto),one=[],two=[];for(const e of F)(one.length<n1?one:two).push(e);for(const e of X)(one.length<n1?one:two).push(e);const mix=E=>E.map((e,i)=>[((i*7)%E.length)+i*.01,e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]);lineUp(mix(one),.98,deep,19);lineUp(two,.78,deep+72,19);
+ mo.forEach((e,i)=>{const x=cx+((i+.5)/mo.length-.5)*wid*.55,p=spot(x,58+deep,16,(X,Z)=>W.cr.some(c=>c.r>1.9&&!c.wet&&hypot(c.x-X,c.z-Z)<4)?.7:0);taken.push(p);put(e,p[0],p[1])});
+ gun.sort((a,b)=>(a.c.lob||0)-(b.c.lob||0));const dz=abs(z.z1-z.z0);gun.forEach((e,i)=>{const x=cx+((i+.5)/gun.length-.5)*wid*.8,p=spot(x,min(dz-20,e.c.lob?210:112),24,e.c.lob?null:eq);taken.push(p);put(e,p[0],p[1])});
+ veh.forEach((e,i)=>{const x=cx+((i+.5)/veh.length-.5)*wid*.62;let b=[x,fr-f*46],bs=1e9;const nk=e.c.vh==='lan'||e.c.vh==='aus'||e.c.vh==='jun'?3:1;for(let q=0;q<150;q++){const a=q*2.4,R=q*1.1,X=x+cos(a)*R*1.5,Z=fr-f*(o.role==='def'?92:40)+sin(a)*R;if(X<z.x0+8||X>z.x1-8||Z<z.z0+8||Z>z.z1-8||near(X,Z,13))continue;const c=W.nav?W.nav.cost(X,Z,nk):1;if(c>4||W.deep(X,Z)>.6)continue;let rd=0;if(nk===3){rd=30;for(const r of W.roads)rd=min(rd,r.at(X,Z).d)}const s=c*4+R*.06+rd*.6;if(s<bs){bs=s;b=[X,Z]}}taken.push(b);put(e,b[0],b[1])});
+ gen.forEach(e=>{const p=spot(cx,64+deep,12);taken.push(p);put(e,p[0],p[1])});air.forEach((e,i)=>U.push([e.k,e.name,e.n,0,home,dir,'line']));return U}
