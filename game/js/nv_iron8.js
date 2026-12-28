@@ -1,17 +1,18 @@
 // 第一次世界大战的军舰零件：高低错开的炮塔、三脚桅、美国的笼式桅、探照灯、能转的鱼雷发射管、防雷网撑杆、潜艇围壳
+import {foot} from './nv_sit.js';
 import {K} from './nv_ship.js';
 import {EXM,circ,rrect,mx} from './nv_yard.js';
 import {PART} from './nv_iron.js';
 const {sin,cos,min,max,abs,PI,round,hypot}=Math;
 // ---------- 炮塔 ----------
 // 各国炮房的平面：右半边从前到后 [半宽, 前后]，以座圈半径为 1；k 直壁占多高 u 顶面往里收多少 fr 正面往后倒多少
-const ST={gb:{p:[[.58,1.30],[.98,.78],[1.04,-.50],[.80,-1.42]],k:.62,u:.93,fr:.16},de:{p:[[.50,1.22],[.94,.80],[1.08,.05],[1.02,-.75],[.62,-1.34]],k:.45,u:.80,fr:.18},fr:{p:[[.56,1.16],[.96,.66],[1.06,-.25],[.96,-1.05],[.55,-1.52]],k:.70,u:.94,fr:.10},us:{p:[[.76,1.28],[1.02,.92],[1.04,-.90],[.82,-1.62]],k:.78,u:.95,fr:.12},it:{p:[[.55,1.18],[.98,.70],[1.08,-.10],[1.0,-.90],[.60,-1.42]],k:.66,u:.90,fr:.14},ru:{p:[[.62,1.16],[1.0,.72],[1.08,0],[1.02,-.80],[.66,-1.30]],k:.88,u:.97,fr:.04},ah:{p:[[.60,1.20],[.98,.78],[1.06,.05],[1.0,-.75],[.66,-1.30]],k:.60,u:.90,fr:.14}};
-EXM.tur=({Y,m,set,off,x,z,y0,hi,ln,R,G,g})=>{const P=Y.c.pl,tc=P.tr,s=ST[g.st||P.ts||'gb'],n=g.n,T=g.r||(G.cal>330?4.7:G.cal>=300?4.2:G.cal>=270?3.9:G.cal>=230?3.0:G.cal>=180?2.4:1.9)*(n>2?1.16:n<2?.80:1),b=g.b??1.2,h=g.h||(G.cal>=300?2.8:G.cal>=230?2.4:2.0),y=y0+b,wx=n>2?1.12:n<2?.92:1,sp=max(R*13.5,1.15);
+export const ST={gb:{p:[[.58,1.30],[.98,.78],[1.04,-.50],[.80,-1.42]],k:.62,u:.93,fr:.16},de:{p:[[.50,1.22],[.94,.80],[1.08,.05],[1.02,-.75],[.62,-1.34]],k:.45,u:.80,fr:.18},fr:{p:[[.56,1.16],[.96,.66],[1.06,-.25],[.96,-1.05],[.55,-1.52]],k:.70,u:.94,fr:.10},us:{p:[[.76,1.28],[1.02,.92],[1.04,-.90],[.82,-1.62]],k:.78,u:.95,fr:.12},it:{p:[[.55,1.18],[.98,.70],[1.08,-.10],[1.0,-.90],[.60,-1.42]],k:.66,u:.90,fr:.14},ru:{p:[[.62,1.16],[1.0,.72],[1.08,0],[1.02,-.80],[.66,-1.30]],k:.88,u:.97,fr:.04},ah:{p:[[.60,1.20],[.98,.78],[1.06,.05],[1.0,-.75],[.66,-1.30]],k:.60,u:.90,fr:.14}};
+EXM.tur=({Y,m,set,off,x,z,y0,hi,ln,R,G,g})=>{const P=Y.c.pl,tc=P.tr,s=ST[g.st||P.ts||'gb'],n=g.n,T=g.r||(G.cal>330?4.7:G.cal>=300?4.2:G.cal>=270?3.9:G.cal>=230?3.0:G.cal>=180?2.4:1.9)*(n>3?1.34:n>2?1.16:n<2?.80:1),b=g.b??1.2,h=g.h||(G.cal>=300?2.8:G.cal>=230?2.4:2.0),y=y0+b,wx=n>3?1.06:n>2?1.12:n<2?.92:1,sp=max(R*13.5,G.w2?.8:1.15)*(n>3?1.55:1);
  off();Y.prism(circ(x,z,T,hi?28:14),y0-.2,y+.06,tc,K.PLATE,{sm:1,tc:'#3a3c3c'});
  set(0);const pol=(k,f)=>{const L=s.p.map(([a,c],i)=>[a*wx*k*T,(c-(i<2?f*(i?.5:1):0))*T*(c<0?.5+.5*k:1)]);return[...L.map(([a,c])=>[x+a,z+c]),...L.reverse().map(([a,c])=>[x-a,z+c])]},A=pol(1,0),B=pol(1,s.fr*.25),C=pol(s.u,s.fr);
  Y.prism(A,y+.06,y+h*s.k,tc,K.PLATE,{U:B,sl:.05,top:0,bot:1,bc:'#2c2e2f'});Y.prism(B,y+h*s.k,y+h,tc,K.PLATE,{U:C,sl:.55,tc:P.trt||tc});
  if(hi){/* 瞄准罩、测距仪、梯子 */for(const e of n<2?[.5]:[-.62,.62])Y.prism(circ(x+e*T*wx*.8,z+T*.30,.34,8),y+h-.02,y+h+.42,tc,K.PAINT,{sm:1});if(G.cal>=230){Y.box(x,y+h+.28,z-T*.72,T*.98,.20,.24,tc);for(const e of[-1,1])Y.box(x+e*T*.98,y+h+.28,z-T*.72,.16,.26,.30,'#23272a')}Y.box(x+T*wx*.62,y+h*.42,z-T*1.30*(s.p.at(-1)[1]/-1.42),.18,h*.36,.05,'#3b3e3e')}
- const yb=y+h*(G.cal>=230?.50:.52),fz=T*(s.p[0][1]-.10),L=fz+ln*.60,col=P.bc||tc,X=n>2?[-sp,0,sp]:n>1?[-sp/2,sp/2]:[0];
+ const yb=y+h*(G.cal>=230?.50:.52),fz=T*(s.p[0][1]-.10),L=fz+ln*.60,col=P.bc||tc,X=n>3?[-sp,-sp*.36,sp*.36,sp]:n>2?[-sp,0,sp]:n>1?[-sp/2,sp/2]:[0];
  for(const q of X){set(0);m.set('#2f3131',K.PAINT);m.tube([[x+q,yb,z+fz-.5],[x+q,yb,z+fz+.55]],[R*3.0,R*2.3],hi?9:5);set(1);m.set(col,K.PAINT);const f=t=>[x+q,yb,z+t];m.tube([f(fz-.6),f(fz+(L-fz)*.18),f(fz+(L-fz)*.20),f(fz+(L-fz)*.52),f(fz+(L-fz)*.96),f(L)],[R*2.0,R*1.95,R*1.72,R*1.5,R*1.12,R*1.24],hi?10:5);m.set('#050505',K.PAINT);m.tube([f(L+.005),f(L+.01)],[R*.95,R*.9],hi?8:4)}
  return[yb,L,sp]};
 // 露天的基座炮：没有护盾（潜艇、小艇）
@@ -28,7 +29,7 @@ Object.assign(PART,{
  // 观测台、方位盘
  p(Y,z,h,r=1.7,hh=1.2,roof=1){const c=Y.c.pl.top||Y.c.pl.sup,y=Y.F.fb+h;Y.prism(circ(0,z,r*.8,14),y-.5,y,c,K.PAINT,{sm:1,tp:1.25,top:0});Y.prism(circ(0,z,r,14),y,y+hh,c,K.PAINT,{sm:1,tc:'#4a4a48'});if(roof)Y.prism(circ(0,z,r*.95,12),y+hh+.95,y+hh+1.08,c,K.PAINT,{sm:1,tp:.7,bot:1})},
  // 探照灯：x 0 放中线，否则两边各一盏
- l(Y,z,x,h,r=.62){const y=Y.F.fb+h,c=Y.c.pl.sup;for(const e of x?[1,-1]:[1]){if(h>1)Y.prism(circ(e*x,z,r*1.7,10),y-.14,y,c,K.PAINT,{sm:1,bot:1});Y.tube([[e*x,y,z],[e*x,y+.6,z]],[.16,.13],c,5);const s=x?e:0,k=x?0:1;Y.m.set('#50565a',K.PAINT);Y.m.tube([[e*x-s*.45,y+1.1,z-k*.45],[e*x+s*.42,y+1.1,z+k*.42]],[r*.92,r],Y.hi?10:6);Y.m.set('#c9d3d8',K.PAINT);Y.m.tube([[e*x+s*.43,y+1.1,z+k*.43],[e*x+s*.44,y+1.1,z+k*.44]],[r*.94,r*.92],Y.hi?10:6)}},
+ l(Y,z,x,h,r=.62){const y=Y.F.fb+h,c=Y.c.pl.sup;for(const e of x?[1,-1]:[1]){if(h>1){const b=foot(Y.m,e*x,z,y-.2);if(b!=null&&y-b>.4)/* 探照灯台的支柱 */Y.tube([[e*x,b-.1,z],[e*x,y-.1,z]],[.34,.26],c,6);Y.prism(circ(e*x,z,r*1.7,10),y-.14,y,c,K.PAINT,{sm:1,bot:1})}Y.tube([[e*x,y,z],[e*x,y+.6,z]],[.16,.13],c,5);const s=x?e:0,k=x?0:1;Y.m.set('#50565a',K.PAINT);Y.m.tube([[e*x-s*.45,y+1.1,z-k*.45],[e*x+s*.42,y+1.1,z+k*.42]],[r*.92,r],Y.hi?10:6);Y.m.set('#c9d3d8',K.PAINT);Y.m.tube([[e*x+s*.43,y+1.1,z+k*.43],[e*x+s*.44,y+1.1,z+k*.44]],[r*.94,r*.92],Y.hi?10:6)}},
  // 回旋鱼雷发射管：n 联装，yaw 平时朝哪（度）
  d(Y,z,x,n=2,yaw=0,b=0){const c=Y.c.pl.sup,l=2.9;for(const e of x?[1,-1]:[1]){const X=e*x,y=Y.y(z)+b,a=yaw*PI/180*e,s=sin(a),q=cos(a);Y.prism(circ(X,z,n*.42+.25,12),y-.05,y+.42,c,K.PAINT,{sm:1});for(let i=0;i<n;i++){const u=(i-(n-1)/2)*.74,f=t=>[X+q*u+s*t,y+.82,z-s*u+q*t];Y.tube([f(-l),f(-l*.8),f(l*.55),f(l)],[.36,.31,.31,.30],'#565c5e',Y.hi?9:5);Y.m.set('#0a0a0a',K.PAINT);Y.m.tube([f(l+.01),f(l+.02)],[.26,.25],Y.hi?8:4)}Y.box(X-s*.7,y+1.18,z-q*.7,.42,.42,.55,c,K.PAINT,a)}},
  // 起重吊杆：立柱加斜臂

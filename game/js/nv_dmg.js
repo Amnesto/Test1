@@ -8,7 +8,7 @@ const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,pow,sign}=Math,cl=(x,a,b)=>x<a?a:x>
 const iron=c=>c.fam==='iron'&&!c.wd;
 // ---------- 船身 ----------
 export const deckH=c=>c.fb??(1.9+2.1*(c.d||1));
-export function hullOf(S,s){const c=s.c,fe=iron(c),bx=S.sc.era==='bx'||S.sc.era==='ww',fb=deckH(c);let q=9;for(const g of c.mg||[])if(g.t==='row'&&g.q)q=min(q,g.q);if(!c.fam||c.bat?.length)q=min(q,(c.d||1)>1?1.95:2.3);/* 下层炮门离水多高：船沉到这里，水就从炮门灌进来 */const hf=max(.3,fe?fb:min(fb,q-.35)),As=c.L*c.B*.72*1.025,n=fe?cl(Math.round(c.L/(bx?(c.old?17:12):18)),2,12):3,D=c.L*c.B*(c.dr||c.B*.3)*.58;
+export function hullOf(S,s){const c=s.c,fe=iron(c),bx=S.sc.era==='bx'||!!S.E?.ww,fb=deckH(c);let q=9;for(const g of c.mg||[])if(g.t==='row'&&g.q)q=min(q,g.q);if(!c.fam||c.bat?.length)q=min(q,(c.d||1)>1?1.95:2.3);/* 下层炮门离水多高：船沉到这里，水就从炮门灌进来 */const hf=max(.3,fe?fb:min(fb,q-.35)),As=c.L*c.B*.72*1.025,n=fe?cl(Math.round(c.L/(bx?(c.old?17:12):18)),2,12):3,D=c.L*c.B*(c.dr||c.B*.3)*.58;
  return{As,D,n,fe,hf,RB:As*hf*(fe?.62:.80),cap:D*.62/n,C:Array.from({length:n},(_,i)=>({w:0,z:((i+.5)/n-.5)*c.L})),H:[],W:0,sk:0,tr:0,x:0,as:fe?.125:.055,
   /* 水泵：帆船靠人，汽船靠机器 */P:.012+s.n0*.00007+(c.prop==='steam'?c.L*c.B*(bx?.00013:.00006):0),dr:.00035}}
 // 开一个口子。z 从船艉 -.5 到船头 .5，y 离水线的高度，a 面积，sd 哪一舷
@@ -29,7 +29,7 @@ export function flood(S,s,dt0){const F=s.fl;if(!F||s.gone||s.sink||s.water>=1)re
  if(W>=F.RB||A>cap||end>deckH(c)*1.25+.5&&W>F.RB*.4){s.water=1;s.how_=A>cap*.92?'cap':F.tr*c.L>.9?'bow':F.tr*c.L<-.9?'stern':'even'}
  /* 播报 */if(s.water>.4&&!s.wsay&&c.L>24){s.wsay=1;S.say({k:'msg',s:`${s.nh}进水很快，水泵抽不及`,u:s.id,side:s.side,bad:1})}if(A>.16&&!s.lsay&&c.L>24){s.lsay=1;S.say({k:'msg',s:`${s.nh}向${s.list>0?'左':'右'}倾斜了 ${Math.round(A*57)} 度`,u:s.id,side:s.side,bad:1})}}
 // 船壳打散了架：处处漏水，越挨打漏得越快
-function wreck(S,s,F){const c=s.c,late=S.sc.era==='in'||S.sc.era==='bx'||S.sc.era==='ww',T=(late?cl(c.L*c.B*.40,40,480):cl(s.hp0*3,60,5200))/(1+3.5*min(1,-s.hp/s.hp0)),a=F.RB/T/1.5/F.n;if(!F.wr){F.wr=1;for(let i=0;i<F.n;i++)F.H.push({i,z:F.C[i].z,y:-.8,a,sd:s.dmg[0]>s.dmg[1]?0:1,k:1,c:1,hull:1})}for(const h of F.H)if(h.hull)h.a=max(h.a,a)}
+function wreck(S,s,F){const c=s.c,late=S.sc.era==='in'||S.sc.era==='bx'||!!S.E?.ww,T=(late?cl(c.L*c.B*.40,40,480):cl(s.hp0*3,60,5200))/(1+3.5*min(1,-s.hp/s.hp0)),a=F.RB/T/1.5/F.n;if(!F.wr){F.wr=1;for(let i=0;i<F.n;i++)F.H.push({i,z:F.C[i].z,y:-.8,a,sd:s.dmg[0]>s.dmg[1]?0:1,k:1,c:1,hull:1})}for(const h of F.H)if(h.hull)h.a=max(h.a,a)}
 // ---------- 一发炮弹打中 ----------
 // 炮位制的炮。G 炮种，o 是这一发（z 前后位置）；返回打没打穿装甲
 export function shell(S,s,T,G,r,asp,tsd,grape,o){const c=T.c,w=G.w/100,ar=c.ar,A=AMMO[G.am]||AMMO.ball,fe=iron(c),hard=ar&&((ar.b||0)>=60||ar.c>.4);
@@ -49,7 +49,7 @@ export function vital(S,T,w,he,pw,z,y,pn,asp){const c=T.c,ar=c.ar;if(c.prop==='s
 // 舷炮齐射里的一发：实心弹钻个洞，厚船板会自己合拢一大半；双弹两个洞；爆炸弹炸开一片
 export function shot(S,T,lb,sh,she,tsd,z,ak,o){const c=T.c,fb=deckH(c),y=-.5+S.R()*(min(fb,9)+.9),D=.0513*Math.cbrt(lb);o.y=max(y,.2);o.r=sh==='grape'?.03:D*.5;if(ak<.5||sh==='chain'||sh==='grape')return;o.y=y;const R=o.r=bite(c,lb,1.2,she?'shl':'sol',D);if(she)o.am='shl';const hv=iron(c)?1.1:!S.sk||/syw|nap|in/.test(S.sc.era)?((c.d||1)>=2&&c.L>40?.05:c.L>36?.2:cl(pow(34/c.L,2.2),.28,4)):cl(pow(34/c.L,2.2),.28,4)/* 战列舰舷侧六七十厘米厚的橡木，洞口合拢得只剩一条缝，木匠再从舷侧走道塞住 */;if(y>.2&&y<fb)mark(T,tsd,R,o);{const b=gird(S,T,z,R,she?1:2);if(b)o.sn=b}if(y<fb)hole(S,T,z,y,.785*D*D*(she?6.5*cl(36/c.L,.34,1.8):hv)*(sh==='dbl'?1.8:1),tsd);if(she||c.prop==='steam')vital(S,T,lb/100,she?1.6:.5,60,z,y,!(c.ar&&c.ar.b),1);else if(z<-.41&&S.R()<.05&&!(T.rudT>S.t))T.rudT=S.t+(60+200*S.R())/S.GN}
 // 鱼雷：水线下撕开十来平方米，邻舱的隔壁也震裂
-export function torpedo(S,T,z,sd){const F=T.fl,z1=cl(z,-.47,.47),ww=S.E.ww;gird(S,T,z1,4.2,ww&&T.c.L>140?.9:1.7);hole(S,T,z1,-2.2,F.fe?8.5:12,sd,{hull:1});if(ww&&S.R()<(T.c.L>140?.0105:.021))S.magazine(T);for(const e of[-1,1])if(S.R()<.55)hole(S,T,cl(z1+e/F.n,-.49,.49),-1.8,.5+1.2*S.R(),sd,{hull:1});F.dr*=2.2;F.x+=(sd?-1:1)*F.RB*.05;if(abs(z1)<.24)T.eng=T.eng<.45?0:max(0,T.eng-.25-.4*S.R());if(T.eng<.12)T.eng=0;if(z1<-.36){T.rudT=1e9;T.eng=min(T.eng,.5)}}
+export function torpedo(S,T,z,sd,wk=1){const F=T.fl,z1=cl(z,-.47,.47),ww=S.E.ww;gird(S,T,z1,4.2,ww&&T.c.L>140?.9:1.7);hole(S,T,z1,-2.2,(F.fe?8.5:12)*wk,sd,{hull:1});if(ww&&S.R()<(T.c.L>140?.0105:.021))S.magazine(T);for(const e of[-1,1])if(S.R()<.55)hole(S,T,cl(z1+e/F.n,-.49,.49),-1.8,.5+1.2*S.R(),sd,{hull:1});F.dr*=2.2;F.x+=(sd?-1:1)*F.RB*.05;if(abs(z1)<.24)T.eng=T.eng<.45?0:max(0,T.eng-.25-.4*S.R());if(T.eng<.12)T.eng=0;if(z1<-.36){T.rudT=1e9;T.eng=min(T.eng,.5)}}
 // 撞击：k 是撞得多狠，船头顶进去的口子一直开到水线下
 export function gore(S,T,z,sd,k){gird(S,T,cl(z,-.48,.48),1.4*sqrt(cl(k,.05,3)),1,1);hole(S,T,cl(z,-.48,.48),-1.6,cl(5.5*k,.15,16),sd,{hull:k>.4?1:0});if(T.fl)T.fl.dr*=1+.6*min(1.5,k);if(abs(z)<.2&&T.c.prop==='steam'&&k>.5)T.eng=max(0,T.eng-.3*k)}
 // ---------- 还打不打得下去 ----------

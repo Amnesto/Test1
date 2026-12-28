@@ -1,5 +1,5 @@
 // 每个年代的海战都在浏览器里真打一阵，查报错：node t_sfight.mjs [年代,年代…] [模拟秒数]
-import {open} from './shot.mjs';const[,,es='bz,ia,gp,rr,re,em,hm,lm,dis,tyw,syw,nap,in,bx,ww',Tm='900']=process.argv;const o=await open({w:900,h:520}),p=o.p;let bad=0;const errs=[];p.on('pageerror',e=>errs.push(e.message));const E=(f,a)=>p.evaluate(f,a);
+import {open} from './shot.mjs';const[,,es='bz,ia,gp,rr,re,em,hm,lm,dis,tyw,syw,nap,in,bx,ww,w2',Tm='900']=process.argv;const o=await open({w:900,h:520}),p=o.p;let bad=0;const errs=[];p.on('pageerror',e=>errs.push(e.message));const E=(f,a)=>p.evaluate(f,a);
 await p.goto(`http://localhost:${o.port}/index.html?q=low`);await p.waitForFunction('window.G&&G.state==="menu"',null,{timeout:40000});await E(()=>{G.loop=()=>{};G.audio.play=()=>{}});
 for(const e of es.split(',')){const t0=Date.now();const r=await E(async([e,Tm])=>{const w=(f,ms=30000)=>new Promise((r,j)=>{const t=Date.now(),k=()=>{let v;try{v=f()}catch{}v?r(v):Date.now()-t>ms?j(Error('等不到 '+f)):setTimeout(k,40)};k()});
   if(G.state!=='nsetup'){document.querySelector('#gosk').click();await w(()=>G.state==='nsetup'||G.state==='setup'||document.querySelector('#skz'));document.querySelector('#skz [data-z=s]')?.click();await w(()=>G.state==='nsetup')}

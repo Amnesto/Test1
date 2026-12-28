@@ -166,6 +166,9 @@ def west(C):
     W['wd_tar']=N({**tr,'hair':'#8a6a3a'},NV,NV,'tarc',rbn='#0e1016',rib13=1,tar13='#3d5f8c')
     W['wf_tar']=N({**tr,'hair':'#3a2a1c'},NV,NV,'tarc',pomc='#a02420',rbn='#0e1016',stache=1,tarv='stripe')
     W['wu_tar']=N({**tr,'hair':'#5b3f26'},NV,NV,'gob',hatc='#dcd8cc',tar13='#1d2638')
+    # 二战：日本、中国水兵夏天的白色水兵服、藏青大方领、白帽套黑飘带；美国水兵的蓝布衬衫、丹宁裤、白帆布帽
+    WS='#d2cec0'; W['xj_tar']=N({**tr,'hair':'#15100c','tone':2,'pipe':WS},WS,WS,'tarc',rbn='#11141c',rib13=1,hatc='#d9d5c8',tar13='#33456b',tarv='#d6d2c6')
+    W['xu_tar']=N({**tr,'hair':'#5b3f26','tar13':None,'pipe':'#7d90a5'},'#7d90a5','#2c3a50','gob',hatc='#dcd8cc',button='#c9c6ba')
     W['ww_noff']=N({**tr,'tar13':None,'hid':None},'#1a2130','#1a2130','offc',hatc='#1a2130',button='#b08a3a',dbl=1,cuffr='#b08a3a',lapel13=2,skirt=(.72,0,.05),stache=1)
     for q in W.values():
         q['n13']=1; q['kit13']=q.get('kit13') or {}

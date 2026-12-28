@@ -7,7 +7,7 @@ import {woodShip,galley,yamato,canoe,junk} from './nv_wood.js';
 import {steamShip,fullRig} from './nv_iron.js';
 import {poly,longship,cog,louchuan,raft2,reed} from './nv_old.js';
 import {balsa} from './nv_raft.js';
-import './nv_iron8.js';
+import './nv_iron8.js';import './nv_iron9.js';
 import {keel} from './nv_keel.js';
 import {GUN} from './nv_guns.js';
 const {min,max}=Math,FAM={wood:woodShip,oar:galley,jp:yamato,can:canoe,jk:junk,iron:steamShip,pol:poly,clk:longship,cog,lou:louchuan,fan:raft2,reed,raft:balsa};
