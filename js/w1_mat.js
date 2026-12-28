@@ -13,6 +13,7 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
  float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  // 德国五色菱形蒙布
  vec3 loz(vec2 p){p*=vec2(5.2,3.3);p.x+=p.y*.32;vec2 r=vec2(1.,1.732),a=mod(p,r)-r*.5,b=mod(p-r*.5,r)-r*.5,g=dot(a,a)<dot(b,b)?a:b,id=p-g;int k=int(h2(floor(id*3.+.5))*4.999);return k==0?vec3(.052,.060,.105):k==1?vec3(.155,.115,.060):k==2?vec3(.050,.080,.055):k==3?vec3(.120,.075,.095):vec3(.062,.092,.115);}
+ float star(vec2 p){float t=atan(p.x,p.y),m=6.28318/5.;t=abs(mod(t+m*.5,m)-m*.5);p=length(p)*vec2(sin(t),cos(t));return dot(p-vec2(0.,1.),vec2(.951,.309));}
  // 机徽。返回 颜色,覆盖
  vec4 badge(vec2 d,float R,int k){vec2 q=d/R;float r=length(q),w=fwidth(r)+.012;vec3 r_=vec3(.36,.018,.020),w_=vec3(.66,.64,.58),b_=vec3(.016,.040,.17),g_=vec3(.02,.12,.045),n_=vec3(.010);
   if(k<=6){float e=1.-smoothstep(1.-w,1.,r);vec3 A,B,C;float s1=.667,s2=.333;if(k==1){A=b_;B=w_;C=r_;}else if(k==2){A=r_;B=w_;C=b_;s1=.72;}else if(k==3){A=r_;B=b_;C=w_;}else if(k==4){A=r_;B=w_;C=g_;}else if(k==5){A=r_;B=b_;C=w_;s1=.80;s2=.60;}else{A=g_;B=w_;C=r_;}vec3 c=mix(C,B,smoothstep(s2-w*.5,s2+w*.5,r));c=mix(c,A,smoothstep(s1-w*.5,s1+w*.5,r));return vec4(c,e);}
@@ -21,6 +22,21 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
   if(k==9){/* 英国坦克识别：白红白竖条 */float x=a.x,l=step(a.y,1.)*step(x,.99);return vec4(x<.33?r_:w_,l);}
   if(k==10){/* 舵面三色竖条：前蓝 */vec3 c=q.x<-.33?b_:q.x<.33?w_:r_;return vec4(c,1.);}if(k==11){vec3 c=q.x<-.33?g_:q.x<.33?w_:r_;return vec4(c,1.);}if(k==12){vec3 c=q.x<-.33?r_:q.x<.33?w_:b_;return vec4(c,1.);}
   if(k==13){/* 俄国三角旗翼徽 */vec3 c=q.x<-.33?w_:q.x<.33?b_:r_;return vec4(c,step(a.y,1.)*step(a.x,1.));}
+  if(k>=14){/* 二战的标志 */vec3 y_=vec3(.52,.30,.022),rb=vec3(.012,.032,.115),rr=vec3(.24,.020,.016);
+   #define ST(P) (1.-smoothstep(-w*.6,w*.6,star(P)))
+   if(k==14){float x=min(a.x,a.y),y=max(a.x,a.y),i=1.-smoothstep(.15-f,.15,x),o=1.-smoothstep(.29-f,.29,x),l=1.-smoothstep(1.-f,1.,y);return vec4(mix(w_,n_,i),o*l);}
+   if(k==15)return vec4(w_,ST(q));if(k==17)return vec4(y_,ST(q));if(k==16){float s=star(q);return vec4(mix(vec3(.42,.012,.010),w_,smoothstep(-.10-w,-.10,s)),1.-smoothstep(-w*.6,w*.6,s));}
+   if(k==25){float g=smoothstep(.86-w,.86,r)*(1.-smoothstep(1.-w,1.,r));return vec4(w_,max(ST(q/.80),g));}
+   if(k==18){/* 青天白日 */float t=atan(q.x,q.y),m=6.28318/12.,z=abs(mod(t+m*.5,m)-m*.5),e=1.-smoothstep(1.-w,1.,r),y=r*cos(z),x=r*sin(z),ray=step(.46,r)*(1.-smoothstep(-w,w,x-(.86-y)*.33)),su=1.-smoothstep(.42-w,.42,r);return vec4(mix(vec3(.018,.050,.24),w_*1.15,max(su,ray)),e);}
+   if(k==19){/* 连标：空心三角 */vec2 z=q+vec2(0.,.15);float t=max(abs(z.x)*.866+z.y*.5,-z.y);return vec4(y_,(1.-smoothstep(.55-w,.55,t))*smoothstep(.36-w,.36,t));}
+   if(k==20){vec3 c=r<.36?rr:r<.45?w_:r<.88?rb:y_;return vec4(c,1.-smoothstep(1.-w,1.,r));}if(k==21){return vec4(r<.40?rr:rb,1.-smoothstep(1.-w,1.,r));}if(k==22){return vec4(r<.37?rr:r<.50?w_:rb,1.-smoothstep(1.-w,1.,r));}
+   if(k==23){/* 美国：蓝圆白星，两边白条 */float d=length(q),ds=1.-smoothstep(.52-w,.52,d),bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.17-f,.17,a.y)),bi=step(a.x,.965)*step(a.y,.13);vec3 bl=vec3(.010,.022,.075),c=mix(bl,w_*1.1,bi);c=mix(c,bl,ds);c=mix(c,w_*1.1,ST(q/.47));return vec4(c,max(ds,bo));}
+   if(k==24){return vec4(mix(vec3(.44,.012,.012),w_,smoothstep(.88-w,.88,r)),1.-smoothstep(1.-w,1.,r));}
+   if(k==26){/* 意大利：白圆里三束法西斯 */float e=1.-smoothstep(1.-w,1.,r),x=abs(q.x),z=min(abs(x-.0),abs(x-.42)),b=(1.-smoothstep(.10-w,.10,z))*step(a.y,.62)*step(x,.60);b=max(b,step(.88,r));float hx=mod(q.x+.21,.42)-.21;b=max(b,step(.30,q.y)*step(q.y,.52)*step(0.,hx)*step(hx,.20)*step(x,.64));return vec4(mix(w_,n_,b),e);}
+   if(k==27){float x=min(a.x,a.y);return vec4(w_*1.1,(1.-smoothstep(.22-f,.22,x))*step(max(a.x,a.y),1.));}
+   if(k==29){vec3 c=q.x<-.2?rr:q.x<.2?w_:rb;return vec4(c,step(a.y,1.)*step(a.x,1.));}
+   if(k==30){float t=fract((q.y+1.)*3.);return vec4(t<.5?vec3(.018,.050,.24):w_,step(a.y,1.));}
+  }
   return vec4(0.);}
  void main(){vec3 N=normalize(vN),G=N;if(!gl_FrontFacing)N=-N;int m=int(vC.a+.5);vec3 c=vC.rgb,ml=normalize(vM);float ro=.7,me=0.,D=length(uCam-vP),k1=1.-smoothstep(10.,55.,D),k2=1.-smoothstep(3.,16.,D),h=0.,mud=0.,ao=1.;float big=tri(vL*.17+vS.x,ml),mid=tri(vL*.9+vS.x*3.,ml),fin=tri(vL*6.1,ml);
   if(m==0||m==4||m==12){/* 涂装 */

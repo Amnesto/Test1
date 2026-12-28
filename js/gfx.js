@@ -125,7 +125,7 @@ export class Troops{
     #endif
     vec3 p=m*vec4(position,1.);vec3 n=mat3(m)*normal.xyz;float s=iC.z;float cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vU=uv;vC=color;vB=position;vI=vec2(floor(iB.w),fract(iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
     const TINT=`vec3 tint(vec3 c,vec2 I){float r=smoothstep(.035,.16,c.r-max(c.g,c.b)*1.75);float l=c.r*1.0;if(I.x==1.)c=mix(c,vec3(.13,.21,.10)*l*1.25,r);else if(I.x==2.)c=mix(c,vec3(.12,.16,.33)*l*1.05,r);float h=fract(I.y*7.31);c*=.84+.30*fract(I.y*13.7);return c;}`;
-    const dy=a.meta.dye,hx=q=>q.map(h=>{const c=new T.Color(h);return new V3(c.r,c.g,c.b)}),n7=q=>Array.from({length:7},(_,i)=>q[i%q.length]);if(dy)d.DYE=1;
+    const dy=a.meta.dye,hx=q=>q.map(h=>{const c=new T.Color(h);return new V3(c.r,c.g,c.b)}),n7=q=>Array.from({length:7},(_,i)=>q[i%q.length]);d.MUS={xb:'.10',xf:'.22',xd:'.05',xu:'.03',xi:'.16',xr:'.14',xj:'.20',xc:'.05'}[String(k).slice(0,2)]||'.46';if(dy)d.DYE=1;
     // 没有统一军服的年代：贴图透明通道标出外衣与裤子（骑士是底色与纹章），按人换颜色
     const DY=dy?`uniform vec3 uDc[7],uDt[7];uniform vec4 uDb;vec3 dye(vec4 q,vec2 I){float a=(q.a-.7843)/.2157,wt=clamp(a,0.,1.),wc=clamp(-a,0.,1.),l=dot(q.rgb,vec3(.3,.55,.15)),r=fract(I.y*29.7);int i=int(r*uDb.z),j=uDb.w>0.?int(fract(I.y*53.3)*uDb.w):i;vec3 c=mix(q.rgb,uDc[i]*min(l/uDb.x,1.9),wc*.94);return mix(c,uDt[j]*min(l/uDb.y,1.9),wt*.94);}`:`vec3 dye(vec4 q,vec2 I){return q.rgb;}`;
     d.SOFF=!a.cav&&!a.gun?'.07':'.05';const M=mat({def:d,u:{uBn:{value:this.bn[a.set]},uA:{value:a.c||null},uB:{value:a.n||null},...(dy?{uDc:{value:n7(hx(dy.c))},uDt:{value:n7(hx(dy.t))},uDb:{value:new T.Vector4(dy.cb,dy.tb,dy.c.length,dy.pair?0:dy.t.length)}}:{})},side:a.gun||l>1?T.DoubleSide:T.FrontSide,v:V(),f:`in vec3 vP;in vec3 vN;in vec2 vU;centroid in vec4 vC;in vec3 vB;flat in vec2 vI;uniform sampler2D uA,uB;uniform vec3 uSoi,uDst;uniform float uWorn;
@@ -168,7 +168,7 @@ export class Troops{
     float md=smoothstep(.34+.36*h3+.25*max(uWorn,0.),.03,vB.y)*max(0.,.35+.6*h2+.25*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.5*h1),min(md*.8,.9));/* 走久了一身土 */c=mix(c,uDst*.40,max(uWorn,0.)*(.06+.16*h1)*smoothstep(1.35,.3,vB.y));
     float fc=smoothstep(1.40,1.43,vB.y)*smoothstep(.10,.08,abs(vB.x))*smoothstep(.02,.05,vB.z);
     #if BARE==0
-    if(h2<.46){float yy=vB.y+abs(vB.x)*.22,mo=smoothstep(1.4955,1.500,yy)*smoothstep(1.526,1.519,yy)*smoothstep(.034,.026,abs(vB.x))*step(.09,vB.z);c=mix(c,mix(vec3(.030,.018,.011),vec3(.13,.075,.035),h3*h3),mo*.88);}
+    if(h2<MUS){float yy=vB.y+abs(vB.x)*.22,mo=smoothstep(1.4955,1.500,yy)*smoothstep(1.526,1.519,yy)*smoothstep(.034,.026,abs(vB.x))*step(.09,vB.z);c=mix(c,mix(vec3(.030,.018,.011),vec3(.13,.075,.035),h3*h3),mo*.88);}
     #endif
     c*=mix(vec3(1.),mix(vec3(.80,.74,.69),vec3(1.14,1.10,1.07),h3),fc*smoothstep(1.60,1.58,vB.y));}
     #endif

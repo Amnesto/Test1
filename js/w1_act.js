@@ -28,12 +28,12 @@ export class WAct extends Act{
   // 开火：枪栓拉完才换别的动作
   const ft=now-this.fT[i],a=s.ar[i];if(ft>=0&&S!==A.reload){if(this.fK[i]){if(ft<.86){this.t=1.38+ft;return'rgren'}}
    else if(fm==='h'){if(ft<(a.t==='flm'?1.15:.5))return sta?'hkauto':'hauto'}else if(p){if(ft<.8){this.t=ft;return sta?'kfire':'sfire'}}
-   else if(a.t==='lmg'||a.snd==='mp'){if(ft<.42)return P('auto','cauto','pauto')}else if(ft<1.35){this.t=ft;return P('fire','cfire','pfire')}}
+   else if(a.t==='lmg'||a.t==='smg'){if(ft<.42)return P('auto','cauto','pauto')}else if(ft<(a.snd==='gar'||a.t==='atl'?.5:1.35)){this.t=ft;return P('fire','cfire','pfire')}}
   if(u._cheer&&rn<.8)return p?'sidle':'cheer';
   const wv=now-this.wt[i];if(wv>=0&&wv<1.8&&sta===0){this.t=wv;return'wave'}
   if(u.cls==='gen'&&i<u.o+2&&!u.dgr){/* 军官：举望远镜看，朝人挥手 */const q=(now+rn*60)/8,z=floor(q),h=fr(z*.618+rn*7);if(h<.42)return sta?'cbino':'bino';if(h<.55&&sta===0&&(q-z)*8<1.8){this.t=(q-z)*8;return'wave'}}
   switch(S){
-   case A.aim:case A.fire:return p?sta?'kaim':'saim':fm==='h'?sta?'hkaim':'haim':P('aim','caim','paim');
+   case A.aim:case A.fire:if(a.t==='kn'&&(u.tgtD||99)>45){this.t=1.36;return'rgren'}return p?sta?'kaim':'saim':fm==='h'?sta?'hkaim':'haim':P('aim','caim','paim');
    case A.reload:{if(p)return sta===2?'pidle':sta?'kidle':'sidle';if(fm==='h')return sta?'hkaim':'haim';const T=age+max(0,s.tm[i]),n=max(1,Math.round(T/3.3)),per=T/n;this.t=(age%per)/per*3.2;return P('reload','creload','preload')}}
   if((s.dk[i]>0||u.sup>34)&&!s.up[i]&&sta)return sta===2?'pduck':'cduck';
   const od=now-this.oT[i];if(this.ov[i]===1&&od>=0&&od<.85&&sta===0&&!p){this.t=od;return'flinch'}
@@ -42,7 +42,7 @@ export class WAct extends Act{
   return p?'sidle':u.dgr?'idle':rn<.34?'idle2':'idle'}
  // 白刃：刺刀捅、枪托砸；拿手枪的顶着打
  clash(i,u,now,al,fm){const s=this.s,w=s.sw[i]-al*DT;if(s.sw[i]>this.sw[i]+.3){this.hT[i]=s.t-DT;this.pend[i]=1;this.cue('hit',i,0)}this.sw[i]=s.sw[i];const a=now-this.hT[i];if(this.pend[i]&&a>.62){this.pend[i]=0;this.cn[i]++}
-  if(fm==='p'){if(a>=0&&a<.7){this.t=a;return'sfire'}return'saim'}
+  if(s.ar[i].key==='dao'){/* 大刀：抡过头顶往下劈 */if(this.pend[i]||a>=0&&a<.62){this.t=1.08+a*1.25;return'throw'}if(w<.62){this.t=max(.46,1.08-w);return'throw'}return'sidle'}if(fm==='p'){if(a>=0&&a<.7){this.t=a;return'sfire'}return'saim'}
   const h=fr(s.rnd[i]*13.7+this.cn[i]*.618),n=fm==='h'||s.ar[i].t!=='rif'||h>.55?'butt':'thrust',H=HIT[n];if(this.pend[i]){this.t=H+a;return n}if(w<H){this.t=max(0,H-w);return n}const f=s.mel[i];if(f>=0&&s.sw[f]<.26&&now-this.pT[i]>.9)this.pT[i]=now;const p=now-this.pT[i];if(p<.7){this.t=p;return h<.5?'parry':'parryB'}return'guard'}
  // 机枪、迫击炮、火炮的分工。写入 gx/gz/gd，返回动作名；不归它管就返回空
  crew(i,u,now,al,gy){const s=this.s,g=u.guns[0],k=u.k;if(!g.set||g.lost||u.state!=='ok')return null;const r=u._cr.indexOf(i);if(r<0)return null;const t=now-g.t0,rem=g.tm-al*DT,d=g.pdir+wrap(g.dir-g.pdir)*al,c=cos(d),q=sin(d);this.t=0;this.f=-1;let P=null,n;const low=u.sup>66&&!s.up[i];

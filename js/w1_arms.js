@@ -1,5 +1,6 @@
 // 一战的兵器。每个人手里拿什么由这里定；命中、压制、装填都按单兵算。纯数据。
 // r 有效射程(米) · c 两次击发隔多久(秒) · mag 弹仓能打几次 · ml 换弹(秒) · nb 一次击发掷几回命中 · p 贴脸命中 · L 命中随距离衰减 · q 底数 · sp 每次击发给对方多少压制 · mv 走着能打
+import {ARM2,BURST2,RG2,HG2,NW2,VEH2,AIR2} from './w2_arms.js';
 const rif=(o)=>({t:'rif',r:380,c:4.6,mag:5,ml:3.2,nb:1,p:.46,L:140,q:.022,sp:1.5,snd:'rif',...o});
 export const ARM={
  // 步枪
@@ -56,5 +57,6 @@ export const AIR={
  ily:{n:'伊利亚·穆罗梅茨',v:30,hp:90,gun:2,am:12,bomb:[40,10],turn:.13,span:30.9,len:17.5,seat:5,bm:1,big:1},
  alb:{n:'信天翁 D.III（奥地利造）',v:47,hp:26,gun:2,am:17,bomb:[10,2],turn:.38,span:9,len:7.35,seat:1},
  bra:{n:'汉莎-勃兰登堡 C.I',v:38,hp:34,gun:2,am:12,bomb:[20,5],turn:.27,span:12.25,len:8.45,seat:2,bm:1}};
+for(const[a,b]of[[ARM,ARM2],[BURST,BURST2],[RG,RG2],[HG,HG2],[NW,NW2],[VEH,VEH2],[AIR,AIR2]])Object.assign(a,b);
 for(const k in ARM)ARM[k].key=k;
 export const armOf=(K,j)=>ARM[K.sq?.[j%K.sq.length]]||ARM[K.arm||'pst'];
