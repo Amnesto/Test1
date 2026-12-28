@@ -57,7 +57,7 @@ export class Havoc{
   if(!r){/* 这一处早打空了：炮弹从洞里穿过去 */const p=VA.set(0,max(.4,y0),q.z*c.L).applyMatrix4(o.m);return{X:p.x,Y:p.y,Z:p.z}}
   const p=[r[1],r[2],r[3]],he=q.am==='shl',rad=q.r??bite(c,14,1,'sol',.16),d=o.dist??1e9,near=fx&&d<1500;
   if(q.arm){this.dent(o,p,max(.18,rad*1.4));wear(this,o,p,D,rad,q,r[4],near)}else if(rad>.02){if(rad>.33&&!(r[4]&&r[4]<255)&&near){/* 口子够大：那一片船壳整块飞出去 */if(q.mk!=null)o.xh[q.mk]++;tear(this,o,p,D,rad,{near,he,k:he?1:.5,q})}else{this.hole(o,p,rad,he?1:q.am==='ap'?.5:0,r[4],q.mk);wear(this,o,p,D,rad,q,r[4],near)}if(!he&&rad>.05){/* 实心弹从另一边穿出去，出口更大、更碎 */const e=st.ray(p[0]+D[0]*.6,p[1]+D[1]*.6,p[2]+D[2]*.6,D[0],D[1],D[2],sk);if(e&&wall(c)<.2&&!(iron(c)&&c.ar)){const p2=[e[1],e[2],e[3]];this.hole(o,p2,rad*1.35,0,e[4]);wear(this,o,p2,D,rad,q,e[4],near,1);if(near)this.spray(o,p2,D,rad*1.2,0)}}
-   if(near)this.spray(o,p,D,rad,he?1:0);this.shake(o,p,D,rad,he,near,r[4])}
+   if(near)this.spray(o,p,D,rad,he?1:0);this.shake(o,p,D,max(rad,q.bl||0),he||q.bl>0,near,r[4])}
   const w=VA.set(p[0],p[1],p[2]).applyMatrix4(o.m);if(he&&rad>.35&&near)this.sm.push({o,p,t:3+R()*4,k:min(1,rad)});return{X:w.x,Y:max(w.y,.25),Z:w.z,L:p}}
  gash(o,p,D,r,hi,near=true){gash(this,o,p,D,r,hi,near)}
  dent(o,p,r){this.put(o,p,r,2)}

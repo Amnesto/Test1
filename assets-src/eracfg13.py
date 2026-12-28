@@ -6,9 +6,9 @@ from man import *
 from era2 import *
 import era5 as E5,eracfg5 as C5,eracfg2 as C2
 from eracfg5 import C_
-HAT13={'brod','adri','stah','bern','fura','papa','alph','bers','akap','offc','cmpg'}
+HAT13={'brod','adri','stah','bern','fura','papa','alph','bers','akap','offc','cmpg','tarc','gob'}
 _hat=E5.hat6; E5.HAT6|=HAT13; E5.hat6=lambda k,c:hat13(k,c) if k in HAT13 else _hat(k,c)
-C5.HATD5.update({'brod':(.11,.15),'adri':(.12,.13),'stah':(.11,.13),'bern':(.11,.13),'fura':(.08,.13),'papa':(.14,.13),'alph':(.12,.14),'bers':(.12,.13),'akap':(.09,.11),'offc':(.08,.13),'cmpg':(.13,.17)})
+C5.HATD5.update({'brod':(.11,.15),'adri':(.12,.13),'stah':(.11,.13),'bern':(.11,.13),'fura':(.08,.13),'papa':(.14,.13),'alph':(.12,.14),'bers':(.12,.13),'akap':(.09,.11),'offc':(.08,.13),'cmpg':(.13,.17),'tarc':(.10,.13),'gob':(.09,.12)})
 X13=(dict(pch13=150,bag13=230,spk13=240,tin13=60,lug13=40,crst13=70,fea13=80,flp13=90,jrk13=300,rol13=130,dag13=30,bino13=60,brs13=60),dict(pch13=60,bag13=60,spk13=64,tin13=20,lug13=8,crst13=24,fea13=26,flp13=30,jrk13=90,rol13=40,dag13=10,bino13=18,brs13=16),dict(pch13=16,bag13=14,spk13=18,tin13=8,crst13=8,fea13=10,flp13=8,jrk13=26,rol13=14,bino13=6))
 def brim13(fn,n=36,s=(0,0,1,.20)): return sheet('brim',fn,n,3,'hat',s,hd_,T=pl)
 def stahl(aus=0):
@@ -45,6 +45,14 @@ def hat13(k,c):
     elif k=='bern': P+=stahl(1)
     elif k=='fura': P+=pkcap(.121,.056,.10,.040,.026,.05)
     elif k=='offc': P+=pkcap(.128,.050,.12 if not c.get('stiff') else .22,.046,.030,.03)
+    elif k=='tarc': # 水兵无檐帽：窄帽圈，上面往外撑的平顶；法国的顶上一个红绒球，德俄奥的帽后垂两根飘带
+        P+=dome('hat',[(.094,-.026),(.1005,-.026),(.1010,.012),(.112,.026),(.1225,.042),(.121,.055),(.098,.064),(.05,.067),(0,.067)],28)
+        if c.get('pomc'): P+=plume([(0,.062,0),(0,.076,0),(0,.090,0)],[.012,.021,.008],'pom')
+        if c.get('rib13'):
+            for sx in(1,-1): P+=plume([(sx*.012,-.010,-.112),(sx*.020,-.055,-.126),(sx*.026,-.105,-.128),(sx*.032,-.160,-.132)],[(.010,.0015),(.011,.0015),(.011,.0015),(.010,.0012)],'crst13',SC_,5)
+    elif k=='gob': # 美国水兵的白帆布帽：帽边一圈翻上来
+        P+=dome('hat',[(.095,-.020),(.101,-.020),(.100,.014),(.090,.044),(.058,.062),(0,.066)],26)
+        P+=brim13(lambda u,v:(lambda a:(math.sin(a)*(.1025+.013*v)*.95,-.019+.050*v,math.cos(a)*(.1025+.013*v)*1.10))(u*2*math.pi-math.pi),40)
     elif k=='papa': # 羊皮高帽
         V,F=lathe([(.098,-.030),(.116,-.024),(.122,.020),(.119,.070),(.106,.098),(.060,.106),(0,.104)],24,.92,1.10); a=np.arctan2(V[:,0],V[:,2]); V=V*(1+.05*(fbm(a*4+V[:,1]*9,V[:,1]*34,3)-.5)*2)[:,None]; P.append(Part('hat',pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.18,v1=.37),hd_(V),'hat'))
     elif k=='alph': # 山地兵毡帽：后檐翻起，左侧一根羽毛插在绒球里
@@ -152,6 +160,13 @@ def west(C):
     W['wa_crw']=N({**ah,'kit':None},HG_,HG_,'akap',dict(gas='tin'),pat13='#7a2620')
     W['wa_kai']=N(ah,HG_,HG_,'akap',dict(lea=2,bread=1,pack=2),pat13='#3f6b34',fea=1,feac='#10181a')
     W['wa_hq']=N({**ah,'kit':None},'#808c94','#808c94','akap',dict(bino=1),pat13='#7a5230',hatg13=1,boot=1,bootl=1)
+    # ---- 各国军舰上的水兵和军官：深蓝套头水兵服、大方领镶三道白边；军官双排扣藏青短大衣、大檐帽 ----
+    NV='#1d2638'; tr=C_(b,hair='#6b4a2a',mud=.05,clean13=1,hid=1,tar13='#456488',tarv='#d6d2c6',pipe=NV,hatc='#171d2b',wbelt=None,brace=None,skirt=(.84,0,.035),kit=None,putt=None)
+    W['wb_tar']=N(tr,NV,NV,'tarc',rbn='#0e1016')
+    W['wd_tar']=N({**tr,'hair':'#8a6a3a'},NV,NV,'tarc',rbn='#0e1016',rib13=1,tar13='#3d5f8c')
+    W['wf_tar']=N({**tr,'hair':'#3a2a1c'},NV,NV,'tarc',pomc='#a02420',rbn='#0e1016',stache=1,tarv='stripe')
+    W['wu_tar']=N({**tr,'hair':'#5b3f26'},NV,NV,'gob',hatc='#dcd8cc',tar13='#1d2638')
+    W['ww_noff']=N({**tr,'tar13':None,'hid':None},'#1a2130','#1a2130','offc',hatc='#1a2130',button='#b08a3a',dbl=1,cuffr='#b08a3a',lapel13=2,skirt=(.72,0,.05),stache=1)
     for q in W.values():
         q['n13']=1; q['kit13']=q.get('kit13') or {}
         for a in[a for a,v in q.items() if v is None and a not in('lapel',)]: q.pop(a)
@@ -181,6 +196,9 @@ def paint_(g,c):
         elif c.get('stiff'): put(mk('hat')&fz,hx('#17130f'),ed(np.hypot(x,hy+.004)-.009,.001)); put(mk('hat')&fz,hx('#d8d4c8'),ed(np.hypot(x,hy+.004)-.006,.001)); put(mk('hat')&fz,hx('#17130f'),ed(np.hypot(x,hy-.028)-.009,.001)); put(mk('hat')&fz,hx('#a8281f'),ed(np.hypot(x,hy-.028)-.004,.001))
         else: put(mk('hat')&fz,hx('#8a6a35'),ed(np.hypot(x/.013,(hy-.004)/.016)-1,.1),rough=.35,metal=1.,h=2.)
         put(mk('hat')&fz,hx('#3a2414') if k=='offc' else hx(hc)*.7,ed(np.abs(hy+.019)-.0045,.0012)*(np.abs(ah)<1.3),rough=.5,h=1.4)
+    if k=='tarc':
+        put(ht,cloth(hc),1.,rough=.95,metal=0); put(mk('hat'),hx(c['rbn']),ed(np.abs(hy+.006)-.0145,.0012),rough=.55,h=1.2); put(mk('hat')&fz,hx('#b89a52'),ed(np.abs(hy+.006)-.0036,.001)*(np.abs(ah)<.52)*(np.abs((ah*26)%1-.5)<.34),rough=.45,metal=.5); put(mk('hat'),cloth(hc)*.6,ed(np.abs(hy-.045)-.0014,.001)); put(mk('pom'),cloth(c.get('pomc','#a02420')),1.,rough=.96,metal=0); put(mk('crst13'),hx(c['rbn']),1.,rough=.55,metal=0)
+    if k=='gob': put(ht,cloth(hc)*S1(1+.05*mid),1.,rough=.95,metal=0); put(mk('brim'),cloth(hc)*.82,ed(np.abs((hy*150)%1-.5)-.12,.08)*.5)
     if k=='papa': st=fbm(xx*160,yy*160,3,s=5)-.5; m=mk('hat'); put(m,hx(c['furc'])*S1(1+1.0*st+.4*mid),1.,rough=.97,metal=0); H[:]=H+m*st*9; put(m,cloth(RK),ed(-(hy-.094),.004)); q=np.hypot(x/.011,(hy-.030)/.0145); put(m&fz,hx('#c9b88a'),ed(q-1,.1),h=2.); put(m&fz,hx('#17130f'),ed(q-.70,.1))
     if k=='alph':
         put(ht,hx(hc)*S1(1+.30*fine+.25*mid),1.,rough=.96,metal=0); put(mk('hat'),hx(hc)*.62,ed(np.abs(hy+.012)-.012,.002),rough=.9,h=1.); put(mk('pom'),cloth(c.get('pomc','#8a2a22')),1.,rough=.96,metal=0); q=np.min([np.maximum(np.abs(hy-.034-.35*ax)-.007,ax-.030),np.hypot(x,hy-.030)-.010],0); put(mk('hat')&fz,hx('#2a2a22'),ed(q,.0015),rough=.6,h=2.)
@@ -197,7 +215,14 @@ def paint_(g,c):
         m=T&(y>.90); ja=np.where(ax>.150,1,0); jc=hx(c['jerk'])*S1(1+.30*mid+.12*fine+.20*big); put(B_,jc,ed(ax-.158,.004),rough=.62,h=1.2); put(B_,jc*.5,ed(np.abs(ax-.156)-.003,.002)); put(B_&fr,hx('#0f0a07'),ed(np.abs(x-.004)-.0014,.001)); put(B_&fr,hx('#3a2414'),ed(dots(x,y,[(.022,b) for b in np.linspace(1.04,1.34,4)],.0105)-1,.12),rough=.5,h=2.); sk_=mk('skirt'); put(sk_,jc,ed(-(y-.90),.004),rough=.62)
     if c.get('open13'): # 敞领：露出黑毛衣和衬衣领
         w=np.clip((y-1.130)/.27,0,1)*.075; m=B_&fr&(y>1.13); put(m,cloth(c['open13'])*S1(1+.25*np.sin(x*900)),ed(ax-w,.002),h=-1.); put(m,cloth(c['coat'])*1.08,ed(np.abs(ax-w-.016)-.015,.002)*(y>1.20),h=1.6); put(m,cloth(c['coat'])*.55,ed(np.abs(ax-w)-.0016,.001)+ed(np.abs(ax-w-.031)-.0014,.001)*(y>1.20)); fl=np.maximum(np.abs(ax-w-.016)-.012*np.clip((y-1.27)/.09,0,1),np.abs(y-1.320)-.046); put(m,hx(c.get('pat13','#121214')),ed(fl,.0015),h=1.); put(mk('collar')|nk,cloth(c['open13']),1.,rough=.95)
-    if c.get('lapel13'): # 英国军官：翻领、衬衣领带
+    if c.get('tar13'): # 水兵服：胸前开口露出里面的汗衫，方领在背后垂成一块，三道白边，胸前黑绸巾
+        w=np.clip((y-1.215)/.19,0,1)*.066; m=B_&fr&(y>1.215); iv=hx('#d6d2c6')*S1(1+.05*fine); st=c['tarv']=='stripe'; iv=np.where(S1(np.abs((y*42)%1-.5)<.20),hx('#26385c'),iv) if st else iv; put(m,iv,ed(ax-w,.0015),h=-1.); d=ax-w; cc=cloth(c['tar13']); lf=np.where(y>1.20,d,9.); put(B_&fr&(y>1.20),cc,ed(np.abs(lf-.021)-.021,.0015),h=1.2)
+        bk=~fr; bd=np.maximum(ax-.150,1.255-y); put(B_&bk,cc,ed(bd,.0015),h=1.2)
+        for q in(.006,.0115,.017): put(B_&fr&(y>1.20),hx('#d8d4c8'),ed(np.abs(lf-.042+q)-.0013,.0009)); put(B_&bk,hx('#d8d4c8'),ed(np.abs(bd+q)-.0013,.0009))
+        put(mk('collar')|nk,cc,1.,rough=.93); put((mk('collar')|nk)&(z>.02),iv,ed(ax-.050,.002)); put(B_&fr,hx('#12141a'),ed(np.minimum(np.maximum(ax-.012-.010*np.clip((1.222-y)/.10,0,1),np.abs(y-1.165)-.058),np.maximum(ax-.020,np.abs(y-1.216)-.014)),.0015),rough=.45,h=2.4)
+    if c.get('lapel13')==2: # 海军军官：白衬衣黑领带
+        w=np.clip((y-1.235)/.165,0,1)*.056; m=B_&fr&(y>1.23); put(m,hx('#dcd9cf'),ed(ax-w,.0015),h=-1.); put(m,hx('#0f1116'),ed(ax-.012,.0015)*(y>1.24)); put(m,cloth(c['coat'])*1.10,ed(np.abs(ax-w-.018)-.018,.002),h=1.6); put(m,cloth(c['coat'])*.5,ed(np.abs(ax-w-.036)-.0014,.001)+ed(np.abs(ax-w)-.0014,.001)); put(mk('collar')|nk,hx('#dcd9cf'),1.,rough=.85); put((mk('collar')|nk)&(z>.03),hx('#0f1116'),ed(ax-.009,.001))
+    if c.get('lapel13')==1: # 英国军官：翻领、衬衣领带
         w=np.clip((y-1.215)/.185,0,1)*.058; m=B_&fr&(y>1.21); put(m,hx('#8d8162')*S1(1+.05*fine),ed(ax-w,.0015),h=-1.); put(m,hx('#4a4630'),ed(ax-.013,.0015)*(y>1.225)); put(m,cloth(c['coat'])*1.06,ed(np.abs(ax-w-.017)-.017,.002),h=1.6); put(m,cloth(c['coat'])*.55,ed(np.abs(ax-w-.034)-.0014,.001)); put(m,cloth(c['coat'])*.55,ed(np.abs(ax-w)-.0014,.001)); put(mk('collar')|nk,hx('#8d8162'),1.,rough=.9); put((mk('collar')|nk)&(z>.03),hx('#4a4630'),ed(ax-.010,.001))
     if c.get('hid'): # 暗门襟：盖掉前襟扣子
         put(B_&fr&(y>1.03)&(y<1.375),cloth(c['coat']),ed(ax-.016,.002)*.96,rough=.93,metal=0); put(B_&fr,cloth(c['coat'])*.55,ed(np.abs(x+.014)-.0013,.001)*(y>1.03)*(y<1.39))
@@ -227,5 +252,6 @@ def paint_(g,c):
     put(mk('canteen'),hx(c.get('kitc','#6b6a5a'))*S1(1+.2*mid),1.,rough=.92); put(mk('cbox','haver'),hx('#5b4a32')*S1(1+.2*mid),1.,rough=.8); put(mk('scab'),hx('#3a2a1a')*S1(1+.3*mid),1.,rough=.6)
     if c.get('bootl')==2 or (c.get('boot') and c['hair']=='#6b4a2a'): put(mk('bootL','bootR'),hx('#1c1511')*S1(1+.5*mid),1.,rough=.5)
     # ---- 泥：战壕里爬出来的 ----
+    if c.get('clean13'): return
     q=np.clip((fbm(x*9+z*7,y*9,4,s=31)-.52)*4,0,1); lo=ss(1.05,.25,y); m=mk('torso','armL','armR','legL','legR','skirt','bootL','bootR','shoeL','shoeR'); put(m,hx('#6d5b41')*S1(1+.25*mid),np.clip(q*(.20+.55*lo),0,.72),rough=.97)
     el=np.minimum(np.linalg.norm(P-RJ[BI['farmL']],axis=-1),np.linalg.norm(P-RJ[BI['farmR']],axis=-1)); kn=np.minimum(np.linalg.norm(P-RJ[BI['shinL']]-np.array([0,0,.05]),axis=-1),np.linalg.norm(P-RJ[BI['shinR']]-np.array([0,0,.05]),axis=-1)); put(m,hx('#66553c')*S1(1+.3*mid),np.clip(1.15-np.minimum(el/.075,kn/.095)+.5*mid,0,.62),rough=.97)

@@ -5,7 +5,7 @@ const {sin,cos,min,max,abs,hypot,PI,pow,ceil,round,floor,atan2}=Math;
 // 甲板陈设
 const hatch=(Y,z,w,l)=>{const y=Y.y(z);Y.box(0,y+.12,z,w+.1,.14,l+.1,OAK);const m=Y.m;m.set('#5a482f',K.GRATE);m.quad([-w,y+.27,z+l],[w,y+.27,z+l],[w,y+.27,z-l],[-w,y+.27,z-l],[[0,0],[w*2,0],[w*2,l*2],[0,l*2]])};
 const lantern=(Y,x,y,z,k=1)=>{Y.tube([[x,y-.5,z+.7*k],[x,y+.4,z]],.05,BLK,4);Y.tube([[x,y+.4,z],[x,y+.5,z],[x,y+1.1*k+.3,z],[x,y+1.25*k+.3,z]],[.14*k,.26*k,.36*k,.16*k],'#c9b98a',6,K.GLASS);Y.tube([[x,y+1.25*k+.3,z],[x,y+1.6*k+.3,z]],[.24*k,.05],BLK,6)};
-const staff=(Y,y,z,l,rk=.2)=>{Y.tube([[0,y-.8,z],[0,y+l,z-l*rk]],[.09,.05],'#8a7350',5);Y.c.en=[0,y+l*.42,z-l*rk*.6,l*.72]};
+const staff=(Y,y,z,l,rk=.2)=>{Y.tube([[0,y-.8,z],[0,y+l,z-l*rk]],[.09,.05],'#8a7350',5);Y.c.en=[0,y+l*.97,z-l*rk*.97-.04,l*.72]};
 // 沿舷墙挂的盾牌（十六世纪初的 pavesade）
 const paves=(Y,a,b,q,L,w=.62)=>{const{F,m}=Y,n=round((b-a)*F.L2/w);for(const e of[1,-1])for(let i=0;i<n;i++){const z=(a+(i+.5)/n*(b-a))*F.L2,s=F.sAt(z,q),p=F.at(s,q,e),N=F.nrm(s,q,e),c=L[i%L.length];const v=(u,h,o)=>[p[0]+N[0]*o-N[2]*e*u*0,p[1]+h,p[2]+u];const W=w*.45;m.set(c[0],K.PAINT);const o=m.n;for(const[u,h]of[[-W,-.28],[W,-.28],[W,.5],[-W,.5]]){const t=v(u,h,.09);m.v(...t,N[0],.1,N[2])}m.q(o,o+1,o+2,o+3);if(c[1]&&Y.hi){m.set(c[1],K.PAINT);for(const[a0,b0,a1,b1]of[[-W*.22,-.24,W*.22,.46],[-W*.85,.06,W*.85,.2]]){const o=m.n;for(const[u,h]of[[a0,b0],[a1,b0],[a1,b1],[a0,b1]]){const t=v(u,h,.11);m.v(...t,N[0],.1,N[2])}m.q(o,o+1,o+2,o+3)}}}};
 // 平艉：艉板贴图、下艉、舵

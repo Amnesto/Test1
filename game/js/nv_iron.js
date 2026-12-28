@@ -5,7 +5,7 @@ import {beak,staff,hatch} from './nv_wood.js';
 const {sin,cos,min,max,abs,hypot,PI,pow,ceil,round}=Math;
 const G2='#d8d2c0';
 // 甲板以上各件的画法。lay 每项 [种类, …]
-const PART={
+export const PART={
  // 上层建筑：z0 z1 半宽 高 底高（离主甲板） 颜色
  s(Y,z0,z1,w,h,b=0,col,r=1.2){const P=Y.c.pl,y=Y.F.fb+b,cc=col||P.sup;Y.prism(rrect(z0,z1,w,r,Y.hi?3:1),y,y+h,cc,K.PAINT,{sm:1,tk:K.DECK,tc:P.dk||'#a58f6b'});if(Y.hi){const n=round((z1-z0)/2.6);for(const e of[1,-1])for(let i=0;i<n;i++)Y.box(e*(w+.01),y+h*.62,z0+(i+.5)/n*(z1-z0),.03,.17,.17,'#101214');Y.prail(rrect(z0+.1,z1-.1,w-.1,r,1),y+h,.95)}},
  // 烟囱：z x 顶高（离主甲板）半径 纵向半径
@@ -42,9 +42,9 @@ export function steamShip(Y,GUN){const{c,F,m,hi}=Y,P=c.pl,qd=c.fb,kh=c.wd?K.PLAN
  for(const[q,n,a,b]of c.po||[])if(F.rows.length<6)F.rows.push({z0:a*F.L2,p:n>1?(b-a)*F.L2/(n-1):1,n,q,rd:1});
  if(c.kn)beak(Y,qd*.86,c.kn,{fig:c.fig,up:c.kup??.9,w:.7});
  if(c.bowc){/* 舰首纹饰 */for(const e of[1,-1]){const p=F.at(.985,qd*.78,e),n=F.nrm(.985,qd*.78,e);Y.prism(circ(0,0,.01,4),0,.01,P.tr);m.set(c.bowc,K.PAINT);const o=m.n;for(const[u,h]of[[-1.1,-.4],[.6,-.7],[.6,.8],[-1.1,.45]])m.v(p[0]+n[0]*.06-n[2]*0,p[1]+h,p[2]+u-.4,...n);m.q(o,o+1,o+2,o+3)}}
- for(const[k,...a]of c.lay||[])PART[k](Y,...a);mounts(Y,GUN);
+ for(const[k,...a]of c.lay||[])PART[k](Y,...a);if(c.ww&&!c.sub&&c.L>40)PART.fit(Y);mounts(Y,GUN);
  // 锚链、绞盘、舱口
- if(hi&&c.L>30){const z=.72*F.L2,y=Y.y(z);Y.tube([[0,y,z],[0,y+.7,z],[0,y+.75,z],[0,y+.95,z]],[.42,.3,.5,.45],'#3a3a3a',8);for(const e of[1,-1]){const q=qd*.8,p=F.at(.90,q,e),n=F.nrm(.90,q,e);Y.tube([[p[0]+n[0]*.15,p[1]+.8,p[2]],[p[0]+n[0]*.18,p[1]-1,p[2]]],.10,'#1b1b1d',5);Y.tube([[p[0]+n[0]*.2,p[1]-.7,p[2]-.8],[p[0]+n[0]*.2,p[1]-1.05,p[2]],[p[0]+n[0]*.2,p[1]-.7,p[2]+.8]],[.05,.12,.05],'#1b1b1d',5)}}
+ if(hi&&c.L>30&&!c.ww){const z=.72*F.L2,y=Y.y(z);Y.tube([[0,y,z],[0,y+.7,z],[0,y+.75,z],[0,y+.95,z]],[.42,.3,.5,.45],'#3a3a3a',8);for(const e of[1,-1]){const q=qd*.8,p=F.at(.90,q,e),n=F.nrm(.90,q,e);Y.tube([[p[0]+n[0]*.15,p[1]+.8,p[2]],[p[0]+n[0]*.18,p[1]-1,p[2]]],.10,'#1b1b1d',5);Y.tube([[p[0]+n[0]*.2,p[1]-.7,p[2]-.8],[p[0]+n[0]*.2,p[1]-1.05,p[2]],[p[0]+n[0]*.2,p[1]-.7,p[2]+.8]],[.05,.12,.05],'#1b1b1d',5)}}
  const e0=F.at(-1,F.top(-1),1);if(!c.en)staff(Y,e0[1]+.2,e0[2]+.5,c.sf||4.2+c.L*.03,.12);F.qT=F.top(-1)+1;F.qP=F.top(-1);F.qB=qd+1.2;
  // 人
  const cr=c.cr||[12,10];for(let i=0;i<cr[0];i++){const s=mx(-.86,.86,(i+.5)/cr[0]);sp.push({k:'hand',s,x:(i%2?1:-1)*(.62+.25*((i*37%11)/11))})}for(let i=0;i<cr[1];i++)sp.push({k:'mar',s:mx(-.8,.8,(i+.5)/cr[1]),rail:1});if(c.wd)sp.push({k:'off',s:-.55,x:1},{k:'helm',s:-.8,x:.3})}
