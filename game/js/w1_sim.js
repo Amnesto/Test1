@@ -1,7 +1,7 @@
 // 一战的陆战规则：没有队形。一个班散着走，点到哪里就在那附近各找各的掩体；蹲、趴、躲、压制、跃进、投弹、战壕、坦克。
 // 接口跟原来的 Sim 一样（units、cmd、put、near、ev…），画面、界面、声音都照旧接；原来十四个年代走的还是 sim.js。
 import {Sim,A,DT} from './sim.js';import {World} from './sim.js';
-import {ARM,HG,RG,NW,VEH,armOf} from './w1_arms.js';import {Cov,KD} from './w1_cov.js';import {Nav} from './w1_nav.js';import {AIRSIM} from './w1_air.js';import {VEHSIM} from './w1_vsim.js';import {PH} from './ruin.js';import {KIND8} from './eras8.js';
+import {ARM,HG,RG,NW,VEH,armOf} from './w1_arms.js';import {Cov,KD} from './w1_cov.js';import {Nav} from './w1_nav.js';import {AIRSIM} from './w1_air.js';import {VEHSIM} from './w1_vsim.js';import {PH} from './ruin.js';import {TOWW} from './w1_tow.js';import {KIND8} from './eras8.js';
 const {PI,sin,cos,min,max,hypot:hyp,abs,exp,sqrt,floor,ceil,round,atan2}=Math;const clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 for(const k in KIND8)if(KIND8[k].ph)PH[k]=KIND8[k].ph;
 export const SPD={walk:1.55,jog:2.7,rush:4.1,crouch:2.0,crawl:.62,climb:.9};
@@ -50,7 +50,7 @@ export class WSim extends Sim{
   g.gx=gx;g.gz=gz;g.up=up;g.set=0;g.y=null;const a=atan2(g.nx,g.nz),c=cos(a),s=sin(a);
   const POS=k.mg?[[.0,-.75],[-.72,-.35],[1.3,-1.6],[-1.6,-1.7],[.3,-3.2],[-1.2,-3.6]]:k.mo?[[-.75,-.25],[.78,-.1],[1.6,-1.4],[-1.7,-1.5],[.6,-2.8],[-1.1,-3.0]]:[[-.75,-1.05],[.85,-1.15],[1.1,-2.6],[-1.2,-2.9],[2.0,-3.9],[-.1,-4.4]];
   ids.forEach((i,q)=>{const r=i-u.o;let e=P&&P[q];if(e&&q===0||e&&k.mg){this.take(i,e);if(q===0){this.gx[i]=e.x;this.gz[i]=e.z}return}const p=POS[q]||POS[5];this.gx[i]=gx+c*p[0]+s*p[1];this.gz[i]=gz-s*p[0]+c*p[1];if(this.solid(this.gx[i],this.gz[i])){this.gx[i]=gx-s*.8;this.gz[i]=gz-c*.8}this.fx[i]=g.nx;this.fz[i]=g.nz;this.on[i]=0});
-  if(init){g.x=g.px=gx;g.z=g.pz=gz;g.dir=g.pdir=a;g.set=1;this.seatGun(g);for(const i of ids){this.x[i]=this.px[i]=this.gx[i];this.z[i]=this.pz[i]=this.gz[i];this.dir[i]=this.pdir[i]=atan2(this.fx[i],this.fz[i]);this.arrive1(i)}}
+  if(init){g.x=g.px=gx;g.z=g.pz=gz;g.dir=g.pdir=a;g.set=1;this.seatGun(g);if(g.T)this.parkW(u);for(const i of ids){this.x[i]=this.px[i]=this.gx[i];this.z[i]=this.pz[i]=this.gz[i];this.dir[i]=this.pdir[i]=atan2(this.fx[i],this.fz[i]);this.arrive1(i)}}
   return P||[]}
  seatGun(g){if(g.up!=null){/* 搁在胸墙、窗台上 */const x=g.x-g.nx*.62,z=g.z-g.nz*.62;g.y=this.w.y(x,z)+g.up+(g.ins?.k!=='pill'&&g.ins?.w?.3:0)}else g.y=null}
  // 迫击炮：优先弹坑、交通壕旁边的凹处，没有就在原地
@@ -77,12 +77,12 @@ export class WSim extends Sim{
   if(!path){const hot=cls===0&&!chg&&!run?this.hot(u):null;path=nv.path(u.x,u.z,x,z,cls,hot)}
   u.path=path;u.trp=tr;u.pi=0;const ids=this.alv(u),n=ids.length,nx=path.length?path[0][0]-u.x:0,nz=path.length?path[0][1]-u.z:1,l=hyp(nx,nz)||1;
   /* 每个人走自己的那一溜：按现在的左右顺序排开 */ids.map(i=>[((this.x[i]-u.x)*nz-(this.z[i]-u.z)*nx)/l,i]).sort((a,b)=>a[0]-b[0]).forEach(([,i],k)=>{this.lo[i]=tr?0:((k+.5)/n-.5)*min(16,n*1.75)+(this.r()-.5)*.8;this.wi[i]=0;this.on[i]=0;this.mp[i]=null;this.ins[i]&&(this.ins[i]=this.ins[i]);this.ab[i]=this.t+this.r()*(run?.35:.8);this.stk[i]=0;this.wx[i]=1e9;if(chg){this.free(i);this.gx[i]=x;this.gz[i]=z}});
-  if(u.guns){u.guns[0].set=0;u.guns[0].y=null}u.bd.t=this.t+2.5;return P}
+  if(u.guns){u.guns[0].set=0;u.guns[0].y=null;if(u.sp_)this.hitch(u)}u.bd.t=this.t+2.5;return P}
  // 已知的敌机枪正对着的地方贵一些
  hot(u){const E=this.units.filter(e=>e.side!==u.side&&e.n>0&&e.seen<20&&(e.k.mg||e.cls==='veh'));if(!E.length)return null;const C=new Map,W=this.w;return(x,z)=>{const k=(x>>4)*4096+(z>>4);let v=C.get(k);if(v===undefined){v=1;const y=(x>>4)*16+8,q=(z>>4)*16+8;for(const e of E){const d=hyp(e.x-y,e.z-q);if(d<330&&W.los(e.x,e.z,1.2,y,q,.8))v+=.55}C.set(k,v)}return v}}
  mid(u){let sx=0,sz=0,n=0;for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]){sx+=this.x[i];sz+=this.z[i];n++}if(!n)return;u.x=sx/n;u.z=sz/n;let w=0,h=0,c=cos(u.dir),s=sin(u.dir);for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]){const a=this.x[i]-u.x,b=this.z[i]-u.z;w=max(w,abs(c*a-s*b));h=max(h,abs(s*a+c*b))}u.hw=clamp(w,1.2,12);u.hd=clamp(h,1.2,9)}
  // ---------- 每一拍 ----------
- step(){this.t+=DT;this.tick++;const U=this.units;this.px.set(this.x);this.pz.set(this.z);this.pdir.set(this.dir);for(const u of U)if(u.guns)for(const g of u.guns){g.px=g.x;g.pz=g.z;g.pdir=g.dir}this.hash();if(this.tick%5===0)this.vis();for(const u of U){if(u.n<1&&u.cls!=='air')continue;if(u.cls==='veh')this.vehStep(u);else if(u.cls==='air')this.airStep(u);else if(u.state==='rout')this.routStep(u);else if(u.state==='ok'){this.unitStep(u);if(u.guns)this.gunStep(u)}}
+ step(){this.t+=DT;this.tick++;const U=this.units;this.px.set(this.x);this.pz.set(this.z);this.pdir.set(this.dir);for(const u of U)if(u.guns)for(const g of u.guns){g.px=g.x;g.pz=g.z;g.pdir=g.dir}this.hash();if(this.tick%5===0)this.vis();for(const u of U){if(u.sp_&&!u.wait)this.teamW(u);if(u.n<1&&u.cls!=='air')continue;if(u.cls==='veh')this.vehStep(u);else if(u.cls==='air')this.airStep(u);else if(u.state==='rout')this.routStep(u);else if(u.state==='ok'){this.unitStep(u);if(u.guns)this.gunStep(u)}}
   this.menStep();this.flyStep();if(this.tick%10===0){this.burn();this.flames();if(!this.over)this.objectives()}}
  // 谁看得见谁。趴着、躲着、没开枪的人要近了才看得清
  eye(i){const c=this.cs[i],on=this.on[i];if(on&&c>=0){const k=this.cv.name(c);if(k==='step')return this.up[i]?.62:.45;if(k==='comm')return.2;if(k==='win')return this.cv.up[c]?4.3:1.55;if(k==='pill')return 1.2;if(k==='hole'||k==='rub'||k==='bank')return.62;if(k==='bag'||k==='wall'||k==='ruin')return 1.12;return 1.35}const d=this.w.deep(this.x[i],this.z[i]),s=this.sta[i];return max(.15,(s===2?.42:s===1?1.0:1.6)-d*.82)}
@@ -117,7 +117,7 @@ export class WSim extends Sim{
  stance(i,s){if(this.sta[i]!==s){this.stP[i]=this.sta[i];this.sta[i]=s;this.stT[i]=this.t}}
  /* 正在卧倒、爬起来：这一下走不了 */
  shift(i){const q=this.t-this.stT[i];return this.sta[i]===2?this.stP[i]!==2&&q<.7:this.stP[i]===2&&q<.6}
- man(i,u){const t=this.t,W=this.w,{x,z}=this,rout=u.state==='rout',S=this.st;
+ man(i,u){const t=this.t,W=this.w,{x,z}=this,rout=u.state==='rout',S=this.st;if(u.sp_&&u.state==='ok'&&this.towMan(i,u))return;
   if(S[i]===A.thr){if(t-this.t0[i]>1.75)this.set(i,A.idle);else{this.v[i]=0;return}}
   // 白刃
   if(this.mel[i]>=0||(this.tick+i)%3===0&&!rout){const j=this.foeNear(i,u.charge||u.k.sto?2.6:1.9,u.side);const e=j>=0?U_(this,j):null;if(j>=0&&e.cls!=='veh'&&e.cls!=='air'&&(this.ins[i]||null)===(this.ins[j]||null)&&!u.guns){this.mel[i]=j;this.melee(i,j,u,e);return}if(this.mel[i]>=0){this.mel[i]=-1;u.meT=2.2;this.set(i,A.ready)}}
@@ -209,7 +209,7 @@ export class WSim extends Sim{
  melee(i,j,u,e){this.v[i]=0;this.stance(i,0);this.up[i]=1;u.engaged=e.engaged=3;this.turn(i,atan2(this.x[j]-this.x[i],this.z[j]-this.z[i]),9);if(this.st[i]!==A.melee){this.set(i,A.melee);this.sw[i]=.45+this.r()*.6}const d=hyp(this.x[j]-this.x[i],this.z[j]-this.z[i]);if(d>1.25&&!this.solid(this.x[i],this.z[i])){this.x[i]+=(this.x[j]-this.x[i])/d*DT*1.6;this.z[i]+=(this.z[j]-this.z[i])/d*DT*1.6;this.v[i]=1.2}
   if((this.sw[i]-=DT)>0)return;this.sw[i]=1.15+this.r()*.6;const p=clamp(.34*(u.k.atk||1)/(e.k.def||1)/sqrt(e.k.atk||1)*(u.charge?1.3:1)*(e.guns?1.4:1)*(this.sta[j]===2?1.4:1)*(e.state==='rout'?1.8:1),.08,.85);this.say({k:'mel',i,j});if(this.r()<p)this.kill(j,i,u,'x');else this.dm(e,'melee',1.2)}
  // ---------- 伤亡、士气 ----------
- kill(j,i,by,how){if(!this.alive[j])return;const u=U_(this,j);if(u.cls==='veh'||u.cls==='air')return;const own=by.side===u.side;this.alive[j]=0;this.free(j);u.n--;u.lastHit=this.t;const X=i>=0?this.x[i]:by.x??this.x[j],Z=i>=0?this.z[i]:by.z??this.z[j],a=atan2(X-this.x[j],Z-this.z[j]);this.st[j]=A.dead;this.t0[j]=this.t;this.fall[j]=abs(wrap(a-this.dir[j]))<1.6?(this.r()<.62?1:2):(this.r()<.7?0:2);if(!own){by.kills++;this.kills[by.side]++}
+ kill(j,i,by,how){if(!this.alive[j])return;const u=U_(this,j);if(u.cls==='veh'||u.cls==='air')return;const own=by.side===u.side;this.alive[j]=0;this.free(j);u.n--;u.lastHit=this.t;if(u.sp_){this.sd[j]=0;if(u.tw)this.hurt(u,0)}const X=i>=0?this.x[i]:by.x??this.x[j],Z=i>=0?this.z[i]:by.z??this.z[j],a=atan2(X-this.x[j],Z-this.z[j]);this.st[j]=A.dead;this.t0[j]=this.t;this.fall[j]=abs(wrap(a-this.dir[j]))<1.6?(this.r()<.62?1:2):(this.r()<.7?0:2);if(!own){by.kills++;this.kills[by.side]++}
   /* 机枪手倒了，旁边的人捡起来接着打 */const ar=this.ar[j];if(ar.t==='lmg'||ar.t==='flm'||ar===ARM.atr)for(const q of this.alv(u))if(this.ar[q].t==='rif'||this.ar[q].t==='pst'){this.ar[q]=ar;this.mag[q]=ar.mag;this.tm[q]=3.5;break}
   const rel=abs(wrap(a-(u.face??u.dir)));let s=54/u.n0*(how==='c'?1.25:how==='x'?1.2:how==='f'?1.8:1)*(1+u.recent*.008)*(rel>1.9&&how==='m'?1.35:1);if(u.gen)s*=.75;this.dm(u,how==='c'?'gun':how==='x'?'melee':how==='f'?'fire':rel>1.9?'rear':'cas',s);u.recent+=100/u.n0;this.say({k:'die',i:j,how:how==='f'?'c':how,d:a});
   if(u.cls==='gen'&&j===u.o){u.genDead=true;for(const f of this.units)if(f.side===u.side&&f.n>0&&f.cls!=='air')this.dm(f,'gen',9);this.say({k:'msg',side:u.side,s:`${u.name} 阵亡`,good:1-u.side,big:1})}
@@ -222,7 +222,7 @@ export class WSim extends Sim{
  // ---------- 机枪、迫击炮、火炮 ----------
  // 炮手在干什么：0 号打，1 号供弹，其余递弹、警戒
  crewJob(i,u){const g=u.guns[0],r=this.alv(u).indexOf(i),k=u.k;if(!g.set||g.lost)return false;if(r>1&&k.mg)return false;const c=this.on[i]?this.cs[i]:-1,K=c>=0?this.cv.kd(c):null;this.turn(i,r===0?g.dir:r===1?g.dir-(k.mg?.5:.2):atan2(this.fx[i],this.fz[i]),5);const dn=u.sup>66&&(this.rnd[i]*7+this.t*.31)%1<(u.sup-50)/60;this.up[i]=dn?0:1;this.stance(i,dn?(K&&K.st<2?1:2):K&&K.fs===0?0:k.mg||k.mo?1:r<2?1:0);this.set(i,dn?A.ready:r===0?(this.t-g.t0<1.2?A.fire:A.aim):A.guard);return true}
- gunStep(u){const g=u.guns[0],k=u.k,t=this.t,W=this.w,L=this.alv(u);g.crew=L.length;if(g.lost||!L.length)return;
+ gunStep(u){const g=u.guns[0],k=u.k,t=this.t,W=this.w,L=this.alv(u);g.crew=L.length;if(g.lost||!L.length||u.tw)return;
   if(!g.set){/* 扛着、推着走 */const a=L[0],b=L[1]??a;const heavy=!k.mg&&!k.mo;if(g.gx!==undefined){const d=hyp(g.gx-g.x,g.gz-g.z);if(heavy){const mx=(this.x[a]+this.x[b])/2,mz=(this.z[a]+this.z[b])/2,near=hyp(mx-g.gx,mz-g.gz)<4;const tx=near?g.gx:mx+sin(u.dir)*.4,tz=near?g.gz:mz+cos(u.dir)*.4,D=hyp(tx-g.x,tz-g.z),s=min(D,1.35*DT);if(D>.02){g.x+=(tx-g.x)/D*s;g.z+=(tz-g.z)/D*s;const h=atan2(tx-g.x,tz-g.z)+PI;if(D>.4)g.dir=wrap(g.dir+clamp(wrap(h-g.dir),-1.2*DT,1.2*DT))}g.roll=D>.1}
     else{const on=L.every((i,q)=>q>1||this.on[i]);if(on){g.x=g.gx;g.z=g.gz}else{const mx=(this.x[a]+this.x[b])/2,mz=(this.z[a]+this.z[b])/2;g.x=mx;g.z=mz;g.dir=this.dir[a]}g.car=!on}
     if(d<.35&&L.every((i,q)=>q>1||this.on[i])){const h=atan2(g.nx,g.nz),e=wrap(h-g.dir);g.dir=wrap(g.dir+clamp(e,-1.5*DT,1.5*DT));if(abs(e)<.05){g.set=1;g.car=0;g.roll=0;g.tm=k.mg?2.2:k.mo?3:3.5;this.seatGun(g);u.still=0}}}return}
@@ -258,6 +258,7 @@ export class WSim extends Sim{
   for(const j of[...this.around3(x,z,R*1.9)]){const f=U_(this,j);if(f.cls==='veh'||f.cls==='air')continue;const d=hyp(this.x[j]-x,this.z[j]-z,h);let q=hit.get(f);if(q===undefined||d<q)hit.set(f,d);if(d>R*1.25)continue;let p=kp*(kg>3?.36:.66)*max(0,1-(d/(R*1.25))**1.1);const dj=W.deep(this.x[j],this.z[j]),st=this.sta[j];if(tb){if(dj>1)p*=d<7?1.35:.5;else p*=.22}else if(dj>1)p*=d<1.6?.8:.10;else{p*=st===2?.42:st===1?.75:1;const c=this.on[j]?this.cs[j]:-1;if(c>=0){const K=this.cv.kd(c),dx=x-this.x[j],dz=z-this.z[j],l=hyp(dx,dz)||1;if(K===KD.hole)p*=d<1.5?1:.3;else if((dx*this.fx[j]+dz*this.fz[j])/l>.2&&d>1.2)p*=.35}}const ih=this.ins[j];if(ih){const inn=this.within(ih,x,z);p*=ih.pb!==undefined||ih.n&&!ih.st?(kg>20?.25:.04):inn?1.2:.18}if(f.side===u.side)p*=.85;if(this.r()<p)this.kill(j,-1,by,'c')}
   for(const[f,d]of hit)this.press1(f,clamp(kg**.42*7,6,46)*max(0,1-d/(R*1.9)),u,1);
   for(const v of this.units)if(v.cls==='veh'&&v.n>0){const d=max(0,hyp(v.x-x,v.z-z)-v.V.wid*.6);if(d<max(2.4,R*.35)&&v.side!==u.side)this.vehHurt(v,(b.k==='hg'?7:kg*1.05)*(1-d/max(2.6,R*.4)),u,1)}
+  if(kg>1)this.horseHit(x,z,R,kp);
   if(kg>3&&y<W.y(x,z)+1.5){const r=.60*kg**.34*(b.mo?.75:1)*(b.whi&&u.k.mo?.72:1);const c=T?null:W.crater(x,z,r);if(c){this.cv.hole(c);this.nv.touch(x,z,r*1.6);W.nvd=1;this.say({k:'pit',x,z,r})}const O=W.cutw(x,z,r*1.15,kg>12?1:.5);if(O.length){this.nv.touch(x,z,r+8);W.nvd=1;this.say({k:'wcut',L:O})}if(T&&kg>10&&this.r()<.6){/* 炸塌一截壕：填浅 */this.cave(x,z,r*1.1)}
    for(let i=W.sg.length-1;i>=0;i--){const g=W.sg[i];if(!g.gone&&hyp(g.x-x,g.z-z)<r+g.l*.35&&this.r()<min(1,kg/14)){g.gone=1;this.cv.gone(g);this.say({k:'sgone',g})}}}
   if(!nb)this.blast(x,y,z,b,0)}
@@ -285,4 +286,4 @@ export class WSim extends Sim{
  where(u){const q={};let b=null,bn=0,n=0;for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]){n++;if(this.on[i]&&this.cs[i]>=0){const k=this.cv.kd(this.cs[i]).n;q[k]=(q[k]||0)+1;if(q[k]>bn){bn=q[k];b=k}}}return b&&bn>=n*.34?b:u.mv?null:'空地'}
 }
 const U_=(s,j)=>s.units[s.un[j]];
-Object.assign(WSim.prototype,VEHSIM,AIRSIM);
+Object.assign(WSim.prototype,VEHSIM,AIRSIM,TOWW);

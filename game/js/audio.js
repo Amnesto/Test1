@@ -67,14 +67,15 @@ export class Audio{
   this.volley();this.cues();this.balls();if(s.ww)WS.tick(this,s,p,t);
   for(const u of s.units)if(u.charge&&u.n>3&&u.state==='ok'&&u.speed>(u.cls==='cav'?3:2.2)){const k='c'+u.id,l=this.bt.get(k)??-99;if(s.t-l>14)this.call(u);this.bt.set(k,s.t)}
   if(!(this.nx.u>t)){this.nx.u=t+.4;const D=u=>hypot(u.x-p.x,u.z-p.z,p.y-this.v.W.y(u.x,u.z)),near=(r,k,f)=>s.units.filter(u=>u.n>2&&!this.v.hide(u)&&f(u)).map(u=>[D(u),u]).filter(a=>a[0]<r).sort((a,b)=>a[0]-b[0]).slice(0,k).map(a=>a[1]);
-   this.F=near(150,3,u=>u.cls==='inf'&&u.speed>.4);this.Dr=s.ww?[]:[0,1].flatMap(w=>near(420,1,u=>u.side===w&&u.cls==='inf'&&!u.k.noflag&&u.speed>.5&&u.state==='ok'&&(u.form==='line'||u.form==='column')));this.H=near(330,3,u=>(u.cls==='cav')&&u.speed>.6);this.G=near(100,2,u=>u.cls==='art'&&u.guns&&u.speed>.3&&!u.k.mg&&!u.k.mo);
+   this.F=near(150,3,u=>u.cls==='inf'&&u.speed>.4);this.Dr=s.ww?[]:[0,1].flatMap(w=>near(420,1,u=>u.side===w&&u.cls==='inf'&&!u.k.noflag&&u.speed>.5&&u.state==='ok'&&(u.form==='line'||u.form==='column')));this.H=near(330,3,u=>(u.cls==='cav')&&u.speed>.6);this.G=near(140,2,u=>u.cls==='art'&&u.guns&&(u.speed>.3||u.tw>0)&&!u.k.mg&&!u.k.mo);
    this.M=near(240,3,u=>u.engaged>0).map(u=>{let n=0,x=0,z=0;for(let i=u.o;i<u.o+u.n0;i++)if(s.alive[i]&&s.st[i]===8){n++;x+=s.x[i];z+=s.z[i]}return n>1?[u,n,x/n,z/n]:null}).filter(Boolean);
    this.I=near(60,2,u=>u.cls==='cav'&&u.speed<1)}
   // 脚步：队列踩点，散兵与奔跑用连续碎步
   for(const u of this.F){const n=sqrt(min(u.n,120)/60);if(u.speed>2.35||u.form==='skirm'||s.ww)this.loop('r'+u.id,'runL',u.x,u.z,(u.form==='skirm'||s.ww?.45:.95)*n,cl(u.speed/3.45,.62,1.2),{ref:9});else{const k=(u.vph??0)*2|0,b=this.bt.get('s'+u.id);if(b!==k){this.bt.set('s'+u.id,k);if(b!==undefined)this.play('tramp',u.x,u.z,.62*n,{ref:9,nd:1,rate:k?1:.93,var:.06})}}}
   this.drums(speed);
   for(const u of this.H){if(u.big==='ele'){this.loop('h'+u.id,'elwalk',u.x,u.z,1.25*sqrt(u.n/8),cl(.7+u.speed*.2,.8,1.6),{ref:24});continue}if(u.big)this.loop('w'+u.id,'wheels',u.x,u.z,.85*sqrt(u.n/10),cl(u.speed/4,.6,1.7),{ref:20});const v=u.speed,k=v>4.7?'gallop':v>2.2?'trot':'walk',r=k==='gallop'?cl(.72+v*.03,.84,1.1):k==='trot'?cl(v/3.6,.8,1.2):cl(v/1.5,.7,1.25);this.loop('h'+u.id,k,u.x,u.z,(k==='gallop'?1.7:k==='trot'?1.05:.5)*sqrt(min(u.big?u.n*3:u.n,110)/50),r,{ref:20})}
-  for(const u of this.G)this.loop('g'+u.id,'wheels',u.x,u.z,.5,cl(u.speed/1.25,.6,1.4),{ref:10});
+  for(const u of this.G){const T=u.sp_&&u.tw&&u.guns.reduce((a,g)=>g.T.n&&(!a||g.T.v>a.v)?g.T:a,null),v=T&&T.v>.25?T.v:0,x=v?T.L.x:u.x,z=v?T.L.z:u.z;this.loop('g'+u.id,'wheels',x,z,v?.75:.5,cl((v||u.speed)/(v?2.6:1.25),.6,1.7),{ref:v?16:10});
+   /* 挽马的蹄声：和骑兵同一套录音，匹数少、步子沉 */if(v){const k=v>4.7?'gallop':v>2.3?'trot':'walk';this.loop('n'+u.id,k,x,z,(k==='gallop'?1:k==='trot'?.7:.42)*sqrt(min(u.guns.reduce((a,g)=>a+g.T.n,0),40)/30),k==='gallop'?.84:k==='trot'?cl(v/3.6,.75,1.15):cl(v/1.5,.7,1.2),{ref:18})}}
   if(this.ho){const L=[...this.ho].filter(([o,q])=>s.t-q[3]<2.5&&s.t>=q[3]||(this.ho.delete(o),0)).sort((a,b)=>hypot(a[1][0]-p.x,a[1][1]-p.z)-hypot(b[1][0]-p.x,b[1][1]-p.z)).slice(0,3);L.forEach(([,q],i)=>this.loop('fire'+i,'fire',q[0],q[1],1.1*min(1,.3+q[2]),.95,{ref:22}))}
   if(this.mg)for(const[k,[x,z,t0]]of this.mg)if(t-t0<.30)this.loop('q'+k,'gat',x,z,.95,1,{ref:34});else this.mg.delete(k);
   for(const[u,n,x,z]of this.M)this.loop('m'+u.id,'brawl',x,z,.95*sqrt(min(n,60)/22),1,{ref:13,bus:'vox'});
