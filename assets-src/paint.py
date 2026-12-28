@@ -55,7 +55,7 @@ def paint(parts,cfg,S=2048):
         put(inn,cloth(cfg['lapel']),ed(ax-w,.002),h=1.0); put(inn,hx(cfg['pipe']),ed(np.abs(ax-w)-.0028,.0015)); put(inn,hx('#1a1a1a'),ed(ax-.0012,.001)*.55,h=-.8)
         bt=[(s*(.050+.030*ss(1.0,1.30,b)-.012*ss(1.30,1.36,b)),b) for b in np.linspace(1.02,1.345,7) for s in(-1,1)]; d=dots(x,y,bt,.0085); put(inn,brass*.9,ed(d-1,.15),rough=.35,metal=1,h=2.2)
     if cfg['type']=='br':
-        inn=T&fr&(y<1.375); pitch=.036; k=(y-1.0)/pitch; dy=(k-np.round(k))*pitch; W=.052+.026*ss(1.0,1.3,y); lace=ed(np.maximum(np.abs(dy)-.0055,ax-W+np.abs(dy)*.8),.0015); put(inn,cloth(cfg.get('lacec','#cfc9b8')),lace,h=.7); put(inn,hx('#30100c'),ed(ax-.0012,.001)*.6,h=-.8)
+        inn=T&fr&(y<1.375); pitch=.036; k=(y-1.0)/pitch; dy=(k-np.round(k))*pitch; W=.052+.026*ss(1.0,1.3,y); lace=ed(np.maximum(np.abs(dy)-.0055,ax-W+np.abs(dy)*.8),.0015)*(0 if cfg.get('nolace') else 1); put(inn,cloth(cfg.get('lacec','#cfc9b8')),lace,h=.7); put(inn,hx('#30100c'),ed(ax-.0012,.001)*.6,h=-.8)
         bt=[(0,1.0+i*pitch) for i in range(11)]; d=dots(x,y,bt,.0085); put(inn,hx('#b9b7ae'),ed(d-1,.15),rough=.35,metal=1,h=2.2)
     if cfg['type'] in('gen',):
         inn=T&fr&(y>.99)&(y<1.372); put(inn,hx('#b08a3a')*(1+.5*fine)[...,None],ed(np.abs(ax-.026)-.012,.002)*(.55+.45*(np.sin(y*260+x*160)>-.2)),rough=.45,metal=.8,h=1.2)
@@ -69,13 +69,13 @@ def paint(parts,cfg,S=2048):
         bc=hx(cfg['belts'])*(1+.10*mid+.05*fine)[...,None]; mt=mk('torso','cuirass') if cfg['type']!='cuir' else mk('nil')
         for (a,b) in (((.105,1.39),(-.165,.95)),((-.105,1.39),(.165,.95)))[:cfg.get('nb',2)]:
             d=np.where(fr,seg(x,y,a,b),seg(x,y,(a[0]*.75,a[1]+.01),(b[0],b[1]-.0))); put(mt,bc,ed(d-.027,.0015),rough=.75,h=2.6); put(mt,bc*.55,ed(np.abs(d-.0245)-.0009,.001)*.6)
-        put(mt&fr,brass if cfg['type']!='br' else hx('#a98a45'),ed(np.maximum(ax-.021,np.abs(y-1.222)-.027),.0015)*(1 if cfg['type']=='br' else 0),rough=.35,metal=1,h=2)
+        put(mt&fr,brass if cfg['type']!='br' else hx('#a98a45'),ed(np.maximum(ax-.021,np.abs(y-1.222)-.027),.0015)*(1 if cfg['type']=='br' and not cfg.get('nobp') else 0),rough=.35,metal=1,h=2)
         if cfg.get('pack'): put(mt&fr,bc*.97,ed(np.abs(ax-.118+.02*(1.36-y))-.016,.0015)*(y>1.17),rough=.75,h=1.8)
     put(mk('torso'),hx('#0a0a0c'),ss(1.0,.975,y)*.35)
     # 袖口与肩章
     for s in ('' if era else 'LR'):
         a=mk('arm'+s); wr=RJ[BI['hand'+s]]; el=RJ[BI['farm'+s]]; d=(P-el)@((wr-el)/np.linalg.norm(wr-el)); L=np.linalg.norm(wr-el); cu=ed(-(d-(L-.082)),.0015); put(a,cloth(cfg['cuff']),cu,h=1.2); put(a,hx(cfg.get('cpipe',cfg['pipe'])),ed(np.abs(d-(L-.082))-.0022,.0012))
-        if cfg['type']=='br': put(a,cloth('#cfc9b8'),ed(np.abs(d-(L-.05))-.004,.0015)*(N[...,2]>.0),h=.6)
+        if cfg['type']=='br' and not cfg.get('nolace'): put(a,cloth('#cfc9b8'),ed(np.abs(d-(L-.05))-.004,.0015)*(N[...,2]>.0),h=.6)
         q=RJ[BI['uarm'+s]]; top=(N[...,1]>.35); dd=np.hypot(z-q[2]-.0,0); sm=(mk('torso','arm'+s)&top&(ax>.075)&(ax<.215)); put(sm,cloth(cfg['strap']) if cfg['strap'][0]=='#' else coatc,ed(dd-.021,.0015),h=1.6); put(sm,hx(cfg['pipe']),ed(np.abs(dd-.020)-.002,.001),h=.4)
         if cfg.get('epau'):
             e=hx(cfg['epau']); r=np.hypot(P[...,0]-q[0]*1.02,P[...,2]-q[2]); put(mk('torso','arm'+s)&(y>q[1]-.03),e*(1+.35*np.sin(np.arctan2(z-q[2],x-q[0])*60))[...,None],ed(r-.066,.003)*(ax>.15),rough=.7 if cfg['type']!='gen' else .4,metal=0 if cfg['type']!='gen' else .9,h=2)
@@ -144,8 +144,9 @@ def paint(parts,cfg,S=2048):
     put(mk('blade'),np.array([.62,.63,.65])*(1+.08*mid)[...,None],rough=.25,metal=1); put(mk('hilt'),brass,rough=.35,metal=1); put(mk('grip'),hx('#1a1210'),rough=.6)
     put(mk('linst'),wood,rough=.6); put(mk('sponge'),hx('#8f877a')*(1+.3*fine)[...,None],rough=1)
     if era: EC.gear_({**globals(),**locals()},cfg)
-    elif k=='stove' or cfg.get('bplate'): EC.eracfg3.gear3_({**globals(),**locals()},{'arm':'flint',**cfg})
+    elif k in('stove','fmitre') or cfg.get('bplate'): EC.eracfg3.gear3_({**globals(),**locals()},{'arm':'flint',**cfg})
     if cfg['hat']=='tarp' and not era: EC.eracfg8.paint_({**globals(),**locals()},cfg)
+    if not era: EC.eracfg12.paint_({**globals(),**locals()},cfg)
     if cfg.get('nolz'): h_=mk('hat'); put(h_&fz,felt,ed(np.hypot(x,hy-.062)-.056,.002),rough=.88,metal=0); put(h_&fz,hx('#b9b7ae')*(1+.2*mid)[...,None],ed(np.minimum(np.hypot(x,hy-.066)-.017,np.maximum(np.abs(np.abs(x)-.0)-.004,np.abs(hy-.066)-.026)),.002),rough=.36,metal=1,h=2.); put(h_,hx('#d8d4c8'),ed(np.abs(hy-.150)-.006,.002),rough=.8,h=1)
     # 尘土与边缘膨胀
     dust=np.clip(.10+.30*big,0,1)*.35*((ID>=0)&~mk('eyel','eyer')); put(dust,hx('#7d6d55'))
@@ -190,20 +191,22 @@ CFG.update(
 # 考据：线列与轻步兵的燧发枪兵没有短刀，只背一条弹药盒带
 CFG['fr_line']['nb']=1; CFG['fr_light']['nb']=1; CFG['fr_guard']['bplate']='#b08a3a'; CFG['br_ldr'].update(hat='shako_fr',nolz=1)
 import eracfg as EC
-CFG.update(EC.CFG2); EC.eracfg8.cfg(CFG)
+CFG.update(EC.CFG2); EC.eracfg8.cfg(CFG); EC.eracfg12.cfg(CFG)
 MOUNTED={k for k,c in EC.CFG2.items() if c.get('mount')}|{'fr_cuir','br_grey','br_roy','fr_gen','br_gen','fr_drag','fr_chas','br_ldr','pr_drag','pr_hus','pr_gen'}; FOOT={'fr_line','br_line','fr_guard','fr_light','br_guard','br_high','pr_line','pr_land','pr_jag','fr_yg','br_rifle','br_lite','pr_fus','sm_mar','sm_fus','sm_sp'}
+MOUNTED|={k for k,c in CFG.items() if c.get('mount')}; FOOT|={k for k,c in CFG.items() if c.get('footg')}
 def build(kind):
     if kind in EC.CFG2: return EC.build2(kind)
     c=CFG[kind]; t=c['type']; mounted=kind in MOUNTED
-    A=coat()+trousers(loose=0 if kind in('fr_cuir','fr_gen','fr_drag','sm_off') or c.get('kilt') else 1)+hands()+head()+collar()+(EC.eracfg3.hat4(c['hat'],c) if c['hat'] in EC.eracfg3.HAT4 else EC.joinp(EC.eracfg8.hat9(c['hat'],c)) if c['hat'] in EC.eracfg8.HAT9 else hat(c['hat']))
+    A=coat()+trousers(loose=0 if kind in('fr_cuir','fr_gen','fr_drag','sm_off') or c.get('kilt') or c.get('tight') or c.get('boot12') else 1)+hands()+head()+collar()+(EC.eracfg12.hat12(c['hat'],c) if c['hat'] in EC.eracfg12.HAT12 else EC.eracfg3.hat4(c['hat'],c) if c['hat'] in EC.eracfg3.HAT4 else EC.joinp(EC.eracfg8.hat9(c['hat'],c)) if c['hat'] in EC.eracfg8.HAT9 else hat(c['hat']))
     if c.get('kilt'): A+=kilt()
     elif t!='cuir' : A+=tails()
-    if kind in('fr_cuir','fr_gen','fr_drag','sm_off'): 
+    if kind in('fr_cuir','fr_gen','fr_drag','sm_off') or c.get('boot12'): 
         for p in shoes(True): p.UV=planar_uv(p.V,p.F,'shoe',(2,1),sub_=(0 if p.name[-1]=='L' else .5,0,.5,1)); A.append(p)
     else: A+=shoes()
     if t=='cuir': A=EC.cuirass(A)
-    if c.get('pack'): A+=pack(c['pack'])
-    if kind in FOOT: A+=[p for p in acc('br' if t=='br' else 'fr') if not(c.get('nokit') and p.name in('canteen','haver'))]
+    if c.get('pack'): A+=[p for p in pack(c['pack']) if not(c.get('croll12') and p.name=='roll')]
+    A+=EC.eracfg12.extra(c)
+    if kind in FOOT: A+=[p for p in acc(c.get('kitt') or ('br' if t=='br' else 'fr')) if not(c.get('nokit') and p.name in('canteen','haver'))]
     if kind in FOOT: A+=musket()
     elif mounted: A+=sabre()
     elif t in('frart',) or kind.endswith('_art'): A+=staff()

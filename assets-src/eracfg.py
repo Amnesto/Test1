@@ -99,7 +99,7 @@ CFG2.update(
  ge_gen=g18('#962a22','#24366b','#c9b88a',shab='#24366b',horse='#4a2412'))
 from eracfg2 import CFG3,HATD,cloth2_,gear2_,Y0,Y1,Y2; import era2 as E2
 CFG2.update(CFG3)
-import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8,eracfg9,eracfg10; eracfg6.reg(); eracfg7.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg9.west(globals(),CFG2); eracfg10.west(CFG2); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
+import eracfg3,era4,eracfg4; eracfg3.apply(CFG2,globals()); eracfg4.apply(CFG2,globals()); import era5 as E5,eracfg5,eracfg6,eracfg7,eracfg8,eracfg9,eracfg10,eracfg11,eracfg12; eracfg6.reg(); eracfg7.reg(); eracfg11.reg(); eracfg6.west(globals(),CFG2); eracfg7.west(CFG2); eracfg8.west(CFG2,None); eracfg9.west(globals(),CFG2); eracfg10.west(CFG2); eracfg11.west(CFG2); eracfg12.west(CFG2); eracfg5.apply(CFG2,globals()); HATD.update(eracfg5.HATD5)
 CFG2={k:v for k,v in CFG2.items() if v}
 for k,c in CFG2.items():
     c['era']=1; c.setdefault('lapel',c['coat']); c.setdefault('hair','#4a3220'); c.setdefault('sheep','#43291a')
@@ -149,6 +149,7 @@ def build2(kind):
     if c.get('locks'): A+=locks()
     if c.get('queue'): A+=queue()
     if c.get('apost'): A+=apost(A)
+    A+=eracfg12.extra(c)
     if c.get('flask'): A+=eracfg3.flask()
     if c.get('sword'): A+=side_sword()
     if c.get('cart'): A+=cartbox()
@@ -352,7 +353,7 @@ def gear_(g,c):
     put(mk('obs'),hx('#0d0f10')*S1(1+.8*fine),1.,rough=.12); put(mk('bowst'),hx('#7a4a24')*S1(1+.25*mid),1.,rough=.5); put(mk('strg'),hx('#c9c0a4'),1.,rough=.8); put(mk('bolt'),hx('#b89a64'),1.,rough=.7); put(mk('prod'),np.array([.42,.43,.45])*scr,1.,rough=.35,metal=1.); put(mk('match'),hx('#a89a78')*S1(1+.3*np.sin((xx+yy)*900)),1.,rough=.95)
     gear2_(g,c); eracfg3.gear3_(g,c); eracfg4.gear4_(g,c)
     if c.get('cl'): eracfg5.gear5_(g,c)
-    eracfg7.paint_(g,c); eracfg8.paint_(g,c); eracfg9.paint_(g,c)
+    eracfg7.paint_(g,c); eracfg8.paint_(g,c); eracfg9.paint_(g,c); eracfg11.paint_(g,c); eracfg12.paint_(g,c)
     if c['arm']=='sword': put(mk('hilt'),gold if c.get('gild') or c.get('gold') else np.array([.5,.5,.52]) if c['type']=='plain' else hx('#a8823c'),1.,rough=.35,metal=1.)
     if c['arm']=='macua': put(mk('stock'),hx('#7a4a24')*S1(1+.25*(fbm(xx*30,yy*700,3,s=51)-.5)*2),1.,rough=.55)
 # 每档三角形预算
@@ -363,3 +364,5 @@ X0.update(Y0); X1.update(Y1); X2.update(Y2)
 X0.update(hair5=260,bun=70,gauze=150,fold=60,hoodc=160,pter=380,greave=260,epom=90,spine5=60,shaft5=30,pil=40,blade=60,ahead=60,crest=160,scab=40,boss=40); X1.update(hair5=70,bun=18,gauze=36,fold=14,hoodc=44,pter=90,greave=60,epom=20,spine5=12,shaft5=8,pil=10,crest=44,boss=12); X2.update(hair5=20,bun=4,gauze=10,hoodc=12,pter=24,greave=16,spine5=4,shaft5=4,pil=4,crest=14)
 for _a,_b in zip((X0,X1,X2),eracfg6.X6): _a.update(_b)
 for _a,_b in zip((X0,X1,X2),eracfg7.X7): _a.update(_b)
+for _q in(eracfg11.X11,eracfg12.X12):
+    for _a,_b in zip((X0,X1,X2),_q): _a.update({k:v for k,v in _b.items() if k not in _a})

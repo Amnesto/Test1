@@ -1,7 +1,7 @@
 // 海上遭遇战自动对打：node nav_sk.mjs 年代 甲 乙 [种子] [资金] [v] [地图]
 import {NavalSim} from './game/js/nv_sim.js';import {scen,MAPS,mapOf} from './game/js/nv_scen.js';import {fill,cost,ALL} from './game/js/nv_fleet.js';
 const[era,a,b,sd='1',fu='6000',v='',mp='']=process.argv.slice(2);const seed=+sd;let q=seed*7919;const R=()=>{q=(q*16807+11)%2147483647;return q/2147483647};const m=MAPS[era].find(m=>m.n===mp)||MAPS[era].find(m=>m.nat[0]===a&&m.nat[1]===b||m.nat[0]===b&&m.nat[1]===a)||MAPS[era][0];
-const lk=m.lake?1:0;const c={era,map:m.n,me:0,nat:[a,b],army:[fill(a,+fu,'bal',R,lk),fill(b,+fu,'bal',R,lk)],seed,time:60};const S=new NavalSim(scen(c),seed);const T0=Date.now(),hm=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
+const lk=m.lake?1:0;const c={era,map:m.n,me:0,nat:[a,b],army:[a,b].map((n,i)=>fill(n,+fu,'bal',R,lk,m.no&&(m.nat[0]===a&&m.nat[1]===b)?m.no[i]:null,era)),seed,time:60};const S=new NavalSim(scen(c),seed);const T0=Date.now(),hm=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 const st=[{sh:0,hit:0,rd:0,n:0},{sh:0,hit:0,rd:0,n:0}],ev={ram:0,tphit:0,torp:0,boom:0,board:0,agr:0};let first=0,fd=0;
 if(v)console.log(JSON.stringify(c.army));
 while(!S.over&&S.t<6000&&Date.now()-T0<50000){S.step();for(const e of S.ev){if(e.k==='ram'&&e.q<=.25)ev.ram--;if(e.k==='fire'||e.k==='mt'){const s=S.ships[e.s],o=st[s.side];o.sh+=e.out.length;o.hit+=e.out.filter(x=>x.hit).length;o.rd+=e.r;o.n++;if(!first){first=S.t;fd=e.r}}else if(ev[e.k]!=null)ev[e.k]++;if(e.k==='msg'){if(/搁浅/.test(e.s))ev.agr++;if(v.includes('v'))console.log(hm(S.t),e.s)}}S.ev.length=0;

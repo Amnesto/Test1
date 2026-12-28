@@ -21,7 +21,7 @@ for k in a:
     if s=='bow': man=NB+1
     if s=='hbw': W2=np.zeros((len(W),nb)); W2[:,:NB]=W[:,:NB]; W2[:,nb-1]=W[:,NB]; W=W2; man=nb
     W=W[:,:man]; W=W/np.maximum(W.sum(1,keepdims=True),1e-6); M=np.einsum('nk,kij->nij',W,B[:man]); Vp=np.einsum('nij,nj->ni',M[...,:3],V)+M[...,3]; Np=np.einsum('nij,nj->ni',M[...,:3],N); q=[]
-    cv=s in('cav','lan','hbw','hjv')
+    cv=s in('cav','lan','hbw','hjv','hgn')
     for yaw in ((.45,math.pi-.45) if not zoom else (.5,1.57,math.pi)):
         WW,HH,sc,cy=(300,560,262,.98) if not zoom else (300,330,520,1.45)
         if cv: cy+=.75 if zoom else .62

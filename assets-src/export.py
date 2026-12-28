@@ -62,7 +62,7 @@ def dec(p,tgt,ang=55):
 T0=dict(kilt=420,torso=760,cuirass=420,armL=360,armR=360,legL=460,legR=460,shoeL=120,shoeR=120,bootL=260,bootR=260,handL=190,handR=190,head=820,eyel=16,eyer=16,collar=70,tailL=60,tailR=60,hat=260,visor=44,front=70,pom=36,plume=36,crest=40,mane=44,pack=110,roll=90,cbox=12,scab=14,canteen=50,haver=12,stock=110,barrel=40,band=18,lock=12,cock=12,guard=24,rod=6,sock=12,bay=14,blade=30,grip=16,hilt=26,linst=16,sponge=40)
 T1=dict(kilt=110,torso=190,cuirass=110,armL=92,armR=92,legL=120,legR=120,shoeL=26,shoeR=26,bootL=60,bootR=60,handL=28,handR=28,head=130,collar=24,tailL=12,tailR=12,hat=72,visor=12,front=20,pom=10,plume=14,crest=14,mane=14,pack=30,roll=26,cbox=12,canteen=14,haver=12,stock=28,barrel=14,bay=6,blade=12,hilt=8,linst=10,sponge=14)
 T2=dict(kilt=36,torso=46,cuirass=30,armL=22,armR=22,legL=28,legR=28,shoeL=6,shoeR=6,bootL=14,bootR=14,handL=6,handR=6,head=26,tailL=4,tailR=4,hat=30,front=6,pom=4,plume=6,crest=6,mane=6,pack=14,roll=10,cbox=6,stock=10,barrel=6,bay=3,blade=4,linst=6,sponge=6)
-import eracfg as EC, eracfg2 as E2C; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2)
+import eracfg as EC, eracfg2 as E2C; from era import clipf,joinp; T0.update(EC.X0); T1.update(EC.X1); T2.update(EC.X2); T1['band2']=28; T2['band2']=14 # 头巾的下缘，远看也得留着
 H0=dict(harn=220,caps=620,capt=760,bard=900,horse=3600,shab=160,saddle=110,valise=80,cloak=80,girth=60,strapb=60,br1=24,br2=24,br3=20,br4=20,rein=24,leather=12,iron=40,mane=420,tailh=110)
 H1=dict(harn=70,caps=170,capt=240,bard=240,horse=1050,shab=54,saddle=36,valise=24,cloak=24,strapb=16,br1=10,br2=10,rein=8,mane=110,tailh=40)
 H2=dict(harn=24,caps=52,capt=64,bard=60,horse=300,shab=18,saddle=12,valise=8,mane=30,tailh=14)
@@ -71,9 +71,11 @@ _sw=lambda l:[('blade',[(0,.024),(l,.006)],0)]
 WP5=dict(dory=_sh(-1.12,1.24,1.50),framea=_sh(-.85,.95,1.20),lance0=_sh(-1.1,1.5,1.78),jav=_sh(-.58,.66,.89,.017),jis=_sh(-.80,1.04,1.33),pi=_sh(-.95,1.65,2.04),kontos=_sh(-1.35,2.0,2.32,.022),jih=_sh(-.95,1.5,1.80),ji=_sh(-.85,1.25,1.53),
  pila=[('shaft5',[(-.62,.018),(.42,.022),(.55,.010),(1.09,.004)],1)]+_sw(.56),soli=[('pil',[(-.62,.012),(0,.013),(1.01,.004)],1)]+_sw(.60),gaes=[('shaft5',[(-.62,.015),(.72,.015),(.91,.004)],1)]+_sw(.76),
  glad=_sw(.62),kopis=_sw(.60),kopisc=_sw(.64),celt=_sw(.76),celtc=_sw(.78),jian=_sw(.74),jianc=_sw(.82),hdao=_sw(.76),hdaoc=_sw(.80),club=[('shaft',[(-.14,.018),(.55,.034),(.70,.02)],0)],sag=[('shaft',[(-.14,.018),(.42,.018),(.47,.07),(.53,.02)],0)])
-BOW_=('bow','xbow','rbow','lbow','pila','soli','gaes','yumi','abow','sbow') # 多一根“弦/重标枪”骨骼的兵器
+BOW_=('bow','xbow','rbow','lbow','pila','soli','gaes','yumi','abow','sbow','tpai') # 多一根“弦/重标枪”骨骼的兵器
 WP5.update(niao=[('stock',[(-.20,.03),(.2,.026),(1.10,.012)],0)],kata=[('blade',[(-.26,.017),(.02,.017),(.06,.022),(.72,.005)],0)],naga=_sh(-1.06,3.3,3.60,.018),yari=_sh(-1.0,1.4,1.66),jumonji=_sh(-1.0,1.4,1.66),yaric=_sh(-1.0,1.6,1.86),nagi=[('shaft',[(-.72,.02),(.84,.02),(1.1,.035),(1.40,.006)],0)],nodachi=[('blade',[(-.30,.018),(.24,.018),(.30,.024),(1.15,.006)],0)],tachi=_sw(.78),tane=[('stock',[(-.20,.03),(.2,.026),(1.04,.012)],0)],
  spr6=_sh(-.92,1.05,1.29),spr6l=_sh(-.98,1.42,1.66),lspr=_sh(-1.0,1.5,1.76),ge1=[('shaft',[(-.30,.018),(.70,.018),(.76,.10),(.80,.02)],0)],ge2=[('shaft',[(-.95,.018),(1.34,.018),(1.40,.10),(1.45,.02)],0)],jit=[('shaft',[(-.95,.018),(1.38,.018),(1.44,.10),(1.68,.004)],0)],geh=[('shaft',[(-.95,.018),(1.62,.018),(1.69,.10),(1.76,.02)],0)],yue=[('ahead',[(-.42,.018),(.66,.018),(.80,.14),(.92,.02)],0)],khop=_sw(.56),egaxe=[('shaft',[(-.16,.016),(.38,.016),(.45,.06),(.50,.02)],0)],naue=_sw(.62),assw=_sw(.64))
+WP5.update(qiang=_sh(-1.06,3.1,3.42,.018),xian=[('bamb',[(-1.06,.022),(1.15,.022),(1.50,.060),(2.6,.045),(3.45,.006)],0)],tang=[('shaft',[(-.78,.020),(1.14,.020),(1.27,.10),(1.44,.01)],0)],sanyan=[('barrel',[(-.34,.018),(.37,.018),(.43,.042),(.81,.040)],0)],tpai=[('shaft5',[(-.62,.015),(.72,.015),(.91,.004)],1)]+_sw(.66),
+ mace11=[('shaft',[(-.13,.018),(.50,.018),(.555,.050),(.61,.020)],0)],tumi=[('shaft',[(-.14,.018),(.40,.018),(.47,.07),(.55,.02)],0)],champi=[('shaft',[(-.62,.020),(1.0,.020),(1.10,.09),(1.24,.01)],0)],ispear=_sh(-1.06,2.45,2.80,.018),sling=[('cord',[(-.10,.005),(.50,.007),(.60,.032),(.65,.010)],0)],bola=[('cord',[(-.02,.030),(.10,.006),(.52,.006),(.60,.040),(.66,.010)],0)])
 def lod3(kind,mounted):
     """最远一级: 手工棱柱 -> parts(颜色按最近点取)"""
     P=[]; J=lambda n:RJ[BI[n]]; U=lambda F:[np.zeros((len(f),2)) for f in F]
@@ -83,7 +85,7 @@ def lod3(kind,mounted):
         P.append(Part(n,V,F,U(F),W,'x'))
     t('torso',[(0,.93,-.01),(0,1.20,-.01),(0,1.40,-.01)],[(.17,.13),(.205,.15),(.12,.09)],['hips','chest','chest'],6,False)
     for s,sx in(('L',1),('R',-1)): t('arm'+s,[J('uarm'+s)+[0,.04,0],J('farm'+s),J('hand'+s)+(J('hand'+s)-J('farm'+s))*.35],[.066,.052,.036],['uarm'+s,'farm'+s,'hand'+s],3,False); t('leg'+s,[J('thigh'+s)+[0,.10,0],J('shin'+s),(J('foot'+s)[0],.06,J('foot'+s)[2]),(J('foot'+s)[0]*1.02,.03,J('foot'+s)[2]+.17)],[.095,.072,.066,.03],['thigh'+s,'shin'+s,'foot'+s,'foot'+s],3,False)
-    t('head',[(0,1.40,.02),(0,1.60,.045)],[.07,.085],['head','head'],4,False); h={'shako_fr':.20,'shako_br':.17,'bear':.25,'helm':.16,'cap':.09,'bicorne':.13,'tarp':.12,'kerch':.11}.get(CFG[kind]['hat'],0); r=.115 if CFG[kind]['hat']!='bicorne' else .13; ec=EC.CFG2.get(kind)
+    t('head',[(0,1.40,.02),(0,1.60,.045)],[.07,.085],['head','head'],4,False); h={'shako_fr':.20,'shako_br':.17,'bear':.25,'helm':.16,'cap':.09,'bicorne':.13,'tarp':.12,'kerch':.11,'kiv':.16,'aosh':.16,'cors':.10,'aogr':.24,'bearb':.24,'bico':.13,'fmitre':.20}.get(CFG[kind]['hat'],0); r=.115 if CFG[kind]['hat'] not in('bicorne','bico') else .13; ec=EC.CFG2.get(kind)
     if ec: h,r=EC.dims(ec)
     t('hat',[(0,1.57,.045),(0,1.60+h,.04)],[r*.93,r*(1.05 if h>.15 else .6)],['head','head'],5)
     if CFG[kind].get('kilt'):
