@@ -85,7 +85,7 @@ def lod3(kind,mounted):
         P.append(Part(n,V,F,U(F),W,'x'))
     t('torso',[(0,.93,-.01),(0,1.20,-.01),(0,1.40,-.01)],[(.17,.13),(.205,.15),(.12,.09)],['hips','chest','chest'],6,False)
     for s,sx in(('L',1),('R',-1)): t('arm'+s,[J('uarm'+s)+[0,.04,0],J('farm'+s),J('hand'+s)+(J('hand'+s)-J('farm'+s))*.35],[.066,.052,.036],['uarm'+s,'farm'+s,'hand'+s],3,False); t('leg'+s,[J('thigh'+s)+[0,.10,0],J('shin'+s),(J('foot'+s)[0],.06,J('foot'+s)[2]),(J('foot'+s)[0]*1.02,.03,J('foot'+s)[2]+.17)],[.095,.072,.066,.03],['thigh'+s,'shin'+s,'foot'+s,'foot'+s],3,False)
-    t('head',[(0,1.40,.02),(0,1.60,.045)],[.07,.085],['head','head'],4,False); h={'shako_fr':.20,'shako_br':.17,'bear':.25,'helm':.16,'cap':.09,'bicorne':.13,'tarp':.12,'kerch':.11,'kiv':.16,'aosh':.16,'cors':.10,'aogr':.24,'bearb':.24,'bico':.13,'fmitre':.20}.get(CFG[kind]['hat'],0); r=.115 if CFG[kind]['hat'] not in('bicorne','bico') else .13; ec=EC.CFG2.get(kind)
+    t('head',[(0,1.40,.02),(0,1.60,.045)],[.07,.085],['head','head'],4,False); h={'shako_fr':.20,'shako_br':.17,'bear':.25,'helm':.16,'cap':.09,'bicorne':.13,'tarp':.12,'kerch':.11,'kiv':.16,'aosh':.16,'cors':.10,'aogr':.24,'bearb':.24,'bico':.13,'fmitre':.20,'amcap':.17,'amfelt':.16,'amrnd':.12,'amdrag':.17,'amchap':.13}.get(CFG[kind]['hat'],0); r=.115 if CFG[kind]['hat'] not in('bicorne','bico','amchap') else .13; ec=EC.CFG2.get(kind)
     if ec: h,r=EC.dims(ec)
     t('hat',[(0,1.57,.045),(0,1.60+h,.04)],[r*.93,r*(1.05 if h>.15 else .6)],['head','head'],5)
     if CFG[kind].get('kilt'):

@@ -1,6 +1,6 @@
 // 炮弹、鱼雷、深水炸弹激起的水柱：一整根竖着的水，底下一圈翻白的水花，顶上散成水雾，到顶以后一层层塌下来
 import * as T from 'three';import {U,mat} from './gfx.js';
-const {max,min,random:R}=Math,N=192;
+const {max,min,random:R}=Math,N=320;
 export class Spouts{
  constructor(){const g=this.g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,0,0,1,0,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);this.A=new T.InstancedBufferAttribute(new Float32Array(N*4),4);this.B=new T.InstancedBufferAttribute(new Float32Array(N*4),4);for(const a of[this.A,this.B])a.setUsage(T.DynamicDrawUsage);this.A.array.fill(-1e6);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=0;this.h=0;
   this.m=new T.Mesh(g,mat({tr:true,dw:false,blend:'pre',side:T.DoubleSide,v:`in vec4 iA;in vec4 iB;out vec3 vP;out vec2 vQ;flat out vec4 vI;flat out vec2 vT;flat out vec3 vR;
