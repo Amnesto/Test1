@@ -11,7 +11,7 @@ export const PH={fr_art:S12,pr_art:S12,px_art:S12,au_art:S12,fk_art:S12,ge_art:S
  mi_art:[.6,.048,300,0],mi_big:[4.1,.090,320,0],qb_art:[3.4,.098,320,0],qb_tq:[.055,.022,400,0],bk_art:[2.9,.090,370,0],ru_ein:[7.2,.120,340,.20],
  pk_art:[4.3,.0785,340,.10,1],fi_art:[4.0,.0865,325,.10,1],ah_art:[3.6,.081,335,.09,1],bx_art:[4.1,.076,425,.11,1],qg_art:[4.3,.075,430,.10,1],jp_art:[3.5,.075,385,.09,1],uz_art:[6.0,.081,510,.10,1],
  bw_art:[6.4,.076,480,0,1],bw_how:[22.7,.127,240,4.5,1],fz_art:[5.4,.075,550,.80,1],fz_how:[18.3,.120,285,4.2,1],gz_art:[6.8,.077,465,.45,1],gz_how:[15.7,.105,300,2.0,1]};
-export const HARD={rock:1,tomb:1,ziggurat:1,teocalli:1,wreck:1};const NOB=HARD;
+export const HARD={rock:1,tomb:1,ziggurat:1,teocalli:1,wreck:1,pile:1};const NOB=HARD;
 export const pen=(m,D,v,M)=>m/(2*(PI*D*D/4)*M.a*M.b)*log(1+M.b*v*v);
 // 打到这一刻的真实速度：b.vf 是穿墙后剩下的几成
 const speed=(b)=>{const P=PH[b.u.kind]||S6,A=PI*P[1]*P[1]/4,L=2*P[0]/(1.225*A*(P[4]?.38:.8));return P[2]*exp(-hyp(b.x-b.ox,b.z-b.oz)/L)*(b.vf??1)};

@@ -255,7 +255,7 @@ export function construct(W,D){const B=new Mk,Y=(x,z)=>World.prototype.y.call(W,
  for(const b of W.bd)bridge(B,W,b);{const R=rnd(W.sd+9);for(const l of W.wl)if(l.k!=='c')line(B,W,l,R);for(const l of W.roads)if(l.k==='rail')rail(B,W,l)}
  return B}
 export const mats=async(R,L,D,sz,W)=>{const B=construct(W,D);if(B.rec)for(const k of['rubble','plank','brick'])B.ms.add(k);/* 断口要用 */const keys=KEYS.filter(k=>B.ms.has(k)),t=keys.length?await stack(R,L,keys,min(sz,1024)):null;return{B,keys,t}};
-export {fire};
+export {fire,LMK};
 // 房屋的材质。wr：给打碎的房子用，每个碎块的位置和转角从一张小贴图 uPT 里读
 export const PTV=`uniform highp sampler2D uPT;in float pid;vec3 rot_(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}vec3 pcs(vec3 p,inout vec3 n,out float h){int i=int(pid+.5),r=i/64;ivec2 k=ivec2((i-r*64)*3,r);vec4 a=texelFetch(uPT,k,0),b=texelFetch(uPT,k+ivec2(1,0),0),q=texelFetch(uPT,k+ivec2(2,0),0);h=a.w;n=rot_(q,n);return b.w<.5?vec3(0.,-9e3,0.):b.xyz+rot_(q,p-a.xyz);}`;
 export const mpOf=keys=>KEYS.map(k=>max(0,keys.indexOf(k)));

@@ -4,7 +4,7 @@ import {FX,Flags,Post,Stakes} from './fx.js';
 import {World,A,DT} from './sim.js';
 import {KIND} from './data.js';import {Amb,soil,DRY} from './amb.js';import {GUNS} from './guns.js';
 import {Act} from './act.js';import {TeamView,teamKit,nag} from './v_team.js';
-import {WAct} from './w1_act.js';import {WView} from './w1_view.js';import {WLand} from './w1_land.js';import {Field} from './w1_field.js';import {Rigs} from './w1_mat.js';import {desc} from './maps1.js';import {Land} from './land.js';import {PAL,stack,bake,groundMat,GL_,water,rocks} from './terra.js';import {flora} from './flora.js';import {houses,mats} from './house.js';
+import {WAct} from './w1_act.js';import {WView} from './w1_view.js';import {WLand} from './w1_land.js';import {Field} from './w1_field.js';import './w2_town.js';import {Rigs} from './w1_mat.js';import {desc} from './maps1.js';import {Land} from './land.js';import {PAL,stack,bake,groundMat,GL_,water,rocks} from './terra.js';import {flora} from './flora.js';import {houses,mats} from './house.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp}=Math,V3=T.Vector3;const clamp=(x,a,b)=>x<a?a:x>b?b:x;const wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 export const Q={
  low:{name:'流畅',px:.8,sh:1024,msaa:0,terr:2,grassN:0,cropN:150,treeR:80,smokeN:2200,lod:[7,30,130],sh0:42,sh1:230,corp:260},
@@ -13,7 +13,7 @@ export const Q={
  ultra:{name:'极致',ao:16,px:2,sh:4096,msaa:4,terr:1,grassN:460,tuftN:360,cropN:480,treeR:420,smokeN:9000,lod:[60,260,900],sh0:80,sh1:460,corp:1e9}};
 const TYPES={fr_line:'inf',br_line:'inf',br_rifle:'inf',fr_art:'inf',br_art:'inf',fr_cuir:'cav',br_grey:'cav',br_roy:'cav',fr_gen:'cav',br_gen:'cav',fr_gun:'gun',br_gun:'gun'};
 const GUN=Object.fromEntries([...GUNS].map(k=>[k,1])),SETS=['pik','swd','bow','lan','spr','axe','hbw','rif','jav','leg','hjv','slg','hgn','elt','elj','chs','chq','chc','che','chm','chh','cht','chn','wwi','tow'],AF=s=>s==='drv'||s==='lim'?'tow':s/* 几套动作装在同一个文件里 */,BG={elt:2.2,elj:2.1,chs:1.75,chq:1.75,chc:1.7,che:1.7,chm:1.7,chh:1.72,cht:1.72,chn:1.8}/* 战象战车：细节按个头留得更远 */;
-const CV=s=>s==='cav'||s==='lan'||s==='hbw'||s==='hjv'||s==='hgn',GN=k=>GUN[k]||/^lm_/.test(k)/* 没有贴图、只有两根骨头的：炮和前车 */,setOf=k=>TYPES[k]||(nag(k)?'drv':/^lm_/.test(k)?(/^lm_(fr|pr|au|gb|ep|ru|re|rn)$|1$/.test(k)?'lim':'gun'):0)||(/^w[abdfiru]_/.test(k)?'wwi':0)||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k,NOM=k=>KIND[k]?.cls==='veh'||KIND[k]?.cls==='air'/* 战车、飞机现画，没有单独的模型文件 */;
+const CV=s=>s==='cav'||s==='lan'||s==='hbw'||s==='hjv'||s==='hgn',GN=k=>GUN[k]||/^lm_/.test(k)/* 没有贴图、只有两根骨头的：炮和前车 */,setOf=k=>TYPES[k]||(nag(k)?'drv':/^lm_/.test(k)?(/^lm_(fr|pr|au|gb|ep|ru|re|rn)$|1$/.test(k)?'lim':'gun'):0)||(/^(w[abdfiru]|x[bfduirjc])_/.test(k)?'wwi':0)||(GUN[k]?'gun':0)||KIND[k].set||(KIND[k].cls==='cav'||KIND[k].cls==='gen'?'cav':'inf'),modelOf=k=>KIND[k]?.model||k,NOM=k=>KIND[k]?.cls==='veh'||KIND[k]?.cls==='air'/* 战车、飞机现画，没有单独的模型文件 */;
 export class View{
  constructor(cv,q){this.cv=cv;this.qn=q;this.q=Q[q];const R=this.R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false,powerPreference:'high-performance',stencil:false});R.autoClear=true;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;R.info.autoReset=false;this.cam=new T.PerspectiveCamera(40,1,.3,14000);this.sc=new T.Scene;this.sc.matrixWorldAutoUpdate=true;
   this.c={x:20,z:120,d:240,yaw:PI,pitch:.42,tx:20,tz:120,td:240,tyaw:PI,tp:.42,sh:0};this.fr=new T.Frustum;this.scale=1;this.far=1;this.ft=16;this.now=0}

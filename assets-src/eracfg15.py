@@ -83,7 +83,7 @@ def extra(c):
     if k.get('dao'): # 背后斜插的大刀：红布缠柄
         R=rodr((0,0,1),.52); P.append(bx('swd15',(.02,1.16,-.176),(.034,.30,.004),'chest',R,(.80,0,.08,.3))); q=np.array([.02,1.16,-.176])+R@np.array([0,.40,0]); a=np.array([.02,1.16,-.176])+R@np.array([0,.30,0]); b=np.array([.02,1.16,-.176])+R@np.array([0,.50,0])
         V,F=tubeg([a,b],.016,8); P.append(Part('net15',V,F,planar_uv(V,F,'misc',(0,1),sub_=(.70,0,.07,.3)),one('chest',len(V)),'misc'))
-        V,F=lathe([(0,-.006),(.030,-.006),(.030,.006),(.018,.010),(.018,-.010)],12); P.append(Part('net15',V@np.array([[1,0,0],[0,0,1],[0,1,0]])+b+R@np.array([0,.03,0]),F,guv(5,12,sub_rect('misc',(.70,0,.07,.3))),one('chest',len(V)),'misc'))
+        V,F=lathe([(.018,-.006),(.030,-.006),(.030,.006),(.018,.006)],12); V=V@np.array([[1,0,0],[0,0,1],[0,1,0]])+b+R@np.array([0,.03,0]); P.append(Part('net15',V,F,planar_uv(V,F,'misc',(0,1),sub_=(.70,0,.07,.3)),one('chest',len(V)),'misc'))
     if k.get('gun15'): # 日本军官的军刀
         V,F=tubeg([(.176,1.04,.10),(.196,.80,-.02),(.212,.52,-.20)],[.013,.013,.012],7); P.append(Part('swd15',V,F,planar_uv(V,F,'misc',(2,1),sub_=(.80,0,.08,.3)),one('hips',len(V)),'misc')); V,F=tubeg([(.166,1.05,.105),(.150,1.17,.170)],[.014,.013],7); P.append(Part('net15',V,F,planar_uv(V,F,'misc',(2,1),sub_=(.70,0,.07,.3)),one('hips',len(V)),'misc'))
     return joinp(P)

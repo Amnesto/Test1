@@ -1,9 +1,9 @@
 // 一战的飞机模型。机翼有翼肋和弧度，支柱、张线、起落架、发动机、螺旋桨、机枪、座舱里的人都在；机徽按 1917–1918 年的规定。
 import {B,M,hex as H} from './w1_geo.js';import {M4} from './w1_mat.js';
 const {sin,cos,PI,abs,max,min,sign}=Math,GM='#26272a',GL='#3a3c3f',AL='#8f918f';
-const mk=f=>{const b=new B;f(b);return b.out()};
+export const mk=f=>{const b=new B;f(b);return b.out()};
 // 机身截面：上半圆一些、下半方一些
-const sec=(z,w,u,d,eu=.8,ed=.35,yc=0,n=16)=>Array.from({length:n},(_,i)=>{const a=(i+.5)/n*2*PI,c=cos(a),s=sin(a),e=s>0?eu:ed;return[sign(c)*abs(c)**e*w/2,yc+(s>0?s**e*u:-(abs(s)**e)*d),z]});
+export const sec=(z,w,u,d,eu=.8,ed=.35,yc=0,n=16)=>Array.from({length:n},(_,i)=>{const a=(i+.5)/n*2*PI,c=cos(a),s=sin(a),e=s>0?eu:ed;return[sign(c)*abs(c)**e*w/2,yc+(s>0?s**e*u:-(abs(s)**e)*d),z]});
 // 翼面：半边，从 x0 到 x1；翼尖按 tp 收圆；上下两面各自的颜色和机徽
 const foil=(b,o)=>{const{x0=0,x1,y=0,zl,ch,dh=0,sw=0,tl=.9,tf=.6,tb=.25,th=.055,cm=.045,c='#4d4a2c',cb='#c9bb93',m=M.cloth,rib=.36,D,Db}=o,X=[];const N=o.n||6;for(let i=0;i<=N;i++)X.push(x0+(x1-tl-x0)*i/N);for(const t of[.35,.62,.82,.94,1])X.push(x1-tl+tl*t);
  const st=X.map(x=>{const t=max(0,(x-(x1-tl))/tl),q=1-Math.sqrt(max(0,1-t*t));return[x,y+(x-x0)*dh,zl-(x-x0)*sw-ch*tf*q,ch*(1-tf*q-tb*q)*(t>=1?.35/(1)*.6+.4*0+.0:1)||.05]});
@@ -12,25 +12,25 @@ const foil=(b,o)=>{const{x0=0,x1,y=0,zl,ch,dh=0,sw=0,tl=.9,tf=.6,tb=.25,th=.055,
   for(let i=0;i+1<I.length;i++)for(let k=0;k<6;k++){const a=I[i][k],q=I[i+1][k],e=I[i+1][k+1],g=I[i][k+1];if(up){b.tri(a,q,e);b.tri(a,e,g)}else{b.tri(a,e,q);b.tri(a,g,e)}}}
  /* 副翼的缝 */if(o.ail){const[a,e]=o.ail,Y=x=>y+(x-x0)*dh+.050*ch,Z=x=>zl-(x-x0)*sw-ch*.76;b.bar([a,Y(a)+.006,Z(a)],[e,Y(e)+.006,Z(e)],.018,.010,M.dark,'#17150f',[0,0,1]);b.bar([a,Y(a)-.02,Z(a)],[a,Y(a)-.035,Z(a)-ch*.23],.018,.012,M.dark,'#17150f',[1,0,0])}};
 // 平板：垂尾、方向舵、平尾
-const fin=(b,P,c,o={})=>b.extr(P,-.014,.014,o.m??M.cloth,c,{wh:[-.3,-.3],dl:o.d&&[[.014,...o.d[0]],o.d[1],o.d[2]],dr:o.d&&[[-.014,...o.d[0]],-o.d[1],o.d[2]]});
+export const fin=(b,P,c,o={})=>b.extr(P,-.014,.014,o.m??M.cloth,c,{wh:[-.3,-.3],dl:o.d&&[[.014,...o.d[0]],o.d[1],o.d[2]],dr:o.d&&[[-.014,...o.d[0]],-o.d[1],o.d[2]]});
 const stab=(b,P,y,c,cb)=>{/* [x,z] 半边轮廓 */b.mir(b=>{b.poly(P.map(([x,z])=>[x,y+.016,z]),M.cloth,c,[-.32,-.3]);b.poly(P.map(([x,z])=>[x,y-.016,z]).reverse(),M.cloth,cb||c,[-.32,-.3])})};
-const strut=(b,a,e,w=.075,t=.028,c='#6f5636',m=M.wood)=>b.bar(a,e,w,t,m,c,[0,0,1]);
+export const strut=(b,a,e,w=.075,t=.028,c='#6f5636',m=M.wood)=>b.bar(a,e,w,t,m,c,[0,0,1]);
 const gear=(b,o)=>{const{z=.7,y=-1.15,x=.68,r=.35,fy=-.42,fx=.28,z0=1.05,z1=.15,c='#5b5340',disc='#8a8264'}=o;b.mir(b=>{strut(b,[fx,fy,z0],[x*.86,y,z],.065,.03,c,M.paint);strut(b,[fx,fy,z1],[x*.86,y,z],.065,.03,c,M.paint);b.wheel([x,y,z],r,.09,{disc,dm:M.cloth,rub:1,ty:.045,rm:.06,n:18,hm:M.gun,hc:GM,hr:.035,hw:.12})});b.cyl([-x,y,z],[x,y,z],.022,.022,6,M.gun,GL)};
 const vick=(b,x,y,z,l=.95)=>{b.box([x,y,z],[.075,.13,.36],M.gun,GM);b.cyl([x,y+.02,z+.16],[x,y+.02,z+l],.035,.035,8,M.gun,GL);b.cyl([x,y+.02,z+l],[x,y+.02,z+l+.10],.016,.022,8,M.gun,GM)};
-const lewis=(b,p,h,e,tw)=>b.in(p,[h,-e],b=>{for(const x of tw?[-.06,.06]:[0]){b.box([x,0,-.1],[.05,.07,.32],M.gun,GM);b.cyl([x,.0,.05],[x,.0,.66],.018,.015,8,M.gun,GL);b.lathe([x,.05,-.03],[0,1,0],[[0,.08],[.05,.08],[.055,0]],12,M.gun,GL,{cr:.6})}});
+export const lewis=(b,p,h,e,tw)=>b.in(p,[h,-e],b=>{for(const x of tw?[-.06,.06]:[0]){b.box([x,0,-.1],[.05,.07,.32],M.gun,GM);b.cyl([x,.0,.05],[x,.0,.66],.018,.015,8,M.gun,GL);b.lathe([x,.05,-.03],[0,1,0],[[0,.08],[.05,.08],[.055,0]],12,M.gun,GL,{cr:.6})}});
 const ring=(b,y,z,r=.42)=>{const P=Array.from({length:15},(_,i)=>{const a=i/14*2*PI;return[sin(a)*r,y,z+cos(a)*r]});b.tube(P,.022,5,M.gun,GL)};
-const pit=(b,y,z,r=.27)=>{/* 座舱口：黑洞加皮沿 */b.lathe([0,y,z],[0,1,0],[[-.02,r*1.0],[.0,0]],16,M.dark,'#0b0a08',{el:[1,1.2]});b.tube(Array.from({length:17},(_,i)=>{const a=i/16*2*PI;return[sin(a)*r,y+.012,z+cos(a)*r*1.2]}),.028,5,M.lea,'#4a3220',{cap:''})};
+export const pit=(b,y,z,r=.27)=>{/* 座舱口：黑洞加皮沿 */b.lathe([0,y,z],[0,1,0],[[-.02,r*1.0],[.0,0]],16,M.dark,'#0b0a08',{el:[1,1.2]});b.tube(Array.from({length:17},(_,i)=>{const a=i/16*2*PI;return[sin(a)*r,y+.012,z+cos(a)*r*1.2]}),.028,5,M.lea,'#4a3220',{cap:''})};
 // 转缸发动机：九个气缸
-const rotary=(b,z,r,n=9)=>{b.lathe([0,0,z-.12],[0,0,1],[[0,r*.95],[.01,r*.95],[.011,0]],18,M.dark,'#0d0c0b');for(let i=0;i<n;i++){const a=i/n*2*PI;b.in([0,0,z],[0,0,a],b=>{for(let k=0;k<5;k++)b.cyl([0,r*(.34+k*.10),0],[0,r*(.40+k*.10),0],r*.14,r*.14,8,M.gun,k%2?GL:'#5a5a58');b.cyl([0,r*.84,0],[0,r*.9,0],r*.07,r*.07,6,M.gun,GM)})}b.lathe([0,0,z-.05],[0,0,1],[[0,r*.36],[.14,r*.34],[.20,r*.16],[.24,0]],14,M.gun,'#77786f')};
+export const rotary=(b,z,r,n=9)=>{b.lathe([0,0,z-.12],[0,0,1],[[0,r*.95],[.01,r*.95],[.011,0]],18,M.dark,'#0d0c0b');for(let i=0;i<n;i++){const a=i/n*2*PI;b.in([0,0,z],[0,0,a],b=>{for(let k=0;k<5;k++)b.cyl([0,r*(.34+k*.10),0],[0,r*(.40+k*.10),0],r*.14,r*.14,8,M.gun,k%2?GL:'#5a5a58');b.cyl([0,r*.84,0],[0,r*.9,0],r*.07,r*.07,6,M.gun,GM)})}b.lathe([0,0,z-.05],[0,0,1],[[0,r*.36],[.14,r*.34],[.20,r*.16],[.24,0]],14,M.gun,'#77786f')};
 const wires=(b,L)=>{for(const[a,e]of L)b.wire(a,e,.0055)};
 // 双翼机的翼组：上下翼、支柱、张线
-const cell=(b,p)=>{const{U,W,sx,fx=.36,fy=.42,cab=[[.30,.5],[.30,-.1]]}=p,c=p.c,yu=x=>U.y+max(0,x)*(U.dh||0),yl=x=>W.y+max(0,x-(W.x0||0))*(W.dh||0),zf=(w,x)=>w.zl-(x-(w.x0||0))*(w.sw||0)-w.ch*.12,zr=(w,x)=>w.zl-(x-(w.x0||0))*(w.sw||0)-w.ch*(w.rs||.66),sc=p.sc||'#6f5636';b.mir(b=>{foil(b,{...U,c,cb:p.cb});foil(b,{...W,c,cb:p.cb});
+export const cell=(b,p)=>{const{U,W,sx,fx=.36,fy=.42,cab=[[.30,.5],[.30,-.1]]}=p,c=p.c,yu=x=>U.y+max(0,x)*(U.dh||0),yl=x=>W.y+max(0,x-(W.x0||0))*(W.dh||0),zf=(w,x)=>w.zl-(x-(w.x0||0))*(w.sw||0)-w.ch*.12,zr=(w,x)=>w.zl-(x-(w.x0||0))*(w.sw||0)-w.ch*(w.rs||.66),sc=p.sc||'#6f5636';b.mir(b=>{foil(b,{...U,c,cb:p.cb});foil(b,{...W,c,cb:p.cb});
   let px=fx,first=1;for(const x of sx){const wy=yl(x)+.05,uy=yu(x)+.01,a=[x,wy,zf(W,x)],e=[x,uy,zf(U,x)],q=[x,wy,p.vs?zf(W,x)-.12:zr(W,x)],f=[x,uy,zr(U,x)];if(p.vs){const v=[x,wy,W.zl-W.ch*.42];strut(b,v,e,.08,.03,sc);strut(b,v,f,.08,.03,sc)}else{strut(b,a,e,.085,.032,sc);strut(b,q,f,.085,.032,sc);if(p.ns)strut(b,a,f,.06,.028,sc)}
    if(!p.nw){const Y0=first?fy:yu(px)+.0,Y1=first?-.35:yl(px)+.05,L=first?[[[px,-.38,zf(W,x)],e],[[px,yu(px),zf(U,x)],a],[[px,-.38,zr(W,x)],f],[[px,yu(px),zr(U,x)],q]]:[[[px,Y1,zf(W,x)],e],[[px,Y0,zf(U,x)],a],[[px,Y1,zr(W,x)],f],[[px,Y0,zr(U,x)],q]];wires(b,L);if(!p.vs)wires(b,[[a,f],[q,e]])}px=x;first=0}
   for(const[x,z]of cab)strut(b,[x,fy,z],[x*1.05,yu(x)+.01,z+(p.cr||0)],.065,.03,sc)})};
 const quad=(b,x,y,z,r,m,c,k)=>{/* 机身两侧的标志：贴一块薄片 */const s=r*1.12;b.poly([[x,y-s,z+s],[x,y-s,z-s],[x,y+s,z-s],[x,y+s,z+s]],m,c,[-9,-9],[[x,y,z],r,k]);b.poly([[-x,y-s,z-s],[-x,y-s,z+s],[-x,y+s,z+s],[-x,y+s,z-s]],m,c,[-9,-9],[[-x,y,z],k>=10?-r:r,k])};
 const PC='#4a472b',LN='#c4b68e',LZ='#6f7462';
-const P={
+export const PROP={},P={
  // 骆驼：短粗，罩着枪尾的“驼峰”，下翼上反、上翼平直
  cam(b){b.lathe([0,0,1.22],[0,0,-1],[[0,.30],[.02,.44],[.10,.50],[.42,.50]],22,M.paint,'#6d6f6a',{});rotary(b,1.12,.40);b.loft([sec(.82,.98,.50,.50,.9,.8),sec(.45,.92,.60,.48,.8,.4),sec(.05,.86,.56,.47,.8,.35)],M.paint,'#6d6f6a',{cr:.8});b.loft([sec(.05,.86,.56,.47),sec(-.7,.74,.44,.44),sec(-2.2,.44,.26,.28),sec(-3.6,.16,.13,.17)],M.cloth,PC,{cr:.8});cell(b,{c:PC,cb:LN,U:{y:1.17,x1:4.26,zl:.92,ch:1.37,tl:.7,ail:[2.6,3.9],D:[3.05,.24,.52,1]},W:{y:-.33,x0:.40,x1:4.26,zl:.46,ch:1.37,dh:.087,tl:.7,ail:[2.6,3.9],Db:[3.05,-.24,.48,1]},sx:[2.55],fy:.5,cab:[[.36,.72],[.36,-.12]]});vick(b,.13,.56,.22);vick(b,-.13,.56,.22);pit(b,.53,-.42);b.bust([0,.86,-.45],'#5a4a34',{arms:1});stab(b,[[0,-3.0],[.7,-3.02],[1.25,-3.35],[1.27,-3.9],[.3,-4.05],[0,-3.95]],.06,PC,LN);fin(b,[[.08,-3.05],[.48,-3.42],[.78,-3.6],[.85,-3.86],[.70,-4.2],[.1,-4.28],[-.2,-4.12],[-.1,-3.6]],PC,{d:[[.3,-3.98],.40,10]});quad(b,.300,.02,-2.05,.24,M.cloth,PC,1);gear(b,{z:.62,y:-1.13,z0:.85,z1:.1,disc:PC});b.tube([[0,-.15,-3.4],[0,-.42,-3.85]],.022,5,M.wood,'#6f5636')},
  // DH.4 / 美国“自由”DH-4
@@ -63,11 +63,11 @@ const P={
   b.bust([0,1.42,-.6],'#5a5030',{ry:PI,arms:1});lewis(b,[0,1.38,-1.1],PI,.2,0);b.bust([.30,2.55,1.2],'#5a5030',{ry:0,arms:1})}};
 // 福克的轮轴小翼
 function foil2(b,y,z,hs,c){b.mir(b=>foil(b,{x1:hs,y:y-.02,zl:z+.28,ch:.60,tl:.1,c,cb:c,n:2,m:M.paint}))}
-const prop=(b,r,c,n=2,sp)=>{for(let i=0;i<n;i++)b.in([0,0,0],[0,0,i/n*2*PI],b=>b.loft([[.05,.07,.06,.9],[.18*r,.11,.05,.75],[.45*r,.17,.035,.45],[.75*r,.17,.022,.28],[.94*r,.12,.014,.2],[r,.03,.008,.2]].map(([y,w,t,a])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[(u*w/2)*cos(a)-(v*t/2)*sin(a),y,(u*w/2)*sin(a)+(v*t/2)*cos(a)])),M.wood,'#5f4026',{cap:'ab',cr:.6}));b.lathe([0,0,-.06],[0,0,1],sp?[[0,.20],[.10,.18],[.24,.10],[.32,0]]:[[0,.09],[.12,.09],[.13,.05],[.15,0]],12,sp?M.paint:M.gun,c||GL,{cap:'a'})};
+export const prop=(b,r,c,n=2,sp)=>{for(let i=0;i<n;i++)b.in([0,0,0],[0,0,i/n*2*PI],b=>b.loft([[.05,.07,.06,.9],[.18*r,.11,.05,.75],[.45*r,.17,.035,.45],[.75*r,.17,.022,.28],[.94*r,.12,.014,.2],[r,.03,.008,.2]].map(([y,w,t,a])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[(u*w/2)*cos(a)-(v*t/2)*sin(a),y,(u*w/2)*sin(a)+(v*t/2)*cos(a)])),M.wood,'#5f4026',{cap:'ab',cr:.6}));b.lathe([0,0,-.06],[0,0,1],sp?[[0,.20],[.10,.18],[.24,.10],[.32,0]]:[[0,.09],[.12,.09],[.13,.05],[.15,0]],12,sp?M.paint:M.gun,c||GL,{cap:'a'})};
 const R={cam:[[0,0,1.42,1.32]],dh4:[[0,.02,2.42,1.32,4]],dhu:[[0,.02,2.42,1.5]],spa:[[0,.02,1.70,1.25]],bre:[[0,.10,2.52,1.45]],dva:[[0,.08,1.74,1.38]],hal:[[0,0,1.98,1.38]],han:[[0,0,1.50,1.25]],nie:[[0,0,1.45,1.23]],alb:[[0,.02,1.70,1.38]],bra:[[0,.12,2.18,1.42]],cap:[[2.55,.35,2.55,1.30],[-2.55,.35,2.55,1.30],[0,0,-.95,1.25]],ily:[[2.4,.18,3.16,1.35],[4.9,.18,3.16,1.35],[-2.4,.18,3.16,1.35],[-4.9,.18,3.16,1.35]]};
-const memo={};export const part=k=>{const[v,p]=k.split('/');return memo[k]??=mk(b=>p==='prop'?prop(b,R[v][0][3],null,R[v][0][4]||2):v==='dhu'?P.dh4(b,1):P[v](b))};
+const memo={};export const part=k=>{const[v,p]=k.split('/');return memo[k]??=mk(b=>p==='prop'?PROP[v]?PROP[v](b):prop(b,R[v][0][3],null,R[v][0][4]||2):v==='dhu'?P.dh4(b,1):P[v](b))};
 // 涂装：法国五色迷彩（去掉黑的四色）、德国菱形蒙布、奥匈的斑纹
-const FR={k:1,a:'#6b5c3e',b:'#38482a',c:'#4f3a28',s:.12,e:-1,o:3},CM={spa:FR,bre:{...FR,s:.10},dva:{k:2},hal:{k:2},han:{k:1,a:'#6b6440',b:'#3f5030',c:'#5d4630',s:.13,e:-1},alb:{k:1,a:'#8f8558',b:'#5a6238',c:'#6d4a2c',s:.30,e:-1},bra:{k:1,a:'#a89a70',b:'#9a8c62',c:'#8a7c56',s:.2,e:-1}};
+export const FR={k:1,a:'#6b5c3e',b:'#38482a',c:'#4f3a28',s:.12,e:-1,o:3};export const CM={spa:FR,bre:{...FR,s:.10},dva:{k:2},hal:{k:2},han:{k:1,a:'#6b6440',b:'#3f5030',c:'#5d4630',s:.13,e:-1},alb:{k:1,a:'#8f8558',b:'#5a6238',c:'#6d4a2c',s:.30,e:-1},bra:{k:1,a:'#a89a70',b:'#9a8c62',c:'#8a7c56',s:.2,e:-1}};
 export const camo=k=>k.endsWith('/prop')?{}:CM[k.split('/')[0]]||{};
 export const PROPS=R;
 // 螺旋桨转起来就不画桨叶，由画面那边画一片模糊的圆盘；停车（坠毁）时画桨叶
