@@ -84,13 +84,13 @@ export const NAT={
  fz:n('法国',{rf:.9,sk:.78,will:2.2,rm:.1,gap:1800,cry:'vive'}),
  gz:n('德国',{rf:.9,sk:.82,will:2.3,mre:.98,rm:.1,gap:1800}),
  uz:n('美国',{rf:.85,sk:.80,will:2.3,rm:.05,gap:1900,cry:'hurrah'}),
- // 第一次世界大战。ap 穿甲弹好不好（英国的被帽弹碰上斜面爱提前炸） mg 弹药库怕不怕火 tr 鱼雷慢速挡能跑多远
- wb:n('英国',{sk:.82,will:2.6,mre:1,rf:.98,ap:.92,mg:1,fs:1.2,gap:10000,tr:9800,rm:.05,cry:'hurrah'}),
- wd:n('德国',{sk:.86,will:2.6,mre:.98,rf:.92,ap:1.0,mg:.8,fs:.85,gap:9000,tr:9500,rm:.05}),
- wf:n('法国',{sk:.72,will:2.5,mre:1.06,rf:1.08,mg:1.3,gap:8500,tr:5500,rm:.05,cry:'vive'}),
- wu:n('美国',{sk:.76,will:2.5,mre:1,rf:1,ap:.95,gap:9500,tr:10000,rm:.03,cry:'hurrah'}),
- wi:n('意大利',{sk:.68,will:2.4,mre:1.06,rf:1.03,mg:1,gap:9500,tr:4500,rm:.05}),
- wr:n('俄国',{sk:.78,will:2.4,mre:1.05,rf:.95,ap:1.05,gap:9500,tr:5500,rm:.05,cry:'hurrah'}),
+ // 第一次世界大战。tr 鱼雷慢速挡能跑多远。穿甲、起火、殉爆各国一个标准，只看炮和装甲的参数
+ wb:n('英国',{sk:.82,will:2.6,mre:1,rf:.98,gap:10000,tr:9800,rm:.05,cry:'hurrah'}),
+ wd:n('德国',{sk:.86,will:2.6,mre:.98,rf:.92,gap:9000,tr:9500,rm:.05}),
+ wf:n('法国',{sk:.72,will:2.5,mre:1.06,rf:1.08,gap:8500,tr:5500,rm:.05,cry:'vive'}),
+ wu:n('美国',{sk:.76,will:2.5,mre:1,rf:1,gap:9500,tr:10000,rm:.03,cry:'hurrah'}),
+ wi:n('意大利',{sk:.68,will:2.4,mre:1.06,rf:1.03,gap:9500,tr:4500,rm:.05}),
+ wr:n('俄国',{sk:.78,will:2.4,mre:1.05,rf:.95,gap:9500,tr:5500,rm:.05,cry:'hurrah'}),
  wa:n('奥匈',{sk:.76,will:2.4,mre:1.03,rf:1,gap:8000,tr:5000,rm:.05})};
 // 国家表里 hx 是爆炸弹的威力（清末领到的炮弹有些装的是煤粉），rf 是测距误差的倍数（1899 年前后英、美、日已经用上光学测距仪）。
 // 各年代的通用参数。nb 没有接舷战（后膛枪和速射炮以后） ek 炮位炮的散布 rg 测距误差占距离的几成 hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
