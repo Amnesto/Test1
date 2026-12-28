@@ -32,7 +32,7 @@ export class Setup{
   if(b.dataset.t){$('#sk').dataset.tab=b.dataset.t;this.tabs();this.look(b.dataset.t==='f'?2:+b.dataset.t);return}
   if(b.dataset.e){const k=b.dataset.e;if(k===c.era)return;c.era=k;c.nat=DUO[k].slice();this.first();c.army=[0,1].map(i=>this.fl(i));this.era();for(const i of[0,1])this.list(i);this.fo=this.fo===1?1:0;this.up(1);return}
   // 地图只管地方和打法，不动国家；要当年的双方，另点一下
-  if(b.dataset.w){const w=FAME[c.era][+b.dataset.w];Object.assign(c,{map:w.n,land:region(c.era,w.nat)||'eu',field:w.field,rule:w.rule||'open',att:w.att||c.att,me:w.me??c.me,wx:w.wx||'clear'});this.fo=2;this.up(1);return}
+  if(b.dataset.w){const w=FAME[c.era][+b.dataset.w];Object.assign(c,{map:w.n,land:w.land||region(c.era,w.nat)||'eu',field:w.field,rule:w.rule||'open',att:w.att||c.att,me:w.me??c.me,wx:w.wx||'clear'});this.fo=2;this.up(1);return}
   if(b.id==='skh2'){const w=this.map();if(!w)return;c.nat=w.nat.slice();c.army=[0,1].map(i=>this.fl(i,'bal',w.no,w.add?.[i]));for(const i of[0,1])this.list(i);this.fo=2;this.up(1);return}
   if(b.dataset.f){c.field=b.dataset.f;this.fo=2;this.up(1);return}
   if(G==='rul'){c.rule=v==='open'?'open':'hold';if(v!=='open')c.att=v;this.fo=2;this.up(1)}else if(G==='pos'){c.me=+v;this.fo=2;this.up(1)}
@@ -42,7 +42,7 @@ export class Setup{
  // 换年代：国家按钮跟着换
  era(){const c=this.c;for(const i of[0,1])$('#nat'+i).innerHTML=nats(c.era).map(k=>`<button data-v="${k}">${NAT[k].short}</button>`).join('');const w=$('#skw');if(w)w.innerHTML=`<span>地图</span>${FAME[c.era].map((f,i)=>`<button data-w="${i}">${f.n} ${f.y<0?'前'+-f.y:f.y}</button>`).join('')}<button id="skh2" title="两边换成当年交战的国家和部队">当年的双方</button>`}
  // 地形跟着地图走。刚换年代：先给一张和两边国家对得上的
- first(){const c=this.c,L=FAME[c.era],w=L.find(w=>w.nat.join()===c.nat.join())||L.find(w=>w.nat.includes(c.nat[0])||w.nat.includes(c.nat[1]))||L[0];Object.assign(c,{map:w.n,land:region(c.era,w.nat)||'eu',field:w.field,wx:w.wx||'clear'})}
+ first(){const c=this.c,L=FAME[c.era],w=L.find(w=>w.nat.join()===c.nat.join())||L.find(w=>w.nat.includes(c.nat[0])||w.nat.includes(c.nat[1]))||L[0];Object.assign(c,{map:w.n,land:w.land||region(c.era,w.nat)||'eu',field:w.field,wx:w.wx||'clear'})}
  map(){return FAME[this.c.era].find(w=>w.n===this.c.map)}
  say(t){if(!this.root.isConnected)return;const m=$('#skm');m.textContent=t;m.className='bad';clearTimeout(this.mt);this.mt=setTimeout(()=>this.state(),2600)}
  list(i){const N={kinds:kinds(this.c.nat[i],this.c.nat[1-i],this.c.era)},has=c=>N.kinds.some(k=>KIND[k].cls===c);for(const[p,q]of[['cav','cav'],['gun','art']])$(`#sk${i} [data-p=${p}]`).hidden=!has(q);$('#li'+i).innerHTML=CL.filter(([c])=>has(c)).map(([c,n])=>`<h3>${c==='cav'&&bigN(N)?N.kinds.some(k=>KIND[k].big==='ele')?'骑兵与战象':'骑兵与战车':n}</h3>`+N.kinds.filter(k=>KIND[k].cls===c).map(k=>{const K=KIND[k],id=`u${i}-${k}`;return`<div class="ur" id="${id}"><button class="un" data-k="${k}" data-d="i" aria-expanded="false" title="看数值">${svg(K)}<b>${K.shop||K.label}</b><small>${K.tip}</small></button><em>${num(K.cost)}</em><div class="st"><button data-k="${k}" data-d="-" aria-label="减少${K.shop||K.label}">−</button><output></output><button data-k="${k}" data-d="+" aria-label="增加${K.shop||K.label}">＋</button></div><div class="de"><p></p><div class="ba">${bars(k)}</div></div></div>`}).join('')).join('')}

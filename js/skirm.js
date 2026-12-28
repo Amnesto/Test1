@@ -12,7 +12,7 @@ export const FIELDS=[
 // 地貌和国家各选各的。没选过时，按年代和当年的双方给一个合适的
 export const LANDS={eu:'欧洲田野',dry:'干旱地',steppe:'草原',ea:'东亚平野',veld:'南非草坡',mx:'墨西哥高原'};
 export const landOf=c=>LANDS[c.land]?c.land:region(c.era||'nap',c.nat)||'eu';
-export const region=(e,n)=>{const h=(...k)=>k.some(x=>n?.includes(x)),self=n?.[0]===n?.[1];if(e==='bz'||e==='ia')return h('yi','zw','ji','cu')?'ea':'dry';if(e==='gp'||e==='rr'||e==='re')return h('xn')||h('ha')&&self?'steppe':h('qn','zo','ha')?'ea':h('de')||h('ri')&&(h('ga')||self)||h('ga')?'':'dry';if(h('az'))return'mx';if(h('zu'))return'veld';if(h('qg','jp','qb','bk','jn'))return'ea';if(h('bw'))return'veld';if(h('rs'))return'steppe';if(e==='bx')return self?'veld':'';if(e==='em')return h('tg')?self?'ea':'steppe':h('um')&&!h('mf')?'dry':'';if(e==='hm')return h('sg')?'ea':self&&h('mo')?'steppe':self&&h('cr')?'':'dry';if(e==='lm')return h('mo')?'steppe':h('mg')?h('ot')?'steppe':'ea':self&&h('ot')?'dry':'';return''};
+export const region=(e,n)=>{const h=(...k)=>k.some(x=>n?.includes(x)),self=n?.[0]===n?.[1];if(e==='bz'||e==='ia')return h('yi','zw','ji','cu')?'ea':'dry';if(e==='gp'||e==='rr'||e==='re')return h('xn')||h('ha')&&self?'steppe':h('qn','zo','ha')?'ea':h('de')||h('ri')&&(h('ga')||self)||h('ga')?'':'dry';if(h('az','ic'))return'mx';if(h('zu'))return'veld';if(h('qg','jp','qb','bk','jn','mi'))return'ea';if(h('bw'))return'veld';if(h('rs'))return'steppe';if(e==='bx')return self?'veld':'';if(e==='em')return h('tg')?self?'ea':'steppe':h('um')&&!h('mf')?'dry':'';if(e==='hm')return h('sg')?'ea':self&&h('mo')?'steppe':self&&h('cr')?'':'dry';if(e==='lm')return h('mo')?'steppe':h('mg')?h('ot')?'steppe':'ea':self&&h('ot')?'dry':'';return''};
 const LN={mx:['高原谷地','高原上的开阔谷地'],dry:['干谷','晒得发白的旱地'],steppe:['草原洼地','一望无边的草原'],veld:['山前草坡','金黄的荒草坡，北边立着平顶山'],ea:['山前平野','群山围着的平野'],'':['林边空地','林子边上的开阔谷地']};
 export const land=(F,c)=>{const e=c.era||'nap';const b=landOf(c)==='eu'?'':landOf(c);if(e==='nap'&&!b)return F;const open=!!b||/^(bz|ia|gp|rr|re|em)$/.test(e);if(open){const L=LN[b];return{...F,name:{farm:L[0],east:'东侧浅谷',west:'西山头',south:'南坡'}[F.id],tip:F.id==='farm'?`${L[1]}，北边山脊高出一截，没有房子可躲。`:/^(bz|ia|gp|rr|re|em)$/.test(e)?F.tip.replace('，炮兵有好阵地','，弓弩有好阵地'):F.tip,farm:0,open:1,bio:b,pt:F.pt.farm?{...F.pt,name:'谷口',farm:0}:F.pt}}const n=e==='hm'||e==='lm'?'石墙庄园':'白墙农庄';return F.farm?{...F,name:n,pt:{...F.pt,name:n}}:F};
 export const WX={sun:{name:'晴天'},clear:{name:'晴间多云'},dull:{name:'阴天'},mist:{name:'薄雾',sight:290}};
@@ -44,7 +44,7 @@ export function deploy(W,list,z,home,F,o={}){const S=home>0,f=S?-1:1,dir=S?PI:0,
  cav.forEach((e,i)=>{const s=i%2?1:-1,k=i>>1,per=max(1,ceil(cavN/4)),c=k/2|0;put(e,cx+s*(wid/2-(cav.some(e=>e.c.big)?30:26)-(k%2)*0-c*(cav.some(e=>e.c.big)?60:52)),d0+22+(k%2)*42,'line')});
  gen.forEach(e=>put(e,cx+8,d0+min(34,dr*.55),'line'));return U}
 // 名仗里两边各是哪几家：番号换成当天到场的
-const ALT={jn:'jn_tk',ec:'ec_r',bk:'bk_ch'};// 同国内战，对面换一面旗
+const ALT={jn:'jn_tk',ec:'ec_r',bk:'bk_ch',ic:'ic_hu'};// 同国内战，对面换一面旗
 const OWN=['ec_whit','ec_drag','jn_noda','jn_sohe'];
 function house(H,k,j){if(!H)return;const K=KIND[k],h=H[k]||(OWN.includes(k)?null:H[K.cls]||(K.cls==='inf'?null:H.inf));if(!h)return;const a=NAT[K.nat].names[k][0].split(' ').slice(1).join(' '),b=h[j%h.length],n=floor(j/h.length)+1,m=a.match(/^(第?)(.*?)(\d+)(.*)$/);return m?`${b} ${m[1]?(K.cls==='cav'?'骑兵':K.label)+'第':m[2]}${n}${m[4]}`:b+' '+a+(n>1?' '+n:'')}
 // ---------- 生成战斗 ----------

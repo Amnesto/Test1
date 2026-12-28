@@ -3,11 +3,12 @@ import {CLS,TRAF} from './nv_data.js';
 import {CL1} from './nv_cls1.js';
 import {CL2} from './nv_cls2.js';
 import {CL0} from './nv_cls0.js';
+import {CL3} from './nv_cls3.js';
 import {GUN,groups} from './nv_guns.js';
 import {NAT} from './nv_nat.js';
 export {GUN,NAT};
 const {round,min,max,floor}=Math;
-export const ALL={...CLS,...CL0,...CL1,...CL2};
+export const ALL={...CLS,...CL0,...CL1,...CL2,...CL3};
 // 特拉法加那批船型放进遭遇战：价钱、满编、名字
 const O={b100:['一级舰 100 炮',1500,837,100,'三层炮甲板，海军上将的座舰。胜利号就是这一级。','不列颠尼亚|Britannia'],b98:['二级舰 98 炮',1230,738,98,'三层甲板里的便宜货，下层照样是 32 磅炮，近战很硬，跑得慢。','巴夫勒|Barfleur;光荣|Glory;威尔士亲王|Prince of Wales'],b80:['三级舰 80 炮',1060,719,80,'从法国人手里缴来的大两层甲板舰。','卡诺珀斯|Canopus;恺撒|Caesar;福德罗扬|Foudroyant;纪律|Gibraltar'],b74:['三级舰 74 炮',900,590,74,'皇家海军的主力。炮组一分半钟一轮，是当时世界上最快的。',''],b64:['三级舰 64 炮',640,491,64,'老式的轻战列舰，下层只有 24 磅炮。','阿尔戈斯|Argus;狮子|Lion;雷索卢申|Resolution'],bf:['巡航舰 38 炮',380,264,38,'舰队的眼睛。能追能跑，不该去和战列舰对轰。','安菲翁|Amphion;不倦|Indefatigable;香农|Shannon'],
  f80:['80 炮舰',1060,840,80,'下层 36 法磅重炮，一舷投射量比英国的三层甲板舰不差多少。','勇士|Vaillant;伯兰|Berlin'],f74:['74 炮舰',870,690,74,'船造得比英国的又大又快，炮手常年被封锁在港里，练得少。',''],ff:['巡航舰 40 炮',370,330,40,'18 磅炮的大型巡航舰。','坚毅|Constance;贝洛娜|Bellone;弗洛尔|Flore']};
@@ -15,7 +16,7 @@ const T0=TRAF.ships();for(const k in O){const[n,cost,crew,g,t,x]=O[k],c=ALL[k]={
 for(const k in ALL){const c=ALL[k];c.key=k;c.mg=c.fam?groups(c):[];c.prop??='sail';c.dr??=round(c.L*1.28)/10;c.hp??=round(c.L*c.B*(.62+.2*(c.d||1)));c.crew??=typeof c.n==='number'?c.n:600;c.max=c.pack||c.nmf?99:c.nm?.length||99}
 export const cls=k=>ALL[k];
 // 舰旗
-export const ENS={eg:'egR',ht:'-',my:'-',nv:'nvR',el:'-',cu:'cuE',gk:'gkR',mk:'mkR',pe:'peR',qn:'qnE',ro:'vex',ca:'caR',se:'seR',ri:'vex',ga:'-',de:'-',ha:'haE',mf:'orf',um:'frW',vk:'rav',ag:'wyv',nm:'nmE',tg:'tgE',cr:'crE',ay:'ayE',mo:'moE',sg:'sgE',en:'enG',fq:'frS',ot:'otE',mg:'mgE',es:'burgE',fv:'frLys',az:'-',pt:'ptE',te:'tuE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qbG',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45'};
+export const ENS={eg:'egR',ht:'-',my:'-',nv:'nvR',el:'-',cu:'cuE',gk:'gkR',mk:'mkR',pe:'peR',qn:'qnE',ro:'vex',ca:'caR',se:'seR',ri:'vex',ga:'-',de:'-',ha:'haE',mf:'orf',um:'frW',vk:'rav',ag:'wyv',nm:'nmE',tg:'tgE',cr:'crE',ay:'ayE',mo:'moE',sg:'sgE',en:'enG',fq:'frS',ot:'otE',mg:'mgE',es:'burgE',fv:'frLys',az:'-',pt:'ptE',te:'tuE',jn:'-',sw:'swE',hr:'hrE',sp:'burgE',fb:'frW',ec:'enR',nd:'nlE',px:'pxE',au:'hrE',fk:'frW',ge:'gbW7',fr:'frC',gb:'gbE',pr:'pxE',us:'us34',cs:'csaE',pk:'pkE',fi:'frC',ah:'auE',bc:'gbE',rs:'ruE',qb:'qbG',bk:'jpH',bx:'gbE',qg:'qgE',jp:'jpN',bw:'gbE',fz:'frC',gz:'dkE',uz:'us45',mi:'miE',ic:'-',ep:'es',ao:'auE',ru:'ruE'};
 const by=p=>Object.keys(ALL).filter(k=>k.startsWith(p+'_'));
 // 一国能选的船，贵的在前
 export const LIST={};for(const n in NAT)if(n!=='sp5'){const L=n==='gb'?['b100','b98','b80','b74','b64','bf']:n==='fr'?['fr_118','f80','f74','ff']:by(n);LIST[n]=L.sort((a,b)=>ALL[b].cost-ALL[a].cost)}

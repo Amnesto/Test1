@@ -45,6 +45,8 @@ export const NAT={
  pt:n('葡萄牙',{re:205,sk:.88,will:1.9,ms:1.15,bd:.42,gap:150,brd:.35}),
  te:n('英国',{re:200,sk:.86,will:1.85,rig:.15,ms:1.1,bd:.20,gap:165,brd:.12,shy:175,cry:'hurrah'}),
  jn:n('日本',{re:520,sk:.46,will:1.6,ms:1.45,bd:.30,gap:26,brd:.8}),
+ mi:n('明朝',{re:225,sk:.68,will:1.9,ms:1.7,bd:.22,gap:42,brd:.45,rig:.1}),
+ ic:n('印加',{re:600,sk:.30,will:1.6,ms:.9,bd:-.20,gap:12,brd:1}),
  // 三十年战争
  sw:n('瑞典',{re:300,sk:.68,will:1.6,gap:85,brd:.3}),
  hr:n('帝国',{re:340,sk:.54,will:1.35,gap:70,brd:.3}),
@@ -59,6 +61,9 @@ export const NAT={
  ge:n('英国',{re:145,ft:1.8,rig:.12,sk:.93,will:1.95,skr:1,fs:.5,bd:.3,gap:45,cry:'hurrah'}),
  // 拿破仑时期补一家
  pr:n('普鲁士',{re:225,sk:.58,will:1.5,gap:60,brd:.3}),
+ ep:n('西班牙',{re:240,sk:.62,will:1.35,rig:.35,skr:.7,ms:1.0,bd:.10,gap:62,cr:.8,brd:.35}),
+ ao:n('奥地利',{re:235,sk:.55,will:1.4,gap:65,brd:.3}),
+ ru:n('俄国',{re:165,ft:1.7,sk:.80,will:1.95,rig:.15,skr:.85,fs:.8,bd:.22,gap:42,brd:.3,cry:'hurrah'}),
  // 线膛枪时代
  us:n('联邦',{re:130,sk:.80,will:2.0,rm:.25,gap:300,cry:'hurrah'}),
  cs:n('邦联',{re:140,sk:.74,will:2.1,rm:.6,gap:240}),
