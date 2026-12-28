@@ -28,7 +28,7 @@ export const ARM={
  pt_art:old('rn_gun'),te_art:old('rn_gun'),ec_art:old('rn_gun'),nd_art:old('rn_gun'),
  mi_art:{gun:'fl_gun',am:{ball:1},pen_:3,sm:1,bl:1,can:130,rc:.3,shot:'一斤上下的小铅弹，后头换子铳接着放；近处改装散子'},
  mi_big:old('dj_gun',{shot:'七斤的大铅弹，落地弹跳着穿过队列；近处改打霰弹'}),
- ep_art:old('ep_gun'),ep_art4:old('ep_gun'),ao_art:old('au_gun'),ao_art6:old('au_gun'),ru_art:old('ru_gun'),
+ ep_art:old('ep_gun'),ep_art4:old('ep_gun'),ao_art:old('au_gun'),ao_art6:old('au_gun'),ru_art:old('ru_gun'),am_art:old('gb_gun'),am_art6:old('gb_gun'),am_big:old('ru_gun'),
  ru_ein:{gun:'re_gun',am:{ball:.35,shell:.65},R:5.0,kp:.34,tf:.16,shot:'锥形药室的短管炮：爆炸弹为主，也打实心弹，近处打霰弹'},
  qb_art:old('qo_gun'),bk_art:old('bk_gun',{shot:'实心弹，不会爆炸，落地弹跳着穿过队列；照荷兰书铸的滑膛炮，比洋人的线膛炮差一大截'}),
  qb_tq:{gun:'tq_gun',am:{ball:1},pen_:3,sm:1,can:120,rc:.25,shot:'一两多重的大铅丸，一枪能穿两三个人；近处改装一把散子'},

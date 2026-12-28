@@ -5,7 +5,7 @@ import {WMAT,wallOf} from './ruinmat.js';import {reprep} from './tac.js';import 
 const {abs,min,max,hypot:hyp,sin,cos,atan2,PI,floor,sqrt,round,exp,log,cbrt,ceil}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 // 每种炮的弹丸：[弹重 kg, 口径 m, 初速 m/s, 装药 kg（折算成高爆药）, 1=长形弹]。没列的按 6 磅炮算
 const S12=[6.0,.118,430,.10],S9=[4.1,.103,425,.07],S8=[4.0,.102,425,.07],S6=[2.75,.090,430,.05],S4=[1.95,.081,430,.04];
-export const PH={fr_art:S12,pr_art:S12,px_art:S12,au_art:S12,fk_art:S12,ge_art:S12,ao_art:S12,ru_art:S12,us_art:S12,cs_art:S12,rs_art:S12,br_art:S9,bc_art:S9,ep_art:S8,ep_art4:S4,
+export const PH={fr_art:S12,pr_art:S12,px_art:S12,au_art:S12,fk_art:S12,ge_art:S12,ao_art:S12,ru_art:S12,us_art:S12,cs_art:S12,rs_art:S12,br_art:S9,bc_art:S9,ep_art:S8,ep_art4:S4,am_art:S12,am_art6:S6,am_big:[10.9,.142,450,0],
  fr_art6:S6,br_art6:S6,pr_art6:S6,ao_art6:S6,sw_art:[1.5,.075,380,0],hr_art:[10.9,.145,390,0],es_art:[3.8,.105,360,0],fv_art:[4.0,.105,380,0],sp_art:[4.6,.110,390,0],fb_art:[4.2,.105,400,0],
  mg_art:[2.6,.100,200,0],pt_art:[3.8,.105,360,0],te_art:[4.0,.105,370,0],ec_art:[4.0,.105,380,0],nd_art:[4.4,.108,390,0],fq_art:[3.8,.105,370,0],ot_art:[5.0,.115,360,0],
  mi_art:[.6,.048,300,0],mi_big:[4.1,.090,320,0],qb_art:[3.4,.098,320,0],qb_tq:[.055,.022,400,0],bk_art:[2.9,.090,370,0],ru_ein:[7.2,.120,340,.20],

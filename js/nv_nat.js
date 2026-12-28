@@ -64,6 +64,7 @@ export const NAT={
  ep:n('西班牙',{re:240,sk:.62,will:1.35,rig:.35,skr:.7,ms:1.0,bd:.10,gap:62,cr:.8,brd:.35}),
  ao:n('奥地利',{re:235,sk:.55,will:1.4,gap:65,brd:.3}),
  ru:n('俄国',{re:165,ft:1.7,sk:.80,will:1.95,rig:.15,skr:.85,fs:.8,bd:.22,gap:42,brd:.3,cry:'hurrah'}),
+ am:n('美国',{re:134,ft:1.75,sk:.94,will:1.85,rig:.18,skr:1,fs:.5,bd:.24,gap:55,brd:.2,stun:1,cry:'hurrah'}),
  // 线膛枪时代
  us:n('联邦',{re:130,sk:.80,will:2.0,rm:.25,gap:300,cry:'hurrah'}),
  cs:n('邦联',{re:140,sk:.74,will:2.1,rm:.6,gap:240}),

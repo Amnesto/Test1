@@ -14,7 +14,7 @@ const NK={eg:['rw_egy',['eg_arc','eg_spr','eg_shd']],ht:['rw_med',['ht_arc','ht_
  sw:['sw_art',['sw_musk']],hr:['hr_art',['hr_musk']],sp:['sp_art',['sp_musk','sp_arq']],fb:['fb_art',['fb_musk']],ec:['ec_art',['ec_musk']],nd:['nd_art',['nd_musk']],
  px:['sm_jack',['px_line'],'sm_off'],au:['sm_jack',['au_line'],'sm_off'],fk:['sm_jack',['fk_line'],'sm_off'],ge:['sm_jack',['ge_line'],'sm_off'],
  pr:['sm_jack',['pr_line'],'sm_off'],gb:['sm_jack',['sm_mar'],'sm_off'],fr:['sm_jack',['sm_fus'],'sm_off'],
- ep:['sm_jack',['sm_sp'],'sm_off'],ao:['sm_jack',['ao_line'],'sm_off'],ru:['sm_jack',['ru_line'],'sm_off'],
+ ep:['sm_jack',['sm_sp'],'sm_off'],ao:['sm_jack',['ao_line'],'sm_off'],ru:['sm_jack',['ru_line'],'sm_off'],am:['sm_jack',['am_mar'],'sm_off'],
  us:['sm_jack',['us_inf'],'sm_off'],cs:['sm_jack',['cs_inf'],'sm_off'],pk:['sm_jack',['pk_line'],'sm_off'],fi:['sm_jack',['fi_line'],'sm_off'],ah:['sm_jack',['ah_line'],'sm_off'],bc:['sm_jack',['bc_line'],'sm_off'],rs:['sm_jack',['rs_line'],'sm_off'],qb:['qb_art',['qb_niao','qb_teng']],bk:['bk_art',['bk_tepp','bk_sam']],
  bx:['sm_jack',['bx_nav'],'sm_off'],bw:['sm_jack',['bx_nav'],'sm_off'],qg:['qg_art',['qg_mao']],jp:['sm_jack',['jp_inf'],'sm_off'],fz:['sm_jack',['fz_mar'],'sm_off'],gz:['sm_jack',['gz_sea'],'sm_off'],uz:['sm_jack',['uz_inf'],'sm_off'],/* 一战：深蓝水兵服、无檐帽；德俄奥帽后有飘带，法国有红绒球，美国戴白帽 */...Object.fromEntries(Object.entries({wb:'wb',wi:'wb',wd:'wd',wr:'wd',wa:'wd',wf:'wf',wu:'wu'}).map(([k,q])=>[k,[q+'_tar',[q+'_tar'],'ww_noff']]))};
 // 各人用自己兵器的那套动作；桨手和炮手用操炮那一套
