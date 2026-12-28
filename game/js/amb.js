@@ -64,8 +64,11 @@ export class Amb{
  wx(w){if(!this.f)return;const a=this.sn?{sun:0,clear:.10,dull:.75,mist:1}[w]??.1:w==='mist'?.4:1;this.f.material.uniforms.uAm.value=a;this.f.visible=a>0}
  step(dt,cp,fx){if(this.w)for(const e of this.w.userData.w){e.t+=dt*e.v;for(const m of e.m)m.rotation.z=e.t}if(!(dt>0))return;
   // 只给近处的烟囱和营火出烟，每秒重排一次远近
-  this.st-=dt;if(this.st<0){this.st=1;for(const e of this.E)e.d=hypot(e.p[0]-cp.x,e.p[2]-cp.z);this.near=this.E.filter(e=>e.d<950).sort((a,b)=>a.d-b.d).slice(0,this.nE)}
+  this.st-=dt;if(this.st<0){this.st=1;for(const e of this.E)e.d=hypot(e.p[0]-cp.x,e.p[2]-cp.z);this.near=this.E.filter(e=>e.d<950&&!e.no).sort((a,b)=>a.d-b.d).slice(0,this.nE)}
   const t=U.uTime.value;for(const e of this.near){e.t-=dt;if(e.t>0)continue;const[x,y,z]=e.p,r=()=>R()-.5;if(e.k==='fi'){e.t=.13+R()*.10;if(e.d<260)fx.add(x+r()*.35,y+.12,z+r()*.35,r()*.15,.9+R()*.6,r()*.15,.55+R()*.35,.16,.34,7,.85,t);if(R()<.28)fx.add(x+r()*.2,y+.7,z+r()*.2,r()*.2,1.0+R()*.5,r()*.2,8+R()*5,.22,1.5+R()*.8,4,.17,t)}
    else{e.t=(.42+R()*.35)/e.q*(e.d>400?1.7:1);fx.add(x+r()*.15,y,z+r()*.15,r()*.15,1.25+R()*.7,r()*.15,9+R()*6,.20,1.7+R()*.9,R()<.75?0:4,.15*e.q*(e.d>400?1.5:1),t)}}}
+ // 房子烧了、塌了：烟囱不再冒炊烟，风车的翼跟着没了
+ stop(x,z,r,w){for(const e of this.E)if(e.k==='ch'&&hypot(e.p[0]-x,e.p[2]-z)<r)e.no=1;this.st=0;if(w&&this.w)for(const e of this.w.userData.w){const p=e.m[0].position;if(hypot(p.x-x,p.z-z)<r)for(const m of e.m)m.visible=false}}
+ mend(){for(const e of this.E)e.no=0;if(this.w)for(const e of this.w.userData.w)for(const m of e.m)m.visible=true}
  free(){this.b.free();if(this.f){this.f.geometry.dispose();this.f.material.dispose()}for(const o of this.sh)o.removeFromParent()}
 }

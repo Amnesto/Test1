@@ -1,0 +1,17 @@
+// 碎块的物理：重力、空气阻力、浮力、进水、水的阻力、砸在甲板上弹起再停住。单位米、千克、秒
+const {min,max,abs,sqrt,exp,hypot}=Math,cl=(x,a,b)=>x<a?a:x>b?b:x,G=9.81,RW=1025;
+export const rot=(q,x,y,z,o)=>{const[a,b,c,w]=q,u=2*(b*z-c*y),v=2*(c*x-a*z),t=2*(a*y-b*x);o[0]=x+w*u+b*t-c*v;o[1]=y+w*v+c*u-a*t;o[2]=z+w*t+a*v-b*u;return o};
+const inv=(q,x,y,z,o)=>{Q[0]=-q[0];Q[1]=-q[1];Q[2]=-q[2];Q[3]=q[3];return rot(Q,x,y,z,o)},Q=[0,0,0,1],A=[0,0,0],B=[0,0,0];
+// h 半尺寸 m 质量 V 围起来的体积 fl 灌满水以后剩下的浮力占自重多少（大于 1 就一直漂着） n 取样点数 [x,y,z]
+// open 断口：[轴向 z 的断口位置…]，离断口越近进水越快；bk 有水密隔壁
+export function body(o){const[hx,hy,hz]=o.h,n=o.n||[2,2,2],P=[];for(let i=0;i<n[0];i++)for(let j=0;j<n[1];j++)for(let k=0;k<n[2];k++){const f=(a,N,h)=>N<2?0:(a/(N-1)*2-1)*h*(1-.5/N);P.push([f(i,n[0],hx),f(j,n[1],hy),f(k,n[2],hz)])}const N=P.length,R=new Float64Array(N),W=new Float64Array(N);P.forEach((p,i)=>{if(!o.open){R[i]=o.leak??.6;return}let s=1e9;for(const z of o.open)s=min(s,abs(p[2]-z));R[i]=.6*(o.k??1)/(3+s)*(o.bk&&s>12?.3:1)});
+ const m=o.m,hm=max(.04,min(hx,hy,hz)),rb=m/o.V;return{...o,P,R,W,ry:max(.06,hy/n[1]),k2:.45*max(.5,RW/rb)/(2*hm+.15*hypot(hx,hz))+.01,ka:.44/(max(60,rb)*max(.03,2*hm)),I:[m/3*(hy*hy+hz*hz),m/3*(hx*hx+hz*hz),m/3*(hx*hx+hy*hy)].map(v=>max(v,m*.004)),s:(o.fl??0)*m/(RW*o.V),wet:0,slow:0,t:0}}
+// 在世界坐标 (rx,ry,rz)（相对质心）加一个冲量
+export function push(b,jx,jy,jz,rx,ry,rz){const v=b.v,w=b.w,m=b.m;v[0]+=jx/m;v[1]+=jy/m;v[2]+=jz/m;inv(b.q,ry*jz-rz*jy,rz*jx-rx*jz,rx*jy-ry*jx,A);rot(b.q,A[0]/b.I[0],A[1]/b.I[1],A[2]/b.I[2],A);w[0]+=A[0];w[1]+=A[1];w[2]+=A[2]}
+// sea(x,z) 水面高 deck(x,y,z) 在甲板下面多深：返回 {d 深度, n 法线, v 甲板那点的速度} 或 null
+export function step(b,dt,sea,deck){b.t+=dt;const{p,q,v,w,P,W,R}=b,n=P.length,mn=b.m/n;v[1]-=G*dt;{const s=hypot(v[0],v[1],v[2]),k=exp(-b.ka*s*dt);v[0]*=k;v[1]*=k;v[2]*=k}let wet=0,hit=0,av=0;if(b.mix){for(let i=0;i<n;i++)av+=W[i];av/=n;const k=min(1,b.mix*dt);for(let i=0;i<n;i++)W[i]+=(av-W[i])*k}
+ for(let i=0;i<n;i++){const L=P[i];rot(q,L[0],L[1],L[2],B);const rx=B[0],ry=B[1],rz=B[2],x=p[0]+rx,y=p[1]+ry,z=p[2]+rz;const d=sea(x,z)-y,sub=cl(d/(2*b.ry)+.5,0,1);if(sub>0){wet+=sub;if(R[i]&&W[i]<1&&d>-.3)W[i]=min(1,W[i]+R[i]*sqrt(2*G*max(.05,d+.3))*dt);const f=RW*G*b.V/n*sub*(1-W[i]*(1-b.s)),vx=v[0]+w[1]*rz-w[2]*ry,vy=v[1]+w[2]*rx-w[0]*rz,vz=v[2]+w[0]*ry-w[1]*rx,s=hypot(vx,vy,vz),k=1-exp(-(.5+b.k2*s)*sub*dt);push(b,-vx*k*mn,f*dt-vy*k*mn,-vz*k*mn,rx,ry,rz)}
+  if(deck){const c=deck(x,y,z);if(c){hit++;const vx=v[0]+w[1]*rz-w[2]*ry-c.v[0],vy=v[1]+w[2]*rx-w[0]*rz-c.v[1],vz=v[2]+w[0]*ry-w[1]*rx-c.v[2],[a,e,g]=c.n,vn=vx*a+vy*e+vz*g;p[0]+=a*c.d*.25/n*2;p[1]+=e*c.d*.25/n*2;p[2]+=g*c.d*.25/n*2;if(vn<0){const cx=ry*g-rz*e,cy=rz*a-rx*g,cz=rx*e-ry*a;inv(q,cx,cy,cz,A);const im=1/b.m+A[0]*A[0]/b.I[0]+A[1]*A[1]/b.I[1]+A[2]*A[2]/b.I[2],j=-(vn<-2?1.22:1)*vn/im,tx=vx-vn*a,ty=vy-vn*e,tz=vz-vn*g,ts=hypot(tx,ty,tz)||1,jt=min(.5*j,ts*b.m*.35/n*2);push(b,a*j-tx/ts*jt,e*j-ty/ts*jt,g*j-tz/ts*jt,rx,ry,rz)}}}}
+ /* 转动：先把角速度的阻尼算上，再转姿态 */const da=exp(-(.05+(hit?.8:0)+(wet?.35:0))*dt),s=hypot(w[0],w[1],w[2]),cap=s>14?14/s:1;w[0]*=da*cap;w[1]*=da*cap;w[2]*=da*cap;p[0]+=v[0]*dt;p[1]+=v[1]*dt;p[2]+=v[2]*dt;const[a,e,c,d]=q,hx=w[0]*dt/2,hy=w[1]*dt/2,hz=w[2]*dt/2;q[0]=a+hx*d+hy*c-hz*e;q[1]=e+hy*d+hz*a-hx*c;q[2]=c+hz*d+hx*e-hy*a;q[3]=d-hx*a-hy*e-hz*c;const l=1/hypot(...q);q[0]*=l;q[1]*=l;q[2]*=l;q[3]*=l;
+ b.wet=wet/n;b.hit=hit;const sp=hypot(v[0],v[1],v[2])+s*.5*b.h[2];b.slow=hit&&sp<1.2?b.slow+dt:0;return b}
+export const flooded=b=>{let s=0;for(const x of b.W)s+=x;return s/b.W.length};

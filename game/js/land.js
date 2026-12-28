@@ -121,13 +121,14 @@ export class Land extends World{
  finish(){const D=this.D,n=NN*NN,g=this.gc,c=this.crop=new Uint8Array(n);for(let j=0;j<NN;j++)for(let i=0;i<NN;i++){const k=j*NN+i,q=g[k];if(q===0||q===2||q===14)c[k]=min(255,this.cropH(-698+4*i,-698+4*j)*100)}
   // 实心盒子
   // 连排的房子合成一整块来挡人：不然从这间推出来又掉进隔壁
-  const HB=[],RW={};for(const h of this.hs){if(h.k==='wreck')continue;if(!h.rw){HB.push(h);continue}(RW[h.rw]??=[]).push(h)}for(const k in RW){const g=RW[k],a=g[0],c=cos(a.a),q=sin(a.a);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const h of g){const X=c*(h.x-a.x)-q*(h.z-a.z),Z=q*(h.x-a.x)+c*(h.z-a.z);x0=min(x0,X-h.w/2);x1=max(x1,X+h.w/2);z0=min(z0,Z-h.d/2);z1=max(z1,Z+h.d/2)}const X=(x0+x1)/2,Z=(z0+z1)/2;HB.push({...a,x:a.x+c*X+q*Z,z:a.z-q*X+c*Z,w:x1-x0,d:z1-z0,h:max(...g.map(h=>h.h))})}
-  this.bx=HB.map(h=>({x:h.x,z:h.z,c:cos(h.a),s:sin(h.a),w:h.w/2,d:h.d/2,h:h.h+(h.pr?h.d*.25:0),r:hypot(h.w,h.d)/2,y:super.y(h.x,h.z),bar:h.k==='cwall'}));this.lw=this.wl.filter(l=>l.k==='w'||l.k==='f');if(!this.lw.length)this.lw=null;
+  const HB=[],RW={};for(const h of this.hs){if(h.k==='wreck')continue;if(!h.rw){HB.push([h]);continue}(RW[h.rw]??=[]).push(h)}HB.push(...Object.values(RW));this.bx=HB.map(g=>this.box_(g));this.lw=this.wl.filter(l=>l.k==='w'||l.k==='f');if(!this.lw.length)this.lw=null;
   // 木栅：人和马都过不去，看得过去、打得过去
   for(const l of this.wl)if(l.k==='p'){const n=max(1,round(l.len/8));for(let i=0;i<n;i++){const a=l.pt(l.len*i/n),b=l.pt(l.len*(i+1)/n),w=hypot(b[0]-a[0],b[1]-a[1]),A=atan2(-(b[1]-a[1]),b[0]-a[0]),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;this.bx.push({x,z,c:cos(A),s:sin(A),w:w/2+.1,d:.16,h:2.3,r:w/2+.2,y:super.y(x,z),bar:1,thin:1})}}this.bin(this.bx,'xb',(b,q)=>b.r+q);
   // 树干
   const t=this.T.filter(e=>max(abs(e[1]),abs(e[2]))<650&&e[0]!=='bamboo');this.tk=new Float32Array(t.length*3);this.th=new Int32Array(NN*NN).fill(-1);this.tn=new Int32Array(t.length);t.forEach((e,i)=>{const r=(this.SC[e[0]]||14)*e[3]*.019;this.tk[i*3]=e[1];this.tk[i*3+1]=e[2];this.tk[i*3+2]=clamp(r,.14,.42);const k=((e[2]+700)>>2)*NN+((e[1]+700)>>2);this.tn[i]=this.th[k];this.th[k]=i});
   let lo=1e9,hi=-1e9;for(const v of this.h){if(v<lo)lo=v;if(v>hi)hi=v}this.m.lo=lo;this.m.hi=hi;this.m.farm=[this.fts[0]?.x??0,this.fts[0]?.z??0]}
+ // 一间或者连着的几间房子合成一个挡人挡炮的盒子
+ box_(g){const a=g[0],c=cos(a.a),q=sin(a.a);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const h of g){const X=c*(h.x-a.x)-q*(h.z-a.z),Z=q*(h.x-a.x)+c*(h.z-a.z);x0=min(x0,X-h.w/2);x1=max(x1,X+h.w/2);z0=min(z0,Z-h.d/2);z1=max(z1,Z+h.d/2)}const X=(x0+x1)/2,Z=(z0+z1)/2,w=x1-x0,d=z1-z0,x=a.x+c*X+q*Z,z=a.z-q*X+c*Z,H=max(...g.map(h=>h.h));return{x,z,c,s:q,w:w/2,d:d/2,h:H+(a.pr?d*.25:0),r:hypot(w,d)/2,y:super.y(x,z),bar:a.k==='cwall',hs:g}}
  bin(L,nm,r){const m=this[nm]=new Map;L.forEach((b,i)=>{const q=r(b,2.5);for(let z=floor((b.z-q)/16);z<=floor((b.z+q)/16);z++)for(let x=floor((b.x-q)/16);x<=floor((b.x+q)/16);x++){const k=x*1024+z;let a=m.get(k);if(!a)m.set(k,a=[]);a.push(b)}})}
  boxes(x,z){return this.xb.get(floor(x/16)*1024+floor(z/16))}
  // 田块：和 terra.js 里着色器用的是同一套切分

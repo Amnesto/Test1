@@ -1,9 +1,6 @@
 // 房屋、地标、城墙、桥、栅栏、可以驻守的院子：全部按各地样式现搭，合成几大块网格
-import * as T from 'three';import {mat} from './gfx.js';import {stack} from './terra.js';import {World} from './sim.js';
+import * as T from 'three';import {mat} from './gfx.js';import {stack} from './terra.js';import {World} from './sim.js';import {SC,KEYS} from './shards.js';export {SC,KEYS};
 const {PI,sin,cos,abs,min,max,hypot,floor,round,ceil,sqrt,atan2}=Math,mix=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>x<a?a:x>b?b:x;
-// 贴图一格几米
-const SC={rubble:2.4,pale:2.6,ashlar:3,poly:3.4,brick:1.9,plaster:3,clay:3,adobe:2.3,plank:2,dark:2,thatch:2.4,reed:2.2,barrel:2.1,tile:2,pan:2.2,slate:2,shingle:2,marble:3,rock:4.5,mud:3,stony:3};
-const KEYS=Object.keys(SC);
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const k3=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 // 常用颜色（线性反照率）
@@ -12,7 +9,9 @@ const WD=[.150,.105,.066],WG=[.170,.150,.125],WK=[.058,.040,.028],LIME=[.56,.52,
 class Mk{
  constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.L=[];this.I=[];this.c=1;this.s=0;this.x=this.y=this.z=0;this.ms=new Set;this.cel=new Map;/* 冒烟的地方、营火、风车翼 */this.ch=[];this.fi=[];this.wm=[]}
  // 每 350 米一块，看不见的整块不画
- cell(x,z){const k=clamp(floor((x+700)/350),0,3)+','+clamp(floor((z+700)/350),0,3);let c=this.cel.get(k);if(!c)this.cel.set(k,c={P:[],N:[],U:[],C:[],L:[],I:[]});Object.assign(this,c)}
+ cell(x,z){const k=clamp(floor((x+700)/350),0,3)+','+clamp(floor((z+700)/350),0,3);let c=this.cel.get(k);if(!c)this.cel.set(k,c={P:[],N:[],U:[],C:[],L:[],I:[]});Object.assign(this,c);this.cc=c}
+ // 记下这一样东西占了哪一段网格，打坏的时候整段抠出来换成碎块
+ mark(k,x,z,f){const c=this.cc,v0=c.P.length/3,i0=c.I.length;f();if(c.I.length>i0)(this.rec??=[]).push({c,k,x,z,v0,v1:c.P.length/3,i0,i1:c.I.length})}
  at(x,y,z,a=0){this.c=cos(a);this.s=sin(a);this.x=x;this.y=y;this.z=z;return this}
  sub(x,y,z,a,f){const o=[this.c,this.s,this.x,this.y,this.z],p=this.w(x,y,z);const c=cos(a),s=sin(a),C=o[0]*c-o[1]*s,S=o[1]*c+o[0]*s;this.c=C;this.s=S;[this.x,this.y,this.z]=p;f();[this.c,this.s,this.x,this.y,this.z]=o}
  w(x,y,z){return[this.x+this.c*x+this.s*z,this.y+y,this.z-this.s*x+this.c*z]}
@@ -217,7 +216,7 @@ const tentAt=(B,x,z,R)=>B.sub(x,0,z,.2,()=>tent(B,3.2,4,R));FORT.tell=FORT.castl
 function line(B,W,l,R){const Y=(x,z)=>World.prototype.y.call(W,x,z),k=l.k,pav=l.o_.road;const open=(x,z)=>{for(const r of W.roads)if(r.at(x,z).d<r.w+.6)return true;for(const b of W.bd)if(hypot(b.x-x,b.z-z)<b.L)return true;const c=W.at(x,z);return c===3||c===4};const run=(st,f)=>{let p=l.pt(0);for(let s=st;s<=l.len+.01;s+=st){const q=l.pt(min(s,l.len));const x=(p[0]+q[0])/2,z=(p[1]+q[1])/2;if(!open(x,z)&&max(abs(x),abs(z))<694){B.cell(x,z);f(p,q,Y(p[0],p[1]),Y(q[0],q[1]))}p=q}};
  if(k==='w')run(2.4,(p,q,a,b)=>{const c=k3(STO,.85+.3*R()),t=.36,h=1.22+.1*R(),L=hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/L*t,nz=(q[0]-p[0])/L*t;B.at(0,0,0);const P=(e,y,s,h_)=>[e[0]+nx*s,y+h_,e[1]+nz*s];const m=W.D.hs==='inca'?'poly':'rubble';B.face(m,[P(p,a,1,-.5),P(p,a,.8,h),P(q,b,.8,h),P(q,b,1,-.5)].reverse(),c,[.7,1,1,.7].reverse());B.face(m,[P(q,b,-1,-.5),P(q,b,-.8,h),P(p,a,-.8,h),P(p,a,-1,-.5)].reverse(),c,[.7,1,1,.7].reverse());B.face(m,[P(p,a,.8,h),P(p,a,-.8,h),P(q,b,-.8,h),P(q,b,.8,h)].reverse(),k3(c,1.1));const n=4;for(let i=0;i<n;i++){const t_=(i+.5)/n,x=mix(p[0],q[0],t_),z=mix(p[1],q[1],t_);B.at(x,mix(a,b,t_)+h-.04,z,atan2(-(q[1]-p[1]),q[0]-p[0])+(R()-.5)*.2);B.box(m,0,0,0,.42+R()*.16,.14+R()*.1,.5,k3(c,.85+.3*R()))}});
  else if(k==='f'){const us=W.D.hs==='usa',h=1.3;let i=0;if(us)run(2.7,(p,q,a,b)=>{const L=hypot(q[0]-p[0],q[1]-p[1])||1,s=i++%2?1:-1,o=.55,nx=-(q[1]-p[1])/L*o,nz=(q[0]-p[0])/L*o;B.at(0,0,0);for(let y=0;y<5;y++)B.beam('plank',[p[0]-nx*s,a+.12+y*.25+(i%2)*.03,p[1]-nz*s],[q[0]+nx*s,b+.12+y*.25+(i%2)*.03,q[1]+nz*s],.11,.13,k3(WG,.9+.4*R()))});else run(2.4,(p,q,a,b)=>{B.at(0,0,0);B.beam('plank',[p[0],a-.3,p[1]],[p[0],a+h,p[1]],.14,.14,k3(WD,1.1));for(const y of[.45,.8,1.15])B.beam('plank',[p[0],a+y,p[1]],[q[0],b+y+(R()-.5)*.06,q[1]],.05,.12,k3(WG,.9+.3*R()))})}
- else if(k==='p'){const h=l.H||2.6;run(.29,(p,q,a)=>{const e=h*(.94+.1*R()),r=.115+.03*R();B.at(p[0]+(R()-.5)*.06,a,p[1]+(R()-.5)*.06,R()*6);B.cyl('plank',0,-.4,0,r,r*.95,e+.4,5,k3(WD,.75+.7*R()));B.cyl('plank',0,e,0,r*.95,0,.3,5,k3(WG,1.25))});run(2.4,(p,q,a,b)=>{B.at(0,0,0);for(const y of[h*.35,h*.75])for(const s of[1]){const L=hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/L*.17,nz=(q[0]-p[0])/L*.17;B.beam('plank',[p[0]+nx,a+y,p[1]+nz],[q[0]+nx,b+y,q[1]+nz],.1,.13,WD)}})}
+ else if(k==='p'){const h=l.H||2.6;run(.29,(p,q,a)=>B.mark('p',p[0],p[1],()=>{const e=h*(.94+.1*R()),r=.115+.03*R();B.at(p[0]+(R()-.5)*.06,a,p[1]+(R()-.5)*.06,R()*6);B.cyl('plank',0,-.4,0,r,r*.95,e+.4,5,k3(WD,.75+.7*R()));B.cyl('plank',0,e,0,r*.95,0,.3,5,k3(WG,1.25))}));run(2.4,(p,q,a,b)=>B.mark('p',(p[0]+q[0])/2,(p[1]+q[1])/2,()=>{B.at(0,0,0);for(const y of[h*.35,h*.75])for(const s of[1]){const L=hypot(q[0]-p[0],q[1]-p[1])||1,nx=-(q[1]-p[1])/L*.17,nz=(q[0]-p[0])/L*.17;B.beam('plank',[p[0]+nx,a+y,p[1]+nz],[q[0]+nx,b+y,q[1]+nz],.1,.13,WD)}}))}
  else if(k==='r')run(1.15,(p,q,a,b)=>{/* 土垒顶上的堡篮或鹿砦，隔三差五空一段 */const s=(p[0]*.07+p[1]*.05);if(sin(s*3)>.55)return;const gun=/^(eu|ger|aut|snow|usa|cri|med|jp|nch)$/.test(W.D.st)&&W.D.n!=='黑斯廷斯';B.at(p[0],a,p[1],atan2(-(q[1]-p[1]),q[0]-p[0]));if(gun)gab(B,0,0,.75,.42);else B.beam('plank',[0,-.1,0],[.1,.75,(l.o_.f??1)*.9],.10,.10,k3(WG,1.1))});
  else if(k==='d')run(1.6,(p,q,a)=>{if(R()<.45)return;B.at(p[0],a,p[1],R()*6);B.beam('plank',[0,0,0],[.25,.8+R()*.3,.5],.09,.09,WD)})}
 function rail(B,W,l){const Y=(x,z)=>{const d=W.deck(x,z);return d??World.prototype.y.call(W,x,z)};for(let s=0;s<l.len;s+=.72){const p=l.pt(s);if(max(abs(p[0]),abs(p[1]))>694)continue;B.cell(p[0],p[1]);B.at(p[0],Y(p[0],p[1]),p[1],atan2(p[2],p[3]));B.box('plank',0,-.06,0,2.3,.14,.24,k3(WK,1.3));}for(let s=0;s<l.len;s+=4){const p=l.pt(s),q=l.pt(min(l.len,s+4));if(max(abs(p[0]),abs(p[1]))>694)continue;B.cell(p[0],p[1]);B.at(0,0,0);for(const e of[-.72,.72])B.beam('',[p[0]-p[3]*e,Y(p[0],p[1])+.16,p[1]+p[2]*e],[q[0]-q[3]*e,Y(q[0],q[1])+.16,q[1]+q[2]*e],.07,.14,[.17,.15,.135],{r:.4})}}
@@ -229,18 +228,40 @@ function bridge(B,W,b){B.cell(b.x,b.z);B.at(b.x,0,b.z,atan2(b.nx,b.nz));const L=
  else{const m=max(1,round(b.L*2/4.4));for(let i=0;i<=m;i++){const z=mix(-b.L*.86,b.L*.86,i/m),y=yd(z)-.35;for(const x of[-w*.42,0,w*.42])B.beam('dark',[x*1.12,lv-3,z],[x,y,z],.24,.24,k3(WD,.8));B.beam('dark',[-w*.5,y,z],[w*.5,y,z],.24,.24,WD);if(y-lv>1.2)B.beam('dark',[-w*.44,lv+.1,z],[w*.42,y-.2,z],.1,.14,WD)}for(const x of[-w*.40,0,w*.40])for(let i=0;i<8;i++){const a=mix(-L,L,i/8),e=mix(-L,L,(i+1)/8);B.beam('dark',[x,yd(a)-.2,a],[x,yd(e)-.2,e],.2,.26,WD)}for(let z=-L;z<L;z+=.36)B.box('plank',0,yd(z)-.07,z,w+.1,.08,.33,k3(WG,.75+.45*((z*7.3%1+1)%1)));for(const s of[1,-1]){const N=max(3,round(L*2/2.2));for(let i=0;i<=N;i++){const z=mix(-L+.2,L-.2,i/N);B.box('plank',s*w/2,yd(z)-.1,z,.12,1.15,.12,WD);if(i<N){const e=mix(-L+.2,L-.2,(i+1)/N);for(const h of[.55,1.0])B.beam('plank',[s*w/2,yd(z)+h,z],[s*w/2,yd(e)+h,e],.07,.10,WD)}}}}}
 // ---------- 拼起来 ----------
 export function construct(W,D){const B=new Mk,Y=(x,z)=>World.prototype.y.call(W,x,z);const low=(h)=>{let y=1e9;const c=cos(h.a),s=sin(h.a);for(const a of[-1,0,1])for(const b of[-1,0,1]){const x=a*h.w/2,z=b*h.d/2;y=min(y,Y(h.x+c*x+s*z,h.z-s*x+c*z))}return y};
- for(const h of W.hs){if(h.k==='wreck')continue;const R=rnd((h.x*131+h.z*977|0)+W.sd),y=Y(h.x,h.z)+.05,lo=min(-.25,low(h)-y-.45);B.cell(h.x,h.z);B.at(h.x,y,h.z,h.a);(h.k?LMK[h.k]||one:one)(B,h,lo,R,D);
+ for(const h of W.hs){if(h.k==='wreck')continue;const R=rnd((h.x*131+h.z*977|0)+W.sd),y=Y(h.x,h.z)+.05,lo=min(-.25,low(h)-y-.45);B.cell(h.x,h.z);B.at(h.x,y,h.z,h.a);B.mark('h',h.x,h.z,()=>(h.k?LMK[h.k]||one:one)(B,h,lo,R,D));
   if(h.st==='tent'&&!h.k&&R()<.3)B.sub(0,0,(h.d||5)/2+3.2,0,()=>fire(B,0,0,R));if(!h.k&&!h.ru&&h.st!=='machi'&&!ROUND[h.st]){/* 院里的零碎 */if(R()<.22)B.sub(h.w/2+3,0,-h.d*.2,0,()=>hay(B,1.5+R()*.5,2.4+R()));if(R()<.16)B.sub(-h.w/2-3,0,h.d*.4,R()*6,()=>LMK.wagon(B,{st:h.st,v:.9},0,R));if(R()<.1&&!/jp|cn/.test(h.st))B.sub(h.w*.3,0,h.d/2+4,0,()=>well(B))}}
- for(const f of W.fts){const R=rnd((f.x*131+f.z*977|0)+W.sd+5),y=f.y+.02;B.cell(f.x,f.z);B.at(f.x,y,f.z,0);(FORT[f.k]||FORT.farm)(B,f,R,D)}
+ for(const f of W.fts){const R=rnd((f.x*131+f.z*977|0)+W.sd+5),y=f.y+.02;B.cell(f.x,f.z);B.at(f.x,y,f.z,0);B.mark('f',f.x,f.z,()=>(FORT[f.k]||FORT.farm)(B,f,R,D))}
  for(const b of W.bd)bridge(B,W,b);{const R=rnd(W.sd+9);for(const l of W.wl)if(l.k!=='c')line(B,W,l,R);for(const l of W.roads)if(l.k==='rail')rail(B,W,l)}
  return B}
-export const mats=async(R,L,D,sz,W)=>{const B=construct(W,D),keys=KEYS.filter(k=>B.ms.has(k)),t=keys.length?await stack(R,L,keys,min(sz,1024)):null;return{B,keys,t}};
+export const mats=async(R,L,D,sz,W)=>{const B=construct(W,D);if(B.rec)for(const k of['rubble','plank','brick'])B.ms.add(k);/* 断口要用 */const keys=KEYS.filter(k=>B.ms.has(k)),t=keys.length?await stack(R,L,keys,min(sz,1024)):null;return{B,keys,t}};
 export {fire};
-export function houses(W,D,P,M,V){if(!M?.t)return null;const G=new T.Group,{B,keys,t}=M,mp=KEYS.map(k=>max(0,keys.indexOf(k)));G.userData.sh=[];
- const m=mat({def:{NL:keys.length},u:{uLC:{value:t.c},uLN:{value:t.n},uMn:{value:t.m},uSnw:{value:P.sn}},v:`in vec4 color;in vec4 aL;out vec2 vU;out vec3 vP;out vec3 vN;centroid out vec4 vC;flat out vec4 vL;void main(){vP=position;vN=normal.xyz;vU=uv;vC=vec4(color.rgb*color.rgb,color.a);vL=aL;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:`precision highp sampler2DArray;in vec2 vU;in vec3 vP;in vec3 vN;centroid in vec4 vC;flat in vec4 vL;uniform sampler2DArray uLC,uLN;uniform vec3 uMn[NL];uniform float uSnw;
- void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);float ro=vL.y/255.,ao=vC.a,D=length(uCam-vP);vec3 a=vC.rgb;int l=int(vL.x+.5);float n=texture(uNoise,vP.xz/9.+vP.y*.11).g,n2=texture(uNoise,vec2(vP.x+vP.z,vP.y*1.7)/31.).r;if(l<250){vec3 t=texture(uLC,vec3(vU,l)).rgb/uMn[l];float u=dot(t,vec3(.333));a*=mix(vec3(u),t,.55);vec3 q=texture(uLN,vec3(vU,l)).rgb;q.y=1.-q.y;N=bump(N,vP,vU,q.xy,1.25*(1.-smoothstep(120.,420.,D)));ro=clamp(q.z*.55+.42,.4,1.);
+// 房屋的材质。wr：给打碎的房子用，每个碎块的位置和转角从一张小贴图 uPT 里读
+export const PTV=`uniform highp sampler2D uPT;in float pid;vec3 rot_(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}vec3 pcs(vec3 p,inout vec3 n,out float h){int i=int(pid+.5),r=i/64;ivec2 k=ivec2((i-r*64)*3,r);vec4 a=texelFetch(uPT,k,0),b=texelFetch(uPT,k+ivec2(1,0),0),q=texelFetch(uPT,k+ivec2(2,0),0);h=a.w;n=rot_(q,n);return b.w<.5?vec3(0.,-9e3,0.):b.xyz+rot_(q,p-a.xyz);}`;
+export const mpOf=keys=>KEYS.map(k=>max(0,keys.indexOf(k)));
+export function hmat(M,P,wr){const{keys,t}=M;return mat({def:{NL:keys.length,...(wr?{WRK:1}:{})},u:{uLC:{value:t.c},uLN:{value:t.n},uMn:{value:t.m},uSnw:{value:P.sn},...(wr?{uPT:{value:wr}}:{})},v:(wr?PTV:'')+`in vec4 color;in vec4 aL;out vec2 vU;out vec3 vP;out vec3 vN;centroid out vec4 vC;flat out vec4 vL;
+#ifdef WRK
+out vec3 vO;out float vH;
+#endif
+void main(){vP=position;vN=normal.xyz;
+#ifdef WRK
+vO=position;vP=pcs(position,vN,vH);
+#endif
+vU=uv;vC=vec4(color.rgb*color.rgb,color.a);vL=aL;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,f:`precision highp sampler2DArray;in vec2 vU;in vec3 vP;in vec3 vN;centroid in vec4 vC;flat in vec4 vL;
+#ifdef WRK
+in vec3 vO;in float vH;
+#else
+#define vO vP
+#endif
+uniform sampler2DArray uLC,uLN;uniform vec3 uMn[NL];uniform float uSnw;
+ void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);float ro=vL.y/255.,ao=vC.a,D=length(uCam-vP);vec3 a=vC.rgb;int l=int(vL.x+.5);float n=texture(uNoise,vO.xz/9.+vO.y*.11).g,n2=texture(uNoise,vec2(vO.x+vO.z,vO.y*1.7)/31.).r;if(l<250){vec3 t=texture(uLC,vec3(vU,l)).rgb/uMn[l];float u=dot(t,vec3(.333));a*=mix(vec3(u),t,.55);vec3 q=texture(uLN,vec3(vU,l)).rgb;q.y=1.-q.y;N=bump(N,vP,vU,q.xy,1.25*(1.-smoothstep(120.,420.,D)));ro=clamp(q.z*.55+.42,.4,1.);
   // 雨水痕、墙脚的泥、屋面的苔
   a*=.80+.40*n;float up=N.y;a*=mix(1.,.74+.36*n2,step(up,.4));if(up>.35)a=mix(a,a*vec3(.72,.86,.62),smoothstep(.55,.8,n2)*.5);}
   a*=mix(.62,1.,smoothstep(.45,.95,ao));if(vL.w>1.)a=mix(a,vec3(.70,.73,.79)*(.8+.3*n),uSnw*smoothstep(.46,.70,vN.y+(n-.5)*.22));
-  oC=vec4(fog(shade(a,N,V,ro,0.,shadow(vP,.5)*cloudSh(vP.xz),ao,vP),vP),1.);}`}),dm=mat({side:T.DoubleSide,v:`void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:`void main(){oC=vec4(1.);}`});let tri=0;
- for(const c of B.cel.values()){if(!c.I.length)continue;const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(c.P),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(c.N),4,true));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(c.U),2));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(c.C),4,true));const L=new Uint8Array(c.L);for(let i=0;i<L.length;i+=4)if(L[i]!==255)L[i]=mp[L[i]];g.setAttribute('aL',new T.BufferAttribute(L,4,false));g.setIndex(c.I);g.computeBoundingSphere();tri+=c.I.length/3;G.add(new T.Mesh(g,m));for(const s of V.S.scene){const q=new T.Mesh(g,dm);s.add(q);G.userData.sh.push(q)}}G.userData.tri=tri;return G}
+
+#ifdef WRK
+  /* 熏黑、烧焦 */float hh=clamp(vH*1.5-.35*n-.15,0.,1.);a=mix(a,vec3(.020,.017,.015)*(.6+.8*n),hh);ro=mix(ro,.95,hh);
+#endif
+  oC=vec4(fog(shade(a,N,V,ro,0.,shadow(vP,.5)*cloudSh(vP.xz),ao,vP),vP),1.);}`})}
+export function houses(W,D,P,M,V){if(!M?.t)return null;const G=new T.Group,{B,keys,t}=M,mp=mpOf(keys);G.userData.sh=[];
+ const m=hmat(M,P),dm=mat({side:T.DoubleSide,v:`void main(){gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:`void main(){oC=vec4(1.);}`});let tri=0;
+ for(const c of B.cel.values()){if(!c.I.length)continue;const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(c.P),3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(c.N),4,true));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(c.U),2));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(c.C),4,true));const L=new Uint8Array(c.L);for(let i=0;i<L.length;i+=4)if(L[i]!==255)L[i]=mp[L[i]];g.setAttribute('aL',new T.BufferAttribute(L,4,false));g.setIndex(c.I);g.computeBoundingSphere();c.g=g;tri+=c.I.length/3;G.add(new T.Mesh(g,m));for(const s of V.S.scene){const q=new T.Mesh(g,dm);s.add(q);G.userData.sh.push(q)}}G.userData.tri=tri;return G}
