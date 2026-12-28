@@ -2,7 +2,7 @@
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
 const has=(S,f,k)=>S.ships.some(s=>(k==null||s.side===k)&&f(s.c,s)),oar=c=>c.prop==='oar'||c.prop==='mix',sail=c=>c.prop==='sail',steam=c=>c.prop==='steam',row=c=>c.bat?.length>0;
 export const ABOUT=(sc,side)=>`打垮${sc.sides[1-side].name}${sc.T<4e4?`。${sc.T/60} 分钟内分不出胜负，折损小的一方赢`:''}`;
-export const DL=`<dl><dt>左键</dt><dd>选船；拖动框选；Shift 加选；双击跟着它走</dd><dt>右键</dt><dd>点海面航行，点敌舰靠上去打；按住拖动能定船头朝向</dd><dt>WASD / QE</dt><dd>移动镜头 / 转向</dd><dt>滚轮 / 中键</dt><dd>远近 / 自由转动</dd><dt>编队</dt><dd>选几条船点「编成一队」，或按 Ctrl+数字；按数字选回来。卡片能拖到别的队、拖动换次序，排第一的领头</dd><dt>空格、+ −</dt><dd>暂停、快慢</dd><dt>触屏</dt><dd>单指移动，双指缩放转向，点船再点目标</dd></dl>`;
+export const DL=`<dl><dt>左键</dt><dd>选船；拖动框选；Shift 加选；双击跟着它走</dd><dt>右键</dt><dd>点海面航行，点敌舰靠上去打；按住拖动能定船头朝向</dd><dt>WASD / QE</dt><dd>移动镜头 / 转向</dd><dt>滚轮 / 中键</dt><dd>远近 / 按住自由转动。选中一条船后往下压，镜头能钻到水面以下；按 U 直接切换</dd><dt>编队</dt><dd>选几条船点「编成一队」，或按 Ctrl+数字；按数字选回来。卡片能拖到别的队、拖动换次序，排第一的领头</dd><dt>空格、+ −</dt><dd>暂停、快慢</dd><dt>触屏</dt><dd>单指移动，双指缩放转向，点船再点目标</dd></dl>`;
 export function TUTS(sc,side,S){const E=S.E,me=f=>has(S,f,side),L=[
  {t:['下面是各船的卡片，点一张就选中，双击跟着它走。先点一条看看','下面是各船的卡片，点一条看看'],ok:n=>n.did.pick},
  {t:['右键点海面是航行，右键点敌舰是靠上去打。不下命令，舰长会自己打','选中船以后，点海面是航行，点敌舰是靠上去打。不下命令，舰长会自己打'],ok:(n,s)=>n.did.move||n.did.atk||s>240},

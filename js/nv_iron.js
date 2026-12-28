@@ -1,4 +1,5 @@
 // 蒸汽时代：螺旋桨木壳舰、舷侧铁甲舰、炮郭舰、浅水重炮舰、撞击舰、巡洋舰、前无畏舰、鱼雷艇
+import {keelTop} from './nv_keel.js';
 import {K,rigPlan,spars,sails,rigging} from './nv_ship.js';
 import {circ,rrect,mounts,mx,ss,cl,BLK} from './nv_yard.js';
 import {beak,staff,hatch} from './nv_wood.js';
@@ -32,13 +33,13 @@ export const PART={
  z(Y,z,r,h,b=0){const y=Y.F.fb+b;Y.prism(circ(0,z,r,16),y,y+h,Y.c.pl.sup,K.PAINT,{sm:1,tp:.86});for(const k of[.45,.75,1]){Y.prism(circ(0,z,r*1.5,16),y+h*k-.2,y+h*k+.9,Y.c.pl.sup,K.PAINT,{sm:1,tc:'#5a5a56',bot:1})}}};
 const sqrt1=x=>Math.sqrt(max(0,x));
 export function steamShip(Y,GUN){const{c,F,m,hi}=Y,P=c.pl,qd=c.fb,kh=c.wd?K.PLANK:K.PLATE,sp=Y.spots,dk=P.dk||'#a58f6b',dkk=c.idk?K.PAINT:K.DECK;
- const bt=c.bot??.45;Y.skin(-1,1,-3.6,0,P.bl||'#5a2a22',K.PAINT,{dq:.9});Y.skin(-1,1,0,min(bt,qd*.7),P.bt||'#1b1b1c',K.PAINT,{dq:.5});if(qd>bt)Y.skin(-1,1,min(bt,qd*.7),qd,P.hu,kh);
+ const bt=c.bot??.45,kq=keelTop(c);Y.skin(-1,1,-kq,0,P.bl||'#5a2a22',K.PAINT,{dq:.9});Y.skin(-1,1,0,min(bt,qd*.7),P.bt||'#1b1b1c',K.PAINT,{dq:.5});if(qd>bt)Y.skin(-1,1,min(bt,qd*.7),qd,P.hu,kh);
  for(const[a,b,h,cc]of c.rd||[]){F.lv.push([a,b,qd+h]);Y.skin(a,b,qd,qd+h,cc||P.up2||P.hu,kh);Y.deck(a,b,qd+h,dk,.05,dkk);if(a>-.99)Y.bulk(a,qd,qd+h,P.sup||P.hu,-1,K.PAINT);if(b<.99)Y.bulk(b,qd,qd+h,P.sup||P.hu,1,K.PAINT);if(c.rl!==0)Y.rail(max(a,-.99),min(b,.985),qd+h);if(a<-.95){/* 艉端封口 */Y.bulk(-1,qd,qd+h,cc||P.hu,-1,kh)}}
  Y.deck(-1,1,qd,dk,.05,dkk);for(const[a,b,h]of c.bk2||[])Y.wall(a,b,qd,qd+h,P.bwk||P.hu,P.in||'#cfc8b4',kh,P.rail);
  for(const[a,b,q0,q1,cc]of c.bd||[])Y.skin(a,b,q0,q1,cc,K.PAINT,{off:-.02,dq:1});for(const[a,b,q,w,cc]of c.stk||[])Y.strake(a,b,q,w,.05,cc);
  if(c.rl!==0&&!(c.bk2||[]).length){const R=c.rd||[];let a=-.99;for(const[x,y]of[...R].sort((p,q)=>p[0]-q[0])){if(x>a+.05)Y.rail(a,x,qd);a=max(a,y)}if(a<.95)Y.rail(a,.985,qd)}
  // 艉板（平艉时）
- if((c.hu?.tr1??.62)>.12){const o=m.n,Q=[-3.6,-1.5,0,qd*.4,qd];for(const q of Q){m.set(q<0?P.bl||'#5a2a22':P.hu,q<0?K.PAINT:kh);for(let i=0;i<=6;i++){const x=i/6*2-1,p=F.at(-1,q,1);m.v(x*p[0],p[1],p[2]-.5*(1-x*x)*ss(-1,qd*.4,q),x*.5,-.1,-1,x*p[0]+40,q)}}for(let j=0;j<Q.length-1;j++)for(let i=0;i<6;i++){const a=o+j*7+i;m.q(a,a+1,a+8,a+7)}}
+ if((c.hu?.tr1??.62)>.12){const o=m.n,Q=[-kq,-kq*.4,0,qd*.4,qd];for(const q of Q){m.set(q<0?P.bl||'#5a2a22':P.hu,q<0?K.PAINT:kh);for(let i=0;i<=6;i++){const x=i/6*2-1,p=F.at(-1,q,1);m.v(x*p[0],p[1],p[2]-.5*(1-x*x)*ss(-1,qd*.4,q),x*.5,-.1,-1,x*p[0]+40,q)}}for(let j=0;j<Q.length-1;j++)for(let i=0;i<6;i++){const a=o+j*7+i;m.q(a,a+1,a+8,a+7)}}
  for(const[q,n,a,b]of c.po||[])if(F.rows.length<6)F.rows.push({z0:a*F.L2,p:n>1?(b-a)*F.L2/(n-1):1,n,q,rd:1});
  if(c.kn)beak(Y,qd*.86,c.kn,{fig:c.fig,up:c.kup??.9,w:.7});
  if(c.bowc){/* 舰首纹饰 */for(const e of[1,-1]){const p=F.at(.985,qd*.78,e),n=F.nrm(.985,qd*.78,e);Y.prism(circ(0,0,.01,4),0,.01,P.tr);m.set(c.bowc,K.PAINT);const o=m.n;for(const[u,h]of[[-1.1,-.4],[.6,-.7],[.6,.8],[-1.1,.45]])m.v(p[0]+n[0]*.06-n[2]*0,p[1]+h,p[2]+u-.4,...n);m.q(o,o+1,o+2,o+3)}}

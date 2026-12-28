@@ -90,6 +90,8 @@ export function hull(c,F,lod=0){const m=new Mesh,{L2,at,nrm,rows,qU,qQ,qB,qP,qT,
   const N=c.d>2?[-1,0,1]:[0];for(const x of N){const p=at(-1,qT,1),y=p[1]+.55+(x?0:.55),z=p[2]-1.15;m.set(BLK);m.tube([[x*p[0]*.72,y-.6,z+.8],[x*p[0]*.72,y+.4,z]],.06,4,false);m.set('#c9b98a',K.GLASS);m.tube([[x*p[0]*.72,y+.4,z],[x*p[0]*.72,y+.55,z],[x*p[0]*.72,y+1.35,z],[x*p[0]*.72,y+1.5,z]],[.2,.36,.46,.2],6);m.set(BLK);m.tube([[x*p[0]*.72,y+1.5,z],[x*p[0]*.72,y+1.85,z]],[.3,.06],6)}}
  // 旗杆
  {const p=at(-1,qT,1);m.set('#8a7350');m.tube([[0,p[1]+.2,p[2]-.3],[0,p[1]+c.L*.155,p[2]-2.0]],[.12,.06],6)}
+ {/* 水线下收底：圆舭和龙骨 */const q0=3.6,D=c.dr||c.B*.42,p=2.1,N=hi?7:4,V=S0.map(s=>{const a=at(s,-q0,1);return[max(.015,a[0]),max(.02,(D-q0)*(s>.86?sqrt(max(0,1-pow((s-.86)/.14,2)*.97)):1)),a[2],a[1]+q0]}),dv=(i,j)=>{const a=V[max(0,i-1)],b=V[min(V.length-1,i+1)];return(b[j]-a[j])/((b[2]-a[2])||1)};for(const e of[1,-1]){m.set('#39483f',K.PAINT);const o=m.n;for(let j=0;j<=N;j++){const t=j/N*PI/2,f=j===N?0:pow(cos(t),2/p),u=pow(sin(t),2/p);V.forEach(([h,d,z,y],i)=>{const H=max(.05,h),Q=max(.05,d);m.v(e*h*f,y-q0-d*u,z,e*pow(f,p-1)/H,-pow(u,p-1)/Q,cl(-(pow(f,p)*dv(i,0)/H+pow(u,p)*dv(i,1)/Q),-2/H,2/H),z,-q0-d*u)})}const w=V.length;for(let j=0;j<N;j++)for(let i=0;i<w-1;i++){const a=o+j*w+i;e>0?m.q(a,a+w,a+w+1,a+1):m.q(a,a+1,a+w+1,a+w)}}
+  m.set('#2a2018',K.PAINT);const za=V[0][2],zb=V[V.length-1][2]*.88;m.box(0,-D-.12,(za+zb)/2,.2,.2,(zb-za)/2);m.box(0,-(q0+D)/2,za-.55,.14,(D-q0)/2+.1,.55)}
  return{m,guns}}
 const D3=c=>c.d>2;
 // ---------- 桅杆 ----------

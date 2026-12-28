@@ -13,7 +13,7 @@ const tp=(i,z,H,o={})=>({i,z,H,lo:.62,r:H*.011+.12,ns:0,tp:'m',tops:[[.56,1.9]],
 // 各国涂装：英国深灰、德国两色灰、法国蓝灰、美国战舰灰、意大利浅灰、俄国暗灰绿、奥匈浅蓝灰
 const pal=(hu,sup,o={})=>({bl:'#6a2a22',bt:'#232527',hu,up2:hu,sup,tr:sup,fun:sup,dk:'#8c8371',mast:sup,top:sup,boat:'#8f9594',bc:sup,...o});
 const GB=pal('#4a5256','#565e62',{ts:'gb'}),DE=pal('#5b6365','#687070',{ts:'de',trt:'#666d6d',bt:'#2c2e30'}),FR=pal('#515e68','#5e6b75',{ts:'fr'}),US=pal('#4d545a','#565d62',{ts:'us',bl:'#6e3529'}),IT=pal('#626a6c','#6d7577',{ts:'it',bl:'#3f5a44'}),RU=pal('#464e4c','#525a57',{ts:'ru'}),AH=pal('#697980','#76868c',{ts:'ah',bl:'#4f3a30'});
-const dk=(p,hu,o={})=>({...p,hu,up2:hu,sup:hu,tr:hu,fun:hu,mast:hu,top:hu,bc:hu,dk:'#4a4038',...o}),sub=(p,c)=>({...p,hu:c,up2:c,sup:c,tr:c,mast:'#6b7174',dk:'#33393b',bt:'#1d1f20'});
+const dk=(p,hu,o={})=>({...p,hu,up2:hu,sup:hu,tr:hu,fun:hu,mast:hu,top:hu,bc:hu,dk:'#4a4038',...o}),sub=(p,c)=>({...p,hu:c,up2:c,sup:c,tr:c,mast:'#6b7174',dk:'#33393b',bt:'#3a4244',bl:'#566062'});
 const U=(k,t)=>Array.from({length:k[1]-k[0]+1},(_,i)=>t+(k[0]+i));
 // 前后两组中轴线炮塔之间的常用件：司令塔、舰桥、探照灯、救生艇
 const br=(z,w=7.4,h=6.4,o={})=>[['s',z-6,z+5,w*.62,2.5,o.b||0,null,1.6],['s',z-4,z+4,w*.46,2.4,(o.b||0)+2.5,null,1.4],['c',z+5.6,1.9,3.6,o.b||0],['b',z,w,h+(o.b||0),1.9]];
