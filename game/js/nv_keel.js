@@ -1,0 +1,31 @@
+// 水线以下：圆舭、龙骨、螺旋桨、大轴、舵、舭龙骨、潜艇的水平舵。从水面上看不见，镜头潜下去、船翻过来或者翘起来沉的时候才露出来
+import {K} from './nv_ship.js';
+const {sin,cos,min,max,abs,pow,PI,sqrt}=Math,mx=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+// 各家船壳自己做到水下多深，再往下由这里接着收底
+const Q0={wood:3,oar:1.4,jp:1.4,pol:1.3,clk:1.1,cog:2.6,jk:2.6,can:.4,reed:.5};
+export const keelTop=c=>c.fam==='iron'?c.sub?c.dr*.42:min(3.6,max(.5,(c.dr||4)*.6)):Q0[c.fam];
+// 两面都看得见的薄板
+const plate=(m,a,b,c,d)=>{m.quad(a,b,c,d);m.quad(d,c,b,a)};
+function screw(m,x,y,z,r,n,dir,hi){/* aM 第一位 7：绕轴转 */m.m=[7,0,0];m.pv=[x,y];m.set('#8f7233',K.IRON);m.tube([[x,y,z+.55*r],[x,y,z],[x,y,z-.42*r]],[r*.17,r*.19,r*.05],hi?8:5);
+ for(let i=0;i<n;i++){const a=i/n*2*PI,p=(q,w,t)=>{const b=a+w*dir;return[x+cos(b)*q,y+sin(b)*q,z+t]},E=[[.16,.26,.20],[.55,.40,.17],[.86,.30,.09],[1,.06,.02]];for(let j=0;j<3;j++){const[u,w,t]=E[j],[U,W,T]=E[j+1];plate(m,p(u*r,-w,-t*r),p(u*r,w,t*r),p(U*r,W,T*r),p(U*r,-W,-T*r))}}m.pv=null;m.m=[3,0,0]}
+export function keel(Y){const{c,F,m,hi}=Y,q0=keelTop(c);if(q0==null)return;const P=c.pl,fe=c.fam==='iron',st=fe&&c.prop==='steam',sub=c.sub,L=c.L,B=c.B,D=max(c.dr||q0*1.3,q0+(L<20?.12:.3)),L2=F.L2,big=c.fam==='wood'||fe||c.fam==='cog';
+ const p=sub?2:fe?(L>90&&!c.dd?3.2:2.4):c.fam==='jk'||c.fam==='jp'?3:2.1,col=(fe?P.bl||'#5a2a22':P.bt||P.hu),S=Y.sub(-1,1),n=hi?8:4,V=[];
+ // 各站的半宽、底深、前后位置。铁船船尾底往上收，给螺旋桨让出位置；帆船龙骨一直平着到尾柱
+ for(const s of S){const a=F.at(s,-q0,1);let k=1;if(sub){k=ss(-1.04,-.30,s)*(s>.55?sqrt(max(0,1-pow((s-.55)/.45,2.4)*.995)):1)}else{if(st)k=ss(-1.02,-.66,s);if(s>.88)k*=sqrt(max(0,1-pow((s-.88)/.12,2)*.96))}V.push([max(.015,a[0]),max(.02,(D-q0)*k),a[2],a[1]+q0])}
+ const dv=(i,j)=>{const a=V[max(0,i-1)],b=V[min(V.length-1,i+1)];return(b[j]-a[j])/((b[2]-a[2])||1)};
+ for(const e of[1,-1]){m.set(col,K.PAINT);const o=m.n;for(let j=0;j<=n;j++){const t=j/n*PI/2,f=j===n?0:pow(cos(t),2/p),u=pow(sin(t),2/p);V.forEach(([h,d,z,y],i)=>{const H=max(.05,h),Dd=max(.05,d);m.v(e*h*f,y-q0-d*u,z,e*pow(f,p-1)/H,-pow(u,p-1)/Dd,cl(-(pow(f,p)*dv(i,0)/H+pow(u,p)*dv(i,1)/Dd),-2/H,2/H),z,-q0-d*u)})}const w=V.length;for(let j=0;j<n;j++)for(let i=0;i<w-1;i++){const a=o+j*w+i;m.q(a,a+w,a+w+1,a+1)}}
+ const at=s=>{let i=0;while(i<S.length-2&&S[i+1]<s)i++;const t=cl((s-S[i])/(S[i+1]-S[i]),0,1);return V[i].map((v,j)=>mx(v,V[i+1][j],t))};
+ // 龙骨
+ if(big&&!sub){const a=at(st?-.62:-.97),b=at(.87),w=cl(B*.016,.12,.4),h=cl(D*.05,.12,.4);m.set(fe?col:P.wa||'#2a2018',K.PAINT);m.box(0,-D-h*.5+.03,(a[2]+b[2])/2,w,h,(b[2]-a[2])/2)}
+ if(!big)return;
+ // 舵
+ const zs=V[0][2],zr=st&&!sub?at(-.965)[2]:zs;if(!sub){const w=cl(L*.016,.5,2.6),y0=fe?-q0*.8:-q0+.4,y1=-D*(fe?.96:1);m.set(fe?col:P.wa||'#2a2018',K.PAINT);m.box(0,(y0+y1)/2,zr-(fe?0:w*.55),cl(B*.008,.06,.2),(y0-y1)/2,w*.55)}
+ // 舭龙骨
+ if(st&&!sub&&L>45){const t=PI*.27,f=pow(cos(t),2/p),u=pow(sin(t),2/p),w=cl(B*.03,.25,.8);m.set(col,K.PAINT);let q=null;for(let i=0;i<=8;i++){const v=at(mx(-.38,.34,i/8)),a=[v[0]*f,v[3]-q0-v[1]*u,v[2]],b=[a[0]+w*.7,a[1]-w*.7,a[2]];if(q)for(const e of[1,-1])plate(m,...[q[0],a,b,q[1]].map(v=>[v[0]*e,v[1],v[2]]));q=[a,b]}}
+ // 螺旋桨、大轴、人字架
+ if(st&&!(c.lay||[]).some(l=>l[0]==='w')){const N=c.sc??(sub?2:c.ww?L>165||c.tur?4:L>60?2:1:(c.vk||0)>=14.5&&L>70?2:1),r=N===1?min(D*.36,B*.17):min(D*.27,B*(sub?.16:.115)),bl=sub||L<90?3:hi?4:3,yc=sub?-q0-.1:-max(r+.3,D*.60);
+  const X=N===1?[[0,-.925]]:N===2?[[sub?.24:.20,sub?-.93:-.90]]:[[.13,-.915],[.29,-.835]];for(const[x,s]of X)for(const e of x?[1,-1]:[1]){const v=at(s),xx=e*x*B,z=v[2]-(N===1?.2:0);if(N>1){/* 大轴从船底伸出来 */const s1=s+(sub?.17:.22),v1=at(s1);m.set('#4a4a48',K.IRON);m.tube([[xx*(sub?1.05:.92),yc+.03*L*(sub?.2:.35),v1[2]],[xx,yc,z]],cl(r*.10,.07,.26),hi?6:4);const q=at(s+.02);m.set(col,K.PAINT);const top=q[3]-q0-q[1]*.6,hx=min(abs(xx)*.55,q[0]*.6)*e;for(const g of[1,-1]){const bx=hx+g*r*.35;plate(m,[xx,yc,q[2]-.35*r],[xx,yc,q[2]+.15*r],[bx,top+.3,q[2]+.25*r],[bx,top+.3,q[2]-.45*r])}}screw(m,xx,yc,z,r,bl,e,hi)}}
+ // 潜艇：艏艉水平舵、直舵、艏部压载水舱开口和鱼雷管口
+ if(sub){const yc=-q0-.1,a=at(-.955),b=at(.80),k=L/60;m.set('#3a4144',K.PAINT);const fin=(e,x0,x1,z,y,c0,c1)=>{plate(m,[e*x0,y+.05,z+c0],[e*x1,y+.05,z+c1*.7],[e*x1,y+.05,z-c1],[e*x0,y+.05,z-c0])};for(const e of[1,-1]){fin(e,.05,1.75*k,a[2],yc,.9*k,.7*k);fin(e,b[0]*.7,b[0]+1.5*k,b[2],-q0*.75,.8*k,.6*k)}
+  m.box(0,yc-.15,a[2]-1.5*k,.06,1.25*k,.62*k);m.set('#15191a',K.PAINT);const t=at(.965);for(const e of[1,-1])for(const y of c.tor>4?[-.55,-1.25]:[-.8]){const x=min(.40,t[0]*.7+.05);m.tube([[e*x,y*k-.25,t[2]-1.4],[e*x,y*k-.25,t[2]+.10]],.23,hi?10:6)}
+  if(hi){const hp=Math.round(L/3.4);for(let i=0;i<hp;i++){const s=mx(-.55,.55,i/(hp-1)),v=at(s);for(const e of[1,-1]){const x=e*(v[0]+.012);plate(m,[x,-q0+.30,v[2]-.42],[x,-q0+.30,v[2]+.42],[x,-q0+.52,v[2]+.42],[x,-q0+.52,v[2]-.42])}}}}}

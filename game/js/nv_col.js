@@ -4,7 +4,7 @@ const {max,min,random:R}=Math,N=192;
 export class Spouts{
  constructor(){const g=this.g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,0,0,1,0,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);this.A=new T.InstancedBufferAttribute(new Float32Array(N*4),4);this.B=new T.InstancedBufferAttribute(new Float32Array(N*4),4);for(const a of[this.A,this.B])a.setUsage(T.DynamicDrawUsage);this.A.array.fill(-1e6);g.setAttribute('iA',this.A);g.setAttribute('iB',this.B);g.instanceCount=0;this.h=0;
   this.m=new T.Mesh(g,mat({tr:true,dw:false,blend:'pre',side:T.DoubleSide,v:`in vec4 iA;in vec4 iB;out vec3 vP;out vec2 vQ;flat out vec4 vI;flat out vec2 vT;flat out vec3 vR;
-void main(){float H=iB.x,W=iB.y,up=sqrt(2.*H/9.8),t=(uTime-iA.w)/up,k=t/2.6;if(t<0.||k>1.){gl_Position=vec4(2.,2.,2.,1.);return;}
+void main(){float H=iB.x,W=iB.y,up=sqrt(2.*H/9.8)*.52/* 海战里船和炮都快一倍，水也得跟着快 */,t=(uTime-iA.w)/up,k=t/2.6;if(t<0.||k>1.){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec3 d=uCam-iA.xyz;d.y=0.;d=normalize(d+vec3(1e-4,0.,0.));vec3 r=vec3(d.z,0.,-d.x);float X=position.x*W*3.2,Y=position.y*H*1.16-1.2;vP=iA.xyz+r*X+vec3(uWind.x,0.,uWind.z)*max(t-.7,0.)*max(Y,0.)*.03+vec3(0.,Y,0.);vQ=vec2(X,Y);vI=vec4(H,W,iB.z,iB.w);vT=vec2(t,k);vR=r;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`,d:'uniform vec3 uWind;',
   f:`in vec3 vP;in vec2 vQ;flat in vec4 vI;flat in vec2 vT;flat in vec3 vR;
 void main(){float H=vI.x,W=vI.y,s=vI.z,t=vT.x,y=vQ.y,u=y/H;/* 水柱尖：先快后慢冲上去，到顶后慢慢往下塌 */float tip=t<1.?1.-(1.-t)*(1.-t):1.-.42*(t-1.)*(t-1.);
