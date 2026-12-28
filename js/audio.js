@@ -1,6 +1,6 @@
 // 声音播放与混音：三维衰减、声速延迟、远近两版音色；脚步与军鼓踩队列步点，刀枪声对准动作命中时刻
 import {LIST,FAR,LO,impulse} from './synth.js';
-import {NAT} from './data.js';
+import {NAT} from './data.js';import {RLIST} from './ruinsnd.js';import {wallOf} from './ruinmat.js';
 const {random:R,sin,cos,min,max,hypot,PI,sqrt,exp}=Math;const cl=(x,a,b)=>x<a?a:x>b?b:x,pick=a=>a[R()*a.length|0];
 // 八拍一组的鼓点：[拍内位置, 重音 1/轻 0, 音量]；'b' 为大鼓
 const DR={fr:[[[0,1,1],[0,'b',1]],[[0,0,.7]],[[0,1,.9]],[[0,0,.6],[.5,0,.55]],[[0,1,1],[0,'b',.9]],[[0,0,.6],[.33,0,.5],[.66,0,.55]],[[0,1,.95],[.5,0,.6]],[[0,1,.9],[0,'b',.7]]],
@@ -18,7 +18,7 @@ const CN={mi:1,yi:1,zw:1,ji:1,cu:1,qb:1,jn:1,bk:1,qn:1,zo:1,ha:1,tg:1,sg:1,mg:1,
 // 动作提示点 → [音色, 音量, 速率, 参考距离]
 const CUE={cock:[['steel',.10,1.7,6]],pan:[['steel',.05,2.1,6]],butt:[['wood',.12,.7,6]],rod:[['rodU',.10,1,6]],rodin:[['rodD',.09,1,6]],tamp:[['rodD',.07,1.5,6],['wood',.10,1.5,6]],slap:[['wood',.13,.9,6]],sponge:[['rodD',.08,.5,8]],ram:[['wood',.30,.5,9]],load:[['wood',.16,.8,8]],fall:[['body',.42,1,9]],knee:[['body',.14,1.5,7]],neigh:[['neigh',.34,1,16]],horsefall:[['horseF',.6,1,12]],bara:[['bara',.62,1,30]],gruff:[['gruff',.5,1,12]],bigstep:[['bigstep',.8,1,14]],bigfall:[['bigfall',1,1,22]],crank:[['wood',.07,1.9,6],['steel',.03,.8,6]],draw:[['wood',.05,.45,6]],bolt:[['steel',.11,1.25,7],['wood',.05,1.6,6]]};
 export class Audio{
- constructor(view){this.v=view;this.on=true;this.vol=.8;this.c=null;this.live=0;this.B={};this.raw=[];this.sh=new Map;this.sa=new Map;this.lo=new Map;this.nx={};this.dead=[];this.bt=new Map;this.last=-99;this.q=[];const m=max(...LIST.map(l=>l.n));for(let i=0;i<m;i++)for(const l of LIST)if(i<l.n)this.q.push(l);this.gen()}
+ constructor(view){this.v=view;this.on=true;this.vol=.8;this.c=null;this.live=0;this.B={};this.raw=[];this.sh=new Map;this.sa=new Map;this.lo=new Map;this.nx={};this.dead=[];this.bt=new Map;this.last=-99;this.q=[];const m=max(...LIST.map(l=>l.n));for(let i=0;i<m;i++)for(const l of LIST)if(i<l.n)this.q.push(l);for(const l of RLIST)for(let i=0;i<l.n;i++)this.q.push(l);this.gen()}
  // 空闲时逐个合成，每次只占几十毫秒；点开始时没做完的边打边补
  gen(){const l=this.q.shift();if(!l){const f=this.raw.filter(r=>r.k==='musF').map(r=>r.d);if(f.length)for(let i=0;i<3;i++)this.put({k:'rattle',sr:LO,d:FAR.rattle(f)});return}try{this.put({k:l.k,sr:l.sr,d:l.f()})}catch(e){}setTimeout(()=>this.gen(),12)}
  put(r){this.raw.push(r);if(this.c)this.up(r)}
@@ -45,6 +45,10 @@ export class Audio{
   else if(e.k==='burst'){const d=D(e.x,e.z),he=e.t==='he',air=e.t==='shr';this.play('shell',e.x,e.z,he?1.7:air?.85:1.0,{ref:he?70:34,pri:1,wet:he?.7:.5,rate:he?.58:air?1.5:1});if(he)this.play('canF',e.x,e.z,1.0,{ref:70,pri:1,wet:.6,rate:.7});if(d<(he?130:60))this.play('dirt',e.x,e.z,he?.9:air?.4:.6,{ref:he?34:18,t:.1,rate:he?.7:1});if(air&&d<70)for(const q of[.05,.11,.18])this.play('zip',e.x+(R()-.5)*8,e.z+(R()-.5)*8,.2,{ref:9,nd:1,t:q})}
   else if(e.k==='aim'){const u=s.units[e.u];if(D(u.x,u.z)<150)this.play('roll',u.x,u.z,.16,{ref:26,bus:'mus',var:.02,rate:1.35})}
   else if(e.k==='dirt'){const d=D(e.x,e.z);if(e.s>.9){this.play('dirt',e.x,e.z,.75,{ref:20,rate:e.w?1.3:1});if(e.w)this.play('wood',e.x,e.z,.5,{ref:20,rate:.55})}else if(d<38&&!(this.nx.z>this.c.currentTime)){this.nx.z=this.c.currentTime+.06;this.play('zip',e.x,e.z,.22,{ref:9,nd:1});if(R()<.4)this.play('flesh',e.x,e.z,.12,{ref:8,rate:1.5,nd:1})}}
+  else if(e.k==='hit'){if(e.rb>0)return;const d=D(e.x,e.z);if(d>420||this.nx.ht>this.c.currentTime)return;this.nx.ht=this.c.currentTime+.05;const h=e.o,w=h.thin||!h.x0&&h.w&&!h.thin&&wallOf(this.v.W,h).wd;this.play(w?'smash':'stone',e.x,e.z,min(1,.45+.1*sqrt((e.J||900)/500)),{ref:26,pri:1,wet:.45,rate:w?1.1:1})}
+  else if(e.k==='fall')this.play('stone',e.x,e.z,.7,{ref:26,wet:.5,rate:.62});
+  else if(e.k==='raze'||e.k==='roof'){const big=e.k==='raze'&&!e.o.thin;this.play('crash',e.x,e.z,big?1.5:e.k==='roof'?.8:.35,{ref:big?60:34,pri:1,wet:.6,rate:big?.92:1.2});if(big)this.play('dirt',e.x,e.z,.8,{ref:34,t:.5,rate:.5})}
+  else if(e.k==='heat'){this.ho??=new Map;e.f<1.9?this.ho.set(e.o,[e.x,e.z,e.f,s.t]):this.ho.delete(e.o)}
   else if(e.k==='die'){const i=e.i,x=s.x[i],z=s.z[i],d=D(x,z);if(d<75){if(e.how!=='m')this.play('flesh',x,z,e.how==='c'?.6:.26,{ref:9});if(R()<(d<30?.55:.3)&&!(this.nx.c>this.c.currentTime)){this.nx.c=this.c.currentTime+.12;this.play('cry',x,z,.30,{ref:11,bus:'vox',t:.05+R()*.12,var:.16})}this.dead.push([x,z,s.t]);if(this.dead.length>40)this.dead.shift()}}
   else if(e.k==='msg'&&e.good!==undefined&&/溃退/.test(e.s)){const A=this.v.act;if(A)s.units.filter(u=>s.t-(A.cheer[u.id]??-99)<.3).map(u=>[D(u.x,u.z),u]).sort((a,b)=>a[0]-b[0]).slice(0,3).forEach(([,u],j)=>{for(const t of[.3,2.2])this.play(this.yell(u.k.nat),u.x,u.z,.5,{ref:28,t:t+j*.35,bus:'vox',var:.06})})}
   else if(e.k==='over'){const p=this.v.cam.position;for(let j=0;j<3;j++)e.win<2&&this.play(this.yell(s.sc.sides[e.win].nat||(e.win?'gb':'fr')),p.x+(R()-.5)*160,p.z+(R()-.5)*160,.6,{ref:40,pri:1,t:.6+j*2,bus:'vox',var:.05})}}
@@ -71,6 +75,7 @@ export class Audio{
   this.drums(speed);
   for(const u of this.H){if(u.big==='ele'){this.loop('h'+u.id,'elwalk',u.x,u.z,1.25*sqrt(u.n/8),cl(.7+u.speed*.2,.8,1.6),{ref:24});continue}if(u.big)this.loop('w'+u.id,'wheels',u.x,u.z,.85*sqrt(u.n/10),cl(u.speed/4,.6,1.7),{ref:20});const v=u.speed,k=v>4.7?'gallop':v>2.2?'trot':'walk',r=k==='gallop'?cl(.72+v*.03,.84,1.1):k==='trot'?cl(v/3.6,.8,1.2):cl(v/1.5,.7,1.25);this.loop('h'+u.id,k,u.x,u.z,(k==='gallop'?1.7:k==='trot'?1.05:.5)*sqrt(min(u.big?u.n*3:u.n,110)/50),r,{ref:20})}
   for(const u of this.G)this.loop('g'+u.id,'wheels',u.x,u.z,.5,cl(u.speed/1.25,.6,1.4),{ref:10});
+  if(this.ho){const L=[...this.ho].filter(([o,q])=>s.t-q[3]<2.5&&s.t>=q[3]||(this.ho.delete(o),0)).sort((a,b)=>hypot(a[1][0]-p.x,a[1][1]-p.z)-hypot(b[1][0]-p.x,b[1][1]-p.z)).slice(0,3);L.forEach(([,q],i)=>this.loop('fire'+i,'fire',q[0],q[1],1.1*min(1,.3+q[2]),.95,{ref:22}))}
   if(this.mg)for(const[k,[x,z,t0]]of this.mg)if(t-t0<.30)this.loop('q'+k,'gat',x,z,.95,1,{ref:34});else this.mg.delete(k);
   for(const[u,n,x,z]of this.M)this.loop('m'+u.id,'brawl',x,z,.95*sqrt(min(n,60)/22),1,{ref:13,bus:'vox'});
   for(const q of[...this.lo.values()])if(q.on!==this.fr)this.stop(q,.5);
