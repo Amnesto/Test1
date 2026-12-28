@@ -1,6 +1,6 @@
 // 战象与战车的规则：一头、一辆都有自己的耐力，撞人、踩人、受惊、冲穿敌阵。挂在 Sim 上，由 sim.js 调用
 // KIND 字段：big:'ele'|'ch' · hp 能挨几下 · scy 刀轮 · crew 车/塔上能打的人 · nsh 一轮放几支 · rel 抬手到出手的秒数 · chis 驭手带凿子
-import {A,DT} from './sim.js';
+import {A,DT} from './sim.js';import {V_} from './tac.js';
 const PI=Math.PI,TAU=PI*2,{abs,min,max,sin,cos,atan2,hypot:hyp}=Math,wrap=a=>{a%=TAU;return a>PI?a-TAU:a<-PI?a+TAU:a},clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const BR={ele:1.7,ch:1.6};// 从中心到身侧的距离
 export const BIG={
@@ -8,7 +8,7 @@ export const BIG={
  lanes(e){if(e.state!=='ok')return 1.25;const f=e.form;if(f==='skirm')return .22;if(f==='column')return 1.25;if(f==='square')return 1.3;if(e.big||e.hs)return .8;return f==='line'&&e.still>2.5&&!(e.engaged>1.5)&&e.k.mor>=90&&e.morale>52&&e.dis<1.6?.45:1},
  // 马怕象：自家没养过象的骑兵和战车，靠近了就慌，更不肯往象身上冲
  fearful(e){return e.hs&&e.big!=='ele'&&!(this.eles??=[0,1].map(s=>this.units.some(u=>u.side===s&&u.big==='ele')))[e.side]},
- fear(u){for(const q of this.near[u.id]){const e=q.e;if(!this.fearful(e)||e.state!=='ok')continue;const g=q.d-min(u.hw,20)-min(e.hw,14)*.6;if(g>26)continue;this.dm(e,'ele',g<8?2.4:1.2);if(e.charge&&U_(this,e)===u&&g<14){this.dm(e,'ele',5);const a=atan2(e.x-u.x,e.z-u.z)+(this.r()-.5)*.8;e.charge=false;e.shocked=null;e.order={t:'move',x:clamp(e.x+sin(a)*110,-590,590),z:clamp(e.z+cos(a)*110,-600,600),dir:wrap(a+PI)};e.run=true;e.path=[[e.order.x,e.order.z]];this.say({k:'msg',side:e.side,s:`${e.name} 的马闻见象味，死活不肯上前，冲不动`,good:u.side,u:e.id})}}},
+ fear(u){for(const q of this.near[u.id]){const e=q.e;if(!this.fearful(e)||e.state!=='ok')continue;const g=q.d-min(u.hw,20)-min(e.hw,14)*.6;if(g>26)continue;this.dm(e,'ele',g<8?2.4:1.2);if(e.charge&&U_(this,e)===u&&g<14){this.dm(e,'ele',5);const a=atan2(e.x-u.x,e.z-u.z)+(this.r()-.5)*.8;e.charge=false;e.shocked=null;e.order={t:'move',x:clamp(e.x+sin(a)*110,-590,590),z:clamp(e.z+cos(a)*110,-600,600),dir:wrap(a+PI)};e.run=true;this.tac?this.path(e):e.path=[[e.order.x,e.order.z]];this.say({k:'msg',side:e.side,s:`${e.name} 的马闻见象味，死活不肯上前，冲不动`,good:u.side,u:e.id})}}},
  // 挨一下。返回 true 才算倒下
  wound(j,i,by,how,u){const K=u.k,a=i>=0?this.units[this.un[i]]:null;let d=how==='c'?99:how==='m'?1.5:how==='k'?99:1;
   if(a?.big==='ele'&&how!=='a')d=3.4;else if(how==='a'&&(by?.k?.jn||by?.k?.pil||a?.k.jn))d=1.6;else if(how==='x'&&a?.pk)d=1.3;
@@ -36,7 +36,7 @@ export const BIG={
    if(mad){const a=t-this.mt[i];this.mh[i]=wrap(this.mh[i]+sin(t*.8+rn*60)*.055);if(a>34){const e=abs(X)>abs(Z)?(X>0?PI/2:-PI/2):(Z>0?0:PI);this.mh[i]=wrap(this.mh[i]+clamp(wrap(e-this.mh[i]),-.04,.04))}hd=this.mh[i];q=a>34?3:4.6;
     // 哈斯德鲁巴的办法：驭手随身带着木槌和凿子，象一发狂踩向自己人就从颈后钉下去
     if(K.chis&&a>5&&this.r()<.012&&this.friend(i,16,u.side)){this.say({k:'msg',side:u.side,s:`${u.name} 的驭手钉死了发狂的战象`,good:u.side,u:u.id});this.kill(i,-1,{side:1-u.side,x:X,z:Z,kills:0},'k');continue}}
-   else if(rout){hd=hz+(rn-.5)*.9+sin(t*.4+rn*50)*.28;q=vm*(this.spd[i]||1)}
+   else if(rout){hd=(this.tac?this.home(X,Z,this.sc.sides[u.side].home):hz)+(rn-.5)*.9+sin(t*.4+rn*50)*.28;q=vm*(this.spd[i]||1)}
    else{const p=S[this.slot[i]]||S[0],a=p[0]+this.jx[i]*(E?1.3:.8),b=p[1]+this.jz[i]*(E?1.8:1.4),dx=u.x+c*a+s*b-X,dz=u.z-s*a+c*b-Z,d=hyp(dx,dz),ef=dx*sin(dir[i])+dz*cos(dir[i]);dis+=min(9,d);nr=!chg&&d<15;dS=d;
     let fd=99,fa=0;if(f>=0){const ex=x[f]-X,ez=z[f]-Z,e=U[this.un[f]];fa=wrap(atan2(ex,ez)-dir[i]);fd=hyp(ex,ez)-(e.big?BR[e.big]*.6:0)}
     if(E&&f>=0&&(chg||u.engaged>0||fd<5)&&fd<11.5&&abs(fa)<(chg?1.5:1.15)&&(chg||fd<6)){hd=dir[i]+fa;q=fd>4?(chg?vm:min(vm,1.6)):chg?.7:0;if(fd<5.2)eng++}
@@ -44,6 +44,7 @@ export const BIG={
      const L=E?6:16,tx=dx+s*L,tz=dz+c*L;hd=atan2(tx,tz);q=clamp(us+(dx*s+dz*c)*.4,0,vm);if(d>14)hd=atan2(dx+s*4,dz+c*4)}
     else if(us>.25){const g=.35,ux=u.wx+dx*g,uz=u.wz+dz*g,k=(ux*u.wx+uz*u.wz)/us;if(k<us*.25&&d<9){hd=atan2(u.wx,u.wz);q=max(0,k)}else{hd=atan2(ux,uz);q=min(max(vm,us*1.2),hyp(ux,uz))}}
     else if(d>(mo[i]?1.1:E?2.6:3.2)&&!(d<(E?8:5)&&ef<.5&&abs(wrap(td-dir[i]))<.7&&!mo[i]&&u.still>1)){hd=atan2(dx,dz);q=min(max(vm,E?1.7:2.4),max(.9,d*.45))}
+    if(this.tac&&d>3.2&&eng===0&&this.via(u,i,X,Z,X+dx,Z+dz)){const w=V_();hd=atan2(w[0]-X,w[1]-Z);q=min(vm,max(q,E?1.7:3))}
     if(this.dl[i]>t&&V<.3)q=0}
    // ---- 身前身后有谁：该躲的躲，该撞的撞 ----
    let crowd=0,sx=0,sz=0;const cs=cos(dir[i]),sn=sin(dir[i]),mv=V>.7,fx=X+sn*1.4,fz=Z+cs*1.4,RR=mv?5.6:3.4,a0=(fx-RR+720)>>2,a1=(fx+RR+720)>>2,b0=(fz-RR+720)>>2,b1=(fz+RR+720)>>2,kr=(E?.62:scy?.78:.62)*V*DT/(F+1.2)*(E?1:clamp((V-1.5)/4,0,1.15));let hitN=0;
@@ -70,7 +71,7 @@ export const BIG={
    if(q<.05&&!any){const da=wrap(td-dir[i]);if(V<.35&&abs(da)>(mo[i]?.05:.22)){dir[i]=wrap(dir[i]+clamp(da*.5,-(E?.55:.42)*DT,(E?.55:.42)*DT));this.tw[i]=t}else if(V>=.35)dir[i]=wrap(dir[i]+clamp(da*.2,-.3*DT,.3*DT))}
    else{const da=wrap(hd-dir[i]),om=(E?(V<.6?.75:V<3?.85:.55):.38+min(.62,V*.13))*DT;dir[i]=wrap(dir[i]+clamp(da*.5,-om,om));const ad=abs(da);if(E){if(ad>.9)q=min(q,ad>1.8?.35:1.1)}else if(ad>.6)q=min(max(q,1.1),ad>1.5?nr?1.2:2.2:nr?2.4:4.5);if(!E&&nr&&ad>.3&&!any){/* 位置落在回转圈里面：收住马小步拐，不然会绕着它打转 */const r=min(6,dS/(2*(ad>1.57?1:sin(ad))));q=min(q,max(.32,r*.38/(1-.13*r)*.85))}}
    const up=(E?1.2:1.9)*DT,dn=(E?2.4:crowd?3.4:2.8)*DT;V+=clamp(q-V,-dn,up);if(q===0&&V<.15)V=0;
-   let nx=X+sin(dir[i])*(V*DT+pf)+cs*pa,nz=Z+cos(dir[i])*(V*DT+pf)-sn*pa;const R=this.farmRect;if(nx>R.x0-2.5&&nx<R.x1+2.5&&nz>R.z0-2.5&&nz<R.z1+2.5){const w=[nx-R.x0+2.5,R.x1+2.5-nx,nz-R.z0+2.5,R.z1+2.5-nz],k=w.indexOf(min(...w));if(k===0)nx=R.x0-2.5;else if(k===1)nx=R.x1+2.5;else if(k===2)nz=R.z0-2.5;else nz=R.z1+2.5;if(mad)this.mh[i]=wrap(this.mh[i]+.12)}
+   let nx=X+sin(dir[i])*(V*DT+pf)+cs*pa,nz=Z+cos(dir[i])*(V*DT+pf)-sn*pa;if(this.tac){const h=this.keep(X,Z,nx,nz,E?1.7:1.9);this.fence(X,Z,this.KX,this.KZ,2.5);nx=this.KX;nz=this.KZ;if(h===1)V*=.6;if(h&&mad)this.mh[i]=wrap(this.mh[i]+.14)}const R=this.tac?{x0:9e3,x1:9e3,z0:0,z1:0}:this.farmRect;if(nx>R.x0-2.5&&nx<R.x1+2.5&&nz>R.z0-2.5&&nz<R.z1+2.5){const w=[nx-R.x0+2.5,R.x1+2.5-nx,nz-R.z0+2.5,R.z1+2.5-nz],k=w.indexOf(min(...w));if(k===0)nx=R.x0-2.5;else if(k===1)nx=R.x1+2.5;else if(k===2)nz=R.z0-2.5;else nz=R.z1+2.5;if(mad)this.mh[i]=wrap(this.mh[i]+.12)}
    x[i]=nx;z[i]=nz;v[i]=V;mo[i]=V>.25?1:0;
    if(!(this.st[i]===A.melee&&t<this.t0[i]+(bg[i]===2?1.9:1.65)))this.set(i,V>.25?A.march:u.engaged>0?A.guard:A.idle)}
   if(u.n<1){if(u.state==='ok'||u.state==='rout')u.state='gone';return}

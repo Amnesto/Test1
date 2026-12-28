@@ -1,2 +1,2 @@
-// 两边同样的军队，看地图和先后手有没有偏心。node mirror.mjs <field> <起> <止>
-import {play,rng} from './skt.mjs';import {fill} from './game/js/skirm.js';const [,,f,a,b]=process.argv;let w=[0,0,0],o=[];for(let i=+a;i<+b;i++){const r=rng(i*31337+5),n=['fr','gb','pr'][i%3],A=fill(n,8000,i%2?'bal':'rnd',r);const x=play({field:f,rule:'open',att:'me',me:0,time:20,size:1,wx:'clear',nat:[n,n],army:[A,{...A}]},i,{});w[x.win]++;o.push(x.str.join('/'))}console.log(f,'0方(南)胜',w[0],'1方(北)胜',w[1],'平',w[2],o.join(' '));
+// 两边同样的军队，看地图和先后手有没有偏心。node mirror.mjs <地图名> <起> <止>
+import {play,rng} from './skt.mjs';import {fill} from './game/js/skirm.js';const [,,f,a,b]=process.argv;let w=[0,0,0],o=[];for(let i=+a;i<+b;i++){const r=rng(i*31337+5),n=['fr','gb','pr'][i%3],A=fill(n,8000,i%2?'bal':'rnd',r);const x=play({map:f,rule:'open',att:'me',me:0,time:20,size:1,wx:'clear',nat:[n,n],army:[A,{...A}]},i,{});w[x.win]++;o.push(x.str.join('/'))}console.log(f,'0方(南)胜',w[0],'1方(北)胜',w[1],'平',w[2],o.join(' '));
