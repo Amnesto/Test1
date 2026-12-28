@@ -87,7 +87,7 @@ export class Sim{
   if(ins(Q)||!hit(P,Q)){u.path=[...pre,Q];return}
   const C=[[B[0],B[2]],[B[1],B[2]],[B[1],B[3]],[B[0],B[3]]],D=(a,b)=>hyp(a[0]-b[0],a[1]-b[1]);let best=1e9,bp=[Q];for(let i=0;i<4;i++){if(hit(P,C[i]))continue;if(!hit(C[i],Q)){const l=D(P,C[i])+D(C[i],Q);if(l<best){best=l;bp=[C[i],Q]}}for(const s of[1,3]){const j=(i+s)%4;if(!hit(C[j],Q)){const l=D(P,C[i])+D(C[i],C[j])+D(C[j],Q);if(l<best){best=l;bp=[C[i],C[j],Q]}}}}u.path=[...pre,...bp]}
  // ---------- 主循环 ----------
- step(){if(this.over){this.t+=DT;this.tick++;this.moveMen();return}
+ step(){if(this.over){this.t+=DT;this.tick++;this.balls.length=0;/* 还在半空的炮弹收掉，不然会悬着抖 */this.moveMen();return}
   this.t+=DT;this.tick++;const T=this.tick;
   this.hash();if(T%5===0)this.vis();
   for(const u of this.units)if(u.n>0)this.unitStep(u);
