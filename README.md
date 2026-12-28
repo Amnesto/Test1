@@ -161,6 +161,7 @@ node t_era.mjs dis          # 某个年代走一遍（bz / ia / gp / rr / re / e
 node t_nav.mjs /tmp/nav 1280 720 1   # 历史战役界面和特拉法加的操作走一遍（宽、高、阵营）
 node nav_war.mjs 1         # 特拉法加双方都由电脑打一场，不画画面
 node nav_sk.mjs bx qg jp 1  # 海战遭遇战双方都由电脑打一场（年代、甲、乙、种子）
+node t_crew.mjs              # 各国船员表里的模型文件都在不在，几秒钟
 node t_sfight.mjs            # 十五个年代的海战在浏览器里各打一阵，查报错；可只给几个年代：t_sfight.mjs dis,bx 700
 node t_wreck.mjs /tmp/w mid  # 船体破坏：打断炮艇、弹孔、掀掉烟囱、弹药库爆炸、漂浮物、换画质
 node t_bomb.mjs nap 博罗季诺 /tmp/b low  # 炮击地面：轰塌一座房、拖圈轰空地、换画质、重开一局（地图写 滑铁卢 就打滑铁卢）
