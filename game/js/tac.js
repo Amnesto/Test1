@@ -1,3 +1,4 @@
+import {gapW} from './core.js';
 // 地形规则：走得多快、怎么绕路、掩护、埋伏、过桥、守院子。挂在 Sim 上，只在带地面代码（w.gc）的地图上起作用
 const {abs,min,max,hypot:hyp,sin,cos,atan2,PI,floor,sqrt,round,sign}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 地面代码：0 空地 1 树林 2 灌木 3 浅水 4 深水 5 沼泽 6 道路 7 桥 8 房屋 9 矮墙 10 乱石坡 11 院落 12 冰面 13 水田 14 疏林 15 工事
@@ -22,12 +23,21 @@ export function prep(W){if(W.nv)return W.nv;const g=W.gc,N={c:[],hz:new Uint8Arr
  // 要收窄了才过得去的地方：桥、深河上的渡口、城门
  const P=N.pas=[];for(const b of W.bd)P.push({x:b.x,z:b.z,nx:b.nx,nz:b.nz,L:b.L+5,w:b.w,k:'桥'});for(const f of W.fd)if(f.r.deep)P.push({x:f.x,z:f.z,nx:f.nx,nz:f.nz,L:f.r.hw*1.2+7,w:f.w-6,k:'渡口'});
  const E=[];for(const l of W.wl)if(l.k==='c'||l.k==='p'){const a=l.pt(0),b=l.pt(l.len);E.push([a[0],a[1],l,-a[2],-a[3]],[b[0],b[1],l,b[2],b[3]])}
- for(let i=0;i<E.length;i++){let b=null,bd=70;for(let j=0;j<E.length;j++){if(E[j][2]===E[i][2]||E[j][2].k!==E[i][2].k)continue;const d=hyp(E[i][0]-E[j][0],E[i][1]-E[j][1]),f=((E[j][0]-E[i][0])*E[i][3]+(E[j][1]-E[i][1])*E[i][4])/d;if(d<bd&&d>5&&f>.6){bd=d;b=j}}if(b!==null&&b>i){const dx=(E[b][0]-E[i][0])/bd,dz=(E[b][1]-E[i][1])/bd;P.push({x:(E[i][0]+E[b][0])/2,z:(E[i][1]+E[b][1])/2,nx:-dz,nz:dx,L:(E[i][2].w||3)/2+7,w:bd-4,k:'门'})}}
- return N}
+ for(let i=0;i<E.length;i++){let b=null,bd=70;for(let j=0;j<E.length;j++){if(E[j][2]===E[i][2]||E[j][2].k!==E[i][2].k)continue;const d=hyp(E[i][0]-E[j][0],E[i][1]-E[j][1]),f=((E[j][0]-E[i][0])*E[i][3]+(E[j][1]-E[i][1])*E[i][4])/d;if(d<bd&&d>5&&f>.6){bd=d;b=j}}if(b!==null&&b>i){const dx=(E[b][0]-E[i][0])/bd,dz=(E[b][1]-E[i][1])/bd;const x=(E[i][0]+E[b][0])/2,z=(E[i][1]+E[b][1])/2,G=W.hs.find(h=>h.k==='gate'&&hyp(h.x-x,h.z-z)<12);if(G&&!G.gone)P.push({x:G.x,z:G.z,nx:sin(G.a),nz:cos(G.a),L:G.d/2+6,w:gapW(G)-.7,k:'门',g:1});else P.push({x,z,nx:-dz,nz:dx,L:(E[i][2].w||3)/2+7,w:bd-(G?1:4),k:'门',g:G?1:0})}}
+ breach(W,P);return N}
+// 城墙轰开的缺口：相邻几段连着塌的并成一个
+function breach(W,P){let B=[];for(const h of W.hs){if(h.k!=='cwall'||!h.gone&&!h.dm?.dn)continue;const c=cos(h.a),s=sin(h.a),w=h.w/2-.3;for(const[a,b]of h.gone?[[-w,w]]:h.dm.dn)B.push({a:[h.x+c*max(a,-w),h.z-s*max(a,-w)],b:[h.x+c*min(b,w),h.z-s*min(b,w)],d:h.d})}
+ for(let m=1;m;){m=0;for(let i=0;i<B.length&&!m;i++)for(let j=0;j<B.length;j++)if(i!==j&&hyp(B[i].b[0]-B[j].a[0],B[i].b[1]-B[j].a[1])<1.4){B[i].b=B[j].b;B.splice(j,1);m=1;break}}
+ for(const e of B){const dx=e.b[0]-e.a[0],dz=e.b[1]-e.a[1],l=hyp(dx,dz);if(l<3.6)continue;P.push({x:(e.a[0]+e.b[0])/2,z:(e.a[1]+e.b[1])/2,nx:-dz/l,nz:dx/l,L:e.d/2+6,w:l-1,k:'缺口',g:1})}}
+// 墙塌了以后重排寻路。正在过门的部队手里还拿着旧的那一条，所以同一处沿用原来的对象
+export function reprep(W){const o=W.nv?.pas||[];W.nv=null;const N=prep(W);N.pas=N.pas.map(p=>{const q=o.find(q=>q.k===p.k&&hyp(q.x-p.x,q.z-p.z)<1.5);return q?Object.assign(q,p):p});return N}
 // 每个兵种一张过路费：1/速度，过不去是 INF
 function costs(W,k){const N=prep(W);if(N.c[k])return N.c[k];const C=N.c[k]=new Float32Array(NW*NW).fill(INF),g=W.gc,Y=W.gy;for(let j=0;j<NW;j++)for(let i=0;i<NW;i++){const x=NO+8*i+4,z=NO+8*j+4;if(max(abs(x),abs(z))>646)continue;let s=0,n=0,bad=0,rd=0;for(const b of[2*j-1,2*j])for(const a of[2*i-1,2*i]){if(a<0||b<0||a>=G4||b>=G4)continue;const c=g[b*G4+a],v=TV[c][k];if(c===6||c===7&&!W.wet(-698+4*a,-698+4*b))rd=1;if(!v)bad++;else{s+=1/v;n++}}if(bad&&!rd)continue;if(!n)continue;const sl=hyp(W.h_(x+5,z)-W.h_(x-5,z),W.h_(x,z+5)-W.h_(x,z-5))/10;C[j*NW+i]=(rd&&bad?1.1:s/n)*(1+max(0,sl-.12)*3)}
+ const C0=C.slice();
  for(const q of W.bx){const e=q.bar?3.2:k>2?3:1.5,r=q.r+e+6;for(let j=max(0,floor((q.z-r-NO)/8));j<=min(NW-1,floor((q.z+r-NO)/8));j++)for(let i=max(0,floor((q.x-r-NO)/8));i<=min(NW-1,floor((q.x+r-NO)/8));i++){const x=NO+8*i+4-q.x,z=NO+8*j+4-q.z,a=abs(q.c*x-q.s*z)-q.w,b=abs(q.s*x+q.c*z)-q.d;if(max(a,b)<e)C[j*NW+i]=q.bar||k>2?INF:C[j*NW+i]+2.5}}
  for(const f of W.fts)for(let j=0;j<NW;j++)for(let i=0;i<NW;i++){const d=max(abs(NO+8*i+4-f.x)-f.w/2,abs(NO+8*j+4-f.z)-f.d/2);if(d<3)C[j*NW+i]=INF}
+ // 门洞、缺口比一格还窄：沿着中线把路打通
+ for(const p of N.pas)if(p.g)for(let t=-p.L;t<=p.L;t+=2)for(let v=-min(p.w/2-1,30);v<=p.w/2-1&&v<=30;v+=2){const q=ci(p.x+p.nx*t+p.nz*v,p.z+p.nz*t-p.nx*v);if(C[q]>=INF&&C0[q]<INF)C[q]=C0[q]*(p.k==='缺口'?k>2?3.2:1.8:1.2)}
  // 贴着水边、墙根走贵一点
  const D=C.slice();for(let j=1;j<NW-1;j++)for(let i=1;i<NW-1;i++){const q=j*NW+i;if(D[q]>=INF)continue;let b=0;for(const o of[-1,1,-NW,NW])if(D[q+o]>=INF)b++;if(b&&b<3)C[q]*=1.35}
  return C}
@@ -54,16 +64,17 @@ export function route(W,x0,z0,x1,z1,k){const N=prep(W),C=costs(W,k),A=snap(W,x0,
 function flee(W,hz){const N=prep(W),K=hz>0?1:0;if(N.flee[K])return N.flee[K];const C=costs(W,0),F=new Int32Array(NW*NW).fill(-1);st++;hn=0;for(let j=0;j<NW;j++)for(let i=0;i<NW;i++){const q=j*NW+i;if(C[q]>=INF)continue;const x=cx_(q),z=cz_(q),s=hz>0?z:-z;let v=-1;if(s>636)v=0;else if(abs(x)>636)v=260+max(0,300-s);if(v<0)continue;sp[q]=st;cl[q]=0;g_[q]=v;push(q,v)}
  while(hn){const q=pop();if(cl[q])continue;cl[q]=1;for(let e=0;e<8;e++){const o=q+NB[e][0];if(o<0||o>=NW*NW||C[o]>=INF)continue;if(e>3){const a=e===4||e===6?-1:1,b=e<6?-NW:NW;if(C[q+a]>=INF||C[q+b]>=INF)continue}const v=g_[q]+NB[e][1]*(C[q]+C[o])*.5;if(sp[o]===st&&g_[o]<=v)continue;sp[o]=st;cl[o]=0;g_[o]=v;F[o]=q;push(o,v)}}return N.flee[K]=F}
 // 两点之间有没有深水、城墙、栅栏隔着（房子另算）
-export const clear=(W,x0,z0,x1,z1)=>{const d=hyp(x1-x0,z1-z0),n=max(1,Math.ceil(d/2.6)),B=W.nv.bar;let last=null;for(let i=1;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,a=(x+700)>>2,b=(z+700)>>2;if(a<0||b<0||a>=G4||b>=G4)continue;const c=W.gc[b*G4+a];if(c===4||c===7&&W.wet(x,z))return false;if(B[b*G4+a]){const L=W.boxes(x,z);if(L&&L!==last){last=L;for(const q of L)if(q.bar&&slab(q,x0,z0,x1,z1,.2))return false}}}return true};
+export const clear=(W,x0,z0,x1,z1)=>{const d=hyp(x1-x0,z1-z0),n=max(1,Math.ceil(d/2.6)),B=W.nv.bar;let last=null;for(let i=1;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,a=(x+700)>>2,b=(z+700)>>2;if(a<0||b<0||a>=G4||b>=G4)continue;const c=W.gc[b*G4+a];if(c===4||c===7&&W.wet(x,z))return false;if(B[b*G4+a]){const L=W.boxes(x,z);if(L&&L!==last){last=L;for(const q of L)if(q.bar&&!q.lo&&slab(q,x0,z0,x1,z1,.2))return false}}}return true};
 const bad=(W,x,z)=>{const c=W.at(x,z);return c===4||c===7&&W.wet(x,z)};
 export const cls=u=>u.big==='ele'?4:u.big==='ch'?5:u.cls==='art'?3:u.hs?2:u.form==='skirm'?1:0;
 const inR=(F,x,z,e)=>x>F.x0-e&&x<F.x1+e&&z>F.z0-e&&z<F.z1+e;
 let VX=0,VZ=0;export const V_=()=>[VX,VZ];
 export const TAC={
  tacInit(){const n=this.N;this.bk=new Float32Array(n);this.bx_=new Float32Array(n);this.bz_=new Float32Array(n);this.vt=new Int32Array(n);this.vk=new Uint8Array(n);this.vx=new Float32Array(n);this.vz=new Float32Array(n);this.own=0;this.KX=this.KZ=0;prep(this.w);for(const u of this.units)u.bc=[[u.x,u.z]]},
+ nogo(x,z){const W=this.w;if(bad(W,x,z))return true;if(!this.hzd(x,z))return false;const L=W.boxes(x,z);if(L)for(const q of L){if(q.lo||!q.bar)continue;const a=x-q.x,b=z-q.z;if(abs(q.c*a-q.s*b)<q.w+.6&&abs(q.s*a+q.c*b)<q.d+.6)return true}return false},
  hzd(x,z){return this.w.nv.hz[clamp((z+704)>>4,0,87)*88+clamp((x+704)>>4,0,87)]},
  // 一支部队脚下是什么：正面五处取样
- ground(u){const W=this.w,k=cls(u),c=cos(u.dir),s=sin(u.dir),n=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];let a=0;const h=u.form==='column'||u.cls==='gen'?min(u.hw,5):u.hw;for(const q of[-.85,-.42,0,.42,.85]){const g=W.at(u.x+c*h*q,u.z-s*h*q);n[g]++;a+=1/max(.1,TV[g][k])}u.gv=5/a;let b=0;for(let i=1;i<16;i++)if(n[i]>n[b])b=i;u.gc=n[1]>=3?1:b;u.gw=n[1]/5;const g0=W.at(u.x,u.z);u.g0=g0;
+ ground(u){const W=this.w,k=cls(u),c=cos(u.dir),s=sin(u.dir),n=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];let a=0;const h=u.form==='column'||u.cls==='gen'?min(u.hw,5):u.hw;const m0=W.at(u.x,u.z);for(const q of[-.85,-.42,0,.42,.85]){let g=W.at(u.x+c*h*q,u.z-s*h*q);if(g===4||g===8)g=m0;/* 两翼悬在河面上：人其实都在桥上走 */n[g]++;a+=1/max(.1,TV[g][k])}u.gv=5/a;let b=0;for(let i=1;i<16;i++)if(n[i]>n[b])b=i;u.gc=n[1]>=3?1:b;u.gw=n[1]/5;const g0=W.at(u.x,u.z);u.g0=g0;
   // 藏在林子里、一人多高的庄稼里，又没开火：走近了才看得见
   let q=0;if(!u.hs||u.gc===1){if(n[1]>=4)q=1;else if(u.cls!=='art'&&!u.hs&&(n[1]||W.cropAt(u.x,u.z)>1.38)){let m=0;for(const e of[-.8,0,.8])if(W.cropAt(u.x+c*h*e,u.z-s*h*e)>1.38||W.at(u.x+c*h*e,u.z-s*h*e)===1)m++;if(m===3)q=2}}u.hid=q&&u.state==='ok'&&u.engaged<=0&&this.t-(u.shT??-99)>7&&!u.charge?(q===1?70:85)*(u.speed>.4?1.7:1):0},
  // ---------- 路 ----------
@@ -90,10 +101,10 @@ export const TAC={
   if(this.own<4){this.own++;const P=route(W,x,z,tx,tz,g?3:cls(u)),p=P[0]||[tx,tz];return save(1,p[0],p[1],hyp(p[0]-x,p[1]-z)>14?22:8)}
   return save(0,tx,tz,2)},
  // 被房子挡着：先走到能看见目的地的墙角
- skirt(x,z,bx,bz,tx,tz,m){const W=this.w;let H=null;for(const f of[0,.5,1]){const L=W.boxes(x+(bx-x)*f,z+(bz-z)*f);if(L)for(const q of L)if(slab(q,x,z,bx,bz,m*.7)){const a=x-q.x,b=z-q.z;/* 已经贴在墙上：允许沿着墙走 */if(!H||hyp(a,b)<hyp(x-H.x,z-H.z))H=q}if(H)break}if(!H)return null;const q=H,a=x-q.x,b=z-q.z,ux=q.c*a-q.s*b,uz=q.s*a+q.c*b,p=tx-q.x,r=tz-q.z,vx=q.c*p-q.s*r,vz=q.s*p+q.c*r,w=q.w+m+.5,d=q.d+m+.5;let bd=1e9,B=null;for(const s of[1,-1])for(const e of[1,-1]){const X=s*w,Z=e*d,l=hyp(X-ux,Z-uz);if(l<.9)continue;const mx=(X+ux)/2,mz=(Z+uz)/2,cr=abs(mx)<q.w+m*.6&&abs(mz)<q.d+m*.6?200:0,c2=abs((X+vx)/2)<q.w&&abs((Z+vz)/2)<q.d?12:0,D=l+hyp(X-vx,Z-vz)+cr+c2;if(D<bd){bd=D;B=[X,Z]}}return B&&[q.x+q.c*B[0]+q.s*B[1],q.z-q.s*B[0]+q.c*B[1]]},
+ skirt(x,z,bx,bz,tx,tz,m){const W=this.w;let H=null;for(const f of[0,.5,1]){const L=W.boxes(x+(bx-x)*f,z+(bz-z)*f);if(L)for(const q of L)if(!q.lo&&slab(q,x,z,bx,bz,m*.7)){const a=x-q.x,b=z-q.z;/* 已经贴在墙上：允许沿着墙走 */if(!H||hyp(a,b)<hyp(x-H.x,z-H.z))H=q}if(H)break}if(!H)return null;const q=H,a=x-q.x,b=z-q.z,ux=q.c*a-q.s*b,uz=q.s*a+q.c*b,p=tx-q.x,r=tz-q.z,vx=q.c*p-q.s*r,vz=q.s*p+q.c*r,w=q.w+m+.5,d=q.d+m+.5;let bd=1e9,B=null;for(const s of[1,-1])for(const e of[1,-1]){const X=s*w,Z=e*d,l=hyp(X-ux,Z-uz);if(l<.9)continue;const mx=(X+ux)/2,mz=(Z+uz)/2,cr=abs(mx)<q.w+m*.6&&abs(mz)<q.d+m*.6?200:0,c2=abs((X+vx)/2)<q.w&&abs((Z+vz)/2)<q.d?12:0,D=l+hyp(X-vx,Z-vz)+cr+c2;if(D<bd){bd=D;B=[X,Z]}}return B&&[q.x+q.c*B[0]+q.s*B[1],q.z-q.s*B[0]+q.c*B[1]]},
  // 走了一步：不许进深水、不许穿墙、不许踩进树干。结果在 KX KZ，返回有没有被挡
  keep(ox,oz,nx,nz,r,tr=1){const W=this.w;let h=0;const c=W.at(nx,nz);if((c===4||c===7)&&bad(W,nx,nz)&&!bad(W,ox,oz)){h=1;if(!bad(W,nx,oz))nz=oz;else if(!bad(W,ox,nz))nx=ox;else{nx=ox;nz=oz}}else if((c===4||c===7)&&bad(W,ox,oz)){/* 已经掉在深水里：往最近的岸边爬 */h=1;let b=null,bd=1e9;for(let r=4;r<=44&&!b;r+=4)for(let q=0;q<16;q++){const X=ox+cos(q*.3927)*r,Z=oz+sin(q*.3927)*r;if(!bad(W,X,Z)){b=[X,Z];break}}if(b){const l=hyp(b[0]-ox,b[1]-oz)||1;nx=ox+(b[0]-ox)/l*.13;nz=oz+(b[1]-oz)/l*.13}}
-  if(this.hzd(nx,nz)){const L=W.boxes(nx,nz);if(L)for(const q of L){const a=nx-q.x,b=nz-q.z,ux=q.c*a-q.s*b,uz=q.s*a+q.c*b,ex=q.w+r-abs(ux),ez=q.d+r-abs(uz);if(ex<=0||ez<=0)continue;h=2;let X=ux,Z=uz;if(ex<ez)X=(ux<0?-1:1)*(q.w+r);else Z=(uz<0?-1:1)*(q.d+r);nx=q.x+q.c*X+q.s*Z;nz=q.z-q.s*X+q.c*Z}}
+  if(this.hzd(nx,nz)){const L=W.boxes(nx,nz);if(L)for(const q of L){if(q.lo)continue;const a=nx-q.x,b=nz-q.z,ux=q.c*a-q.s*b,uz=q.s*a+q.c*b,ex=q.w+r-abs(ux),ez=q.d+r-abs(uz);if(ex<=0||ez<=0)continue;h=2;let X=ux,Z=uz;if(ex<ez)X=(ux<0?-1:1)*(q.w+r);else Z=(uz<0?-1:1)*(q.d+r);nx=q.x+q.c*X+q.s*Z;nz=q.z-q.s*X+q.c*Z}}
   if(tr&&(c===1||c===14||c===0||c===2)){const k=W.th,R=r*.75;const a0=(nx-.8+700)>>2,a1=(nx+.8+700)>>2,b0=(nz-.8+700)>>2,b1=(nz+.8+700)>>2;for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){if(a<0||b<0||a>=G4||b>=G4)continue;for(let j=k[b*G4+a];j>=0;j=W.tn[j]){const x=nx-W.tk[j*3],z=nz-W.tk[j*3+1],e=W.tk[j*3+2]+R,d=x*x+z*z;if(d<e*e){const l=sqrt(d)||.01;nx+=x/l*(e-l);nz+=z/l*(e-l)}}}}
   this.KX=nx;this.KZ=nz;return h},
  // 站定以后：落在水里、墙里、树干上的位置挪到后排空地上

@@ -1,3 +1,4 @@
+import {cored} from './core.js';
 // 建筑材料表。a 强度（帕） b 随速度增大的系数（s²/m²） t 墙厚 米 bl 爆炸破坏半径系数（米/kg^⅓） sp 破口往外崩开多少 cr 震裂的倍数
 // fi 着火的机会 bs 每秒烧掉几成 wd 木结构，烧完就塌 solid 厚重的实心墙体，只会啃掉一层
 export const WMAT={
@@ -14,9 +15,9 @@ export const WMAT={
 export const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const M=(k,o)=>({...WMAT[k],...o});
 // 屋顶的草容易着；这几样的抽签顺序和 house.js 里搭房子的一致，规则和画面认的是同一种墙
-const LMM={church:['ashlar',{t:.85}],chapel:['stone',{t:.6}],windmill:['wood',{t:.12}],barn:['wood',{t:.10,fi:.26}],tower:['ashlar',{t:1.3,cr:.55}],castle:['ashlar',{t:1.8,cr:.4}],manor:['brick',{t:.45}],granary:['brick',{t:.5}],temple:['ashlar',{t:.9}],shrine:['frame'],cntemple:['brick',{t:.45,fi:.14}],pagoda:['frame',{t:.3}],gate:['earth',{t:4}],station:['brick'],palace:['frame',{t:.35}],wagon:['wood',{t:.04,cr:2.2}],storehouse:['brick',{t:.4}],hall:['clay',{fi:.24,wd:1}],ship:['wood',{t:.05}],tentb:['cloth']};
+const LMM={church:['ashlar',{t:.85}],chapel:['stone',{t:.6}],windmill:['wood',{t:.12}],barn:['wood',{t:.10,fi:.26}],tower:['ashlar',{t:1.3,cr:.55}],castle:['ashlar',{t:1.8,cr:.4}],manor:['brick',{t:.45}],granary:['brick',{t:.5}],temple:['ashlar',{t:.9}],shrine:['frame'],cntemple:['brick',{t:.45,fi:.14}],pagoda:['frame',{t:.3}],gate:['frame',{t:.3,fi:.12}],station:['brick'],palace:['frame',{t:.35}],wagon:['wood',{t:.04,cr:2.2}],storehouse:['brick',{t:.4}],hall:['clay',{fi:.24,wd:1}],ship:['wood',{t:.05}],tentb:['cloth']};
 export function wallOf(W,h){if(h.mt_)return h.mt_;const R=rnd((h.x*131+h.z*977|0)+W.sd),s=h.st;let m;
- if(h.k==='cwall'){const t=h.d||4,w=h.wk;m=/^(rammed|earth|mud)$/.test(w)?M('earth',{t}):w==='wood'?M('log'):M('ashlar',{t,solid:t>2?1:0,cr:.5,fi:0})}
+ if(h.k==='cwall'||h.k==='gate'&&cored(h)){const t=h.d||4,w=h.wk,solid=cored(h)?1:0;m=/^(rammed|earth|mud)$/.test(w)&&h.k==='cwall'?M('earth',{t,solid}):w==='wood'?M('log'):w==='brick'||h.k==='gate'&&w!=='stone'?M('brick',{t,solid,cr:.5,fi:0,bl:1.05}):M('ashlar',{t,solid,cr:.5,fi:0})}
  else if(h.k){const q=LMM[h.k]||['brick'];m=M(...q);if(h.k==='windmill'&&/med|gre|mx/.test(s))m=M('stone',{t:.7});if(h.k==='barn'&&(s==='ger'||s==='eur'))m=M('brick',{fi:.18});else if(h.k==='barn'&&!/usa|slav/.test(s))m=M('stone',{fi:.16});if(h.k==='storehouse'&&s==='inca')m=M('stone',{fi:.2})}
  else if(h.ru)m=M('stone',{fi:0,cr:1.2});
  else if(s==='eur'){const a=R()<.55?(R(),'brick'):R()<.5?'brick':(R(),'stone'),r=R()<.6?(R(),0):R()<.5?0:1;m=M(a,r?{fi:.22}:0)}
