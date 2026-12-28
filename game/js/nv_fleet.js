@@ -4,9 +4,9 @@ import {CL1} from './nv_cls1.js';
 import {CL2} from './nv_cls2.js';
 import {CL0} from './nv_cls0.js';
 import {CL3} from './nv_cls3.js';
-import {GUN,groups} from './nv_guns.js';
+import {GUN,groups,arms} from './nv_guns.js';
 import {NAT} from './nv_nat.js';
-export {GUN,NAT};
+export {GUN,NAT,arms};
 const {round,min,max,floor}=Math;
 export const ALL={...CLS,...CL0,...CL1,...CL2,...CL3};
 // 特拉法加那批船型放进遭遇战：价钱、满编、名字

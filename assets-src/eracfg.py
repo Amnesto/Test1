@@ -17,7 +17,7 @@ CFG2.update(
  es_sword=C_(es,coat='#4a3426',trou='#3d2c22',cuff='#4a3426',pipe='#8a6a3a',collar='#4a3426',hat='cabas',arm='sword',shield='steel',slash='#8a2620',puff=(.70,.050),hose='#5b4a3a',foot='swd',sset='swd',cuir=1,tass=.72,paul=1),
  es_arq=C_(es,coat='#8a5a2a',trou='#4a2a20',cuff='#8a5a2a',pipe='#3a1f16',collar='#8a5a2a',hat='morion',arm='match',slash='#d8cfae',puff=(.70,.055),hose='#7a2a22',foot='gun',apost=1,sword=1),
  es_lance=C_(es,coat='#8d8f92',trou='#8d8f92',cuff='#8d8f92',pipe='#3a3a3c',collar='#8d8f92',hat='close',arm='lance',plate=1,cuir=1,tass=.66,paul=1,mount=1,mset='lan',shab='#8a2620',lace='#c2a23f',horse='#2a1a12',bard=1,skirt=(.66,.55,.30),skc='#8a2620',boot=1,glove='steel',plume='#b03028'),
- es_gin=C_(es,coat='#9a8a64',trou='#7a2a22',cuff='#9a8a64',pipe='#7a2a22',collar='#9a8a64',hat='cabas',arm='lance0',mount=1,mset='lan',shield='adarga',shab='#7a2a22',lace='#c2a23f',horse='#6b3a1e',mail=1,boot=1,skirt=(.66,.45,.30),skc='#9a8a64'),
+ es_gin=C_(es,coat='#9a8a64',trou='#7a2a22',cuff='#9a8a64',pipe='#7a2a22',collar='#9a8a64',hat='cabas',arm='lance0',mount=1,mset='lan',shield='adarga',adg='#2f2723',shab='#7a2a22',lace='#c2a23f',horse='#6b3a1e',mail=1,boot=1,skirt=(.66,.45,.30),skc='#9a8a64'),
  es_art=C_(es,coat='#5b4632',trou='#4a3a2c',cuff='#5b4632',pipe='#3a2c20',collar='#5b4632',hat='beret0',hatc='#2a1f1c',arm='staff',slash='#8a2620',puff=(.68,.050),hose='#8a7a62'),
  es_gen=C_(es,coat='#2c2622',trou='#2c2622',cuff='#c2a23f',pipe='#c2a23f',collar='#2c2622',hat='beret',hatc='#5b1c18',plume='#d8d4c8',arm='sword',mount=1,cuir=1,gild=1,tass=.68,paul=1,shab='#7a1f1c',lace='#c2a23f',horse='#1f1510',boot=1,skirt=(.62,.40,.35),skc='#5b1c18',slash='#c2a23f'),
  fv_pike=C_(B16,coat='#8a2620',trou='#8a2620',cuff='#d8cfae',pipe='#d8cfae',collar='#8a2620',hat='beret',hatc='#7a1f1c',plume='#d8d4c8',arm='pike',slash='#d8cfae',puff=(.56,.060),hose='#d0c6a4',foot='pike',sset='pik',sword=1,hair='#7a5630',cross='#d8d4c8',cuirf=.35),
@@ -158,7 +158,7 @@ def build2(kind):
     if c.get('quiver'): A+=quiver() if c['quiver']==1 else E2.quiver2()
     if c.get('shield') in E5.SH and c.get('cl'): A+=E5.slung(c['shield']) if c.get('slung') else E5.sidesh(c['shield']) if c.get('mount') else E5.shield5(c['shield'],33.)
     elif c.get('shield') and c.get('shp'): A+=E2.shield2(c['shield'])
-    elif c.get('shield'): A+=shield(**dict(steel=dict(r=.29),adarga=dict(r=.31,oval=1.25,cur=.03),chim=dict(r=.27,cur=.028,fr=.62))[c['shield']])
+    elif c.get('shield'): A+=shield(**dict(steel=dict(r=.29),adarga=dict(r=.30,oval=1.28,cur=.018,lobe=1),chim=dict(r=.27,cur=.028,fr=.62))[c['shield']])
     if c.get('shield') and not c.get('mount') and not c.get('slung'): # 盾手在动作里摆正了手腕，盾面反向转回原位
         from wristfix import DSH; from anim import HAND; pc=HAND['L']['pc']
         for p in A:
@@ -341,7 +341,14 @@ def gear_(g,c):
     if m.any():
         su,sv=uv('shield'); X,Y=(su-.5)*2.04,(sv-.5)*2.04; r=np.hypot(X,Y); a_=np.arctan2(X,Y); bk=mk('shback'); bu,bv=uv('shback'); bX=(bu-.5)*2.04; put(bk,hx('#4a3424')*S1(1+.3*mid),1.,rough=.8); put(bk,hx('#2a1a10'),ed(np.minimum(np.abs(bX-.25),np.abs(bX+.3))-.06,.02),h=2.)
         if c['shield']=='steel': put(m,bright*.92*scr,1.,rough=.30,metal=1.); put(m,bright*.45,ed(np.abs(r-.90)-.012,.008)+ed(np.abs(r-.22)-.012,.008),h=1.2); put(m,hx('#a8823c'),ed(np.hypot((((a_/(2*np.pi)*20)%1)-.5)*.29,r-.95)-.018,.008),rough=.35,metal=1,h=2.); put(m,bright*.7,ed(np.abs(((a_/(2*np.pi)*8)%1)-.5)-.03,.02)*(r>.25)*(r<.86)*.5,h=.8)
-        if c['shield']=='adarga': put(m,hx('#b08a5a')*S1(1+.15*mid),1.,rough=.75); put(m,hx('#6b4a2c'),ed(np.abs(r-.93)-.02,.01)+ed(np.abs(X)-.012,.008)*.7,h=1.); put(m,hx('#8a2620'),ed(np.minimum(np.hypot(X-.4,Y+.2),np.hypot(X+.4,Y+.2))-.09,.02))
+        if c['shield']=='adarga': # 几层硬皮缝成一整面：边上一圈针脚，正中竖棱两侧各一道红金线脚，上半边两个系绳的圆座，下面斜着两条缝线
+            from era import adarga_rim
+            px,py=X*.30,-Y*.30*1.28; an=np.arctan2(px,py); ro=np.hypot(px,py)/adarga_rim(an); dk=c.get('adg'); ax=np.abs(px); nz=fbm(xx*260,yy*260,3,s=71)-.5
+            put(m,hx(dk or '#b8986a')*S1(1+.16*mid)*S1(1+.22*nz),1.,rough=.62 if dk else .74); put(m,hx('#1c1512' if dk else '#7a5834'),ed(ax-.004,.003),h=2.); put(m,hx('#120e0c' if dk else '#6b4a2c'),ed(np.abs(ro-.985)-.016,.006),h=1.4)
+            put(m,hx('#8a7a5c' if dk else '#5b3f26'),ed(np.hypot((((an/(2*np.pi)*84)%1)-.5)*.026,(ro-.945)*.33)-.0034,.0014),h=1.4)
+            rd=hx('#a8452a' if dk else '#8a2a20'); put(m,rd,ed(np.abs(ax-.026)-.0042,.0018)*(np.abs(py+.0)<.325),h=1.8); put(m,rd,ed(np.abs(np.hypot(ax-.043,np.abs(py)-.325)-.017)-.0042,.0018)*(ax>.026),h=1.8)
+            q=np.hypot(ax-.082,py-.205); put(m,rd,ed(np.abs(q-.034)-.0055,.002),h=1.8); put(m,hx('#15100e'),ed(q-.014,.002),h=2.6)
+            t_=(ax-.050)*.80+(.100-py)*.60; w_=np.abs((ax-.050)*.60-(.100-py)*.80); put(m,hx('#b98d45' if dk else '#8a2a20'),ed(np.abs(w_-.015)-.0032,.0016)*(t_>0)*(t_<.215),h=1.6)
         if c['shield']=='chim':
             c1,c2,c3=[hx(q) for q in c['shc']]; fe=S1(1+.30*(fbm(a_*40,r*8,3,s=61)-.5)*2); put(m,c1*fe,1.,rough=.85); put(m,c2*fe,ed(np.abs(r-.86)-.09,.012),h=.8); stp=np.floor((np.abs(X)+.0)*7); g_=np.abs(Y-.10+.0)-.0; dz=np.abs(((X*3.2+np.floor(Y*5)*.5)%1)-.5); put(m,c3*fe,ed(np.abs(Y)-.13-.10*(np.abs(((X*4)%1)-.5)>.25),.01)*(r<.74),h=.6); put(m,c2*fe,ed(np.min([np.hypot(X-p,Y-q) for p,q in((0,.42),(-.32,-.40),(.32,-.40),(0,-.52))],axis=0)-.105,.012),h=.8); put(m,hx('#c2a23f'),ed(np.abs(r-.965)-.02,.01),rough=.5,metal=.6)
     m=mk('fringe')

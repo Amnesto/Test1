@@ -43,7 +43,7 @@ export const NAT={
  fv:n('法国',{re:420,sk:.56,will:1.45,ms:1.0,bd:.15,gap:40,brd:.7,cry:'vive'}),
  az:n('阿兹特克',{re:600,sk:.30,will:1.75,ms:.85,bd:-.22,gap:12,brd:1}),
  pt:n('葡萄牙',{re:205,sk:.88,will:1.9,ms:1.15,bd:.42,gap:150,brd:.35}),
- te:n('英国',{re:200,sk:.86,will:1.85,rig:.15,ms:1.1,bd:.20,gap:165,brd:.12,shy:175,cry:'hurrah'}),
+ te:n('英国',{re:200,sk:.86,will:1.85,rig:.15,ms:1.1,bd:.20,gap:180,brd:.12,shy:195,cry:'hurrah'}),
  jn:n('日本',{re:520,sk:.46,will:1.6,ms:1.45,bd:.30,gap:26,brd:.8}),
  mi:n('明朝',{re:225,sk:.68,will:1.9,ms:1.7,bd:.22,gap:42,brd:.45,rig:.1}),
  ic:n('印加',{re:600,sk:.30,will:1.6,ms:.9,bd:-.20,gap:12,brd:1}),
@@ -53,7 +53,7 @@ export const NAT={
  sp:n('西班牙',{re:345,sk:.62,will:1.65,ms:1.3,bd:.22,gap:65,brd:.38}),
  fb:n('法国',{re:310,sk:.62,will:1.45,rig:.35,gap:75,brd:.4,cry:'vive'}),
  ec:n('英国',{re:250,sk:.78,will:1.7,rig:.12,gap:80,bd:.1,brd:.2,cry:'hurrah'}),
- nd:n('荷兰',{re:195,sk:.87,will:1.85,rig:.35,gap:100,bd:.15,brd:.3}),
+ nd:n('荷兰',{re:195,sk:.87,will:1.95,rig:.35,gap:115,bd:.15,brd:.15,shy:105}),
  // 七年战争
  px:n('普鲁士',{re:240,sk:.54,will:1.45,gap:60,brd:.3}),
  au:n('奥地利',{re:245,sk:.50,will:1.35,gap:60,brd:.3}),
@@ -77,13 +77,14 @@ export const NAT={
  // 帝国黄昏
  bx:n('英国（1879）',{sk:.74,will:2.3,mre:1.05,rm:.3,gap:1100,cry:'hurrah'}),
  zu:n('祖鲁',{}),
- qg:n('清朝',{sk:.58,will:2.0,mre:1.35,rm:.3,gap:1400}),
- jp:n('日本',{sk:.80,will:2.4,mre:.95,rm:.05,gap:1900}),
- bw:n('英国（1899）',{sk:.86,will:2.4,mre:.95,rm:.05,gap:1900,cry:'hurrah'}),
- fz:n('法国',{sk:.78,will:2.2,rm:.1,gap:1800,cry:'vive'}),
- gz:n('德国',{sk:.82,will:2.3,mre:.98,rm:.1,gap:1800}),
- uz:n('美国',{sk:.80,will:2.3,rm:.05,gap:1900,cry:'hurrah'})};
-// 各年代的通用参数。hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
+ qg:n('清朝',{hx:.75,rf:1.1,sk:.58,will:2.0,mre:1.35,rm:.3,gap:1400}),
+ jp:n('日本',{rf:.75,sk:.80,will:2.4,mre:.95,rm:.05,gap:1900}),
+ bw:n('英国（1899）',{hx:1.15,rf:.75,sk:.86,will:2.4,mre:.95,rm:.05,gap:1900,cry:'hurrah'}),
+ fz:n('法国',{rf:.9,sk:.78,will:2.2,rm:.1,gap:1800,cry:'vive'}),
+ gz:n('德国',{rf:.9,sk:.82,will:2.3,mre:.98,rm:.1,gap:1800}),
+ uz:n('美国',{rf:.85,sk:.80,will:2.3,rm:.05,gap:1900,cry:'hurrah'})};
+// 国家表里 hx 是爆炸弹的威力（清末领到的炮弹有些装的是煤粉），rf 是测距误差的倍数（1899 年前后英、美、日已经用上光学测距仪）。
+// 各年代的通用参数。nb 没有接舷战（后膛枪和速射炮以后） ek 炮位炮的散布 rg 测距误差占距离的几成 hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
 export const EV={
  bz:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.30,old:1},
  ia:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.30,old:1},
@@ -93,9 +94,9 @@ export const EV={
  em:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.45,old:1},
  hm:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.35,old:1},
  lm:{hk:.50,rk:.56,r0:120,r0s:120,near:60,eff:90,mx:420,see:2400,nr:220,dk:1,lk:.40,old:1},
- dis:{hk:.50,rk:.56,r0:170,r0s:150,near:150,eff:200,mx:700,see:2600,nr:300,lk:.30,dk:1},
- tyw:{hk:.72,rk:.76,r0:200,r0s:170,near:200,eff:300,mx:950,see:2600,nr:380,lk:.08,dk:1},
+ dis:{ek:1.25,hk:.50,rk:.56,r0:170,r0s:150,near:150,eff:200,mx:700,see:2600,nr:300,lk:.30,dk:1},
+ tyw:{ek:1.1,hk:.72,rk:.76,r0:200,r0s:170,near:200,eff:300,mx:950,see:2600,nr:380,lk:.08,dk:1},
  syw:{hk:.95,rk:.96,r0:240,r0s:200,near:260,eff:400,mx:1200,see:2600,nr:420,lk:.05,dk:1},
  nap:{hk:1,rk:1,r0:260,r0s:200,near:260,eff:400,mx:1250,see:2600,nr:420,lk:.05,dk:1},
- in:{hk:1,rk:1,r0:340,r0s:260,near:350,eff:600,mx:1800,see:3600,nr:800,lk:.0015,dk:1},
- bx:{hk:1,rk:1,r0:560,r0s:260,near:1200,eff:2000,mx:4000,see:7000,nr:2200,lk:0,dk:1}};
+ in:{hk:1,rk:1,r0:340,r0s:260,near:350,eff:600,mx:1800,see:3600,nr:800,lk:.0015,dk:.8},
+ bx:{nb:1,rg:.10,hk:1,rk:1,r0:560,r0s:260,near:1200,eff:2000,mx:4000,see:7000,nr:2200,lk:0,dk:.75}};

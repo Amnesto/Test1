@@ -208,10 +208,18 @@ def ortho3(a,b): a=np.asarray(a,float)/np.linalg.norm(a); b=np.asarray(b,float);
 def lhand():
     """左手静止姿态的 (握点, 拇指方向, 指根方向, 手背朝外法线)"""
     w=RJ[BI['handL']]; kn=b0('finger2-1.L')-b0('finger5-1.L'); kn/=np.linalg.norm(kn); fd=(b0('finger3-1.L')+b0('finger4-1.L'))/2-w; fd=fd-kn*(fd@kn); fd/=np.linalg.norm(fd); kb=(b0('finger3-1.L')+b0('finger4-1.L'))/2; return kb,kn,fd,np.cross(kn,fd)
-def shield(r=.29,kind='steel',fr=0,oval=1.,cur=.055):
+# 阿达加皮盾的轮廓，照大都会博物馆 27.183.10 一类约 1500 年的实物量：一整面上宽下窄的卵形，正中一道竖棱，上下各一个小缺口。(横, 竖)，以全高为 1
+ADG=np.array([(0,.440),(.030,.466),(.059,.480),(.100,.494),(.140,.498),(.238,.461),(.324,.380),(.377,.270),(.390,.147),(.3725,0),(.336,-.135),(.275,-.27),(.189,-.404),(.127,-.478),(.083,-.500),(.042,-.4975),(0,-.480)])*.76
+def adarga_rim(a):
+    """从盾心沿 a（自正上方量起，左右对称）到盾边的距离"""
+    return np.interp(np.abs((np.asarray(a)+np.pi)%(2*np.pi)-np.pi),np.arctan2(ADG[:,0],ADG[:,1]),np.hypot(ADG[:,0],ADG[:,1]))
+def shield(r=.29,kind='steel',fr=0,oval=1.,cur=.055,lobe=0):
     c0,up,fd,n=lhand(); x=np.cross(up,n); C=c0+n*.055-fd*.10
-    def at(a,q,z): return C+x*(math.sin(a)*q)+up*(math.cos(a)*q*oval)+n*z
-    w=lambda V:one('handL',len(V)); fn=lambda u,v:at(u*2*math.pi,r*v,cur*(1-v*v)+(.018*math.exp(-(v/.16)**2))); P=sheet('shield',fn,28,6,'pack',(.5,0,.5,1),w,flip=False,back='shback',two=.010)
+    if lobe: n,up=np.array([.517,.769,-.375]),np.array([-.71,.63,.313]); x=np.cross(up,n); C=c0+np.array([-.020,.160,-.112]) # 按骑马端坐时量好：长轴竖直，盾面朝左前方，让开手臂和马脖子
+    def at(a,q,z):
+        if lobe: e=float(adarga_rim(a))*q/r; return C+x*(math.sin(a)*e)+up*(math.cos(a)*e)+n*(z-.045*min(1,abs(math.sin(a)*e)/.20)) # 沿正中的竖棱微微折起
+        return C+x*(math.sin(a)*q)+up*(math.cos(a)*q*oval)+n*z
+    w=lambda V:one('handL',len(V)); fn=lambda u,v:at(u*2*math.pi,r*v,cur*(1-v*v)+(.018*math.exp(-(v/.16)**2))); P=sheet('shield',fn,44 if lobe else 28,6,'pack',(.5,0,.5,1),w,flip=False,back='shback',two=.010)
     rc=sub_rect('pack',(.5,0,.5,.72))
     for p in P: # 盾面用平面投影，花纹才画得正
         q=np.c_[(p.V-C)@x,(p.V-C)@up]/r/2.04+.5; q[:,1]=1-(q[:,1]-.5)/oval-.5; p.UV=[np.c_[rc[0]+rc[2]*q[f][:,0],rc[1]+rc[3]*q[f][:,1]] for f in p.F]; p.rect=rc
