@@ -3,7 +3,7 @@ import {Lamp} from './tod.js';
 import * as T from 'three';import {U,mat} from './gfx.js';
 import {A,DT,World} from './sim.js';import {BARE} from './w1_act.js';
 import {M4} from './w1_mat.js';import {armKey,armGeo,gunGeo,shGeo,BAY,SH} from './w1_gun.js';import './w2_gun.js';import './w2_mount.js';import {B} from './w1_geo.js';import {M} from './w1_geo.js';
-import * as VE from './w1_veh.js';import * as PL from './w1_pln.js';import {BURST} from './w1_arms.js';import {EX2} from './w2_veh.js';import {RKP} from './w2_pln.js';import './w2_bmb.js';import {VehLife} from './v_veh.js';
+import * as VE from './w1_veh.js';import * as PL from './w1_pln.js';import {BURST} from './w1_arms.js';import {EX2} from './w2_veh.js';import {RKP} from './w2_pln.js';import './w2_bmb.js';import {VehLife} from './v_veh.js';import {HView} from './w1_hview.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,floor,ceil,atan2,random:R}=Math,V3=T.Vector3;const clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},PY=World.prototype.y,sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const CR=[0,0,0,.3];
 // ---------- 曳光、螺旋桨 ----------
@@ -17,8 +17,8 @@ export class Disc{constructor(n=48){const N=this.N=n,g=this.g=new T.InstancedBuf
  up(){this.g.instanceCount=this.n;for(const a of this.A)a.needsUpdate=true;this.n=0}}
 const crate=()=>{const b=new B;for(const[x,y,z,r]of[[0,.12,0,0],[0,.36,-.03,.12]]){b.box([x,y,z],[.62,.235,.46],M.wood,'#6d6440',{r:[0,r,0]});for(const s of[-1,1])b.box([x+s*.24,y,z],[.05,.245,.47],M.wood,'#5f5838',{r:[0,r,0]})}return b.out()};
 export class WView{
- constructor(V,s){this.V=V;this.s=s;this.rg=V.pk.rg;this.fd=V.pk.fd;this.tr=new Tracer;this.dc=new Disc;V.sc.add(this.tr.m);V.sc.add(this.dc.m);this.q=[];this.G={};this.mz={};this.sm_={};this.tk={};this.vl=new VehLife(this)}
- free(){for(const o of[this.tr,this.dc]){o.m.removeFromParent();o.g.dispose();o.m.material.dispose()}}
+ constructor(V,s){this.V=V;this.s=s;this.rg=V.pk.rg;this.fd=V.pk.fd;this.tr=new Tracer;this.dc=new Disc;V.sc.add(this.tr.m);V.sc.add(this.dc.m);this.q=[];this.G={};this.mz={};this.sm_={};this.tk={};this.vl=new VehLife(this);this.hv=new HView(V)}
+ free(){this.hv.free();for(const o of[this.tr,this.dc]){o.m.removeFromParent();o.g.dispose();o.m.material.dispose()}}
  later(d,f){this.q.push([U.uTime.value+d,f])}
  gun(k){return this.G[k]??=gunGeo(k)}
  // 摆一件东西；太远又不在影子范围里就不画
@@ -28,7 +28,7 @@ export class WView{
  // 贴着地面的姿态
  lie(x,z,h,e=1){const W=this.s.w,y=(a,b)=>PY.call(W,a,b),n=[-(y(x+e,z)-y(x-e,z))/(2*e),1,-(y(x,z+e)-y(x,z-e))/(2*e)],l=hypot(...n);return M4.lay(x,y(x,z),z,h,n.map(v=>v/l))}
  // ---------- 每帧 ----------
- troops(al,gdt){const V=this.V,s=this.s,tp=V.tp,W=V.W,q=V.q,ac=V.act,cp=V.cam.position,fd=this.fd,rg=this.rg,now=s.t-DT+al*DT,t=U.uTime.value,{x,z,px,pz,dir,pdir,v,alive,rnd,sta}=s,G=gdt>0?gdt:0,c=V.c;tp.begin();V.fl.begin();rg.begin();this.now=now;
+ troops(al,gdt){const V=this.V,s=this.s,tp=V.tp,W=V.W,q=V.q,ac=V.act,cp=V.cam.position,fd=this.fd,rg=this.rg,now=s.t-DT+al*DT,t=U.uTime.value,{x,z,px,pz,dir,pdir,v,alive,rnd,sta}=s,G=gdt>0?gdt:0,c=V.c;tp.begin();V.fl.begin();rg.begin();this.now=now;this.hv.step(G);
   if(this.q.length){const Q=this.q;this.q=[];for(const e of Q)e[0]<=t?e[1]():this.q.push(e)}
   const zoom=40/V.cam.fov,L=q.lod.map(a=>a*zoom*V.far*clamp(V.h/1000,.75,1.7)),fx=this.fx=cp.x+(c.x-cp.x)*.75,fz=this.fz=cp.z+(c.z-cp.z)*.75,r0=clamp(c.d*.55,18,q.sh0*2.4)*1.35,r1=this.r1=max(q.sh1*(c.d>250?1.5:1),r0)*1.25;let corp=0;const C=tp.clips;ac.cx=cp.x;ac.cz=cp.z;ac.cr=max(0,70-max(0,cp.y-W.y(cp.x,cp.z)-8)*1.6);if(ac.snd.length>40)ac.snd.length=0;
   const TV=s.units.some(u=>u.sp_)&&C.drv?V.tv:null,emit=V.emitter(tp,W,ac,cp,L,fx,fz,r0,r1);this.TV=TV;TV?.begin(G);
@@ -40,21 +40,21 @@ export class WView{
     /* 炮手的站位跟模拟里的位子不完全一样：走过去，不瞬移 */const wx=own?ac.gx-X:0,wz=own?ac.gz-Z:0,ox=ac.ox[i],oz=ac.oz[i];if(own||ox||oz){const ex=wx-ox,ez=wz-oz,d=hypot(ex,ez),st=min(d,G*(own?1.4:2.4));if(d>.004){ac.ox[i]=ox+ex/d*st;ac.oz[i]=oz+ez/d*st;if(own&&d>.35){n='gwalk';ac.f=ac.ph[i]=(ac.ph[i]+st/(C.wwi.gwalk.v*C.wwi.gwalk.T))%1;ac.gd=atan2(ex,ez)}}else if(!own)ac.ox[i]=ac.oz[i]=0}
     if(own)ac.od[i]+=clamp(wrap(wrap(ac.gd-dd)-ac.od[i]),-G*5,G*5);else if(ac.od[i]){ac.od[i]*=exp(-G*5);if(abs(ac.od[i])<.01)ac.od[i]=0}if(!dead){dd+=ac.od[i];X+=ac.ox[i];Z+=ac.oz[i]}
     if(!n)n=ac.man(i,u,now,G,al);
-    const age=dead?max(0,now-s.t0[i]):0;if(dead){const v0=ac.dv[i];if(v0>.6){const m=v0*.26*(1-exp(-age*3.4));X+=sin(dir[i])*m;Z+=cos(dir[i])*m}dd+=(rnd[i]*53.1%1-.5)*1.3*min(1,age*1.1)}
-    /* 脚下的高度：壕壁是直的，上下都要花点时间 */let Y=fd.y(X,Z),y0=ac.yv[i];const up=s.cv.up[s.cs[i]];if(s.on[i]&&s.cs[i]>=0&&up&&s.ins[i])Y+=2.75;if(!(abs(Y-y0)<3.6))y0=Y;else{const d=Y-y0;y0+=clamp(d,-G*4.2,G*(d>.5?2.0:3.4));if(abs(d)<.02)y0=Y}ac.yv[i]=y0;Y=y0;
+    const age=dead?max(0,now-s.t0[i]):0;if(dead){const v0=ac.dv[i];if(v0>.6&&!s.dh[i]){const m=v0*.26*(1-exp(-age*3.4));X+=sin(dir[i])*m;Z+=cos(dir[i])*m}dd+=(rnd[i]*53.1%1-.5)*1.3*min(1,age*1.1)}
+    /* 脚下的高度：壕壁是直的，上下都要花点时间 *//* 屋里的人踩的是楼板、楼梯 */const hs=s.ins[i],hd=dead?s.dh[i]:hs,ih=dead?hd&&!hd.gone?s.dy[i]:null:hs?.pn?s.hy(i):null;if(ih!==null&&hd.cutY!==undefined&&ih>hd.by+hd.cutY+1.3)continue;let Y=ih!==null?ih:fd.y(X,Z),y0=ac.yv[i];if(ih!==null){if(!(abs(Y-y0)<3.6))y0=Y;else{const d=Y-y0;y0+=clamp(d,-G*3.4,G*3.0);if(abs(d)<.02)y0=Y}ac.yv[i]=y0;Y=y0}else if(!(abs(Y-y0)<3.6))y0=Y;else{const d=Y-y0;y0+=clamp(d,-G*4.2,G*(d>.5?2.0:3.4));if(abs(d)<.02)y0=Y}ac.yv[i]=y0;Y=y0;
     ac.play(i,'wwi',n,now,rnd[i]);ac.twist(i,n,dd,now,G);const F0=ac.f0+ac.tf,PR=ac.pr+ac.kf;const sc=.955+.085*rnd[i],ts=look+rnd[i]*.98,dx=X-cp.x,dz=Z-cp.z,dy=Y+1-cp.y,dist=sqrt(dx*dx+dy*dy+dz*dz);let l=-1;if(V.frustS(X,Y+.9,Z,1.7+(dead?.8:0)))l=dist<L[0]?0:dist<L[1]?1:dist<L[2]?2:3;const f=hypot(X-fx,Z-fz);let s0=-1,s1=-1;if(f<r0)s0=dist<26?1:2;if(f<r1)s1=dist<75?2:3;if(l<0&&s0<0&&s1<0)continue;
-    let sl=0;if(dist<min(L[1],90)*1.6&&W.deep(X,Z)<.4){const lg=dead||sta[i]===2?.8:.45,a=sin(dd)*lg,b=cos(dd)*lg;sl=clamp((W.y(X+a,Z+b)-W.y(X-a,Z-b))/(2*lg),-.6,.6);if(dead||sta[i]===2)Y=max(Y,(W.y(X+a,Z+b)+W.y(X-a,Z-b))*.5-.05)}
+    let sl=0;if(ih===null&&dist<min(L[1],90)*1.6&&W.deep(X,Z)<.4){const lg=dead||sta[i]===2?.8:.45,a=sin(dd)*lg,b=cos(dd)*lg;sl=clamp((W.y(X+a,Z+b)-W.y(X-a,Z-b))/(2*lg),-.6,.6);if(dead||sta[i]===2)Y=max(Y,(W.y(X+a,Z+b)+W.y(X-a,Z-b))*.5-.05)}
     tp.put(k,l,X,Y,Z,dd,F0,ac.f1,ac.mx,ts,PR,ac.pw,sc,s0,s1,sl);
     if(l>=0||f<r0){const ar=s.ar[i],far=dist>L[1]*1.15;if(!BARE.has(n)&&(!dead||age<150||dist<90)){const key=far?'lo':armKey(ar.key,nw),P=[[X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl]];if(!(far&&ar.t==='pst')){this.arm(key,V).add(...P);if(!far&&ar.t==='rif'&&(u.charge||u.engaged>0||ac.clip[i]===ac.ix.wwi.guard)&&dist<L[0]*3.4){const b=BAY(ar.key);if(b)this.arm(b,V).add(...P)}}}
      if(ar.t==='flm'&&!far)this.arm('pack',V).add([X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl])}
-    if(!dead&&G>0&&v[i]>.9&&R()<G*v[i]*.2&&hypot(dx,dz)<150){const a=W.at(X,Z);if(a===3||a===5||a===4)V.fx.wade(X,Y+.1,Z,sin(dd)*v[i],cos(dd)*v[i],t,1);else if(a!==7&&R()<(V.dry||.15)*.38)V.fx.puff(X,Z,t,1,.06)}}
+    if(!dead&&ih===null&&G>0&&v[i]>.9&&R()<G*v[i]*.2&&hypot(dx,dz)<150){const a=W.at(X,Z);if(a===3||a===5||a===4)V.fx.wade(X,Y+.1,Z,sin(dd)*v[i],cos(dd)*v[i],t,1);else if(a!==7&&R()<(V.dry||.15)*.38)V.fx.puff(X,Z,t,1,.06)}}
    if(g&&!(hid&&!g.lost))this.piece(u,g,al,now,G,dist_(cp,g.x,g.z))}
   TV?.end(emit);this.vehs(al,now,G,cp,emit);this.vl.bail(now,al,emit);this.planes(al,now,G);this.wrecks(now,G,cp);this.missiles(al,now);this.flares(now,G);this.glow(now,G);
   rg.end();tp.end();V.fl.end();this.tr.up();this.dc.up()}
  // ---------- 机枪、迫击炮、野炮 ----------
  piece(u,g,al,now,G,dist){const s=this.s,k=u.k,K=this.gun(k.gun),X=g.px+(g.x-g.px)*al,Z=g.pz+(g.z-g.pz)*al;if(!this.seen(X,1+PY.call(s.w,X,Z),Z,4,this.r1))return;const d=g.pdir+wrap(g.dir-g.pdir)*al,P=(p,m,tk=0)=>this.put('g_'+k.gun+'/'+p,()=>K.parts[p],{},m,u.id*.13%1,0,tk,p==='top'||p==='tube'?.25:.8,2),t=now-g.t0;let m;g._x??=X;g._z??=Z;const mv=(X-g._x)*sin(d)+(Z-g._z)*cos(d);g._x=X;g._z=Z;g._o=(g._o||0)+mv;
   const e=u.order.t==='bomb'&&u.bomb?u.order:u.gt?.n>0?u.gt:null,D=e?hypot(e.x-X,e.z-Z):300;
-  if(k.mg){let Y=this.fd.y(X,Z),bd=d;if(g.set&&g.up!=null){const n=g.ins,x=X-g.nx*.62,z=Z-g.nz*.62;Y=this.fd.y(x,z)+.52+(s.cv.up[s.cs[u._cr[0]]]&&n?2.75:0);if(g.cv!=='step')this.put('crate',crate,{},M4.pose(X,Y-.5,Z,atan2(g.nx,g.nz)),u.id*.3%1,0,0,.4,2)}
+  if(k.mg){let Y=this.fd.y(X,Z),bd=d;if(g.set&&g.up!=null){const n=g.ins,x=X-g.nx*.62,z=Z-g.nz*.62;Y=n?.pn&&g.y!=null?g.y-g.up+.52:this.fd.y(x,z)+.52;if(g.cv!=='step')this.put('crate',crate,{},M4.pose(X,Y-.5,Z,atan2(g.nx,g.nz)),u.id*.3%1,0,0,.4,2)}
    if(g.set){const h=atan2(g.nx,g.nz);g._b=g._b===undefined?h:g._b;if(abs(wrap(d-g._b))>.95||abs(wrap(h-g._b))>.02&&abs(wrap(d-h))<.8)g._b=wrap(g._b+clamp(wrap((abs(wrap(d-h))<.8?h:d)-g._b),-G*.8,G*.8));bd=g._b}
    /* 抬着走：两个人中间 */const car=g.car&&u.state==='ok'&&u._cr.length>1;if(car)Y+=.46;m=car||g.up!=null?M4.pose(X,Y,Z,car?d+PI/2:bd,0,0):this.lie(X,Z,bd,.5);if(!car&&g.up==null)m[7]=Y;const tl=u.state==='ok'&&!car&&e?clamp(atan2(PY.call(s.w,e.x,e.z)+.8-Y-.6,D),-.25,.35):0;g._e=(g._e||0)+(tl-(g._e||0))*min(1,G*4);const sh=t<.5&&t>=0?.006*sin(now*97):0;P('base',m);const top=M4.mul(m,M4.pose(K.pv[0],K.pv[1],K.pv[2]+sh,wrap((car?d+PI/2:d)-bd-(car?d+PI/2-bd:0)),g._e));P('top',top);const q=M4.pt(top,K.mz);this.mz[u.id]={x:q[0],y:q[1],z:q[2],m:null}}
   else if(k.mo){const car=g.car&&u.state==='ok'&&u._cr.length>1;m=this.lie(X,Z,d,.5);m[7]=this.fd.y(X,Z)+(car?.5:0);const wt=e?clamp(1.12-D*.00055,.80,1.12):1.05;g._e=(g._e??1.05)+(wt-(g._e??1.05))*min(1,G*1.2);if(!car&&K.wh||!car)P('base',m);const kick=t>=0&&t<.35?-.05*(1-t/.35):0,top=M4.mul(m,M4.mul(M4.pose(K.pv[0],K.pv[1]+kick,K.pv[2],0,car?0:g._e),M4.pose(0,0,car?-.5:0,0)));P('top',top);const q=M4.pt(top,K.mz),i=M4.pt(M4.mul(M4.pose(...K.pv,0,g._e),M4.id()),K.mz);this.mz[u.id]={x:q[0],y:q[1],z:q[2],m:i}}
@@ -102,7 +102,7 @@ export class WView{
   for(let i=0;i<10*cq;i++){const a=R()*6.28,v=(1.5+R()*6)*Q;fx.add(x+cos(a)*.6,y+.4+R()*q*1.5,z+sin(a)*.6,cos(a)*v,2+R()*6*Q,sin(a)*v,7+R()*7,.6*q,(2.5+R()*1.7)*q,i%2?4:3,.40,t+.08+R()*.1)}
   /* 贴地的一圈尘 */if(!e.air&&!e.tb)for(let i=0;i<13*q;i++){const a=R()*6.28,v=3+R()*9*q;fx.add(x+cos(a),gy+.2+R()*.3,z+sin(a),cos(a)*v,.3+R()*1.1,sin(a)*v,2+R()*2.4,.3*q,(.9+R())*q,3,.24,t)}}
  // ---------- 事件 ----------
- muz(i,d){const s=this.s,w=s.wT[i]>=0,h=w&&this.V.act.hip(i),y=this.fd.y(s.x[i],s.z[i])+(h?1.12:[1.42,1.0,.34][s.sta[i]]),u=s.cv.up[s.cs[i]]&&s.ins[i]&&s.on[i]?2.75:0,f=(w?(h?-.07:.04)-s.v[i]*.03:.25)-({vil:.40,sho:.2,mp:.32,pps:.28,stg:.2}[s.ar[i].snd]||0);return[s.x[i]+sin(d)*f,y+u,s.z[i]+cos(d)*f]}
+ muz(i,d){const s=this.s,w=s.wT[i]>=0,h=w&&this.V.act.hip(i),y=(s.hy(i)??this.fd.y(s.x[i],s.z[i]))+(h?1.12:[1.42,1.0,.34][s.sta[i]]),f=(w?(h?-.07:.04)-s.v[i]*.03:.25)-({vil:.40,sho:.2,mp:.32,pps:.28,stg:.2}[s.ar[i].snd]||0);return[s.x[i]+sin(d)*f,y,s.z[i]+cos(d)*f]}
  // 防空车第 j 根炮管的炮口现在在哪儿
  brl(u,j){const g=u._v?.gm;if(!g)return null;const Z=BZ(u.vk),q=M4.pt(g,Z[j%Z.length]);return{x:q[0],y:q[1],z:q[2]}}
  event(e){const V=this.V,s=this.s,fx=V.fx,W=s.w,t=U.uTime.value,cp=V.cam.position,k=e.k;
@@ -122,6 +122,7 @@ export class WView{
   else if(k==='pit'){const c=W.cr[W.cr.length-1];this.fd.crater(c&&hypot(c.x-e.x,c.z-e.z)<.1?c:{x:e.x,z:e.z,r:e.r});V.scar(e.x,e.z,e.r*1.7)}
   else if(k==='wcut')this.fd.cut(e.L);else if(k==='sgone'||k==='pgone'){this.fd.still();const o=e.g||e.p;for(let i=0;i<10;i++)fx.add(o.x+(R()-.5)*3,PY.call(W,o.x,o.z)+.6+R(),o.z+(R()-.5)*3,(R()-.5)*3,1+R()*2,(R()-.5)*3,3+R()*3,.4,2,3,.4,t)}
   else if(k==='flame'){const P=this.muz(e.i,e.d);for(let j=0;j<26;j++)this.later(j*.042,()=>{if(!s.alive[e.i])return;const T=U.uTime.value,D=e.d+(R()-.5)*.10+.06*sin(j*.7),v=17+R()*5,L=max(4,e.r),vy=clamp((s.w.y(e.x,e.z)+.7-P[1])/L*v,-9,7)*.8;for(let q=0;q<3;q++)fx.add(P[0]+sin(D)*(.9+q*.3),P[1]-.32,P[2]+cos(D)*(.9+q*.3),sin(D)*v,vy+.9+R()*1.2,cos(D)*v,.55+L*.030+R()*.3,.12,1.15+R()*.6,7,.95,T);if(j%3===0)fx.add(P[0]+sin(D)*L*.6,P[1]+.4,P[2]+cos(D)*L*.6,sin(D)*4,2.4,cos(D)*4,4+R()*3,.5,2.4,4,.5,T+.3)})}
+  else if(k==='kick'||k==='door'&&e.brk){const n=k==='kick'?2:9,h=e.o,a=h?.a||0;if(hypot(e.x-cp.x,e.z-cp.z)<200)for(let i=0;i<n;i++)fx.add(e.x+(R()-.5)*.8,e.y+(R()-.5)*1.4,e.z+(R()-.5)*.8,(R()-.5)*1.6,R()*.8,(R()-.5)*1.6,.7+R()*.8,.10,k==='kick'?.35:.8,0,.22,t)}
   else if(k==='str'){for(let i=0;i<3;i++)this.spit(e.x+(R()-.5)*5,e.z+(R()-.5)*5,1.4)}
   else if(k==='aav'){const u=s.units[e.u],n=e.n;for(let j=0;j<n;j++)this.later(j*.42/n,()=>{if(u.n<1)return;const q=this.brl(u,j),T=U.uTime.value;if(!q)return;const D=atan2(e.tx-q.x,e.tz-q.z);fx.flash(q.x,q.y,q.z,D,e.cn?1.1:.8,14,atan2(e.ty-q.y,hypot(e.tx-q.x,e.tz-q.z)));const S=()=>(R()-.5)*hypot(e.tx-q.x,e.tz-q.z)*.05,f=1.25,X=e.tx+S(),Y=e.ty+S(),Z=e.tz+S();if(j%2===0||e.cn)this.tr.add(q.x,q.y,q.z,q.x+(X-q.x)*f,q.y+(Y-q.y)*f,q.z+(Z-q.z)*f,T,620);if(R()<.3)fx.add(q.x,q.y,q.z,sin(D)*2,1,cos(D)*2,1.0+R(),.1,.6,0,.14,T);
    /* 20 毫米榴弹到头自己炸：天上一小朵一小朵 */if(e.cn&&R()<.55)this.later(hypot(X-q.x,Y-q.y,Z-q.z)/620,()=>{const t=U.uTime.value;fx.flash(X,Y,Z,R()*6.28,.8,9);for(let i=0;i<2;i++)fx.add(X,Y,Z,(R()-.5)*2,(R()-.5)*2,(R()-.5)*2,2.2+R()*2,.3,1.1+R()*.7,0,.42,t)})})}

@@ -6,12 +6,14 @@ const k3=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 // 常用颜色（线性反照率）
 const WD=[.150,.105,.066],WG=[.170,.150,.125],WK=[.058,.040,.028],LIME=[.56,.52,.44],OCH=[.43,.32,.185],STO=[.33,.285,.215],GLS=[.030,.036,.044],IRON=[.05,.048,.046],CAN=[.50,.45,.35],THA=[.300,.225,.125],EAR=[.205,.150,.095],RED=[.300,.050,.030],GLD=[.55,.36,.09];
 // ---------- 搭模型 ----------
-class Mk{
+export class Mk{
  constructor(){this.P=[];this.N=[];this.U=[];this.C=[];this.L=[];this.I=[];this.c=1;this.s=0;this.x=this.y=this.z=0;this.ms=new Set;this.cel=new Map;/* 冒烟的地方、营火、风车翼 */this.ch=[];this.fi=[];this.wm=[]}
  // 每 350 米一块，看不见的整块不画
  cell(x,z){const k=clamp(floor((x+700)/350),0,3)+','+clamp(floor((z+700)/350),0,3);let c=this.cel.get(k);if(!c)this.cel.set(k,c={P:[],N:[],U:[],C:[],L:[],I:[]});Object.assign(this,c);this.cc=c}
  // 记下这一样东西占了哪一段网格，打坏的时候整段抠出来换成碎块
- mark(k,x,z,f){const c=this.cc,v0=c.P.length/3,i0=c.I.length;f();if(c.I.length>i0)(this.rec??=[]).push({c,k,x,z,v0,v1:c.P.length/3,i0,i1:c.I.length})}
+ mark(k,x,z,f){const c=this.cc,v0=c.P.length/3,i0=c.I.length;this.ops=[];f();const r={c,k,x,z,v0,v1:c.P.length/3,i0,i1:c.I.length};if(c.I.length>i0)(this.rec??=[]).push(r);return r}
+ // 顺手记下门窗开在哪儿、多大：驻守的兵站在这些窗口，进攻的从这些门进（w1_rooms.js）
+ op(k,x,y,w,h){if(this.ops&&this.ops.length<400)this.ops.push([k,...this.w(x,y,0),this.s,this.c,w,h])}
  at(x,y,z,a=0){this.c=cos(a);this.s=sin(a);this.x=x;this.y=y;this.z=z;return this}
  sub(x,y,z,a,f){const o=[this.c,this.s,this.x,this.y,this.z],p=this.w(x,y,z);const c=cos(a),s=sin(a),C=o[0]*c-o[1]*s,S=o[1]*c+o[0]*s;this.c=C;this.s=S;[this.x,this.y,this.z]=p;f();[this.c,this.s,this.x,this.y,this.z]=o}
  w(x,y,z){return[this.x+this.c*x+this.s*z,this.y+y,this.z-this.s*x+this.c*z]}
@@ -40,8 +42,8 @@ class Mk{
   this.face(o.um||m,[[-W,y0-t*.2,-D],[W,y0-t*.2,-D],[W,y0-t*.2,D],[-W,y0-t*.2,D]],k3(o.uc||c,.6),[.5,.5,.5,.5],o);for(const[p,q]of[[[-W,D],[W,D]],[[W,D],[W,-D]],[[W,-D],[-W,-D]],[[-W,-D],[-W,D]]])this.face(o.um||m,[[p[0],y0-t,p[1]],[q[0],y0-t,q[1]],[q[0],y0,q[1]],[p[0],y0,p[1]]],k3(o.uc||c,.85),null,o);
   if(o.rg){const r_=o.rg,rc=o.rc||c;if(R>.1)this.beam(o.rm===undefined?m:o.rm,[-R-.15,y+H+r_*.3,0],[R+.15,y+H+r_*.3,0],r_*1.1,r_,rc);if(!o.nohr)for(const X of[-1,1])for(const Z of[-1,1])for(let i=0;i<n;i++){const A=P(i/n,X,Z),B=P((i+1)/n,X,Z);A[1]+=r_*.2;B[1]+=r_*.2;this.beam(o.rm===undefined?m:o.rm,A,B,r_*.8,r_*.7,rc)}}}
  // ---- 门窗 ----  都在 z=0 的墙面上，朝 +z
- win(w,h,s={}){const f=s.f||WD,b=s.fw??.10,p=.06;this.box('',0,0,.0,w,h,.03,s.g||GLS,{r:.25,nt:1,a:1,sn:0});if(s.sh){for(const q of[-1,1])this.box('plank',q*(w/2+w*.24),0,.05,w*.46,h,.05,s.sh,{sn:0,a:1})}this.box('plank',0,h,p/2,w+b*2,b,p+.06,f,{a:1});this.box(s.sm||'plank',0,-b,p/2+.02,w+b*2.6,b,p+.12,s.sc||f,{a:1});for(const q of[-1,1])this.box('plank',q*(w/2+b/2),0,p/2,b,h,p+.04,f,{nt:1,a:1});if(s.mu!==0){this.box('plank',0,0,.03,.05,h,.04,s.mc||f,{nt:1,a:1});if(h>.8)this.box('plank',0,h*.55,.03,w,.05,.04,s.mc||f,{nt:1,a:1})}}
- door(w,h,c=WD,s={}){const f=s.f||c,b=s.fw??.12;this.box('plank',0,0,.02,w,h,.05,c,{v:1,a:.8,nt:1,sn:0});if(s.arch){for(let i=0;i<6;i++){const a=PI*i/6,q=PI*(i+1)/6,r=w/2;this.face('plank',[[0,h,.045],[cos(a)*r,h+sin(a)*r,.045],[cos(q)*r,h+sin(q)*r,.045]],c);this.beam(s.fm||'plank',[cos(a)*(r+b/2),h+sin(a)*(r+b/2),.05],[cos(q)*(r+b/2),h+sin(q)*(r+b/2),.05],b,.14,f)}}else this.box(s.fm||'plank',0,h,.05,w+b*2,b*1.2,.14,f,{a:1});for(const q of[-1,1])this.box(s.fm||'plank',q*(w/2+b/2),0,.05,b,h,.14,f,{nt:1});if(!s.ns)this.box(s.sm||'rubble',0,-.16,.3,w+.5,.16,.6,STO)}
+ win(w,h,s={}){this.op('w',0,0,w,h);const f=s.f||WD,b=s.fw??.10,p=.06;this.box('',0,0,.0,w,h,.03,s.g||GLS,{r:.25,nt:1,a:1,sn:0});if(s.sh){for(const q of[-1,1])this.box('plank',q*(w/2+w*.24),0,.05,w*.46,h,.05,s.sh,{sn:0,a:1})}this.box('plank',0,h,p/2,w+b*2,b,p+.06,f,{a:1});this.box(s.sm||'plank',0,-b,p/2+.02,w+b*2.6,b,p+.12,s.sc||f,{a:1});for(const q of[-1,1])this.box('plank',q*(w/2+b/2),0,p/2,b,h,p+.04,f,{nt:1,a:1});if(s.mu!==0){this.box('plank',0,0,.03,.05,h,.04,s.mc||f,{nt:1,a:1});if(h>.8)this.box('plank',0,h*.55,.03,w,.05,.04,s.mc||f,{nt:1,a:1})}}
+ door(w,h,c=WD,s={}){this.op('d',0,0,w,h);const f=s.f||c,b=s.fw??.12;this.box('plank',0,0,.02,w,h,.05,c,{v:1,a:.8,nt:1,sn:0});if(s.arch){for(let i=0;i<6;i++){const a=PI*i/6,q=PI*(i+1)/6,r=w/2;this.face('plank',[[0,h,.045],[cos(a)*r,h+sin(a)*r,.045],[cos(q)*r,h+sin(q)*r,.045]],c);this.beam(s.fm||'plank',[cos(a)*(r+b/2),h+sin(a)*(r+b/2),.05],[cos(q)*(r+b/2),h+sin(q)*(r+b/2),.05],b,.14,f)}}else this.box(s.fm||'plank',0,h,.05,w+b*2,b*1.2,.14,f,{a:1});for(const q of[-1,1])this.box(s.fm||'plank',q*(w/2+b/2),0,.05,b,h,.14,f,{nt:1});if(!s.ns)this.box(s.sm||'rubble',0,-.16,.3,w+.5,.16,.6,STO)}
  on(x,y,z,a,f){this.sub(x,y,z,a,f)}
  // 四面墙各来一遍：f(面宽, 第几面)  0 前 1 右 2 后 3 左
  sides(w,d,f){for(let i=0;i<4;i++){const a=i*PI/2,q=i%2?w/2:d/2;this.sub(sin(a)*q,0,cos(a)*q,a,()=>f(i%2?d:w,i))}}
@@ -248,18 +250,45 @@ function bridge(B,W,b){B.cell(b.x,b.z);B.at(b.x,0,b.z,atan2(b.nx,b.nz));const L=
  else if(b.k==='pont'){const m=max(2,round(b.L*2/4.2));for(let i=0;i<m;i++){const z=-b.L+(i+.5)*b.L*2/m;B.sub(0,lv,z,0,()=>{for(const s of[1,-1]){const f=[[-w*.62,.0-.35,s*.35],[w*.62,-.35,s*.35],[w*.80,.5,s*.85],[-w*.80,.5,s*.85]];B.face('plank',s>0?f:f.slice().reverse(),WD);B.face('plank',s>0?f.slice().reverse():f,k3(WD,.6));const e=[[s*w*.62,-.35,-.35],[s*w*.62,-.35,.35],[s*w*.8,.5,.85],[s*w*.8,.5,-.85]];B.face('plank',s>0?e.slice().reverse():e,WD);B.face('plank',s>0?e:e.slice().reverse(),k3(WD,.6))}B.face('plank',[[-w*.62,-.3,.35],[w*.62,-.3,.35],[w*.62,-.3,-.35],[-w*.62,-.3,-.35]],k3(WD,.5))})}for(const x of[-w*.38,0,w*.38])for(let i=0;i<m;i++){const a=-b.L+i*b.L*2/m,e=a+b.L*2/m;B.beam('plank',[x,yd(a)-.16,a],[x,yd(e)-.16,e],.16,.18,WD)}for(let z=-b.L-1.5;z<b.L+1.5;z+=.34)B.box('plank',0,yd(z)-.06,z,w,.07,.31,k3(WG,.8+.4*((z*7.3%1+1)%1)))}
  else{const m=max(1,round(b.L*2/4.4));for(let i=0;i<=m;i++){const z=mix(-b.L*.86,b.L*.86,i/m),y=yd(z)-.35;for(const x of[-w*.42,0,w*.42])B.beam('dark',[x*1.12,lv-3,z],[x,y,z],.24,.24,k3(WD,.8));B.beam('dark',[-w*.5,y,z],[w*.5,y,z],.24,.24,WD);if(y-lv>1.2)B.beam('dark',[-w*.44,lv+.1,z],[w*.42,y-.2,z],.1,.14,WD)}for(const x of[-w*.40,0,w*.40])for(let i=0;i<8;i++){const a=mix(-L,L,i/8),e=mix(-L,L,(i+1)/8);B.beam('dark',[x,yd(a)-.2,a],[x,yd(e)-.2,e],.2,.26,WD)}for(let z=-L;z<L;z+=.36)B.box('plank',0,yd(z)-.07,z,w+.1,.08,.33,k3(WG,.75+.45*((z*7.3%1+1)%1)));for(const s of[1,-1]){const N=max(3,round(L*2/2.2));for(let i=0;i<=N;i++){const z=mix(-L+.2,L-.2,i/N);B.box('plank',s*w/2,yd(z)-.1,z,.12,1.15,.12,WD);if(i<N){const e=mix(-L+.2,L-.2,(i+1)/N);for(const h of[.55,1.0])B.beam('plank',[s*w/2,yd(z)+h,z],[s*w/2,yd(e)+h,e],.07,.10,WD)}}}}}
 // ---------- 拼起来 ----------
+// 门窗换成这座房子自己的坐标，只留开在四面外墙上的：[门d/窗w, 第几面墙, 沿墙的位置, 底边高, 宽, 高]
+const opl=(L,h,y)=>{const O=[],c=cos(h.a),s=sin(h.a);for(const[k,x,Y,z,ns,nc,w,H]of L){const a=x-h.x,b=z-h.z,X=c*a-s*b,Z=s*a+c*b,nx=c*ns-s*nc,nz=s*ns+c*nc,i=nz>.9?0:nx>.9?1:nz<-.9?2:nx<-.9?3:-1;if(i<0)continue;if(abs(i%2?abs(X)-h.w/2:abs(Z)-h.d/2)>.6||(i%2?X:Z)*(i<2?1:-1)<0)continue;const u=i%2?Z:X;if(abs(u)>(i%2?h.d:h.w)/2-.3||Y-y>h.h-.5)continue;O.push([k,i,u,Y-y,w,H])}return O};
 export function construct(W,D){const B=new Mk,Y=(x,z)=>World.prototype.y.call(W,x,z);const low=(h)=>{let y=1e9;const c=cos(h.a),s=sin(h.a);for(const a of[-1,0,1])for(const b of[-1,0,1]){const x=a*h.w/2,z=b*h.d/2;y=min(y,Y(h.x+c*x+s*z,h.z-s*x+c*z))}return y};
- for(const h of W.hs){if(h.k==='wreck')continue;const R=rnd((h.x*131+h.z*977|0)+W.sd),y=Y(h.x,h.z)+.05,lo=min(-.25,low(h)-y-.45);B.cell(h.x,h.z);B.at(h.x,y,h.z,h.a);B.mark('h',h.x,h.z,()=>(h.k?LMK[h.k]||one:one)(B,h,lo,R,D));
+ for(const h of W.hs){if(h.k==='wreck')continue;const R=rnd((h.x*131+h.z*977|0)+W.sd),y=Y(h.x,h.z)+.05,lo=min(-.25,low(h)-y-.45);B.cell(h.x,h.z);B.at(h.x,y,h.z,h.a);{const r=B.mark('h',h.x,h.z,()=>(h.k?LMK[h.k]||one:one)(B,h,lo,R,D));h.ops=opl(B.ops,h,y);h.by=y;h.rec=r;/* 屋里头地势最高的一角比屋基高多少：地板要铺在它上面 */let g=0;for(let i=0;i<7;i++)for(let j=0;j<7;j++){const X=(i/6-.5)*(h.w-.7),Z=(j/6-.5)*(h.d-.7),c=cos(h.a),s=sin(h.a);g=max(g,Y(h.x+c*X+s*Z,h.z-s*X+c*Z)-y)}h.gd=g}
   if(h.st==='tent'&&!h.k&&R()<.3)B.sub(0,0,(h.d||5)/2+3.2,0,()=>fire(B,0,0,R));if(!h.k&&!h.ru&&h.st!=='machi'&&!ROUND[h.st]){/* 院里的零碎 */if(R()<.22)B.sub(h.w/2+3,0,-h.d*.2,0,()=>hay(B,1.5+R()*.5,2.4+R()));if(R()<.16)B.sub(-h.w/2-3,0,h.d*.4,R()*6,()=>LMK.wagon(B,{st:h.st,v:.9},0,R));if(R()<.1&&!/jp|cn/.test(h.st))B.sub(h.w*.3,0,h.d/2+4,0,()=>well(B))}}
  for(const f of W.fts){const R=rnd((f.x*131+f.z*977|0)+W.sd+5),y=f.y+.02;B.cell(f.x,f.z);B.at(f.x,y,f.z,0);B.mark('f',f.x,f.z,()=>(FORT[f.k]||FORT.farm)(B,f,R,D))}
  for(const b of W.bd)bridge(B,W,b);{const R=rnd(W.sd+9);for(const l of W.wl)if(l.k!=='c')line(B,W,l,R);for(const l of W.roads)if(l.k==='rail')rail(B,W,l)}
- return B}
+ W.opd=1;return B}
 export const mats=async(R,L,D,sz,W)=>{const B=construct(W,D);if(B.rec)for(const k of['rubble','plank','brick'])B.ms.add(k);/* 断口要用 */const keys=KEYS.filter(k=>B.ms.has(k)),t=keys.length?await stack(R,L,keys,min(sz,1024)):null;return{B,keys,t}};
 export {fire,LMK};
 // 房屋的材质。wr：给打碎的房子用，每个碎块的位置和转角从一张小贴图 uPT 里读
 export const PTV=`uniform highp sampler2D uPT;in float pid;vec3 rot_(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}vec3 pcs(vec3 p,inout vec3 n,out float h){int i=int(pid+.5),r=i/64;ivec2 k=ivec2((i-r*64)*3,r);vec4 a=texelFetch(uPT,k,0),b=texelFetch(uPT,k+ivec2(1,0),0),q=texelFetch(uPT,k+ivec2(2,0),0);h=a.w;n=rot_(q,n);return b.w<.5?vec3(0.,-9e3,0.):b.xyz+rot_(q,p-a.xyz);}`;
 export const mpOf=keys=>KEYS.map(k=>max(0,keys.indexOf(k)));
-export function hmat(M,P,wr){const{keys,t}=M;return mat({def:{NL:keys.length,...(wr?{WRK:1}:{})},u:{uLC:{value:t.c},uLN:{value:t.n},uMn:{value:t.m},uSnw:{value:P.sn},...(wr?{uPT:{value:wr}}:{})},v:(wr?PTV:'')+`in vec4 color;in vec4 aL;out vec2 vU;out vec3 vP;out vec3 vN;centroid out vec4 vC;flat out vec4 vL;
+// 有人驻守的房子：窗洞、开着的门是真的洞；选中屋里的部队时把上半截剖开看里面（w1_hview.js 填这些数）
+let BLK=null;export const holU=h=>h.hu??={uHa:{value:new T.Vector4(h.x,h.z,cos(h.a),sin(h.a))},uHb:{value:new T.Vector4((h.pn0?.W??h.w)/2,(h.pn0?.D??h.d)/2,h.by??0,h.pn0?.nar?.zf||0)},uHn:{value:new T.Vector4(h.h+.3,0,0,0)},uHf:{value:new T.Vector4(...[0,1,2,3].map(f=>h.pn0?.fl[f]??99))},uHm:{value:BLK??=(()=>{const t=new T.DataTexture(new Uint8Array(4),1,1,T.RGFormat);t.needsUpdate=true;return t})()}};
+const HOL=`
+#ifdef HOL
+uniform vec4 uHa,uHb,uHn,uHf;uniform highp sampler2D uHm;
+/* 标记：0 外壳；100+层*8+类：0 外墙里面 1 隔墙 2 楼板 3 家具 4 楼梯 5 外墙切口 6 窗台门套 7 隔墙切口 */
+bool holx(vec3 o,vec3 p,float tag,float ny){vec2 a=o.xz-uHa.xy,b=p.xz-uHa.xy;vec3 q=vec3(uHa.z*a.x-uHa.w*a.y,o.y-uHb.z,uHa.w*a.x+uHa.z*a.y),r=vec3(uHa.z*b.x-uHa.w*b.y,p.y-uHb.z,uHa.w*b.x+uHa.z*b.y);
+ bool inn=tag>99.5;float t=inn?tag-100.:0.,f=floor(t/8.+.01),k=inn?t-f*8.:-1.;vec4 d=vec4(uHb.y-q.z,uHb.x-q.x,uHb.y+q.z,uHb.x+q.x);float m=min(min(d.x,d.y),min(d.z,d.w));float s=m==d.x?0.:m==d.y?1.:m==d.z?2.:3.;
+ /* 墙里头那些看不见的实心块（勒脚、台基的顶面）不画，免得戳在地板上 */if(!inn&&(m>.33&&ny>.9&&q.y<uHf.x+1.2||/* 教堂：钟楼底下通中殿的那道墙 */uHb.w!=0.&&q.y<uHn.x-.3&&abs(q.x)<uHb.x*.62-.36&&q.z>uHb.w-.3&&q.z<uHb.w+.8))return true;
+ if((k<.5||k>4.5&&k<5.5)&&m<.75&&m>-.35&&q.y>0.&&q.y<uHn.x){bool e=mod(s,2.)<.5;float u=(e?q.x/uHb.x:q.z/uHb.y)*.5+.5;vec2 h=texture(uHm,vec2(u,(s+min(q.y/uHn.x,.999))*.25)).rg;if(h.r>.5||k>-.5&&h.g>.5)return true;}
+ if(k>4.5&&k<5.5||k>6.5){if(uHn.y<.5)return true;}
+ if(uHn.y>0.){float yF=uHn.z;bool c=false,nl=false;vec3 z=uCam-vec3(uHa.x,uHb.z,uHa.y);vec2 v=vec2(uHa.z*z.x-uHa.w*z.z,uHa.w*z.x+uHa.z*z.z);bool nr=s<.5?v.y>uHb.y:s<1.5?v.x>uHb.x:s<2.5?v.y<-uHb.y:v.x<-uHb.x;
+  if(inn){float y0=uHf[int(min(f,3.))];c=r.y>yF+1.17||f>uHn.w+.5||k>.5&&k<1.5&&r.y>y0+1.15||k>4.5&&k<5.5&&f<uHn.w-.5;nl=k>5.5&&k<6.5&&nr&&f<uHn.w-.5;}
+  else{
+#ifdef WRK
+   c=r.y>max(1.,yF+1.15)&&abs(r.x)<uHb.x+1.4&&abs(r.z)<uHb.y+1.4;nl=nr&&yF>1.5&&r.y>.9&&r.y<yF&&abs(r.x)<uHb.x+.4&&abs(r.z)<uHb.y+.4;
+#else
+   c=r.y>yF+1.15;nl=nr&&yF>1.5&&r.y>.16&&r.y<yF-.05;
+#endif
+  }
+  /* 底下几层靠镜头这面的墙留个淡影，看得见楼下的人 */
+  if(c||nl){float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));if(g<uHn.y*(c?1.:.74))return true;}}
+ return false;}
+#endif
+`;
+export function hmat(M,P,wr,hu){const{keys,t}=M;return mat({def:{NL:keys.length,...(wr?{WRK:1}:{}),...(hu?{HOL:1}:{})},u:{...hu,uLC:{value:t.c},uLN:{value:t.n},uMn:{value:t.m},uSnw:{value:P.sn},...(wr?{uPT:{value:wr}}:{})},v:(wr?PTV:'')+`in vec4 color;in vec4 aL;out vec2 vU;out vec3 vP;out vec3 vN;centroid out vec4 vC;flat out vec4 vL;
 #ifdef WRK
 out vec3 vO;out float vH;
 #endif
@@ -273,8 +302,12 @@ in vec3 vO;in float vH;
 #else
 #define vO vP
 #endif
-uniform sampler2DArray uLC,uLN;uniform vec3 uMn[NL];uniform float uSnw;
- void main(){vec3 N=normalize(vN),V=normalize(uCam-vP);float ro=vL.y/255.,ao=vC.a,D=length(uCam-vP);vec3 a=vC.rgb;int l=int(vL.x+.5);float n=texture(uNoise,vO.xz/9.+vO.y*.11).g,n2=texture(uNoise,vec2(vO.x+vO.z,vO.y*1.7)/31.).r;if(l<250){vec3 t=texture(uLC,vec3(vU,l)).rgb/uMn[l];float u=dot(t,vec3(.333));a*=mix(vec3(u),t,.55);vec3 q=texture(uLN,vec3(vU,l)).rgb;q.y=1.-q.y;N=bump(N,vP,vU,q.xy,1.25*(1.-smoothstep(120.,420.,D)));ro=clamp(q.z*.55+.42,.4,1.);
+uniform sampler2DArray uLC,uLN;uniform vec3 uMn[NL];uniform float uSnw;`+HOL+`
+ void main(){
+#ifdef HOL
+  if(holx(vO,vP,vL.z,vN.y))discard;
+#endif
+  vec3 N=normalize(vN),V=normalize(uCam-vP);float ro=vL.y/255.,ao=vC.a,D=length(uCam-vP);vec3 a=vC.rgb;int l=int(vL.x+.5);float n=texture(uNoise,vO.xz/9.+vO.y*.11).g,n2=texture(uNoise,vec2(vO.x+vO.z,vO.y*1.7)/31.).r;if(l<250){vec3 t=texture(uLC,vec3(vU,l)).rgb/uMn[l];float u=dot(t,vec3(.333));a*=mix(vec3(u),t,.55);vec3 q=texture(uLN,vec3(vU,l)).rgb;q.y=1.-q.y;N=bump(N,vP,vU,q.xy,1.25*(1.-smoothstep(120.,420.,D)));ro=clamp(q.z*.55+.42,.4,1.);
   // 雨水痕、墙脚的泥、屋面的苔
   a*=.80+.40*n;float up=N.y;a*=mix(1.,.74+.36*n2,step(up,.4));if(up>.35)a=mix(a,a*vec3(.72,.86,.62),smoothstep(.55,.8,n2)*.5);}
   a*=mix(.62,1.,smoothstep(.45,.95,ao));if(vL.w>1.)a=mix(a,vec3(.70,.73,.79)*(.8+.3*n),uSnw*smoothstep(.46,.70,vN.y+(n-.5)*.22));
