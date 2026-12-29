@@ -1,4 +1,5 @@
 // 遭遇战：战场、编成、自动布阵、生成战斗。纯逻辑，不碰画面。
+import {nightSee} from './hours.js';
 import {KIND,NAT,ERA,FAME,nats,kinds} from './data.js';import {desc,lid} from './maps1.js';import {reach,price,snap} from './tac.js';import {fillW,deployW} from './w1_sk.js';
 const {PI,max,min,abs,round,ceil,floor,hypot}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
 export const MAXU=16;
@@ -46,7 +47,7 @@ const OWN=['ec_whit','ec_drag','jn_noda','jn_sohe'];
 function house(H,k,j){if(!H)return;const K=KIND[k],h=H[k]||(OWN.includes(k)?null:H[K.cls]||(K.cls==='inf'?null:H.inf));if(!h)return;const a=NAT[K.nat].names[k][0].split(' ').slice(1).join(' '),b=h[j%h.length],n=floor(j/h.length)+1,m=a.match(/^(第?)(.*?)(\d+)(.*)$/);return m?`${b} ${m[1]?(K.cls==='cav'?'骑兵':K.label)+'第':m[2]}${n}${m[4]}`:b+' '+a+(n>1?' '+n:'')}
 // ---------- 生成战斗 ----------
 /* c: {map,rule:'open'|'hold',me:0南|1北,att:'me'|'foe',time,size,wx,nat:[我,敌],army:[我,敌]}；W 是那张地图的地形 */
-export function build(W,c){const{w,D}=mapOf(c),me=c.me,own=i=>i===me?0:1,def=c.rule==='hold'?(c.att==='me'?1-me:me):-1,cc={...c,def},P=def>=0?point(D,def):null,F=forts(D,P&&[P.x,P.z]),sc={field:lid(w),map:lid(w),id:'skirm',title:w.n,rule:c.rule,time:(c.time||20)*60,era:c.era||'nap',farm:F[0]||{x0:9e3,x1:9001,z0:9e3,z1:9001,name:''},forts:F.length?F:null,open:!F.length,near:F.length>0&&def<0&&abs(F[0].z)<=150,wx:c.wx,sight:WX[c.wx]?.sight,sides:[],zones:[0,1].map(i=>zone(D,cc,i)),c:[D.cx||0,0]};
+export function build(W,c){const{w,D}=mapOf(c),me=c.me,own=i=>i===me?0:1,def=c.rule==='hold'?(c.att==='me'?1-me:me):-1,cc={...c,def},P=def>=0?point(D,def):null,F=forts(D,P&&[P.x,P.z]),sc={field:lid(w),map:lid(w),id:'skirm',title:w.n,rule:c.rule,time:(c.time||20)*60,era:c.era||'nap',farm:F[0]||{x0:9e3,x1:9001,z0:9e3,z1:9001,name:''},forts:F.length?F:null,open:!F.length,near:F.length>0&&def<0&&abs(F[0].z)<=150,wx:c.wx,tod:c.tod||'noon',nt:c.tod==='night',sight:c.tod==='night'?nightSee(c.wx):WX[c.wx]?.sight,sides:[],zones:[0,1].map(i=>zone(D,cc,i)),c:[D.cx||0,0]};
  if(P)sc.point={...P,def};const Z=sc.zones,ok=[0,1].map(i=>{const o=Z[1-i];return reach(W,D.cx||0,(o.z0+o.z1)/2).has});
  const same=c.nat[0]===c.nat[1];
  for(let i=0;i<2;i++){const q=own(i),nat=c.nat[q],N=NAT[nat],home=i?-680:680,L=[];for(const k of N.kinds)for(let j=0;j<(c.army[q][k]||0);j++){const X=house(c.hs?.[q],k,j);if(X){L.push({k,n:men(k,c.size||1),name:X});continue}const P=N.names[k],off=same&&q?ceil(P.length/2):0,b=P[(j+off)%P.length],r=floor(j/P.length);L.push({k,n:men(k,c.size||1),name:(r?b.replace(/ ?(\d)(营|连队)$/,'')+(' '+(r+1)+(KIND[k].cls==='art'?'排':KIND[k].cls==='cav'?'中队':'营')):b)})}

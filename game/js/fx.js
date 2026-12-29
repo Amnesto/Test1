@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {mat,U,HGT} from './gfx.js';
+import {mat,U,HGT} from './gfx.js';import {Lamp} from './tod.js';
 const {sin,cos,min,max,abs,hypot,atan2,random:R,PI}=Math,V3=T.Vector3;
 // 硝烟、尘土、火光、炮弹、旗帜
 export const PV={bolt:62,jav:21,pil:21,stone:38,bola:19},PS={bolt:.46,jav:1.45,pil:1.9,stone:.1,bola:.2};
@@ -18,7 +18,7 @@ export class FX{
   vP=w;float a=pD.x*smoothstep(0.,ki>1.5&&ki<2.5?.02:.05,k)*pow(1.-k,ea?.75:1.35);float near=length(uCam-p);a*=smoothstep(s*.35,s*1.4+1.5,near);vK=vec4(a,ki,k,pD.y);float id=floor(pD.y*16.);vU=(vec2(mod(id,4.),floor(id/4.))+vec2(position.x*.5+.5,.5-position.y*.5))/4.;vG=hgt(p.xz);gl_Position=k>=1.?vec4(2.,2.,2.,0.):projectionMatrix*viewMatrix*vec4(w,1.);}`,
   f:`in vec2 vU;in vec3 vP;in vec4 vK;in vec2 vR;in float vG;in float vF;uniform sampler2D uSA,uSB,uSD;uniform vec3 uDst,uSoi;
   void main(){float a=texture(uSD,vU).r;a=smoothstep(vK.z*.25,1.,a);a*=vK.x;a*=smoothstep(-.1,vF,vP.y-vG);if(a<.004)discard;if(vK.y>6.5&&vK.y<7.5){/* 火苗：里头亮黄，往外橙红，烧到头发暗 */float h=clamp(a*1.5-vK.z*.55,0.,1.);float o=smoothstep(.30,.85,vK.z)*(1.-h);vec3 k=mix(mix(vec3(.80,.17,.03),vec3(1.,.36,.05),smoothstep(0.,.35,h)),vec3(1.,.78,.32),smoothstep(.3,.9,h));oC=vec4(mix(k*(2.2+7.*h),vec3(.10,.075,.06),o)*a,a*mix(.45,.85,o));return;}vec3 A=texture(uSA,vU).rgb,B=texture(uSB,vU).rgb;vec3 V=normalize(uCam-vP);vec3 rt=normalize(cross(vec3(0,1,0),V)),up=cross(V,rt);vec3 L=vec3(dot(uSun,rt),dot(uSun,up),dot(uSun,V));L.xy=mat2(vR.x,-vR.y,vR.y,vR.x)*L.xy;vec3 P=max(L,0.),Q=max(-L,0.);P*=P;Q*=Q;float s=dot(P,A)+dot(Q,B);
-  vec3 alb=vK.y>.5&&vK.y<2.5?uSoi:vec3(.86,.86,.88);if(vK.y>2.5)alb=uDst;if(vK.y>3.5)alb=vec3(.30,.27,.24);if(vK.y>4.5)alb=vec3(.58,.52,.20);if(vK.y>5.5)alb=vec3(.86,.93,.97);if(vK.y>7.5)alb=mix(uSoi,vec3(.13,.105,.08),.55)*(.55+.55*vK.w);if(vK.y>8.5)alb=vec3(.085,.080,.075);float sh=cloudSh(vP.xz)*mix(1.,shadow(vP+uSun*2.,1.),.5);float hg=pow(max(dot(-V,uSun),0.),5.)*.5;vec3 c=alb*(uSunC*sh*s*(.42+hg)+mix(uHor,uZen,.35)*(.45+.5*mix(B.y,A.y,.6)));c=fog(c,vP);oC=vec4(c*a,a);}`});
+  vec3 alb=vK.y>.5&&vK.y<2.5?uSoi:vec3(.86,.86,.88);if(vK.y>2.5)alb=uDst;if(vK.y>3.5)alb=vec3(.30,.27,.24);if(vK.y>4.5)alb=vec3(.58,.52,.20);if(vK.y>5.5)alb=vec3(.86,.93,.97);if(vK.y>7.5)alb=mix(uSoi,vec3(.13,.105,.08),.55)*(.55+.55*vK.w);if(vK.y>8.5)alb=vec3(.085,.080,.075);float sh=cloudSh(vP.xz)*mix(1.,shadow(vP+uSun*2.,1.),.5);float hg=pow(max(dot(-V,uSun),0.),5.)*.5;vec3 c=alb*(uSunC*sh*s*(.42+hg)+mix(uHor,uZen,.35)*(.45+.5*mix(B.y,A.y,.6))+lamp(vP,V)*.55);c=fog(c,vP);oC=vec4(c*a,a);}`});
   M.uniforms.uTime=U.uTime;const m=new T.Mesh(g,M);m.frustumCulled=false;m.renderOrder=20;this.g.add(m);
   // 火光
   this.F=[];this.fn=400;this.fA=new Float32Array(this.fn*4);this.fB=new Float32Array(this.fn*4);const f=new T.InstancedBufferGeometry;f.index=pl.index;f.setAttribute('position',pl.attributes.position);f.setAttribute('fA',new T.InstancedBufferAttribute(this.fA,4).setUsage(T.DynamicDrawUsage));f.setAttribute('fB',new T.InstancedBufferAttribute(this.fB,4).setUsage(T.DynamicDrawUsage));f.instanceCount=0;f.boundingSphere=new T.Sphere(new V3,1e9);this.fg=f;
@@ -34,8 +34,10 @@ export class FX{
  shaft(x,y,z,X,Y,Z,p,life=.05,k){const o=this.ah*4,L=hypot(X-x,Z-z),{aA,aB,aC}=this;this.ah=(this.ah+1)%this.aN;this.am=min(this.aN,this.am+1);const T=L/(PV[p]||46)+.02;aA[o]=x;aA[o+1]=y;aA[o+2]=z;aA[o+3]=U.uTime.value;aB[o]=X-x;aB[o+1]=Y-y;aB[o+2]=Z-z;aB[o+3]=T;aC[o]=k||PS[p]||.86;aC[o+1]=life;aC[o+2]=R();aC[o+3]=R();this.ad=1;return T}
  // p：'arrow' 'bolt' 'jav' 投枪 'pil' 重标枪 'stone' 石弹 'bola' 流星索。PV 飞行速度，PS 大小
  arrow(x,y,z,d,r,p){const bolt=p==='bolt',jv=p==='jav'||p==='pil'||p==='bola';const o=this.ah*4,t=U.uTime.value;this.ah=(this.ah+1)%this.aN;this.am=min(this.aN,this.am+1);const e=1.5+r*.045,L=max(jv?4:6,r+(R()-.35)*e*(jv?1.3:2)),X=x+sin(d)*L+(R()-.5)*e*2*cos(d)*.7,Z=z+cos(d)*L-(R()-.5)*e*2*sin(d)*.7,{aA,aB,aC}=this;aA[o]=x;aA[o+1]=y;aA[o+2]=z;aA[o+3]=t+R()*.05;aB[o]=X-x;aB[o+1]=this.W.y(X,Z)+.12-y;aB[o+2]=Z-z;aB[o+3]=L/(PV[p]||46);aC[o]=PS[p]||.86;aC[o+1]=14+R()*14;aC[o+2]=R();aC[o+3]=R();this.ad=1}
- add(x,y,z,vx,vy,vz,life,s0,s1,kind,a,t){const i=this.head*4;this.head=(this.head+1)%this.N;this.n=min(this.N,this.n+1);const{A,B,C,D}=this;A[i]=x;A[i+1]=y;A[i+2]=z;A[i+3]=t;B[i]=vx;B[i+1]=vy;B[i+2]=vz;B[i+3]=life;C[i]=s0;C[i+1]=s1;C[i+2]=R()*6.28;C[i+3]=kind;D[i]=a;D[i+1]=R()}
- flash(x,y,z,d,s,I,up=0){this.F.push([x,y,z,s,d,I,0,up])}
+ add(x,y,z,vx,vy,vz,life,s0,s1,kind,a,t){const i=this.head*4;this.head=(this.head+1)%this.N;this.n=min(this.N,this.n+1);const{A,B,C,D}=this;A[i]=x;A[i+1]=y;A[i+2]=z;A[i+3]=t;B[i]=vx;B[i+1]=vy;B[i+2]=vz;B[i+3]=life;C[i]=s0;C[i+1]=s1;C[i+2]=R()*6.28;C[i+3]=kind;D[i]=a;D[i+1]=R();if(kind===7&&Lamp.on)Lamp.flame(x,y,z,s1)}
+ // 一个亮点，只画这一帧
+ spark(x,y,z,s,I){this.F.push([x,y,z,s,0,I,0,-1])}
+ flash(x,y,z,d,s,I,up=0){if(Lamp.on)Lamp.flash(x,y,z,s,I);this.F.push([x,y,z,s,d,I,0,up])}
  musket(x,y,z,d,t,far,ns){const s=sin(d),c=cos(d);if(ns){/* 无烟火药：一点火光，一缕很快散掉的薄烟 */this.flash(x+s*.95,y,z+c*.95,d,.5,far?11:6);if(R()<.6)this.add(x+s*1.2,y,z+c*1.2,s*(3+R()*2),.2,c*(3+R()*2),1.1+R()*.9,.10,.62+R()*.3,0,.15,t);return}this.flash(x+s*.95,y,z+c*.95,d,.75,far?16:9);
   // 枪口浓烟：一小团急喷，一大团慢慢铺开、连成烟墙
   if(!far)this.add(x+s*1.15,y,z+c*1.15,s*(4.2+R()*2.5)+(R()-.5)*.5,.15+R()*.3,c*(4.2+R()*2.5)+(R()-.5)*.5,2.6+R()*1.6,.14,.95+R()*.4,0,.62,t);

@@ -20,7 +20,7 @@ export const AC={
 const NMR={f:'战斗机',d:'俯冲轰炸机',t:'鱼雷机'};
 const live=s=>!s.gone&&!s.sink&&!s.struck&&!s.fled&&s.water<1;
 const bb=c=>(c.ar?.b||0)>=480&&!c.cv,mini=c=>c.mas||c.L<60;
-export const night=S=>{const h=S.sc.map?.T;return h!=null&&(h<4.5||h>20)};
+export const night=S=>!!S.sc.nt;
 export function init(S){S.air=[];S.bmb=[];S.pn_=0;S.fn_=0;for(const s of S.ships)if(s.c.cv){const w=s.wg={k:{},q:[],wt:[],re:[],mode:'L',bz:0,shut:0,hits:0,dead:0,auto:true,n0:0,lost:0,t0:S.t+8+30*S.R(),cp:0,side:s.id&1?1:-1};for(const r of['f','d','t']){const v=s.c.cv[r];if(v){w.k[r]={k:v[0],n:v[1],n0:v[1]};w.n0+=v[1]}}DK.init(S,s,AC,night(S))}S.hasAir=S.ships.some(s=>s.wg)}
 const FLY=p=>p.st!=='q'&&p.st!=='run'&&p.st!=='gone';
 // 这一边还剩多少飞机：机库里的加天上的

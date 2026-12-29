@@ -62,7 +62,7 @@ export class Audio{
  tick(dt,speed){const C=this.c;if(!C)return;const s=this.v.sim,t=C.currentTime;this.fr=(this.fr||0)+1;if(!this.on)return;const p=this.v.cam.position;
   if(this.B.wind){const h=max(0,p.y-this.v.W.y(p.x,p.z)),g=.045+min(.10,h*.0007);if(!this.w){const w=this.w=C.createBufferSource(),G=this.wg=C.createGain();w.buffer=this.B.wind[0];w.loop=true;G.gain.value=0;w.connect(G).connect(this.bus.amb);w.start()}this.wg.gain.setTargetAtTime(g,t,.6)}
   if(s&&!MED[s.sc.era]&&!(this.nx.f>t)){if(this.nx.f)this.play('canF',p.x+(R()<.5?-1:1)*(1100+R()*900),p.z+(R()-.5)*900,1.1,{ref:62,nd:1,f:6000,bus:'amb',y:p.y,wet:.4});this.nx.f=t+3+R()*8}
-  if(s&&!(this.nx.l>t)){if(this.nx.l&&s.t-this.last>9)this.play('lark',p.x+(R()-.5)*90,p.z+(R()-.5)*90,.05,{ref:30,nd:1,bus:'amb',y:p.y+20,var:.1});this.nx.l=t+5+R()*9}
+  if(s&&!(this.nx.l>t)){if(this.nx.l&&s.t-this.last>9&&!s.sc.nt)this.play('lark',p.x+(R()-.5)*90,p.z+(R()-.5)*90,.05,{ref:30,nd:1,bus:'amb',y:p.y+20,var:.1});this.nx.l=t+5+R()*9}
   if(!s||!speed){for(const q of[...this.lo.values()])this.stop(q);this.sh.clear();this.sa.clear();if(this.v.act)this.v.act.snd.length=0;return}
   this.volley();this.cues();this.balls();if(s.ww)WS.tick(this,s,p,t);
   for(const u of s.units)if(u.charge&&u.n>3&&u.state==='ok'&&u.speed>(u.cls==='cav'?3:2.2)){const k='c'+u.id,l=this.bt.get(k)??-99;if(s.t-l>14)this.call(u);this.bt.set(k,s.t)}
