@@ -85,22 +85,22 @@ export const NAT={
  gz:n('德国',{rf:.9,sk:.82,will:2.3,mre:.98,rm:.1,gap:1800}),
  uz:n('美国',{rf:.85,sk:.80,will:2.3,rm:.05,gap:1900,cry:'hurrah'}),
  // 第一次世界大战。tr 鱼雷慢速挡能跑多远。穿甲、起火、殉爆各国一个标准，只看炮和装甲的参数
- wb:n('英国',{sk:.82,will:2.6,mre:1,rf:.98,gap:10000,tr:9800,rm:.05,cry:'hurrah'}),
- wd:n('德国',{sk:.86,will:2.6,mre:.98,rf:.92,gap:9000,tr:9500,rm:.05}),
- wf:n('法国',{sk:.72,will:2.5,mre:1.06,rf:1.08,gap:8500,tr:5500,rm:.05,cry:'vive'}),
- wu:n('美国',{sk:.76,will:2.5,mre:1,rf:1,gap:9500,tr:10000,rm:.03,cry:'hurrah'}),
- wi:n('意大利',{sk:.68,will:2.4,mre:1.06,rf:1.03,gap:9500,tr:4500,rm:.05}),
- wr:n('俄国',{sk:.78,will:2.4,mre:1.05,rf:.95,gap:9500,tr:5500,rm:.05,cry:'hurrah'}),
- wa:n('奥匈',{sk:.76,will:2.4,mre:1.03,rf:1,gap:8000,tr:5000,rm:.05}),
- // 第二次世界大战。rf 里算上了雷达：美国、英国后半段射控雷达最好，德国有测距雷达，日本靠大测距仪和夜战训练，意大利散布大、没有雷达。tr 日本是氧气鱼雷。ap 飞行员的本事 fx 防空火控
- xb:n('英国',{rp:.95,rl:1.1,wh:1.15,tq:.90,tv1:22.6,tv:17,sk:.88,will:2.6,mre:1,rf:.74,gap:11000,tr:10000,rm:.05,ap:.92,fx:1,cry:'hurrah'}),
- xf:n('法国',{wh:1.2,tq:.86,tv1:22,tv:18,sk:.80,will:2.45,mre:1.04,rf:.92,gap:11000,tr:9000,rm:.03,ap:.8,fx:.7,cry:'vive'}),
- xd:n('德国',{wh:1.1,tq:.90,tv1:22.6,tv:16,sk:.88,will:2.6,mre:.98,rf:.82,gap:11000,tr:9500,rm:.05,ap:.9,fx:1}),
- xu:n('美国',{rp:.65,rl:.95,wh:1.1,tq:.74,tv1:23,tv:15,sk:.87,will:2.6,mre:1,rf:.70,gap:12000,tr:9000,rm:.03,ap:1.04,fx:1.45,cry:'hurrah'}),
- xi:n('意大利',{wh:1.05,tq:.88,tv1:24,tv:17,sk:.72,will:2.35,mre:1.06,rf:1.02,gap:12000,tr:8000,rm:.03,ap:.8,fx:.7}),
- xr:n('苏联',{wh:1.0,tq:.85,tv1:22,tv:17,sk:.70,will:2.5,mre:1.06,rf:.98,gap:11000,tr:5500,rm:.05,ap:.75,fx:.65,cry:'hurrah'}),
- xj:n('日本',{rp:1.4,rl:1,wh:1.5,tq:.93,tv1:24.7,tv:23,td:1.45,rlt:1,sk:.88,will:2.8,mre:1,rf:.86,gap:9000,tr:20000,rm:.06,ap:1.06,fx:.75}),
- xc:n('中国',{wh:.9,tq:.8,tv1:20,tv:15,sk:.68,will:2.5,mre:1.1,rf:1.02,gap:8000,tr:4500,rm:.05,ap:.7,fx:.6})};
+ wb:n('英国',{as:1,sk:.82,will:2.6,mre:1,rf:.98,gap:10000,tr:9800,rm:.05,cry:'hurrah'}),
+ wd:n('德国',{as:.65,sk:.86,will:2.6,mre:.98,rf:.92,gap:9000,tr:9500,rm:.05}),
+ wf:n('法国',{as:.85,sk:.72,will:2.5,mre:1.06,rf:1.08,gap:8500,tr:5500,rm:.05,cry:'vive'}),
+ wu:n('美国',{as:1,sk:.76,will:2.5,mre:1,rf:1,gap:9500,tr:10000,rm:.03,cry:'hurrah'}),
+ wi:n('意大利',{as:.75,sk:.68,will:2.4,mre:1.06,rf:1.03,gap:9500,tr:4500,rm:.05}),
+ wr:n('俄国',{as:.55,sk:.78,will:2.4,mre:1.05,rf:.95,gap:9500,tr:5500,rm:.05,cry:'hurrah'}),
+ wa:n('奥匈',{as:.6,sk:.76,will:2.4,mre:1.03,rf:1,gap:8000,tr:5000,rm:.05}),
+ // 第二次世界大战。rf 里算上了雷达：美国、英国后半段射控雷达最好，德国有测距雷达，日本靠大测距仪和夜战训练，意大利散布大、没有雷达。tr 日本是氧气鱼雷。pi 飞行员的本事 fx 防空火控
+ xb:n('英国',{as:1,rp:.95,rl:1.1,wh:1.15,tq:.90,tv1:22.6,tv:17,sk:.97,will:2.6,mre:1,rf:.64,gap:13500,tr:10000,rm:.05,pi:1.0,fx:1.5,cry:'hurrah'}),
+ xf:n('法国',{as:.55,wh:1.2,tq:.86,tv1:22,tv:18,sk:.78,will:2.45,mre:1.04,rf:1.0,gap:11000,tr:9000,rm:.03,pi:.8,fx:.7,cry:'vive'}),
+ xd:n('德国',{as:.75,wh:1.1,tq:.90,tv1:22.6,tv:16,sk:.86,will:2.6,mre:.98,rf:.96,gap:11000,tr:9500,rm:.05,pi:.9,fx:1}),
+ xu:n('美国',{as:1,rp:.65,rl:.95,wh:1.1,tq:.80,tv1:23,tv:15,sk:.92,will:2.6,mre:1,rf:.64,gap:12000,tr:9000,rm:.03,pi:1.2,fx:2.1,cry:'hurrah'}),
+ xi:n('意大利',{as:.6,wh:1.05,tq:.88,tv1:24,tv:17,sk:.72,will:2.35,mre:1.06,rf:1.02,gap:12000,tr:8000,rm:.03,pi:.8,fx:.7}),
+ xr:n('苏联',{as:.5,wh:1.0,tq:.85,tv1:22,tv:17,sk:.70,will:2.5,mre:1.06,rf:.98,gap:11000,tr:5500,rm:.05,pi:.75,fx:.65,cry:'hurrah'}),
+ xj:n('日本',{as:.65,rp:1.4,rl:1,wh:1.5,tq:.93,tv1:24.7,tv:23,td:1.45,rlt:1,sk:.88,will:2.8,mre:1,rf:.94,gap:9000,tr:20000,rm:.06,pi:.96,fx:.62}),
+ xc:n('中国',{as:.4,wh:.9,tq:.8,tv1:20,tv:15,sk:.68,will:2.5,mre:1.1,rf:1.02,gap:8000,tr:4500,rm:.05,pi:.7,fx:.6})};
 // 国家表里 hx 是爆炸弹的威力（清末领到的炮弹有些装的是煤粉），rf 是测距误差的倍数（1899 年前后英、美、日已经用上光学测距仪）。
 // 各年代的通用参数。nb 没有接舷战（后膛枪和速射炮以后） ek 炮位炮的散布 rg 测距误差占距离的几成 hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
 export const EV={
