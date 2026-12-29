@@ -37,6 +37,8 @@ export class FX{
  add(x,y,z,vx,vy,vz,life,s0,s1,kind,a,t){const i=this.head*4;this.head=(this.head+1)%this.N;this.n=min(this.N,this.n+1);const{A,B,C,D}=this;A[i]=x;A[i+1]=y;A[i+2]=z;A[i+3]=t;B[i]=vx;B[i+1]=vy;B[i+2]=vz;B[i+3]=life;C[i]=s0;C[i+1]=s1;C[i+2]=R()*6.28;C[i+3]=kind;D[i]=a;D[i+1]=R();if(kind===7&&Lamp.on)Lamp.flame(x,y,z,s1)}
  // 一个亮点，只画这一帧
  spark(x,y,z,s,I){this.F.push([x,y,z,s,0,I,0,-1])}
+ // 火箭的尾焰：朝 d 方向喷，up 是仰俯的斜率，只画这一帧，每帧跟着导弹重画
+ jet(x,y,z,d,up,s,I){this.F.push([x,y,z,s,d,I,0,up,1])}
  flash(x,y,z,d,s,I,up=0){if(Lamp.on)Lamp.flash(x,y,z,s,I);this.F.push([x,y,z,s,d,I,0,up])}
  musket(x,y,z,d,t,far,ns){const s=sin(d),c=cos(d);if(ns){/* 无烟火药：一点火光，一缕很快散掉的薄烟 */this.flash(x+s*.95,y,z+c*.95,d,.5,far?11:6);if(R()<.6)this.add(x+s*1.2,y,z+c*1.2,s*(3+R()*2),.2,c*(3+R()*2),1.1+R()*.9,.10,.62+R()*.3,0,.15,t);return}this.flash(x+s*.95,y,z+c*.95,d,.75,far?16:9);
   // 枪口浓烟：一小团急喷，一大团慢慢铺开、连成烟墙
@@ -67,7 +69,7 @@ export class FX{
   // 由远到近：按距离分桶的计数排序
   for(let i=0;i<this.n;i++){const j=i*4,a=t-A[j+3];if(a<0||a>=B[j+3])continue;const e=(1-Math.exp(-a*1.6))/1.6,dx=A[j]+B[j]*e+a*.9-cx,dy=A[j+1]-cy,dz=A[j+2]+B[j+2]*e-a*.33-cz;const k=NB-1-min(NB-1,Math.sqrt(dx*dx+dy*dy+dz*dz)*2|0);K[n]=k;I[n++]=j;H[k+1]++}
   for(let k=0;k<NB;k++)H[k+1]+=H[k];for(let i=0;i<n;i++){const j=I[i],o=H[K[i]]++*4;for(let k=0;k<4;k++){oA[o+k]=A[j+k];oB[o+k]=B[j+k];oC[o+k]=C[j+k];oD[o+k]=D[j+k]}}this.sg.instanceCount=n;this.live=n;for(const k of['pA','pB','pC','pD']){const a=this.sg.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,n*4);a.needsUpdate=true}
-  if(this.ad){this.ad=0;this.ag.instanceCount=this.am;for(const k of['aA','aB','aC'])this.ag.attributes[k].needsUpdate=true}let m=0;this.F=this.F.filter(f=>{f[6]+=dt;const k=f[6]/(f[3]>2?.11:.07);if(k>1&&f[6]>dt*1.01)return false;if(m<this.fn){const o=m*4;this.fA[o]=f[0];this.fA[o+1]=f[1];this.fA[o+2]=f[2];this.fA[o+3]=f[3]*(.8+.5*R());this.fB[o]=f[4];this.fB[o+1]=f[5]*max(.25,1-k);this.fB[o+3]=f[7];m++}return true});this.fg.instanceCount=m;this.fg.attributes.fA.needsUpdate=this.fg.attributes.fB.needsUpdate=true;
+  if(this.ad){this.ad=0;this.ag.instanceCount=this.am;for(const k of['aA','aB','aC'])this.ag.attributes[k].needsUpdate=true}let m=0;this.F=this.F.filter(f=>{f[6]+=dt;const k=f[6]/(f[3]>2?.11:.07);if((k>1||f[8]&&dt>0)&&f[6]>dt*1.01)return false;if(m<this.fn){const o=m*4;this.fA[o]=f[0];this.fA[o+1]=f[1];this.fA[o+2]=f[2];this.fA[o+3]=f[3]*(.8+.5*R());this.fB[o]=f[4];this.fB[o+1]=f[5]*max(.25,1-k);this.fB[o+3]=f[7];m++}return true});this.fg.instanceCount=m;this.fg.attributes.fA.needsUpdate=this.fg.attributes.fB.needsUpdate=true;
   let b=0;for(const q of balls){if(b>=64)break;const o=b*4;this.bA[o]=q.px+(q.x-q.px)*al;this.bA[o+1]=q.py+(q.y-q.py)*al;this.bA[o+2]=q.pz+(q.z-q.pz)*al;this.bA[o+3]=q.s||1;b++}this.bg.instanceCount=b;this.bg.attributes.bA.needsUpdate=true}
 }
 // ---------- 旗帜 ----------
