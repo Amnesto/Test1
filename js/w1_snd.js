@@ -48,6 +48,7 @@ export const WS={
  boom(a,x,y,z,kg,e={}){const d=a.at(x,z)[0],r=cl(1.32-.115*Math.log2(max(.5,kg)),.58,1.35),L=Math.cbrt(kg);if(kg<1.2){a.play('gren',x,z,.95,{ref:26,pri:1,wet:.55,rate:e.tb?.86:1});if(d<45)a.play('dirt',x,z,.4,{ref:14,t:.12})}
   else{a.play('heb',x,z,min(2.1,.62+.42*L),{ref:44+9*L,pri:1,wet:.55,rate:r});if(d>150)a.play('canF',x,z,min(1.4,.4+.28*L),{ref:60,pri:1,wet:.5,rate:r*1.1});if(d<120)a.play('dirt',x,z,min(1,.35+.2*L),{ref:26,t:.25,rate:.75})}},
  event(a,e){const s=a.v.sim,k=e.k,t=a.c.currentTime,D=(x,z)=>a.at(x,z)[0];
+  if(k==='flare'){a.play('tube',e.x,e.z,.35,{ref:22,rate:1.5});return 1}
   if(k==='ws'){a.last=s.t;const x=s.x[e.i],z=s.z[e.i],A=e.a,d=D(x,z);if(A==='rg'){a.play('tube',x,z,.5,{ref:16,rate:1.35});return 1}
    const G=GN2[A];if(G){WS.two(a,G[0],G[1],x,z,G[2],{pri:d<60?1:0,rate:G[3]||1,var:.05,m:A==='m42'||A==='m34'?210:170});return 1}
    if(A==='baz'||A==='fst'){a.play(A==='fst'?'tube':'bazS',x,z,A==='fst'?.9:1.15,{ref:34,pri:1,wet:.45,rate:A==='fst'?1.25:s.ar[e.i]?.arc?1.5:1});return 1}

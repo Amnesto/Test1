@@ -15,7 +15,7 @@ void main(){float H=vI.x,W=vI.y,s=vI.z,t=vT.x,y=vQ.y,u=y/H;/* 水柱尖：先快
  /* 脚下翻起来的一圈白沫 */float fw=W*(1.1+1.0*min(t,1.5)),f=smoothstep(1.,.2,abs(vQ.x)/fw+(n3-.5)*.5)*smoothstep(W*(.55+.25*t),0.,y+(n2-.5)*W*.5)*smoothstep(2.4,1.1,t);
  /* 到顶以后水柱断成缕、化成雾 */float er=.16+.52*smoothstep(.75,2.5,t);a=max(a,0.)*smoothstep(er,er+.30,n+.22*(1.-t*.35)*a);a=max(a*.97,f*.8*smoothstep(.25,.6,n+.12));a*=smoothstep(-1.2,.2,y)*smoothstep(2.6,1.7,t);if(a<.012)discard;
  vec3 V=normalize(uCam-vP);float bx=clamp(vQ.x/max(w,.1),-1.,1.);vec3 Nn=normalize(vR*bx+V*sqrt(max(1.-bx*bx,.05))+vec3(0.,.35,0.)+(n2-.5)*vR*1.2);float nl=dot(Nn,uSun),sh=cloudSh(vP.xz);vec3 c=mix(vec3(.62,.69,.73),vec3(.84,.87,.89),smoothstep(.35,.7,n+.25*v));c=mix(c,c*vec3(.40,.38,.35),vI.w*smoothstep(1.,.1,v)*smoothstep(.6,.3,n));
- vec3 o=c*(uSunC*sh*(max(nl,0.)*.55+.16+.25*pow(max(dot(-V,uSun),0.),5.))+amb(Nn)*.95);oC=vec4(fog(o,vP)*a,a);}`}));this.m.frustumCulled=false;this.m.renderOrder=7}
+ vec3 o=c*(uSunC*sh*(max(nl,0.)*.55+.16+.25*pow(max(dot(-V,uSun),0.),5.))+amb(Nn)*.95+lamp(vP,Nn));oC=vec4(fog(o,vP)*a,a);}`}));this.m.frustumCulled=false;this.m.renderOrder=7}
  // 高 H 米、柱身半宽 W 米；dk：被炸药染黑几成
  add(x,y,z,H,W,dk=0){const i=this.h*4;this.h=(this.h+1)%N;this.g.instanceCount=min(N,max(this.g.instanceCount,this.h||N));this.A.array.set([x,y,z,U.uTime.value],i);this.B.array.set([H,W,R(),dk],i);this.A.needsUpdate=this.B.needsUpdate=true}
  free(){this.g.dispose();this.m.material.dispose()}}

@@ -1,4 +1,5 @@
 // 海上遭遇战：地图、布阵、按设置搭出一场仗
+import {when,clock,nightVis} from './hours.js';
 import {ALL,NAT,ENS,crewUp,cost} from './nv_fleet.js';
 import {NAT as LN} from './data.js';
 import {Land} from './nv_land.js';
@@ -79,4 +80,4 @@ export function scen(c){const m=mapOf(c),era=c.era,R=RAD[era],R0=RN(c.seed||m.y)
   for(const o of O){const s=o.s,C=ALL[s.cls],u=o.turn?o.u*dir:o.u;/* 领头的在前：纵列朝哪边走，头一条就摆在哪一头 */let x=cx-rx*u+fx*o.v,z=cz-rz*u+fz*o.v,h=o.turn?wrap(h0+dir*1.05):h0;if(C.prop==='sail'&&abs(wrap(h-wf))<1.22)h=wrap(wf+(wrap(h-wf)<0?-1:1)*1.25);/* 站在浅水或岸上：朝战场中间挪 */for(let q=0;q<40&&ld.dep(x,z)<C.dr*1.5+1;q++){x*=.94;z*=.94}
    const sk=N.sk*(.94+.12*R0()),wl=N.wl*(.94+.12*R0());all.push({...s,side:k,nat:n,x,z,h,div:o.div,li:o.li,fm:o.fm==='free'?'free':f==='row'||f==='wedge'?f:f==='two'?'two':'line',aux:o.aux,k:'line',g:C.g||0,cap:'',crew:max(6,round(C.crew*(.95+.08*R0()))),sk,will:wl,pt:C.pt||PT[n]?.[all.length%PT[n].length],ens:en,v:gw(era)&&!C.sub?(o.fm==='free'?C.vk*.36:6.2):min(2,C.prop==='steam'?C.vk*.3:C.kt?C.kt*.25:.9),fh:Math.atan2(-fx,-fz)})}
   const q=all.filter(s=>s.side===k).sort((a,b)=>b.cost-a.cost)[0];if(q){q.adm=true;q.flag=en==='-'?null:'a:'+en;q.at=1}}
- const T=c.time===0?1e9:(c.time||40)*60;return{id:'sk',era,title:m.n+' '+yr(m.y),date:'',map:m,cfg:c,sides,t0:m.T*3600,t1:1e9,T,wx,vis:m.vis&&(!c.wx||c.wx==='map')?m.vis:wx==='mist'?(era==='bx'?2600:era==='w2'?9000:era==='ww'?7000:1100):0,wind:{from:m.w[0],kn},swell:{from:m.s[2],h:m.s[0]*max(.5,min(1.7,sw)),L:m.s[1]},R,land:ld,bio:m.bio,sep,cmd:skcmd,ships:()=>all}}
+ const T=c.time===0?1e9:(c.time||40)*60,own=!c.tod||c.tod==='map',tod=own?when(m.n):c.tod,nt=tod==='night',v0=m.vis&&(!c.wx||c.wx==='map')?m.vis:wx==='mist'?(era==='bx'?2600:era==='w2'?9000:era==='ww'?7000:1100):0;return{id:'sk',tod,nt,era,title:m.n+' '+yr(m.y),date:'',map:m,cfg:c,sides,t0:(own||tod===when(m.n)?m.T:clock[tod])*3600,t1:1e9,T,wx,vis:nt&&!(when(m.n)==='night'&&m.vis)?min(v0||1e9,nightVis(era,wx)):v0,wind:{from:m.w[0],kn},swell:{from:m.s[2],h:m.s[0]*max(.5,min(1.7,sw)),L:m.s[1]},R,land:ld,bio:m.bio,sep,cmd:skcmd,ships:()=>all}}
