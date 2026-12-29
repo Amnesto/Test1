@@ -1,5 +1,5 @@
 // 第一次世界大战的海战：炮弹要飞十几秒、驱逐舰幕和鱼雷攻击、躲鱼雷、烟幕、潜艇、鱼雷快艇
-import {shell,hole} from './nv_dmg.js';import * as AIR from './nv_air.js';
+import {shell,hole} from './nv_dmg.js';import * as AIR from './nv_air.js';import * as WING from './nv_wing.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,atan2,sign}=Math,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},cl=(x,a,b)=>x<a?a:x>b?b:x;
 const KN=.5144,small=c=>c.tb||c.sub,capital=c=>!small(c)&&(c.ar?.b||0)>=330,crip=e=>e.eng<.3||e.hp<e.hp0*.12;
 // 各级炮战想站多远：主炮够得着、又打得穿的地方
@@ -77,4 +77,4 @@ export function cmd(S){for(const k of[0,1]){const P=S.wwP[k],f=chief(S,k);if(!f)
   let A=0,B=0;for(const s of S.ships)if(S.ok(s)&&!small(s.c)){const w=s.wt*(.3+.7*max(0,s.hp)/s.hp0);s.side===k?A+=w:B+=w}const hard=A<B*.75;if(hard&&P.at>S.t+60)P.at=S.t+30*S.R();
   /* 大舰打不过了：放烟幕掩护 */if(hard)for(const s of S.ships)if(s.side===k&&s.c.dd&&S.ok(s)&&!s.ord.pl&&hypot(s.x-f.x,s.z-f.z)<2600)smoke(S,s,80);
   if(S.t<P.at)continue;const L=S.ships.filter(s=>s.side===k&&S.ok(s)&&s.c.dd&&s.tor>=2&&!s.ord.pl&&(s.ord.t==='free'||s.ord.t==='home')&&!(s.reT>S.t)&&s.hu==null&&!guard(S,s));if(!L.length)continue;P.at=S.t+(380+260*S.R())/S.MV;const n=L.length<4?L.length:Math.ceil(L.length*(hard?1:.6)),C=S.ships.filter(e=>e.side!==k&&S.ok(e)&&capital(e.c));L.sort((p,q)=>hypot(p.x-b.x,p.z-b.z)-hypot(q.x-b.x,q.z-b.z));for(let i=0;i<n;i++){const s=L[i];let T=b,v=1e9;for(const e of C){const d=hypot(e.x-s.x,e.z-s.z)*(crip(e)?.55:1);if(d<v){v=d;T=e}}s.ord={t:'torp',T:T.id}}S.say({k:'msg',s:`${S.sc.sides[k].short}${n>1?'驱逐舰群':'一艘驱逐舰'}冲上去放鱼雷`,u:L[0].id,side:k,big:n>2?1:0})}}
-export const fly=AIR.step,recall=AIR.recall,aimAt=AIR.aimAt;
+export const fly=AIR.step,airSync=AIR.sync,wing=WING.order,launch=WING.launch,recall=AIR.recall,aimAt=AIR.aimAt;
