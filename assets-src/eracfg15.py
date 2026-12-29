@@ -6,10 +6,10 @@ from era2 import *
 import era5 as E5,eracfg5 as C5,eracfg2 as C2,eracfg13 as C13
 from eracfg5 import C_
 bx=C13.bx
-HAT15={'m42','m1h','m33','m33b','ssh','t90','t90c','para15','pilo','bere','ush','cnc','straw','adr26','brdn','fkap'}
+HAT15={'m42','m1h','m33','m33b','ssh','t90','t90c','para15','pilo','bere','ush','cnc','straw','adr26','brdn','fkap','tkus','tkru','tkit','tkfr','tkjp','tkde','lcap'}
 _hat=E5.hat6; E5.HAT6|=HAT15; E5.hat6=lambda k,c:hat15(k,c) if k in HAT15 else _hat(k,c)
 C5.HATD5.update({k:(.115,.13) for k in HAT15}); C5.HATD5.update({'straw':(.13,.20),'pilo':(.10,.12),'bere':(.09,.14)})
-X15=(dict(pch15=170,bag15=190,rol15=130,cape15=260,brst15=180,swd15=70,net15=120),dict(pch15=60,bag15=60,rol15=40,cape15=70,brst15=60,swd15=20,net15=40),dict(pch15=16,bag15=16,rol15=14,cape15=20,brst15=16,swd15=8))
+X15=(dict(pad15=90,pch15=170,bag15=190,rol15=130,cape15=260,brst15=180,swd15=70,net15=120),dict(pad15=34,pch15=60,bag15=60,rol15=40,cape15=70,brst15=60,swd15=20,net15=40),dict(pad15=10,pch15=16,bag15=16,rol15=14,cape15=20,brst15=16,swd15=8))
 def bell(prof,w,dn,n=44,s=(0,0,1,.20)):
     """一体冲压的钢盔：盔体 prof，沿一圈外张 w(a)、下垂 dn(a)"""
     r0,y0=prof[0]
@@ -55,6 +55,36 @@ def hat15(k,c):
         P+=sheet('flp13',lambda u,v:(lambda a:(math.sin(a)*.1045*.92,-.024+(.046-.022*max(0,math.cos(a))**3)*v,math.cos(a)*.1045*1.125))(u*2*math.pi-math.pi),36,3,'hat',TL,hd_,T=pl)+visor(2.2,.097,.044,dip=.026)
     elif k=='straw': # 斗笠似的草帽，压在军便帽上
         P+=dome('hat',[(.098,-.010),(.104,-.010),(.103,.030),(.090,.056),(.05,.066),(0,.068)],24)+C13.brim13(lambda u,v:(lambda a:(math.sin(a)*(.103+.088*v),-.010-.030*v-.012*v*abs(math.sin(a)),math.cos(a)*(.103+.088*v)*1.06))(u*2*math.pi-math.pi),40)
+    # 坦克兵的头盔：都有盖住耳朵的护片
+    def ears(w=.030,h=.085,dz=.0,r=.107):
+        Q=[]
+        for sx in(1,-1): Q+=sheet('flp13',lambda u,v,sx=sx:(sx*(r+.004*math.sin(u*math.pi))*.93,.004-(h)*v,dz+(u-.5)*2*w*(1-.35*v)*1.0-.010*v),8,7,'hat',TL,hd_,T=pl)
+        return Q
+    if k=='tkus': # 美国坦克兵盔：皮和压制纤维的硬壳，几排透气孔，两侧护耳
+        P+=dome('hat',[(.099,-.020),(.107,-.018),(.1105,.006),(.1085,.040),(.099,.070),(.076,.094),(.040,.108),(0,.112)],28)+ears(.040,.105,-.004,.110)
+        P+=sheet('flp13',lambda u,v:(lambda a:(math.sin(a)*(.1085+.003*v)*.92,-.012-.062*v,math.cos(a)*(.1085+.003*v)*1.10))(math.pi-.85+u*1.7),14,4,'hat',TL,hd_,T=pl)
+    elif k=='tkru': # 苏联棉坦克帽：三道棉棱纵贯头顶，两侧大护耳
+        P+=dome('hat',[(.098,-.026),(.106,-.024),(.1075,.006),(.1045,.040),(.094,.068),(.070,.090),(.036,.101),(0,.103)],28)+ears(.050,.115,-.006,.109)
+        for x0 in(-.044,0,.044): P+=plume([(x0*1.05,-.004,.114-abs(x0)*.35),(x0*1.05,.044,.106-abs(x0)*.3),(x0,.088-abs(x0)*.28,.070),(x0,.108-abs(x0)*.34,.010),(x0,.094-abs(x0)*.3,-.058),(x0*1.05,.048,-.104+abs(x0)*.3),(x0*1.05,-.010,-.114+abs(x0)*.35)],[(.013,.012)]*7,'pad15',SC_,7)
+        P+=plume([(-.098,.000,.040),(-.062,.004,.098),(0,.006,.116),(.062,.004,.098),(.098,.000,.040)],[(.013,.012)]*5,'pad15',SC_,7)
+        P+=sheet('flp13',lambda u,v:(lambda a:(math.sin(a)*(.1065+.002*v)*.92,-.018-.070*v,math.cos(a)*(.1065+.002*v)*1.10))(math.pi-.95+u*1.9),14,4,'hat',TL,hd_,T=pl)
+    elif k=='tkit': # 意大利黑皮盔：一圈鼓鼓的皮垫圈
+        P+=dome('hat',[(.099,-.014),(.106,-.012),(.1075,.012),(.105,.046),(.095,.074),(.072,.097),(.038,.109),(0,.112)],28)+ears(.038,.100,-.006,.108)
+        P+=plume([(math.sin(a)*.112*.92,.004,math.cos(a)*.112*1.11) for a in np.linspace(-math.pi,math.pi,17)],[(.014,.013)]*17,'pad15',SC_,7)
+        P+=sheet('flp13',lambda u,v:(lambda a:(math.sin(a)*(.107+.003*v)*.92,-.012-.080*v,math.cos(a)*(.107+.003*v)*1.10))(math.pi-1.0+u*2.0),14,4,'hat',TL,hd_,T=pl)
+    elif k=='tkfr': # 法国 1935 式摩托化部队盔：没有前檐，额头一块皮垫，后面有护颈沿
+        P+=dome('hat',[(.099,-.024),(.107,-.022),(.1100,.002),(.1080,.038),(.097,.070),(.072,.095),(.036,.108),(0,.111)],28)
+        P+=C13.brim13(lambda u,v:(lambda a,b:(math.sin(a)*(.108+.026*v*b)*.90,-.020-.026*v*b,math.cos(a)*(.108+.026*v*b)*1.12))(u*2*math.pi-math.pi,max(0,-math.cos(u*2*math.pi-math.pi))**.6),40)
+        P+=plume([(-.088,-.006,.066),(-.052,-.002,.106),(0,.0,.121),(.052,-.002,.106),(.088,-.006,.066)],[(.010,.020)]*5,'pad15',SC_,7)
+    elif k=='tkjp': # 日本坦克帽：帆布面的软木盔，短前檐，护耳
+        P+=dome('hat',[(.099,-.018),(.108,-.016),(.1105,.010),(.1080,.044),(.098,.074),(.074,.097),(.038,.110),(0,.113)],28)+ears(.036,.095,-.006,.110)+visor(1.9,.104,.020,dip=.016)
+        P+=plume([(math.sin(a)*.1105*.92,-.008,math.cos(a)*.1105*1.11) for a in np.linspace(-math.pi,math.pi,17)],[(.008,.006)]*17,'pad15',SC_,6)
+    elif k=='tkde': # 德国 A7V 车组：皮盔加护颈
+        P+=dome('hat',[(.098,-.022),(.106,-.020),(.1075,.006),(.105,.040),(.095,.068),(.072,.090),(.038,.102),(0,.104)],28)+ears(.044,.110,-.006,.108)
+        P+=plume([(math.sin(a)*.110*.92,.000,math.cos(a)*.110*1.11) for a in np.linspace(-math.pi,math.pi,17)],[(.010,.010)]*17,'pad15',SC_,6)
+        P+=sheet('flp13',lambda u,v:(lambda a:(math.sin(a)*(.1065+.004*v)*.92,-.018-.085*v,math.cos(a)*(.1065+.004*v)*1.10))(math.pi-1.0+u*2.0),14,4,'hat',TL,hd_,T=pl)
+    elif k=='lcap': # 俄国装甲车兵：黑皮大檐帽
+        P+=C13.pkcap(.118,.046,.10,.040,.026,.04)
     if k in('m1h','ssh','para15','m33','m33b'): # 深盔要压到眉上
         dy={'m1h':-.012,'ssh':-.012,'para15':-.010,'m33':-.010,'m33b':-.010}[k]
         for q in P: q.V[:,1]+=dy
@@ -149,6 +179,20 @@ def west(C):
     W['xc_bal']=N({**cn,'pipe':GR,'putt':'#62676e'},GR,GR,'cnc',dict(bread=1),dict(cloth=1),hatc=GR,sun15=1,sandal15=1,pchc='#8a8468',wbelt='#4a2f1c',band15='#8a8468')
     W['xc_crw']=N({**cn,'kit':None},CG,CG,'cnc',{},{},hatc=CG,sun15=1)
     W['xc_hq']=N({**cn,'kit':None},'#6d7250','#6d7250','offc',dict(bino=1),{},hatc='#6d7250',sun15=1,putt=None,sam='#4a2c18',boot=1,bootl=1,wbelt='#4a2c18')
+    # ---- 坦克兵：各国自己的一套 ----
+    BK='#1e1e21'; W['xb_tnk']=N({**gb,'kit':None,'brace':None},BD,BD,'bere',{},{},hatc='#15161a')
+    W['xf_tnk']=N({**fr,'dbl':None,'skirt':(.66,0,.06),'kit':None,'brace':None,'putt':None},'#4b3524',FK,'tkfr',{},{},hatc='#5b5a3e',lea15=1,boot=1,bootl=1,wbelt='#3a2414')
+    W['xd_tnk']=N({**de,'kit':None,'brace':None,'litz15':None,'pock':None,'skirt':(.92,0,.02)},BK,BK,'fkap',{},{},hatc=BK,collar=BK,strapc=BK,tie15=('#7d8078','#141416'),shoe15=1)
+    W['xu_tnk']=N({**us,'kit':None,'brace':None,'skirt':(.88,0,.02)},'#8a7a56','#7d7450','tkus',{},{},hatc='#5a4128',earc='#4a3320',hid=1,gait15=None)
+    W['xi_tnk']=N({**it,'kit':None,'neckst':None,'pock':None,'putt':None,'skirt':(.72,0,.06)},'#17171a','#434a55','tkit',{},{},hatc='#17161a',lea15=1,boot=1,wbelt='#2a1d14')
+    W['xr_tnk']=N({**ru,'kit':None,'gym':None,'strapc':None,'strap2':None,'skirt':(.88,0,.03)},'#40444a','#40444a','tkru',{},{},hatc='#1f1f22',coi15=1,boot=1,bootl=1,wbelt='#4a2f1c')
+    W['xj_tnk']=N({**jp,'kit':None,'pock':None,'skirt':(.88,0,.03)},'#8a7d52','#8a7d52','tkjp',{},{},hatc='#7a6c45',coi15=1)
+    W['xc_tnk']=N({**cn,'kit':None,'brace':None,'pock':None,'putt':None,'skirt':(.88,0,.03)},'#5b6069','#5b6069','tkru',{},{},hatc='#3a3a36',coi15=1,wbelt='#4a2f1c')
+    W['wb_tnk']=N({**C['wb_crw']},'#7a6a48','#7a6a48','brod',{},{},coi15=1); W['wb_tnk'].update(kit13={},brace=None)
+    W['wf_tnk']=N({**C['wf_crw'],'kit13':{}},'#2c2118','#7c90a2','adri',{},{},lea15=1,wbelt='#3a2414')
+    W['wd_tnk']=N({**C['wd_crw'],'kit13':{},'brace':None},'#6e6a5a','#6e6a5a','tkde',{},{},hatc='#3a2a1c',coi15=1)
+    W['wu_tnk']=N({**C['wu_crw'],'kit13':{},'brace':None},'#6b6142','#6b6142','brod',{},{},jerk='#5c4326')
+    W['wr_tnk']=N({**C['wr_crw'],'kit13':{}},'#19181a','#19181a','lcap',{},{},hatc='#19181a',lea15=1,boot=1,bootl=1)
     for q in W.values():
         q['n13']=1; q['n15']=1; q['kit13']=q.get('kit13') or {}
         for a in[a for a,v in q.items() if v is None and a not in('lapel',)]: q.pop(a)
@@ -200,6 +244,23 @@ def paint_(g,c):
         if k=='bere': put(mk('hat'),hx('#15110e'),ed(np.abs(hy+.001)-.0040,.001),rough=.6); put(mk('hat')&fz,hx('#b8a050'),ed(np.hypot(ah*.1+.045,hy-.022)-.009,.001),rough=.4,metal=.7,h=2.)
         if k=='ush': st=fbm(xx*190,yy*190,3,s=5)-.5; m=mk('flp13'); put(m,hx(c.get('furc','#6e675c'))*S1(1+1.0*st+.4*mid),1.,rough=.98,metal=0); H[:]=H+m*st*9; put(m&fz,hx('#a8281f'),ed(np.hypot(x,hy-.012)-.010,.001),rough=.5,h=2.)
         if c.get('star15')==1: a_=np.arctan2(x,hy-.028); r=np.hypot(x,hy-.028); put(mk('hat','flp13')&fz,hx('#a8281f' if k=='pilo' else '#b89a4a'),ed(r-(.0055+.0070*np.abs(((a_/(2*np.pi/5))%1)-.5)*2),.001),rough=.5,h=2.)
+    if k in('tkus','tkru','tkit','tkfr','tkjp','tkde','lcap'): # 坦克兵盔
+        lea=k in('tkit','tkde','lcap','tkus'); r_=.42 if k in('tkit','lcap') else .60 if k=='tkus' else .62 if k=='tkfr' else .95
+        put(mk('hat','brim','crst13','visor'),hx(hc)*S1(1+.16*mid+.12*fine+.10*big),1.,rough=r_,metal=0); put(mk('flp13'),hx(c.get('earc',hc))*S1(1+.18*mid+.10*fine),1.,rough=.55 if lea else .95,metal=0); put(mk('pad15'),hx(c.get('padc',hc))*S1(1+.16*mid+.14*fine),1.,rough=.55 if lea or k=='tkfr' else .95,metal=0)
+        put(mk('flp13'),hx(c.get('earc',hc))*.55,ed(np.abs((hy+.02)*70%1-.5)-.03,.02)*.25)
+        if k=='tkus': # 一排排透气孔、皮条接缝
+            q=np.hypot(((ah*.11)*42)%1-.5,((hy+.004)*36)%1-.5); put(mk('hat'),hx('#1c130c'),ed(q-.17,.03)*(hy>.010)*(hy<.088),rough=.9); put(mk('hat'),hx('#4a3320'),ed(np.abs(x)-.0055,.0015),rough=.6,h=1.5); put(mk('hat'),hx('#4a3320'),ed(np.abs(hy+.010)-.007,.0015),rough=.6,h=1.5); q=np.hypot(hz+.012,hy+.052); put(mk('flp13'),hx('#1c1a18'),ed(q-.022,.002),rough=.6,h=2.5)
+        if k=='tkru': q=np.hypot(hz+.010,hy+.055); put(mk('flp13'),hx(hc)*1.25,ed(q-.024,.003),h=3.); H[:]=H+mk('hat')*(np.sin(x*300)*.8)
+        if k=='tkfr': put(mk('pad15'),hx('#4a2e1a')*S1(1+.2*mid),1.,rough=.55); q=np.hypot(x,hy-.036); put(mk('hat')&fz,hx('#8a7a4a'),ed(q-.012,.001),rough=.5,metal=.5,h=2.)
+        if k=='tkjp': a_=np.arctan2(x,hy-.034); q=np.hypot(x,hy-.034); put(mk('hat')&fz,hx('#b89a4a'),ed(q-(.0060+.0075*np.abs(((a_/(2*np.pi/5))%1)-.5)*2),.001),rough=.5,h=2.); put(mk('hat'),hx(hc)*.62,ed(np.abs(x)-.0014,.001))
+        if k=='tkit': put(mk('hat'),hx(hc)*.5,ed(np.abs(np.abs((ah/(2*np.pi)*6)%1-.5)-.5)*.1-.0016,.001),rough=.6)
+        if k=='lcap': put(mk('visor'),hx('#0d0c0c'),1.,rough=.28,metal=0); q=np.hypot(x/.011,(hy-.0)/.0145); put(mk('hat')&fz,hx('#c9b88a'),ed(q-.8,.1),h=2.)
+        hd=mk('head'); sd=np.where(ax>.030,seg(z,y,(.030,1.60),(.092,1.468)),np.abs(z-.092)+9*(y>1.478)); put(hd,hx('#33241a'),ed(sd-.0060,.0012),rough=.6,h=1.2)
+    if c.get('lea15'): # 皮夹克：发亮的皱褶
+        m=mk('torso','armL','armR','skirt')&~nk; w_=fbm(xx*60,yy*26,3,s=63)-.5; put(m,cloth(c['coat'])*S1(1+.9*np.clip(w_,-.3,.5)),1.,rough=.46,metal=0); H[:]=H+m*w_*6; put(B_&fr,cloth(c['coat'])*.4,ed(np.abs(x-.020)-.0016,.001)*(y>1.02))
+        if c.get('wbelt'): put(T,hx(c['wbelt']),ed(np.abs(y-1.005)-.021,.0015),rough=.6,h=2.)
+    if c.get('coi15'): # 连身工装：一条长拉链或一排扣，腰带勒住
+        put(B_&fr,cloth(c['coat']),ed(ax-.016,.002)*.96,rough=.94,metal=0); put(B_&fr,cloth(c['coat'])*.55,ed(np.abs(ax-.017)-.0012,.001)*(y>.95)*(y<1.39)); put(mk('skirt','legL','legR')&fr,cloth(c['coat'])*.6,ed(ax-.0014,.001)*(y>.86)); q=np.maximum(np.abs(ax-.082)-.036,np.abs(y-1.245)-.040); put(B_&fr,cloth(c['coat'])*.58,ed(np.abs(q)-.0014,.001)); put(T,hx(c.get('wbelt','#3a2a1c')),ed(np.abs(y-1.005)-.021,.0015),rough=.6,h=2.)
     if c.get('sun15')==1: # 帽徽：青天白日
         yc=.030 if k!='offc' else .018; q=np.hypot(x,hy-yc); L=mk('hat')&fz; put(L,hx('#dedbd0'),ed(q-.0140,.001),rough=.4,h=2.); put(L,hx('#24408a'),ed(q-.0126,.001),rough=.4); r=np.arctan2(hy-yc,x); put(L,hx('#e4e0d4'),ed(q-.0052,.001)); put(L,hx('#e4e0d4'),ed(q-.0108,.001)*(q>.0062)*(np.abs((r/(2*np.pi)*12)%1-.5)<.25*(1-np.clip((q-.0062)/.0048,0,1))+.02))
     if k=='offc' and c.get('stiff15'): # 德国军官：黑漆皮檐，银饰绳，黑白红帽徽（不画纳粹徽）

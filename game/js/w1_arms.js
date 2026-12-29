@@ -60,3 +60,6 @@ export const AIR={
 for(const[a,b]of[[ARM,ARM2],[BURST,BURST2],[RG,RG2],[HG,HG2],[NW,NW2],[VEH,VEH2],[AIR,AIR2]])Object.assign(a,b);
 for(const k in ARM)ARM[k].key=k;
 export const armOf=(K,j)=>ARM[K.sq?.[j%K.sq.length]]||ARM[K.arm||'pst'];
+// 车里坐的人用哪个兵种的模型：坦克兵；卡车、半履带车上是步兵或炮兵
+export const AAV=new Set(['m16','sdk7','gaz','t94a','dov','laf','frd']);
+export const crewKd=(k,vk)=>{const p=k.slice(0,2);return vk==='car'?'xb_rif':vk==='s251'?'xd_rif':AAV.has(vk)||p==='wi'||p==='wa'?p+'_crw':p+'_tnk'};

@@ -33,6 +33,7 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
    if(k==23){/* 美国：蓝圆白星，两边白条 */float d=length(q),ds=1.-smoothstep(.52-w,.52,d),bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.17-f,.17,a.y)),bi=step(a.x,.965)*step(a.y,.13);vec3 bl=vec3(.010,.022,.075),c=mix(bl,w_*1.1,bi);c=mix(c,bl,ds);c=mix(c,w_*1.1,ST(q/.47));return vec4(c,max(ds,bo));}
    if(k==24){return vec4(mix(vec3(.44,.012,.012),w_,smoothstep(.88-w,.88,r)),1.-smoothstep(1.-w,1.,r));}
    if(k==26){/* 意大利：白圆里三束法西斯 */float e=1.-smoothstep(1.-w,1.,r),x=abs(q.x),z=min(abs(x-.0),abs(x-.42)),b=(1.-smoothstep(.10-w,.10,z))*step(a.y,.62)*step(x,.60);b=max(b,step(.88,r));float hx=mod(q.x+.21,.42)-.21;b=max(b,step(.30,q.y)*step(q.y,.52)*step(0.,hx)*step(hx,.20)*step(x,.64));return vec4(mix(w_,n_,b),e);}
+   if(k==29){/* 英国垂尾小色块：前红、白、后蓝 */vec3 c=q.x<-.33?rr:q.x<.33?w_:rb;return vec4(c,step(a.x,1.)*step(a.y,1.));}if(k==30){/* 法国方向舵：前蓝、白、后红，只到舵面前缘 */vec3 c=q.x<-.33?b_:q.x<.33?w_:r_;return vec4(c,step(a.x,1.));}
    if(k==27){float x=min(a.x,a.y);return vec4(w_*1.1,(1.-smoothstep(.22-f,.22,x))*step(max(a.x,a.y),1.));}
    if(k==29){vec3 c=q.x<-.2?rr:q.x<.2?w_:rb;return vec4(c,step(a.y,1.)*step(a.x,1.));}
    if(k==28){/* 英国太平洋舰队：蓝圆白心，两边加白条 */float bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.19-f,.19,a.y)),bi=step(a.x,.955)*step(a.y,.135),ds=1.-smoothstep(.52-w,.52,r);vec3 bl=vec3(.012,.030,.105),c=mix(bl,w_*1.1,bi);c=mix(c,bl,ds);c=mix(c,w_*1.1,1.-smoothstep(.22-w,.22,r));return vec4(c,max(ds,bo));}
