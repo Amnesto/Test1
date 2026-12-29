@@ -100,7 +100,17 @@ export const NAT={
  xi:n('意大利',{as:.6,wh:1.05,tq:.88,tv1:24,tv:17,sk:.72,will:2.35,mre:1.06,rf:1.02,gap:12000,tr:8000,rm:.03,pi:.8,fx:.7}),
  xr:n('苏联',{as:.5,wh:1.0,tq:.85,tv1:22,tv:17,sk:.70,will:2.5,mre:1.06,rf:.98,gap:11000,tr:5500,rm:.05,pi:.75,fx:.65,cry:'hurrah'}),
  xj:n('日本',{as:.65,rp:1.4,rl:1,wh:1.5,tq:.93,tv1:24.7,tv:23,td:1.45,rlt:1,sk:.88,will:2.8,mre:1,rf:.94,gap:9000,tr:20000,rm:.06,pi:.96,fx:.62}),
- xc:n('中国',{as:.4,wh:.9,tq:.8,tv1:20,tv:15,sk:.68,will:2.5,mre:1.1,rf:1.02,gap:8000,tr:4500,rm:.05,pi:.7,fx:.6})};
+ xc:n('中国',{as:.4,wh:.9,tq:.8,tv1:20,tv:15,sk:.68,will:2.5,mre:1.1,rf:1.02,gap:8000,tr:4500,rm:.05,pi:.7,fx:.6}),
+ // 冷战。el 电子战和干扰 ms 导弹操作（训练、维护、完好率） so 声呐 qt 自家潜艇有多吵（1 是同时期美国核潜艇的两倍上下，越大越吵） rf 里算上了炮瞄雷达 fx 防空火控
+ va:n('美国',{as:1.05,so:1.0,qt:.55,el:.62,ms:1,rp:.7,rl:.9,wh:1.0,tq:.72,tv1:22,tv:20,hm:.34,sk:.93,will:2.6,mre:1,rf:.42,gap:12000,tr:11000,rm:.03,pi:1.12,fx:2.6,cry:'hurrah'}),
+ vb:n('英国',{as:1.05,so:.98,qt:.55,el:.45,ms:.95,rp:.85,rl:.95,wh:1.1,tq:.74,tv1:22,tv:20,hm:.30,sk:.94,will:2.6,mre:1,rf:.46,gap:12000,tr:10000,rm:.03,pi:1.05,fx:2.2,cry:'hurrah'}),
+ vr:n('苏联',{as:.55,so:.45,qt:1.9,el:.30,ms:.75,rp:1.15,rl:1.1,wh:1.25,tq:.78,tv1:24,tv:21,hm:.20,sk:.76,will:2.55,mre:1.06,rf:.66,gap:12000,tr:12000,rm:.05,pi:.8,fx:1.35,cry:'hurrah'}),
+ vc:n('中国',{as:.35,so:.28,qt:1.35,el:.05,ms:.55,rp:1.25,rl:1.2,wh:1.0,tq:.70,tv1:22,tv:17,hm:0,sk:.72,will:2.75,mre:1.12,rf:.95,gap:5000,tr:6500,rm:.08,pi:.7,fx:.75}),
+ vn:n('越南',{as:.2,so:.15,qt:1.5,el:0,ms:.5,rp:1.35,rl:1.25,wh:.85,tq:.62,tv1:22,tv:17,hm:0,sk:.62,will:2.7,mre:1.15,rf:1.0,gap:3500,tr:4500,rm:.08,pi:.7,fx:.65}),
+ za:n('美国',{as:1.25,so:1.35,qt:.22,el:.92,ms:1.05,rp:.65,rl:.9,wh:1.25,tq:.90,tv1:27,tv:24,hm:.62,sk:.95,will:2.6,mre:1,rf:.30,gap:12000,tr:15000,rm:.03,pi:1.25,fx:4.2,cry:'hurrah'}),
+ zb:n('英国',{as:1.2,so:1.3,qt:.24,el:.72,ms:1,rp:.75,rl:.95,wh:1.15,tq:.86,tv1:27,tv:22,hm:.56,sk:.95,will:2.6,mre:1,rf:.32,gap:12000,tr:14000,rm:.03,pi:1.25,fx:3.2,cry:'hurrah'}),
+ zr:n('苏联',{as:.75,so:.72,qt:.70,el:.62,ms:.85,rp:1.1,rl:1.05,wh:1.3,tq:.84,tv1:26,tv:22,hm:.42,sk:.80,will:2.55,mre:1.05,rf:.44,gap:12000,tr:15000,rm:.05,pi:.85,fx:2.6,cry:'hurrah'}),
+ zc:n('中国',{as:.45,so:.42,qt:1.1,el:.25,ms:.65,rp:1.2,rl:1.15,wh:1.0,tq:.74,tv1:22,tv:17,hm:.12,sk:.76,will:2.7,mre:1.1,rf:.70,gap:7000,tr:8000,rm:.06,pi:.75,fx:1.0})};
 // 国家表里 hx 是爆炸弹的威力（清末领到的炮弹有些装的是煤粉），rf 是测距误差的倍数（1899 年前后英、美、日已经用上光学测距仪）。
 // 各年代的通用参数。nb 没有接舷战（后膛枪和速射炮以后） ek 炮位炮的散布 rg 测距误差占距离的几成 hk 舷炮准头 rk 舷炮射程折扣 r0 膛线炮、r0s 滑膛炮命中掉一半的距离 near 「近了再打」 eff 打得准的距离 mx 最远开火 see 看得见 nr 算作被围攻的距离 lk 撞到一起缠住的机会
 export const EV={
@@ -119,4 +129,7 @@ export const EV={
  in:{hk:1,rk:1,r0:340,r0s:260,near:350,eff:600,mx:1800,see:3600,nr:800,lk:.0015,dk:.8},
  bx:{nb:1,rg:.10,hk:1,rk:1,r0:560,r0s:260,near:1200,eff:2000,mx:4000,see:7000,nr:2200,lk:0,dk:.75},
  ww:{ww:1,nb:1,rg:.053,hk:1,rk:1,r0:560,r0s:260,near:5000,eff:9000,mx:17500,see:20000,nr:9000,lk:0,dk:6},
- w2:{ww:1,w2:1,nb:1,rg:.050,hk:1,rk:1,r0:560,r0s:260,near:5500,eff:10000,mx:20000,see:23000,nr:10000,lk:0,dk:6}};
+ w2:{ww:1,w2:1,nb:1,rg:.050,hk:1,rk:1,r0:560,r0s:260,near:5500,eff:10000,mx:20000,see:23000,nr:10000,lk:0,dk:6},
+ // 冷战：cw 有导弹、直升机。see 是大舰的雷达视距，小艇另算（见 nv_msl.js）
+ c6:{ww:1,w2:1,cw:6,nb:1,rg:.034,hk:1,rk:1,r0:560,r0s:260,near:5500,eff:10000,mx:19000,see:30000,nr:11000,lk:0,dk:6},
+ c8:{ww:1,w2:1,cw:8,nb:1,rg:.024,hk:1,rk:1,r0:560,r0s:260,near:5500,eff:11000,mx:20000,see:36000,nr:12000,lk:0,dk:6}};

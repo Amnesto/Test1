@@ -33,14 +33,15 @@ export const PART={
  // 塔式上层建筑（法国式厚桅楼）
  z(Y,z,r,h,b=0){const y=Y.F.fb+b;Y.prism(circ(0,z,r,16),y,y+h,Y.c.pl.sup,K.PAINT,{sm:1,tp:.86});for(const k of[.45,.75,1]){Y.prism(circ(0,z,r*1.5,16),y+h*k-.2,y+h*k+.9,Y.c.pl.sup,K.PAINT,{sm:1,tc:'#5a5a56',bot:1})}}};
 const sqrt1=x=>Math.sqrt(max(0,x));
-export function steamShip(Y,GUN){const{c,F,m,hi}=Y,P=c.pl,qd=c.fb,kh=c.wd?K.PLANK:K.PLATE,sp=Y.spots,dk=P.dk||'#a58f6b',dkk=c.idk?K.PAINT:K.DECK;
- const bt=c.bot??.45,kq=keelTop(c);Y.skin(-1,1,-kq,0,P.bl||'#5a2a22',K.PAINT,{dq:.9});Y.skin(-1,1,0,min(bt,qd*.7),P.bt||'#1b1b1c',K.PAINT,{dq:.5});if(qd>bt)Y.skin(-1,1,min(bt,qd*.7),qd,P.hu,kh);
+export function steamShip(Y,GUN){const{c,F,m,hi}=Y,P=c.pl,qd=c.fb,kh=c.wd&&!c.cw?K.PLANK:K.PLATE,sp=Y.spots,dk=P.dk||'#a58f6b',dkk=c.idk?K.PAINT:K.DECK;
+ const bt=c.bot??.45,kq=keelTop(c);if(c.nk){PART.nkh(Y);for(const[k,...a]of c.lay||[])PART[k](Y,...a);mounts(Y,GUN);F.qT=F.fb+1;F.qP=F.fb;F.qB=qd+1.2;for(let i=0;i<(c.cr?.[0]||0);i++)sp.push({k:'hand',s:mx(-.35,.05,(i+.5)/c.cr[0]),x:(i%2?1:-1)*.3});return}
+ Y.skin(-1,1,-kq,0,P.bl||'#5a2a22',K.PAINT,{dq:.9});Y.skin(-1,1,0,min(bt,qd*.7),P.bt||'#1b1b1c',K.PAINT,{dq:.5});if(qd>bt)Y.skin(-1,1,min(bt,qd*.7),qd,P.hu,kh);
  for(const[a,b,h,cc,nr]of c.rd||[]){F.lv.push([a,b,qd+h]);Y.skin(a,b,qd,qd+h,cc||P.up2||P.hu,kh);Y.deck(a,b,qd+h,dk,.05,dkk);if(a>-.99)Y.bulk(a,qd,qd+h,P.sup||P.hu,-1,K.PAINT);if(b<.99)Y.bulk(b,qd,qd+h,P.sup||P.hu,1,K.PAINT);if(c.rl!==0&&!nr)Y.rail(max(a,-.99),min(b,.985),qd+h);if(a<-.95){/* 艉端封口 */Y.bulk(-1,qd,qd+h,cc||P.hu,-1,kh)}}
  Y.deck(-1,1,qd,dk,.05,dkk);for(const[a,b,h]of c.bk2||[])Y.wall(a,b,qd,qd+h,P.bwk||P.hu,P.in||'#cfc8b4',kh,P.rail);
  for(const[a,b,q0,q1,cc]of c.bd||[])Y.skin(a,b,q0,q1,cc,K.PAINT,{off:-.02,dq:1});for(const[a,b,q,w,cc]of c.stk||[])Y.strake(a,b,q,w,.05,cc);
  if(c.rl!==0&&!(c.bk2||[]).length){const R=c.rd||[];let a=-.99;for(const[x,y]of[...R].sort((p,q)=>p[0]-q[0])){if(x>a+.05)Y.rail(a,x,qd);a=max(a,y)}if(a<.95)Y.rail(a,.985,qd)}
  // 艉板（平艉时）
- if((c.hu?.tr1??.62)>.12){const o=m.n,Q=[-kq,-kq*.4,0,qd*.4,qd];for(const q of Q){m.set(q<0?P.bl||'#5a2a22':P.hu,q<0?K.PAINT:kh);for(let i=0;i<=6;i++){const x=i/6*2-1,p=F.at(-1,q,1);m.v(x*p[0],p[1],p[2]-.5*(1-x*x)*ss(-1,qd*.4,q),x*.5,-.1,-1,x*p[0]+40,q)}}for(let j=0;j<Q.length-1;j++)for(let i=0;i<6;i++){const a=o+j*7+i;m.q(a,a+1,a+8,a+7)}}
+ if((c.hu?.tr1??.62)>.12){const tb=c.cw?min(.3,c.B*.02):.5;{/* 甲板边和尾板之间的缝 */m.set(dk,K.PAINT);const u=m.n,p=F.at(-1,qd,1);for(let i=0;i<=6;i++){const x=i/6*2-1;m.v(x*p[0],p[1]+.05*(1-x*x)*.0+.01,p[2]+.02,0,1,0,x*p[0],0);m.v(x*p[0],p[1]+.01,p[2]-tb*(1-x*x),0,1,0,x*p[0],.4)}for(let i=0;i<6;i++){const a=u+i*2;m.q(a,a+2,a+3,a+1)}}const o=m.n,Q=[-kq,-kq*.4,0,...(c.cw?[.12,.25,.4,.55,.7,.85]:[.4]).map(k=>qd*k),qd];for(const q of Q){m.set(q<0?P.bl||'#5a2a22':P.hu,q<0?K.PAINT:kh);for(let i=0;i<=6;i++){const x=i/6*2-1,p=F.at(-1,q,1);m.v(x*p[0],p[1],p[2]-tb*(1-x*x)*ss(-1,qd*.4,q),x*.5,-.1,-1,x*p[0]+40,q)}}for(let j=0;j<Q.length-1;j++)for(let i=0;i<6;i++){const a=o+j*7+i;m.q(a,a+1,a+8,a+7)}}
  for(const[q,n,a,b]of c.po||[])if(F.rows.length<6)F.rows.push({z0:a*F.L2,p:n>1?(b-a)*F.L2/(n-1):1,n,q,rd:1});
  if(c.kn)beak(Y,qd*.86,c.kn,{fig:c.fig,up:c.kup??.9,w:.7});
  if(c.bowc){/* 舰首纹饰 */for(const e of[1,-1]){const p=F.at(.985,qd*.78,e),n=F.nrm(.985,qd*.78,e);Y.prism(circ(0,0,.01,4),0,.01,P.tr);m.set(c.bowc,K.PAINT);const o=m.n;for(const[u,h]of[[-1.1,-.4],[.6,-.7],[.6,.8],[-1.1,.45]])m.v(p[0]+n[0]*.06-n[2]*0,p[1]+h,p[2]+u-.4,...n);m.q(o,o+1,o+2,o+3)}}
