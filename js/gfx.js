@@ -101,12 +101,14 @@ export function sky(){const g=new T.BufferGeometry;g.setAttribute('position',new
 c+=uDisc*(smoothstep(.99985,.99996,s)*9.+pow(max(s,0.),900.)*1.6+pow(max(s,0.),40.)*.12)*uFg.w;float h=smoothstep(.10,-.01,d.y);c=mix(c,mix(uFgC,uGlo,pow(max(s,0.),6.)*.55*uFg.w),h*mix(.72,1.,uFg.z));oC=vec4(c,1.);}`,u:{uInv:{value:new T.Matrix4}}}));m.frustumCulled=false;m.renderOrder=5;return m}
 // ---------- 士兵 ----------
 // 行进射击：f0 的小数是上半身朝左右转多少（0 不转），pr 的小数是后坐。腿不动，脚不打滑
-export const TWI=/* glsl */`void twi(inout vec3 p,inout vec3 n,float w,float t,float k){if(w<.01)return;k*=w;p.y+=k*.055*max(p.z-.05,0.);p.z-=k*.034;if(t<=0.)return;t=(t-.5)*3.4*w;float c=cos(t),s=sin(t);p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x);n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x);}`;
+export const TWI=/* glsl */`void twi(inout vec3 p,inout vec3 n,float w,float t,float k){if(w<.01)return;k*=w;p.y+=k*.055*max(p.z-.05,0.);p.z-=k*.034;if(t<=0.)return;t=(t-.5)*3.4*w;float c=cos(t),s=sin(t);p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x);n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x);}
+ /* 坐在飞机里的人跟着机身一起俯仰、侧倾：w>8 时装的是两个角度，末两位说从哪儿截断（腿藏在机身里，免得从肚皮底下伸出来） */
+ void tlt(inout vec3 p,inout vec3 n,float w,float s){if(w<8.){p.y+=p.z*w;p*=s;return;}float q=w-16.,c=mod(q,4.);q=floor(q/4.);float r=(mod(q,2048.)/2048.-.5)*6.2831853,e=(floor(q/2048.)/1024.-.5)*3.1415927;if(c>.5){float h=c<1.5?.47:.94;if(c<1.5&&p.y<1.05){p.x=clamp(p.x,-.225,.225);p.z=min(p.z,.34);}if(p.y<h){p.y=h;p.xz=clamp(p.xz,vec2(-.17,-.16),vec2(.17,.14));}}p*=s;float cz=cos(r),sz=sin(r),cx=cos(e),sx=-sin(e);p.xy=vec2(cz*p.x-sz*p.y,sz*p.x+cz*p.y);n.xy=vec2(cz*n.x-sz*n.y,sz*n.x+cz*n.y);p.yz=vec2(cx*p.y-sx*p.z,sx*p.y+cx*p.z);n.yz=vec2(cx*n.y-sx*n.z,sx*n.y+cx*n.z);}`;
 const SK=/* glsl */`uniform highp sampler2D uBn;mat4x3 bone(int r,int j){j*=3;vec4 a=texelFetch(uBn,ivec2(j,r),0),b=texelFetch(uBn,ivec2(j+1,r),0),c=texelFetch(uBn,ivec2(j+2,r),0);return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w);}`;
 export class Troops{
  constructor(assets,anims,S,cap,old){this.clips={};this.bn={};this.S=S;this.types={};this.shm=[];this.group=new T.Group;
   for(const[anim,animBuf]of anims)for(const k in anim){const a=anim[k],w=a.bones*3,h=a.frames;if(old?.bn[k]){this.bn[k]=old.bn[k];this.clips[k]=old.clips[k];continue}const t=new T.DataTexture(new Uint16Array(animBuf,a.off,w*h*4),w,h,T.RGBAFormat,T.HalfFloatType);t.needsUpdate=true;this.bn[k]=t;this.clips[k]=a.clips}
-  for(const k in assets){const a=assets[k];const L=a.meta.lods.map((e,l)=>{const g=inst(geo(a.buf,e,true),0);const c=cap[k];for(const n of['iA','iB','iC'])g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(c*4),4).setUsage(T.DynamicDrawUsage));
+  for(const k in assets){const a=assets[k],sk=new V3(...(!a.cav&&!a.gun&&!a.big&&a.meta.sk||[0,0,0]));/* 这个兵种的脸色，着色器拿它认出手、胳膊、胸口的皮肤 */const L=a.meta.lods.map((e,l)=>{const g=inst(geo(a.buf,e,true),0);const c=cap[k];for(const n of['iA','iB','iC'])g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(c*4),4).setUsage(T.DynamicDrawUsage));
     const NB=a.gun?[2,2,2,1][l]:[4,3,2,1][l],d={NB,LOD:l,HI:l<3&&!a.gun?1:0,CAV:a.cav?1:0,INF:!a.cav&&!a.gun&&!a.big?1:0,FR:/^fr_/.test(k)?1:0,BARE:/^(rw|eg|ht|my|el|az|zu|gk|mk|pe|ro|ca|se|ga|ri|de)_|_(maa|tlax|nnc)$/.test(k)?1:0,MED:/^(rw|eg|ht|my|yi|zw|nv|el|ji|cu|jn|bk_kab|gk|mk|pe|qn|zo|ro|ca|se|ga|ri|pa|de|ha|xn|mf|um|vk|ag|nm|tg|cr|ay|mo|sg|en|fq|ot|mg)_/.test(k)?1:0};const V=(sh)=>SK+TWI+`in vec4 aJ;in vec4 aW;in vec4 color;in vec4 iA;in vec4 iB;in vec4 iC;out vec3 vP;out vec3 vN;out vec2 vU;centroid out vec4 vC;out vec3 vB;flat out vec2 vI;
     mat4x3 sk(int r){ivec4 j=ivec4(aJ);mat4x3 m=bone(r,j.x)*aW.x;float s=aW.x;
     #if NB>1
@@ -144,16 +146,16 @@ export class Troops{
     #if INF
     float ft=fract(iB.x),fk=fract(iC.x);if(ft+fk>0.)twi(p,n,tw(),ft,fk);
     #endif
-    float s=iC.z;float cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vU=uv;vC=color;vB=position;vI=vec2(floor(iB.w),fract(iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+    float s=iC.z;float cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);tlt(p,n,iC.w,s);p=R*p;vP=p+iA.xyz;vN=R*n;vU=uv;vC=color;vB=position;vI=vec2(floor(iB.w),fract(iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
     const TINT=`vec3 tint(vec3 c,vec2 I){float r=smoothstep(.035,.16,c.r-max(c.g,c.b)*1.75);float l=c.r*1.0;if(I.x==1.)c=mix(c,vec3(.13,.21,.10)*l*1.25,r);else if(I.x==2.)c=mix(c,vec3(.12,.16,.33)*l*1.05,r);float h=fract(I.y*7.31);c*=.84+.30*fract(I.y*13.7);return c;}`;
-    const dy=a.meta.dye,hx=q=>q.map(h=>{const c=new T.Color(h);return new V3(c.r,c.g,c.b)}),n7=q=>Array.from({length:7},(_,i)=>q[i%q.length]);d.MUS={xb:'.10',xf:'.22',xd:'.05',xu:'.03',xi:'.16',xr:'.14',xj:'.20',xc:'.05'}[String(k).slice(0,2)]||'.46';if(dy)d.DYE=1;
+    const dy=a.meta.dye,hx=q=>q.map(h=>{const c=new T.Color(h);return new V3(c.r,c.g,c.b)}),n7=q=>Array.from({length:7},(_,i)=>q[i%q.length]);d.MUS={xb:'.10',xf:'.22',xd:'.05',xu:'.03',xi:'.16',xr:'.14',xj:'.20',xc:'.05',va:'.04',vb:'.09',vr:'.05',vc:'.02',vn:'.02',za:'.05',zb:'.07',zr:'.08',zc:'.02'}[String(k).slice(0,2)]||'.46';if(dy)d.DYE=1;
     // 没有统一军服的年代：贴图透明通道标出外衣与裤子（骑士是底色与纹章），按人换颜色
     const DY=dy?`uniform vec3 uDc[7],uDt[7];uniform vec4 uDb;vec3 dye(vec4 q,vec2 I){float a=(q.a-.7843)/.2157,wt=clamp(a,0.,1.),wc=clamp(-a,0.,1.),l=dot(q.rgb,vec3(.3,.55,.15)),r=fract(I.y*29.7);int i=int(r*uDb.z),j=uDb.w>0.?int(fract(I.y*53.3)*uDb.w):i;vec3 c=mix(q.rgb,uDc[i]*min(l/uDb.x,1.9),wc*.94);return mix(c,uDt[j]*min(l/uDb.y,1.9),wt*.94);}`:`vec3 dye(vec4 q,vec2 I){return q.rgb;}`;
-    d.SOFF=!a.cav&&!a.gun?'.07':'.05';const M=mat({def:d,u:{uBn:{value:this.bn[a.set]},uA:{value:a.c||null},uB:{value:a.n||null},...(dy?{uDc:{value:n7(hx(dy.c))},uDt:{value:n7(hx(dy.t))},uDb:{value:new T.Vector4(dy.cb,dy.tb,dy.c.length,dy.pair?0:dy.t.length)}}:{})},side:a.gun||l>1?T.DoubleSide:T.FrontSide,v:V(),f:`in vec3 vP;in vec3 vN;in vec2 vU;centroid in vec4 vC;in vec3 vB;flat in vec2 vI;uniform sampler2D uA,uB;uniform vec3 uSoi,uDst;uniform float uWorn;
+    d.SOFF=!a.cav&&!a.gun?'.07':'.05';d.INK=a.gun?'1.':'.86';const M=mat({def:d,u:{uBn:{value:this.bn[a.set]},uSk:{value:sk},uA:{value:a.c||null},uB:{value:a.n||null},...(dy?{uDc:{value:n7(hx(dy.c))},uDt:{value:n7(hx(dy.t))},uDb:{value:new T.Vector4(dy.cb,dy.tb,dy.c.length,dy.pair?0:dy.t.length)}}:{})},side:T.DoubleSide,v:V(),f:`in vec3 vP;in vec3 vN;in vec2 vU;centroid in vec4 vC;in vec3 vB;flat in vec2 vI;uniform sampler2D uA,uB;uniform vec3 uSoi,uDst,uSk;uniform float uWorn;
     // 高度场法线：只在凑近时加的细纹
     vec3 grain(vec3 N,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(d)*N-g);}
     float tri(vec3 q,vec3 n){n*=n;return texture(uNoise,q.zy).g*n.x+texture(uNoise,q.xz).g*n.y+texture(uNoise,q.xy).g*n.z;}${TINT}${DY}
-    void main(){vec3 N=normalize(vN);if(!gl_FrontFacing&&LOD>1)N=-N;float ro=.8,me=0.,ao=1.;vec3 c;
+    void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;float ro=.8,me=0.,ao=gl_FrontFacing||LOD>1?1.:INK;/* 领口、袖口的里面也画，不然看得穿 */vec3 c;
     #if HI
     c=dye(texture(uA,vU),vI);vec4 b=texture(uB,vU);me=smoothstep(.49,.53,b.z);ro=me>.5?(b.z-.52)/.48:b.z/.48;ro=clamp(ro,.12,1.);ro=max(ro,mix(.12,.5,smoothstep(8.,40.,length(uCam-vP))));
     #if MED
@@ -178,8 +180,14 @@ export class Troops{
     #else
     c=dye(vec4(pow(clamp(vC.rgb,0.,1.),vec3(2.2)),vC.a),vI);/* 抗锯齿边缘会把插值外推出 0..1，不钳住远处就闪白点 */
     #endif
-    c=tint(c,vI);
+    c=tint(c,vI);if(!gl_FrontFacing){ro=max(ro,.72);/* 帽檐、衣摆这类薄片的背面：不反天光；衣摆里子压暗 */
+    #if INF||CAV
+    float sx=CAV>0?vU.x*2.:vU.x;if(sx>.5&&sx<.7&&vU.y>.6&&vU.y<.8){c*=.55;ao=min(ao,.7);}
+    #endif
+    }
+    float sk=0.;
     #if INF
+    if(uSk.r>0.){float L=max(dot(c,vec3(.3,.55,.15)),.001),Ls=dot(uSk,vec3(.3,.55,.15)),q=L/Ls;sk=smoothstep(.34,.16,length(c/L-uSk/Ls))*smoothstep(.40,.60,q)*smoothstep(2.1,1.7,q)*(1.-me);float nf=sk*(1.-smoothstep(1.41,1.44,vB.y)*smoothstep(.0,.03,vB.z));c=mix(c,uSk*q,.45*nf)*mix(1.,pow(max(q,1.),-.75),nf);/* 手和胳膊的底色往脸色靠 */}
     {float h1=fract(vI.y*17.31),h2=fract(vI.y*41.7),h3=fract(vI.y*71.9);float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float wh=(1.-smoothstep(.22,.42,(mx-mn)/max(mx,.001)))*smoothstep(.05,.12,mx)*smoothstep(.02,.10,vB.y)*smoothstep(1.02,.92,vB.y);
     vec3 tr=h1<.46?vec3(1.,.97,.90):h1<.70?vec3(.66,.61,.52):h1<.86?vec3(.46,.38,.29):vec3(.52,.56,.64);
     #if FR==0
@@ -189,13 +197,13 @@ export class Troops{
     float md=smoothstep(.34+.36*h3+.25*max(uWorn,0.),.03,vB.y)*max(0.,.35+.6*h2+.25*uWorn);c=mix(c,mix(uSoi*.36,uDst*.42,.35)*(.8+.5*h1),min(md*.8,.9));/* 走久了一身土 */c=mix(c,uDst*.40,max(uWorn,0.)*(.06+.16*h1)*smoothstep(1.35,.3,vB.y));
     float fc=smoothstep(1.40,1.43,vB.y)*smoothstep(.10,.08,abs(vB.x))*smoothstep(.02,.05,vB.z);
     #if BARE==0
-    if(h2<MUS){float yy=vB.y+abs(vB.x)*.22,mo=smoothstep(1.4955,1.500,yy)*smoothstep(1.526,1.519,yy)*smoothstep(.034,.026,abs(vB.x))*step(.09,vB.z);c=mix(c,mix(vec3(.030,.018,.011),vec3(.13,.075,.035),h3*h3),mo*.88);}
+    if(h2<MUS){float ax=abs(vB.x),t=ax/mix(.026,.033,h3),yc=1.4967-.08*ax-(h1<.35?-2.2:3.4)*ax*ax,hw=mix(.0042,.0008,t*t)*(.72+.28*smoothstep(.0,.004,ax))*mix(.8,1.2,h1),mo=smoothstep(hw+.0011,hw-.0011,abs(vB.y-yc))*smoothstep(1.03,.90,t)*step(.09,vB.z)*(.86+.14*sin(vB.x*5200.+vB.y*1900.));c=mix(c,mix(vec3(.030,.018,.011),vec3(.13,.075,.035),h3*h3),mo*.86);}/* 上唇的胡子：中间厚、两头细，有的往下垂有的往上翘 */
     #endif
-    c*=mix(vec3(1.),mix(vec3(.80,.74,.69),vec3(1.14,1.10,1.07),h3),fc*smoothstep(1.60,1.58,vB.y));}
+    c*=mix(vec3(1.),mix(vec3(.80,.74,.69),vec3(1.14,1.10,1.07),h3),max(fc*smoothstep(1.60,1.58,vB.y),sk));}
     #endif
     c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.88)*mix(.70,1.,me);float sh=shadow(vP+normalize(vN)*SOFF,max(dot(N,uSun),0.))*cloudSh(vP.xz);vec3 V_=normalize(uCam-vP),o=shade(c,N,V_,ro,me,sh,ao,vP);{float nv=max(dot(N,V_),0.),rm=pow(1.-nv,3.5)*(1.-me);/* 毛呢和皮毛边缘的一圈柔光 */o+=c*(uSunC*sh*max(dot(N,uSun)*.5+.5,0.)*.30+amb(N)*.55)*rm;}
     #if INF
-    {float fs=smoothstep(1.40,1.43,vB.y)*smoothstep(1.64,1.60,vB.y)*smoothstep(.10,.08,abs(vB.x))*smoothstep(.0,.04,vB.z)*(1.-me);float wr=clamp((dot(N,uSun)+.35)/1.35,0.,1.)-max(dot(N,uSun),0.);o+=c*vec3(1.,.42,.26)*uSunC*sh*wr*.55*fs;}/* 皮肤透光：明暗交界处发红 */
+    {float fs=smoothstep(1.40,1.43,vB.y)*smoothstep(1.64,1.60,vB.y)*smoothstep(.10,.08,abs(vB.x))*smoothstep(.0,.04,vB.z)*(1.-me);fs=max(fs,sk*.8);float wr=clamp((dot(N,uSun)+.35)/1.35,0.,1.)-max(dot(N,uSun),0.);o+=c*vec3(1.,.42,.26)*uSunC*sh*wr*.55*fs;}/* 皮肤透光：明暗交界处发红 */
     #endif
     o=clamp(o,vec3(0.),vec3(mix(8.,.98,smoothstep(8.,40.,length(uCam-vP))))/* 远处不越过泛光门槛 1.05 */);oC=vec4(fog(o,vP),1.);}`});
     const me=new T.Mesh(g,M);me.frustumCulled=false;this.group.add(me);let sg=null;if(l>0){const D=mat({def:d,u:{uBn:{value:this.bn[a.set]}},side:T.DoubleSide,v:V(),f:`void main(){oC=vec4(1.);}`});S.scene.forEach((s,i)=>{if(i===0&&l===3&&!a.gun)return;const q=inst(geo(a.buf,e,true),0);for(const n of['iA','iB','iC'])q.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(c*4),4).setUsage(T.DynamicDrawUsage));const x=new T.Mesh(q,D);x.frustumCulled=false;s.add(x);this.shm.push(x);(sg??=[])[i]=q})}

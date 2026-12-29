@@ -105,7 +105,7 @@ export const AIR2={
  b109:{n:'Bf 109 G',v:90,hp:28,gun:3,am:9,bomb:[250,1],turn:.56,span:9.9,len:8.95,seat:1},f190:{n:'Fw 190 F',v:87,hp:40,gun:4,am:10,bomb:[250,1],turn:.50,span:10.5,len:8.95,seat:1,atk:1},stu:{n:'Ju 87“斯图卡”',v:68,hp:34,gun:2,am:8,bomb:[250,1],b2:[50,4],turn:.44,span:13.8,len:11,seat:2,bm:1,dive:1},
  p51:{n:'P-51D“野马”',v:90,hp:32,gun:6,am:9,bomb:[227,2],turn:.56,span:11.3,len:9.8,seat:1},p47:{n:'P-47D“雷电”',v:86,hp:48,gun:8,am:9,bomb:[227,2],rk:[24,6],turn:.46,span:12.4,len:11,seat:1,atk:1},
  c202:{n:'马基 MC.202',v:87,hp:27,gun:2,am:10,bomb:[50,2],turn:.60,span:10.6,len:8.85,seat:1},s79:{n:'SM.79“雀鹰”',v:66,hp:80,gun:2,am:8,bomb:[100,12],turn:.24,span:20.2,len:16.2,seat:5,bm:1,big:1,ct:2},
- yak:{n:'雅克-9',v:86,hp:28,gun:2,am:9,bomb:0,turn:.64,span:9.74,len:8.55,seat:1},il2:{n:'伊尔-2“强击机”',v:70,hp:68,gun:4,am:10,bomb:[100,4],rk:[7,8],turn:.40,span:14.6,len:11.6,seat:2,bm:1,low:1},
+ yak:{n:'雅克-9',v:86,hp:28,gun:2,am:9,bomb:0,turn:.64,span:9.74,len:8.55,seat:1},il2:{plt:.35,n:'伊尔-2“强击机”',v:70,hp:68,gun:4,am:10,bomb:[100,4],rk:[7,8],turn:.40,span:14.6,len:11.6,seat:2,bm:1,low:1},
  ki43:{n:'一式战“隼”',v:80,hp:20,gun:2,am:11,bomb:[30,2],turn:.74,span:10.8,len:8.9,seat:1},a6m:{n:'零式舰战',v:82,hp:21,gun:4,am:9,bomb:[60,2],turn:.70,span:12,len:9.1,seat:1},ki51:{n:'九九式袭击机',v:70,hp:30,gun:3,am:10,bomb:[50,4],turn:.50,span:12.1,len:9.2,seat:2,bm:1,low:1},
  p40:{n:'P-40“战鹰”',v:82,hp:34,gun:6,am:9,bomb:[113,2],turn:.54,span:11.4,len:9.7,seat:1},haw:{n:'“霍克”III',v:66,hp:24,gun:2,am:12,bomb:[113,1],turn:.66,span:9.6,len:7.2,seat:1},sb2:{n:'СБ-2 轰炸机',v:72,hp:50,gun:2,am:8,bomb:[100,6],turn:.28,span:20.3,len:12.6,seat:3,bm:1,big:1,ct:2},
  /* 战略轰炸机 hv：高空水平投弹，一条航线铺三百来米；alt 高度 stk 弹带长 rea 回去补多久 */

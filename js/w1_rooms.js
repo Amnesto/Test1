@@ -1,7 +1,7 @@
 // 一栋房子里头怎么分：几层、几间、门开在哪、楼梯在哪、哪些窗口能站人。纯几何，规则（w1_house.js）和画面（w1_hview.js）都按它来。
 // 门窗位置是搭房子时顺手记下的真位置（h.ops，见 house.js）；没有窗的墙就凿枪眼。坐标都是房子自己的：X 沿面宽，Z 沿进深，+Z 是正面。
 const {abs,min,max,hypot,sin,cos,PI,floor,round,ceil}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x;
-const NO=/^(wreck|rock|cwall|pile|gate|tomb|wagon|tentb|ship|teocalli|ziggurat|pagoda|castle|windmill)$/,RND=/^(yurt|tent|zulu|celt)$/;
+const NO=/^(wreck|rock|cwall|pile|gate|tomb|wagon|tentb|ship|teocalli|ziggurat|pagoda|castle|windmill|chkp|tower8|tower6|termite|hog)$/,RND=/^(yurt|tent|zulu|celt)$/;
 export const livable=h=>!h.gone&&!h.ru&&!NO.test(h.k||'')&&!(RND.test(h.st)&&!h.k)&&h.w>4&&h.d>4&&!(h.gd>1.2);
 // 空壳子：窗洞是真的洞，没有楼板；敞着的大厅：中间没有隔墙
 export const HULL={shell:1,frame:1,abbey:1},HALL={plant:1,frame:1,barn:1,church:1,hall:1,abbey:1,granary:1,station:1,chapel:1,storehouse:1};

@@ -6,7 +6,7 @@ const VS=/* glsl */`in vec4 aC;in vec4 aU;in vec4 aD;out vec3 vP,vN,vL,vM;out ve
 const RIG=VS+`in vec4 i0,i1,i2,iS;void main(){vec3 p=position;if(aC.a>1.5&&aC.a<2.5&&aD.w>.5)p+=aD.xyz*fract(iS.z);vec4 q=vec4(p,1.);vP=vec3(dot(i0,q),dot(i1,q),dot(i2,q));vN=vec3(dot(i0.xyz,normal.xyz),dot(i1.xyz,normal.xyz),dot(i2.xyz,normal.xyz));vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=iS;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 // 拿在手里的：跟着武器骨头走，跟士兵同一套参数
 const ARMV=VS+TWI+`uniform highp sampler2D uBn;in vec4 iA,iB,iC;mat4x3 bone(int r){int j=BONE*3;vec4 a=texelFetch(uBn,ivec2(j,r),0),b=texelFetch(uBn,ivec2(j+1,r),0),c=texelFetch(uBn,ivec2(j+2,r),0);return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w);}
- void main(){mat4x3 m=bone(int(iB.x));if(iB.z>.01)m=m*(1.-iB.z)+bone(int(iB.y))*iB.z;if(iC.y>.01)m=m*(1.-iC.y)+bone(int(iC.x))*iC.y;vec3 p=m*vec4(position,1.),n=mat3(m)*normal.xyz;twi(p,n,1.,fract(iB.x),fract(iC.x));float s=iC.z,cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=vec4(fract(iB.w),0.,0.,.25);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+ void main(){mat4x3 m=bone(int(iB.x));if(iB.z>.01)m=m*(1.-iB.z)+bone(int(iB.y))*iB.z;if(iC.y>.01)m=m*(1.-iC.y)+bone(int(iC.x))*iC.y;vec3 p=m*vec4(position,1.),n=mat3(m)*normal.xyz;twi(p,n,1.,fract(iB.x),fract(iC.x));float s=iC.z,cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);tlt(p,n,iC.w,s);p=R*p;vP=p+iA.xyz;vN=R*n;vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=vec4(fract(iB.w),0.,0.,.25);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform vec3 uSoi,uDst,uCa,uCb,uCc;uniform vec4 uCm;
  float tri(vec3 q,vec3 n){n*=n;return texture(uNoise,q.zy).g*n.x+texture(uNoise,q.xz).g*n.y+texture(uNoise,q.xy).g*n.z;}
  vec3 grain(vec3 N,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(d)*N-g);}
@@ -38,6 +38,18 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
    if(k==29){vec3 c=q.x<-.2?rr:q.x<.2?w_:rb;return vec4(c,step(a.y,1.)*step(a.x,1.));}
    if(k==28){/* 英国太平洋舰队：蓝圆白心，两边加白条 */float bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.19-f,.19,a.y)),bi=step(a.x,.955)*step(a.y,.135),ds=1.-smoothstep(.52-w,.52,r);vec3 bl=vec3(.012,.030,.105),c=mix(bl,w_*1.1,bi);c=mix(c,bl,ds);c=mix(c,w_*1.1,1.-smoothstep(.22-w,.22,r));return vec4(c,max(ds,bo));}
    if(k==30){float t=fract((q.y+1.)*3.);return vec4(t<.5?vec3(.018,.050,.24):w_,step(a.y,1.));}
+  }
+  if(k>=31){/* 冷战的标志 */vec3 y_=vec3(.60,.36,.022),rr=vec3(.34,.014,.012);float s=star(q);
+   if(k==32){/* 八一红五角星，黄边 */return vec4(mix(rr,y_,smoothstep(-.13-w,-.13,s)),1.-smoothstep(-w*.6,w*.6,s));}
+   if(k==31){/* 中国机徽：红星加两道带黄线的红杠 */float bo=step(a.x,1.)*step(a.y,.20)*step(.40,a.x),yl=step(a.y,.045)+step(.155,a.y)+step(.955,a.x);vec2 z=q/.56;float t=star(z);vec3 c=mix(rr,y_,clamp(yl,0.,1.));float e=1.-smoothstep(-w,w,t);c=mix(c,mix(rr,y_,smoothstep(-.16-w,-.16,t)),e);return vec4(c,max(bo,e));}
+   if(k==34){/* 越南：红圆里一颗黄星 */return vec4(mix(rr,y_*1.1,1.-smoothstep(-w,w,star(q/.80))),1.-smoothstep(1.-w,1.,r));}
+   if(k==33){float bo=step(a.x,1.)*step(a.y,.20)*step(.40,a.x),yl=step(.15,a.y)+step(.95,a.x);vec3 c=mix(rr,y_,clamp(yl,0.,1.));float e=1.-smoothstep(.52-w,.52,r);c=mix(c,mix(mix(rr,y_*1.1,1.-smoothstep(-w,w,star(q/.42))),y_,smoothstep(.47-w,.47,r)),e);return vec4(c,max(bo,e));}
+   if(k==35){/* 苏联机徽：红星、白边、细红边 */return vec4(s>-.045?rr:s>-.17?w_:rr,1.-smoothstep(-w*.6,w*.6,s));}
+   if(k==36){/* 美军低可视度机徽：深灰线条 */float d=r,ds=1.-smoothstep(.52-w,.52,d),bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.17-f,.17,a.y)),bi=step(a.x,.955)*step(a.y,.125);float on=max(ds*(1.-ST(q/.47)),bo*(1.-bi)*(1.-ds));return vec4(vec3(.035,.038,.042),on);}
+   if(k==37){/* 英国低可视度机徽：暗红暗蓝 */return vec4(r<.42?vec3(.20,.030,.026):vec3(.022,.040,.10),1.-smoothstep(1.-w,1.,r));}
+   if(k==38){/* 南北都用不上：白箭头 */float v=abs(q.y+.35-a.x*.9);return vec4(w_,(1.-smoothstep(.20-f,.20,v))*step(a.x,.85));}
+   if(k>=40&&k<50){/* 车号：模板字 */vec2 p=q*vec2(1.,1.);int d=k-40;float x=p.x,y=p.y,t=.24,h=0.;bool A=d!=1&&d!=4,B=d!=5&&d!=6,C=d!=2,D=d!=1&&d!=4&&d!=7,E=d==0||d==2||d==6||d==8,F=d!=1&&d!=2&&d!=3&&d!=7,G=d>1&&d!=7;float X=.62;
+    if(A&&y>1.-2.*t*.5-t*.0&&y<1.&&a.x<X)h=1.;if(D&&y<-1.+t&&y>-1.&&a.x<X)h=1.;if(G&&abs(y)<t*.5&&a.x<X)h=1.;if(B&&x>X-t&&x<X&&y>0.&&y<1.)h=1.;if(C&&x>X-t&&x<X&&y<0.&&y>-1.)h=1.;if(F&&x<-X+t&&x>-X&&y>0.&&y<1.)h=1.;if(E&&x<-X+t&&x>-X&&y<0.&&y>-1.)h=1.;return vec4(w_*1.1,h);}
   }
   return vec4(0.);}
  void main(){vec3 N=normalize(vN),G=N;if(!gl_FrontFacing)N=-N;int m=int(vC.a+.5);vec3 c=vC.rgb,ml=normalize(vM);float ro=.7,me=0.,D=length(uCam-vP),k1=1.-smoothstep(10.,55.,D),k2=1.-smoothstep(3.,16.,D),h=0.,mud=0.,ao=1.;float big=tri(vL*.17+vS.x,ml),mid=tri(vL*.9+vS.x*3.,ml),fin=tri(vL*6.1,ml);
@@ -71,11 +83,14 @@ export const geom=g=>{const q=new T.BufferGeometry;q.setAttribute('position',new
 const col=h=>new T.Color(h||'#000000');
 // 涂装：k 1 迷彩色块 2 菱形蒙布；s 色块大小；e 黑边
 export const paint=(p={})=>({uCa:{value:col(p.a)},uCb:{value:col(p.b)},uCc:{value:col(p.c)},uCm:{value:new T.Vector4(p.k||0,p.s||.23,p.e||0,p.o||0)}});
+// 能看穿的玻璃：单独挑出来，最后带着透明画一遍，映着天光
+const GLASS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;void main(){vec3 N=normalize(vN),V_=normalize(uCam-vP);if(dot(N,V_)<0.)N=-N;float f=pow(1.-max(dot(N,V_),0.),3.),n=texture(uNoise,vL.xy*.7+vL.zx*.5+vS.x).g,sh=shadow(vP+N*.06,max(dot(N,uSun),0.));vec3 o=shade(vec3(.022,.028,.028),N,V_,.07,0.,sh,1.,vP);float a=clamp(.17+.62*f+.10*smoothstep(.55,.75,n)+vS.y*.5,0.,.92);oC=vec4(fog(min(o,vec3(3.)),vP)*mix(.55,1.,f),a);}`;
+const twin=g=>{const C=g.c,I=g.i,a=[],b=[];for(let i=0;i<I.length;i+=3)(C[I[i]*4+3]===21?b:a).push(I[i],I[i+1],I[i+2]);if(!b.length)return null;const mk=L=>({...g,i:g.nv>65535?new Uint32Array(L):new Uint16Array(L)});return[mk(a),mk(b)]};
 const dyn=(n,k)=>new T.InstancedBufferAttribute(new Float32Array(n*k),k).setUsage(T.DynamicDrawUsage);
 class Bat{// 一种网格的一批
  constructor(own,g,names,m,sm,cap){this.o=own;this.nm=names;this.m=m;this.sm=sm;this.src=g;this.n=0;this.grow(cap)}
  grow(c){const q=new T.InstancedBufferGeometry,o=this.g;for(const k in this.src.attributes)q.setAttribute(k,this.src.attributes[k]);q.setIndex(this.src.index);for(const k of this.nm){const a=dyn(c,4);if(o)a.array.set(o.attributes[k].array.subarray(0,this.n*4));q.setAttribute(k,a)}q.boundingSphere=new T.Sphere(new V3,1e6);q.instanceCount=0;this.g=q;this.cap=c;if(!this.me){this.me=new T.Mesh(q,this.m);this.me.frustumCulled=false;this.me.renderOrder=3;this.o.group.add(this.me);this.sh=this.sm?[0,1].map(i=>{const s=new T.Mesh(q,this.sm);s.frustumCulled=false;this.o.S.scene[i].add(s);return s}):[]}else{this.me.geometry=q;for(const s of this.sh)s.geometry=q;o.dispose()}this.A=this.nm.map(k=>q.attributes[k].array)}
- add(...v){if(this.n>=this.cap)this.grow(this.cap*2);const o=this.n++*4;for(let k=0;k<v.length;k++){const a=this.A[k],q=v[k];a[o]=q[0];a[o+1]=q[1];a[o+2]=q[2];a[o+3]=q[3]}}
+ add(...v){this.tw?.add(...v);if(this.n>=this.cap)this.grow(this.cap*2);const o=this.n++*4;for(let k=0;k<v.length;k++){const a=this.A[k],q=v[k];a[o]=q[0];a[o+1]=q[1];a[o+2]=q[2];a[o+3]=q[3]}}
  flush(){this.g.instanceCount=this.n;this.me.visible=this.n>0;for(const s of this.sh)s.visible=this.n>0;if(this.n)for(const k of this.nm){const a=this.g.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,this.n*4);a.needsUpdate=true}}
  noSh(){for(const s of this.sh)s.removeFromParent();this.sh=[]}
  free(){this.me.removeFromParent();for(const s of this.sh)s.removeFromParent();this.g.dispose();this.m.dispose();this.sm?.dispose()}
@@ -85,7 +100,7 @@ export class Rigs{
  constructor(S){this.S=S;this.group=new T.Group;this.b={}}
  has(k){return!!this.b[k]}
  // 摆放用的一批；p 涂装
- rig(k,g,p,cap=4){return this.b[k]??=new Bat(this,geom(g),IR,mat({u:paint(p),side:T.DoubleSide,v:RIG,f:FS}),mat({side:T.DoubleSide,v:RIG,f:'void main(){oC=vec4(1.);}'}),cap)}
+ rig(k,g,p,cap=4){if(this.b[k])return this.b[k];const t=twin(g);if(t)g=t[0];const o=this.b[k]=new Bat(this,geom(g),IR,mat({u:paint(p),side:T.DoubleSide,v:RIG,f:FS}),mat({side:T.DoubleSide,v:RIG,f:'void main(){oC=vec4(1.);}'}),cap);if(t){const w=this.b[k+'~']=new Bat(this,geom(t[1]),IR,mat({side:T.DoubleSide,tr:1,dw:false,blend:'over',v:RIG,f:GLASS}),null,cap);w.me.renderOrder=4;o.tw=w}return o}
  // 拿在手里的一批；tex 动作贴图；bone 跟哪根骨头
  arm(k,g,tex,bone=19,cap=16){return this.b[k]??=new Bat(this,geom(g),IA,mat({def:{BONE:bone},u:{uBn:{value:tex},...paint()},side:T.DoubleSide,v:ARMV,f:FS}),mat({def:{BONE:bone},u:{uBn:{value:tex}},side:T.DoubleSide,v:ARMV,f:'void main(){oC=vec4(1.);}'}),cap)}
  begin(){for(const k in this.b)if(!this.b[k].st)this.b[k].n=0}
@@ -100,4 +115,7 @@ export const M4={id:()=>[1,0,0,0,0,1,0,0,0,0,1,0],
  lay(x,y,z,h,u){const f=[Math.sin(h),0,Math.cos(h)],d=f[0]*u[0]+f[2]*u[2];let a=[f[0]-u[0]*d,-u[1]*d,f[2]-u[2]*d];const l=Math.hypot(...a)||1;a=a.map(v=>v/l);const s=[u[1]*a[2]-u[2]*a[1],u[2]*a[0]-u[0]*a[2],u[0]*a[1]-u[1]*a[0]];return[s[0],u[0],a[0],x,s[1],u[1],a[1],y,s[2],u[2],a[2],z]},
  mul(a,b){const o=new Array(12);for(let i=0;i<3;i++)for(let j=0;j<4;j++)o[i*4+j]=a[i*4]*b[j]+a[i*4+1]*b[4+j]+a[i*4+2]*b[8+j]+(j===3?a[i*4+3]:0);return o},
  pt(a,p){return[a[0]*p[0]+a[1]*p[1]+a[2]*p[2]+a[3],a[4]*p[0]+a[5]*p[1]+a[6]*p[2]+a[7],a[8]*p[0]+a[9]*p[1]+a[10]*p[2]+a[11]]},
+ // 坐在机器里的人：机身位姿 m、座位 (x,y,z)、朝向 h。返回 [X,Y,Z,航向,打包好的俯仰侧倾]；c 1 腰以下不画 2 站着的，腰以下不画
+ seat(m,x,y,z,h=0,c=0){const q=h?M4.mul(m,M4.pose(0,0,0,h)):m,p=M4.pt(m,[x,y,z]),e=Math.asin(Math.max(-1,Math.min(1,q[6]))),r=Math.atan2(q[4],q[5]),E=Math.max(0,Math.min(1023,Math.round((e/Math.PI+.5)*1024))),R=((Math.round((r/6.2831853+.5)*2048)%2048)+2048)%2048;return[p[0],p[1],p[2],Math.atan2(q[2],q[10]),16+(E*2048+R)*4+c]},
+ inv(m){const[a,b,c,x,d,e,f,y,g,h,i,z]=m;return[a,d,g,-(a*x+d*y+g*z),b,e,h,-(b*x+e*y+h*z),c,f,i,-(c*x+f*y+i*z)]},
  rows:a=>[[a[0],a[1],a[2],a[3]],[a[4],a[5],a[6],a[7]],[a[8],a[9],a[10],a[11]]]};

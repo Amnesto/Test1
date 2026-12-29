@@ -1,5 +1,5 @@
 // 一战的声音：机枪点射、栓动步枪、迫击炮、榴弹、坦克、飞机、哨子、前线的炮声。全部现算；进了一战战场才开始做，别的年代不占时间
-import {HI,LO,bq,slp,nz,tone,add,wrapAdd,norm,sat,fade,rmsTo,mk,rr} from './synth.js';import {BURST} from './w1_arms.js';import {VEH} from './w1_arms.js';
+import {HI,LO,bq,slp,nz,tone,add,wrapAdd,norm,sat,fade,rmsTo,mk,rr} from './synth.js';import {BURST} from './w1_arms.js';import {VEH} from './w1_arms.js';import {W3L,GN3,WM3,ev3,loops,jgun} from './w3_snd.js';
 const {sin,cos,exp,PI,min,max,hypot,sqrt,tanh,random:R}=Math,W2=2*PI,cl=(x,a,b)=>x<a?a:x>b?b:x,sw=x=>{x=cl(x,0,1);return x*x*(3-2*x)},pick=a=>a[R()*a.length|0];
 // ---------- 枪 ----------
 // 一发无烟火药弹：先一下脆响，再是短促的膛口闷响。b 越大越重
@@ -35,19 +35,19 @@ function sirS(){/* 斯图卡的“耶利哥号角”：风轮带的汽笛，越�
 function flkS(){/* 高炮弹在天上炸：干闷的一团 */const sr=LO,d=mk(1.3,sr),k=nz(1.2,sr,t=>1.4*exp(-t/.005)+.7*exp(-t/.04)+.16*exp(-t/.3));slp(k,sr,t=>260+2600*exp(-t/.03));add(d,k,0,1.4);tone(d,sr,150,58,.02,.12,1,0,.002);return fade(norm(sat(d,1.9)),sr,.0006,.3)}
 const q=(k,sr,n,f)=>({k,sr,n,f}),B=BURST;
 // 哪种枪用哪套录音：[近, 远, 音量, 调门]
-const GN2={lew:['lew','lewF',.85],m08:['lew','lewF',.85,.95],bar:['lew','lewF',.85,1.05],cha:['cha','lewF',.85],mp:['smg','lewF',.62],vil:['vil','lewF',.62],m34:['m34','m42F',.95,1],m42:['m42','m42F',1,1],stg:['stg','lewF',.8,1],pps:['pps','lewF',.62]};
+const GN2={lew:['lew','lewF',.85],m08:['lew','lewF',.85,.95],bar:['lew','lewF',.85,1.05],cha:['cha','lewF',.85],mp:['smg','lewF',.62],vil:['vil','lewF',.62],m34:['m34','m42F',.95,1],m42:['m42','m42F',1,1],stg:['stg','lewF',.8,1],pps:['pps','lewF',.62],...GN3};
 export const WLIST=[q('hmg',HI,3,burst(5,B.hmg[1],1.06)),q('hmgF',LO,3,burst(5,B.hmg[1],1.1,1)),q('lew',HI,3,burst(4,B.lew[1],1)),q('lewF',LO,2,burst(4,B.lew[1],1.04,1)),q('rifF',LO,4,rifF),q('gren',HI,3,gren),q('heb',LO,3,heb),q('tube',LO,2,tube),q('whis',LO,3,fall(1.5,1900,880)),q('flut',LO,2,fall(1.2,900,620,17)),q('cha',HI,2,burst(2,B.cha[1],1.05)),q('smg',HI,2,burst(4,B.mp[1],.82)),q('vil',HI,2,burst(8,B.vil[1],.78)),q('ping',HI,5,ping),q('clang',LO,3,clang),q('tank',LO,1,engine(3.2,46,6,150,.35,.34)),q('trk',LO,1,tracks),q('car',LO,1,engine(2.6,62,4,210,.45,.22)),q('aero',LO,1,engine(2.8,118,9,300,.55,.16)),q('flam',LO,2,flameS),q('whst',HI,2,whistle),q('front',LO,1,front),q('debr',LO,2,debris)];
 const W2L=[q('m34',HI,3,burst(5,B.m34[1],1.02)),q('m42',HI,3,burst(7,B.m42[1],1.0)),q('m42F',LO,3,burst(6,B.m42[1]*1.15,1.06,1)),q('stg',HI,2,burst(3,B.stg[1],.92)),q('pps',HI,3,burst(6,B.pps[1],.80)),q('ac',HI,2,burst(3,.16,1.42)),q('acF',LO,2,burst(3,.16,1.5,1)),q('garS',HI,3,garS),q('clip',HI,2,clip8),q('bazS',HI,2,bazS),q('rktS',LO,2,rktS),q('siren',LO,1,sirS),q('flkS',LO,3,flkS),q('tank2',LO,1,engine(2.8,74,12,190,.40,.18))];
-const S2=a=>!!a.v.sim?.sc?.E?.w2||a.v.sim?.sc?.era==='w2';
-const YELL={wb:'hurrah',wf:'vive',wd:'hurrah',wu:'yell',wi:'roar',wr:'hurrah',wa:'hurrah',xb:'hurrah',xf:'vive',xd:'hurrah',xu:'yell',xi:'roar',xr:'hurrah',xj:'roar',xc:'roar'};
+const S2=a=>!!a.v.sim?.sc?.E?.w2||a.v.sim?.sc?.era==='w2'||!!a.v.sim?.cw;
+const YELL={wb:'hurrah',wf:'vive',wd:'hurrah',wu:'yell',wi:'roar',wr:'hurrah',wa:'hurrah',xb:'hurrah',xf:'vive',xd:'hurrah',xu:'yell',xi:'roar',xr:'hurrah',xj:'roar',xc:'roar',va:'yell',vb:'hurrah',vr:'hurrah',vc:'roar',vn:'roar',za:'yell',zb:'hurrah',zr:'hurrah',zc:'roar'};
 // 接管一战战场的事件；返回真就不再走老的那一套
 export const WS={
- need(a){const z=S2(a)?2:1;a.w1||=0;if((a.w1&z)===z&&a.w1)return;const L=[...(a.w1?[]:WLIST),...(z===2?W2L:[])];a.w1|=z|1;const Q=[],m=max(...L.map(l=>l.n));for(let i=0;i<m;i++)for(const l of L)if(i<l.n)Q.push(l);const go=()=>{const l=Q.shift();if(!l)return;try{a.put({k:l.k,sr:l.sr,d:l.f()})}catch(e){}setTimeout(go,8)};go()},
+ need(a){const z=a.v.sim?.cw?6:S2(a)?2:1;a.w1||=0;if((a.w1&z)===z&&a.w1)return;const L=[...(a.w1?[]:WLIST),...(z&2&&!(a.w1&2)?W2L:[]),...(z&4?W3L(burst,B):[])];a.w1|=z|1;const Q=[],m=max(...L.map(l=>l.n));for(let i=0;i<m;i++)for(const l of L)if(i<l.n)Q.push(l);const go=()=>{const l=Q.shift();if(!l)return;try{a.put({k:l.k,sr:l.sr,d:l.f()})}catch(e){}setTimeout(go,8)};go()},
  // 近处用近的录法，远了换远的，中间掺着来
  two(a,k,kf,x,z,g,o={}){const d=a.at(x,z,o.y)[0],n=cl(((o.m||170)-d)/90,0,1);if(n>0)a.play(k,x,z,g*sqrt(n),{ref:24,...o});if(n<1)a.play(kf,x,z,g*1.15*sqrt(1-n),{ref:32,...o})},
  boom(a,x,y,z,kg,e={}){const d=a.at(x,z)[0],r=cl(1.32-.115*Math.log2(max(.5,kg)),.58,1.35),L=Math.cbrt(kg);if(kg<1.2){a.play('gren',x,z,.95,{ref:26,pri:1,wet:.55,rate:e.tb?.86:1});if(d<45)a.play('dirt',x,z,.4,{ref:14,t:.12})}
   else{a.play('heb',x,z,min(2.1,.62+.42*L),{ref:44+9*L,pri:1,wet:.55,rate:r});if(d>150)a.play('canF',x,z,min(1.4,.4+.28*L),{ref:60,pri:1,wet:.5,rate:r*1.1});if(d<120)a.play('dirt',x,z,min(1,.35+.2*L),{ref:26,t:.25,rate:.75})}},
- event(a,e){const s=a.v.sim,k=e.k,t=a.c.currentTime,D=(x,z)=>a.at(x,z)[0];
+ event(a,e){const s=a.v.sim,k=e.k,t=a.c.currentTime,D=(x,z)=>a.at(x,z)[0];if(s.cw&&ev3(WS,a,e))return 1;
   if(k==='flare'){a.play('tube',e.x,e.z,.35,{ref:22,rate:1.5});return 1}
   if(k==='ws'){a.last=s.t;const x=s.x[e.i],z=s.z[e.i],A=e.a,d=D(x,z);if(A==='rg'){a.play('tube',x,z,.5,{ref:16,rate:1.35});return 1}
    const G=GN2[A];if(G){WS.two(a,G[0],G[1],x,z,G[2],{pri:d<60?1:0,rate:G[3]||1,var:.05,m:A==='m42'||A==='m34'?210:170});return 1}
@@ -59,7 +59,7 @@ export const WS={
   if(k==='rkt'){a.play('rktS',e.x,e.z,1.1,{ref:60,y:e.y,pri:1,wet:.4});return 1}
   if(k==='flk'){a.play('flkS',e.x,e.z,.8,{ref:70,y:e.y,wet:.5,rate:rr(.9,1.1)});return 1}
   if(k==='baz')return 1;
-  if(k==='wm'){a.last=s.t;if(e.cn){WS.two(a,'ac','acF',e.x,e.z,1.1,{pri:1,var:.04,y:e.y});return 1}const m=e.sd||s.units[e.u]?.k.snd;if(m==='m42'||m==='m34'){WS.two(a,m,'m42F',e.x,e.z,1.05,{pri:1,var:.03,y:e.y,m:220});return 1}WS.two(a,'hmg','hmgF',e.x,e.z,1.0,{pri:1,rate:e.vh?.97:1,var:.04,y:e.y});return 1}
+  if(k==='wm'){a.last=s.t;if(s.cw&&WM3(WS,a,e,e.sd||s.units[e.u]?.k.snd))return 1;if(e.cn){WS.two(a,'ac','acF',e.x,e.z,1.1,{pri:1,var:.04,y:e.y});return 1}const m=e.sd||s.units[e.u]?.k.snd;if(m==='m42'||m==='m34'){WS.two(a,m,'m42F',e.x,e.z,1.05,{pri:1,var:.03,y:e.y,m:220});return 1}WS.two(a,'hmg','hmgF',e.x,e.z,1.0,{pri:1,rate:e.vh?.97:1,var:.04,y:e.y});return 1}
   if(k==='aa'){if(!(a.nx.aa>t)){a.nx.aa=t+.22;WS.two(a,e.mg?'hmg':'lew',e.mg?'hmgF':'lewF',e.x,e.z,.8,{var:.05})}return 1}
   if(k==='wd'){const d=D(e.x,e.z);if(d<42&&!(a.nx.z>t)){a.nx.z=t+.07;a.play('zip',e.x,e.z,.24,{ref:9,nd:1});if(R()<.35)a.play('dirt',e.x,e.z,.10,{ref:8,rate:2.1,nd:1})}return 1}
   if(k==='str'){const d=D(e.x,e.z);if(d<90&&!(a.nx.st>t)){a.nx.st=t+.09;a.play('dirt',e.x,e.z,.26,{ref:14,rate:1.9,nd:1});a.play('zip',e.x,e.z,.2,{ref:12,nd:1})}return 1}
@@ -69,7 +69,7 @@ export const WS={
   if(k==='door'){if(D(e.x,e.z)<140){if(e.brk){a.play('wood',e.x,e.z,1.0,{ref:18,rate:.42});a.play('debr',e.x,e.z,.35,{ref:14,rate:1.5,t:.04})}else a.play('wood',e.x,e.z,.28,{ref:8,rate:.72})}return 1}
   if(k==='mel'){const x=s.x[e.i],z=s.z[e.i];if(D(x,z)<90){a.play(pick(['wood','steel','wood']),x,z,.3,{ref:10,nd:1});if(R()<.6)a.play(R()<.6?'grunt':'yell',x,z,.3,{ref:10,bus:'vox',var:.2});if(R()<.4)a.play('flesh',x,z,.26,{ref:9,t:.1})}return 1}
   if(k==='flame'){const x=s.x[e.i],z=s.z[e.i];a.play('flam',x,z,1.0,{ref:22,pri:1});return 1}
-  if(k==='cannon'){a.last=s.t;const K=s.units[e.u]?.k||{};if(e.mo){a.play('tube',e.x,e.z,1.0,{ref:36,pri:1,rate:cl(1.15-(K.kg||5)*.02,.8,1.15)});return 1}const r=e.up?1.18:e.vh?cl(1.75-(e.cal||57)*.006,.95,1.6):K.lob?.86:1.28,n=cl((240-D(e.x,e.z))/140,0,1);if(n>0)a.play('can',e.x,e.z,(e.vh?.95:1.4)*sqrt(n),{ref:46,pri:1,wet:.5,rate:r});if(n<1)a.play('canF',e.x,e.z,(e.vh?.6:.95)*sqrt(1-n),{ref:60,pri:1,wet:.4,rate:r});if(!e.vh&&!e.up&&D(e.x,e.z)<50)a.play('steel',e.x,e.z,.22,{ref:10,rate:.6,t:.9});return 1}
+  if(k==='cannon'){a.last=s.t;const K=s.units[e.u]?.k||{};if(e.mo){a.play('tube',e.x,e.z,1.0,{ref:36,pri:1,rate:cl(1.15-(K.kg||5)*.02,.8,1.15)});return 1}const r=e.up?1.18:e.vh?cl(1.75-(e.cal||57)*.006,.95,1.6):K.lob?(s.cw?cl(1.22-(K.cal||.105)*3,.72,.95):.86):1.28,n=cl((240-D(e.x,e.z))/140,0,1);if(n>0)a.play('can',e.x,e.z,(e.vh?.95:1.4)*sqrt(n),{ref:46,pri:1,wet:.5,rate:r});if(n<1)a.play('canF',e.x,e.z,(e.vh?.6:.95)*sqrt(1-n),{ref:60,pri:1,wet:.4,rate:r});if(!e.vh&&!e.up&&D(e.x,e.z)<50)a.play('steel',e.x,e.z,.22,{ref:10,rate:.6,t:.9});return 1}
   if(k==='boom'){if(e.vx){a.play('heb',e.x,e.z,1.4,{ref:60,pri:1,wet:.6,rate:.95});a.play('clang',e.x,e.z,.9,{ref:34,rate:.7});a.play('debr',e.x,e.z,.8,{ref:28,t:.5})}else if(e.air){a.play('shell',e.x,e.z,.9,{ref:36,pri:1,wet:.5,rate:1.45,y:e.y})}else WS.boom(a,e.x,e.y,e.z,e.kg||.6,e);return 1}
   if(k==='vhit'){a.play('clang',e.x,e.z,e.pen?1.05:.75,{ref:30,pri:1,rate:e.pen?.82:1.15});if(e.pen)a.play('shell',e.x,e.z,.7,{ref:26,rate:1.2});return 1}
   if(k==='vdie'){a.play('debr',e.w.x,e.w.z,.7,{ref:26,t:.2});return 1}
@@ -87,7 +87,8 @@ export const WS={
   if(a.B.front)a.loop('front','front',p.x+60,p.z-60,.55,1,{ref:900,bus:'amb'});
   // 战车：发动机一直响着，走起来履带哗啦
   const V=[];for(const u of s.units)if(u.cls==='veh'&&u.n>0){const d=Dv(u.x,u.z);if(d<520&&!a.v.hide(u))V.push([d,u])}V.sort((x,y)=>x[0]-y[0]);for(const[,u]of V.slice(0,4)){const m=min(1,(u.speed||0)/1.2),w=VEH[u.k.vh]?.whl||u.V?.whl;a.loop('e'+u.id,w?'car':u.V?.w2&&a.B.tank2?'tank2':'tank',u.x,u.z,(w?.55:.75)*(.5+.5*m),(w?.62:.72)+.42*m,{ref:w?20:32});if(m>.1&&!w)a.loop('t'+u.id,'trk',u.x,u.z,.8*m,cl(.55+.5*(u.speed||0)/2,.6,1.5),{ref:24})}
+  if(s.cw)loops(a,s,Dv,p);
   // 飞机：由远到近，擦头顶过去调门往下掉
-  const L=[];for(const u of s.units)if(u.cls==='air'&&u.pl)for(const q of u.pl)if(q.on)L.push([Dv(q.x,q.z,q.y),q,u]);L.sort((x,y)=>x[0]-y[0]);for(const[d,q,u]of L.slice(0,4)){const A=u.A,c=cos(q.p||0),vr=((q.x-p.x)*sin(q.h)*c+(q.z-p.z)*cos(q.h)*c+(q.y-p.y)*sin(q.p||0))/(d+1)*q.v,dp=cl(1/(1+vr/320),.8,1.25);a.loop('p'+q.i,'aero',q.x,q.z,(A.hv?1.5:A.big?1.15:.9)*(q.hp<=0?.7:1),(A.hv?.52:A.big?.62:A.bm?.80:1)*dp*(q.hp<=0?1.2:1-(q.p||0)*.25),{ref:52,y:q.y});if(q.siren&&a.B.siren&&!(a.nx['s'+q.i]>t)){a.nx['s'+q.i]=t+4.4;a.play('siren',q.x,q.z,.95,{ref:85,y:q.y,pri:1,wet:.4})}if(q.fire&&!(a.nx['f'+q.i]>t)){a.nx['f'+q.i]=t+.5;WS.two(a,'hmg','hmgF',q.x,q.z,.7,{ref:36,y:q.y,var:.04,rate:1.08,m:240})}}
+  const L=[];for(const u of s.units)if(u.cls==='air'&&u.pl&&!u.A.hel)for(const q of u.pl)if(q.on)L.push([Dv(q.x,q.z,q.y),q,u]);L.sort((x,y)=>x[0]-y[0]);for(const[d,q,u]of L.slice(0,4)){const A=u.A,c=cos(q.p||0),vr=((q.x-p.x)*sin(q.h)*c+(q.z-p.z)*cos(q.h)*c+(q.y-p.y)*sin(q.p||0))/(d+1)*q.v,dp=cl(1/(1+vr/320),.8,1.25);a.loop('p'+q.i,A.jet&&a.B.jet?'jet':'aero',q.x,q.z,(A.hv?1.5:A.big?1.15:.9)*(q.hp<=0?.7:1),(A.hv?.52:A.big?.62:A.bm?.80:1)*dp*(q.hp<=0?1.2:1-(q.p||0)*.25),{ref:52,y:q.y});if(q.siren&&a.B.siren&&!(a.nx['s'+q.i]>t)){a.nx['s'+q.i]=t+4.4;a.play('siren',q.x,q.z,.95,{ref:85,y:q.y,pri:1,wet:.4})}if(q.fire&&!(a.nx['f'+q.i]>t)){a.nx['f'+q.i]=t+.5;s.cw?jgun(WS,a,q,u.k.ac):WS.two(a,'hmg','hmgF',q.x,q.z,.7,{ref:36,y:q.y,var:.04,rate:1.08,m:240})}}
   // 往这边落的炮弹、炸弹
   for(const b of s.balls){if(b.hs2||!b.lob||b.k==='hg'||b.k==='rg')continue;const g=b.y-(b.e||0),T=(b.vy+sqrt(max(0,b.vy*b.vy+19.6*max(0,g))))/9.8;if(T>1.35||T<.25)continue;const X=b.x+b.vx*T,Z=b.z+b.vz*T;b.hs2=1;if(Dv(X,Z)>230)continue;const mo=b.u?.k?.mo;a.play(mo?'flut':'whis',X,Z,mo?.42:.55,{ref:40,nd:1,rate:(mo?1.15:1.45)/max(.7,T),var:.1,pri:1})}}};

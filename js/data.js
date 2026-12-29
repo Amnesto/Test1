@@ -1,7 +1,7 @@
 // 兵种数值与滑铁卢战斗序列（缩编）。1763 年以前的兵种和国家在 eras.js
 import {arm} from './guns.js';import {KIND2,BUY2,NAT2,ERA as ERA2,FAME as FAME2} from './eras.js';
-import {KIND3,BUY3,NAT3,ERA3,FAME3} from './eras2.js';import {more} from './eras3.js';import {KIND4,BUY4,NAT4,FAME4,rename} from './eras4.js';import {KIND5,BUY5,NAT5,ERA5,FAME5} from './eras5.js';import {KIND6,BUY6,NAT6,ERA6,FAME6} from './eras6.js';import {KIND7,BUY7,NAT7,FAME7,VS7} from './eras7.js';import {KIND8,BUY8,NAT8,ERA8,FAME8} from './eras8.js';import {KIND9,BUY9,NAT9,FAME9,VS9} from './eras9.js';import {KIND10,BUY10,NAT10,ERA10,FAME10} from './eras10.js';
-export const ERA={...ERA6,...ERA5,em:ERA3.em,hm:ERA3.hm,lm:ERA3.lm,...ERA2,in:ERA3.in,bx:ERA3.bx,...ERA8,...ERA10},FAME={...FAME5,...FAME2,...FAME3};for(const M of[FAME4,FAME6,FAME7,FAME8,FAME9,FAME10])for(const e in M)FAME[e]=[...M[e],...FAME[e]||[]].sort((a,b)=>a.y-b.y);
+import {KIND3,BUY3,NAT3,ERA3,FAME3} from './eras2.js';import {more} from './eras3.js';import {KIND4,BUY4,NAT4,FAME4,rename} from './eras4.js';import {KIND5,BUY5,NAT5,ERA5,FAME5} from './eras5.js';import {KIND6,BUY6,NAT6,ERA6,FAME6} from './eras6.js';import {KIND7,BUY7,NAT7,FAME7,VS7} from './eras7.js';import {KIND8,BUY8,NAT8,ERA8,FAME8} from './eras8.js';import {KIND9,BUY9,NAT9,FAME9,VS9} from './eras9.js';import {KIND11,BUY11,NAT11,ERA11,FAME11} from './eras11.js';import {KIND10,BUY10,NAT10,ERA10,FAME10} from './eras10.js';
+export const ERA={...ERA6,...ERA5,em:ERA3.em,hm:ERA3.hm,lm:ERA3.lm,...ERA2,in:ERA3.in,bx:ERA3.bx,...ERA8,...ERA10,...ERA11},FAME={...FAME5,...FAME2,...FAME3};for(const M of[FAME4,FAME6,FAME7,FAME8,FAME9,FAME10,FAME11])for(const e in M)FAME[e]=[...M[e],...FAME[e]||[]].sort((a,b)=>a.y-b.y);
 export const KIND={
  fr_line:{cls:'inf',ranks:3,range:120,reload:15,acc:1.0,atk:1.1,def:1.01,mor:90,label:'线列步兵'},
  br_line:{cls:'inf',ranks:2,range:120,reload:14,acc:1.06,atk:1.02,def:1.02,mor:92,label:'线列步兵'},
@@ -52,7 +52,7 @@ export const NAT={
 NAT.pr.names.pr_drag[3]='第4龙骑兵团';for(const k in NAT)NAT[k].era='nap';NAT.fr.col=NAT.pr.col=1;
 for(const[K,B]of[[KIND2,BUY2],[KIND3,BUY3],[KIND4,BUY4],[KIND5,BUY5],[KIND6,BUY6],[KIND7,BUY7],[KIND9,BUY9]])for(const k in K){const b=B[k];KIND[k]={...K[k],...(b?{n:b[0],cost:b[1],tip:b[2]}:{}),nat:k.slice(0,2)}}Object.assign(NAT,NAT5,NAT2,NAT3,NAT4,NAT6,NAT7,NAT9);for(const V of[VS7,VS9])for(const k in V)NAT[k].vs={...NAT[k].vs,...V[k]};NAT.es.kinds.push('es_cana');NAT.es.names.es_cana=['图米班巴','卡尼亚尔','阿苏艾','瓜帕'].flatMap(a=>[1,2,3,4].map(j=>`${a} 盟军${j}队`));rename(NAT);more(KIND,NAT);arm(KIND);
 // 两次世界大战：班组、机枪、火炮、坦克、飞机
-for(const[K,B]of[[KIND8,BUY8],[KIND10,BUY10]])for(const k in K){const b=B[k];KIND[k]={...K[k],...(b?{n:b[0],cost:b[1],tip:b[2]}:{}),nat:k.slice(0,2)}}Object.assign(NAT,NAT8,NAT10);
+for(const[K,B]of[[KIND8,BUY8],[KIND10,BUY10],[KIND11,BUY11]])for(const k in K){const b=B[k];KIND[k]={...K[k],...(b?{n:b[0],cost:b[1],tip:b[2]}:{}),nat:k.slice(0,2)}}Object.assign(NAT,NAT8,NAT10,NAT11);
 // 守拉海圣的德意志军团轻步兵：绿衣、贝克步枪；战力仍按线列营算
 KIND.kg_lite={...KIND.br_line,model:'br_rifle',label:'德意志军团轻步兵'};
 // 这一仗里某国能用的兵种：盟军、敌对限定、跨年代限定在这里筛

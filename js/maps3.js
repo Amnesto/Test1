@@ -3,13 +3,13 @@ import {LMAP} from './maps0.js';
 const PI=Math.PI,R=[0,1.3],W=[1,.85],K=[2,.18],P=[3,.22],L=[4,0],O=[5,.25],B=[6,.75],S=[7,.12],N=[16,.4],Y=[14,.14],Z=[10,1.55];
 const rng=s=>()=>{let t=s+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
 // 街区：X、Z 是街道中线；每块四边排楼，正面朝街。mix 各种楼的比例，no 空出来的圆，sk 空地的机会
-function city(seed,X,Z,o={}){const r=rng(seed),out=[],m=o.m||8.5,D=o.d||13,pick=()=>{let q=r(),M=o.mix||{flat:.5,shell:.5};for(const k in M)if((q-=M[k])<0)return k;return'shell'};
+export function city(seed,X,Z,o={}){const r=rng(seed),out=[],m=o.m||8.5,D=o.d||13,pick=()=>{let q=r(),M=o.mix||{flat:.5,shell:.5};for(const k in M)if((q-=M[k])<0)return k;return'shell'};
  const put=(x,z,a,w)=>{if((o.no||[]).some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+w*.45)||r()<(o.sk??.16))return;const k=pick();out.push([k,+x.toFixed(1),+z.toFixed(1),+a.toFixed(4),+w.toFixed(1),o.st])},run=(a,b,f)=>{let u=a;while(u<b-15){let w=Math.min(b-u,(o.w||22)+r()*9);if(b-u-w<15)w=b-u<34?b-u:w;f(u+w/2,w-.6);u+=w+(r()<(o.al??.3)?7:.6)}};
  for(let i=1;i<X.length;i++)for(let j=1;j<Z.length;j++){const x0=X[i-1]+m,x1=X[i]-m,z0=Z[j-1]+m,z1=Z[j]-m;if(x1-x0<20||z1-z0<14)continue;run(x0,x1,(x,w)=>put(x,z0+D/2,PI,w));if(z1-z0>34)run(x0,x1,(x,w)=>put(x,z1-D/2,0,w));if(z1-z0>74){run(z0+D+3,z1-D-3,(z,w)=>put(x0+D/2,z,-PI/2,w));if(x1-x0>50)run(z0+D+3,z1-D-3,(z,w)=>put(x1-D/2,z,PI/2,w))}}return out}
 // 瓦砾堆：院子里散几堆，街边再靠着墙根来几堆
-function heaps(seed,X,Z,o={}){const r=rng(seed),out=[],n=o.n??4,put=(x,z,a)=>{if((o.no||[]).some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+5))return;out.push(['pile',+x.toFixed(1),+z.toFixed(1),+a.toFixed(3),+(4.5+r()*4.5).toFixed(1)])};
+export function heaps(seed,X,Z,o={}){const r=rng(seed),out=[],n=o.n??4,put=(x,z,a)=>{if((o.no||[]).some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+5))return;out.push(['pile',+x.toFixed(1),+z.toFixed(1),+a.toFixed(3),+(4.5+r()*4.5).toFixed(1)])};
  for(let i=1;i<X.length;i++)for(let j=1;j<Z.length;j++){const x0=X[i-1]+26,x1=X[i]-26,z0=Z[j-1]+26,z1=Z[j]-26;if(x1-x0>8&&z1-z0>4)for(let q=0;q<n;q++)put(x0+r()*(x1-x0),z0+r()*(z1-z0),r()*3.14);if(r()<.75)put(X[i-1]+r()*(X[i]-X[i-1]),Z[j-1]+(r()<.5?5.6:-5.6),(r()-.5)*.3);if(r()<.75)put(X[i-1]+(r()<.5?5.6:-5.6),Z[j-1]+r()*(Z[j]-Z[j-1]),Math.PI/2+(r()-.5)*.3)}return out}
-const street=(X,Z,a=430,b=430)=>[...X.map(x=>({p:[x,-b,x,b],k:'pave',w:3.4,wob:0})),...Z.map(z=>({p:[-a,z,a,z],k:'pave',w:3.4,wob:0}))];
+export const street=(X,Z,a=430,b=430)=>[...X.map(x=>({p:[x,-b,x,b],k:'pave',w:3.4,wob:0})),...Z.map(z=>({p:[-a,z,a,z],k:'pave',w:3.4,wob:0}))];
 const SHX=[-330,-205,-75,60,190,330],SHZ=[-270,-150,-40,95,200],STX=[-360,-235,-110,20,150,280,400],STZ=[-290,-170,-55,60,170],BX=[-340,-210,-85,55,190,330],BZ=[-40,80,190,300];
 Object.assign(LMAP,{
 上海闸北:{ww:1,w2:1,yb:[[0,-60,560,440]],st:'sch',gp:'city',hs:'cnt',tr:['ash','willow'],t:'石库门里弄一片连着一片，北站的铁轨从中间穿过去。苏州河在最南边，四行仓库就立在河北岸，六层钢筋水泥，西墙叫炮打得全是窟窿。',nz:[.9,300],far:6,h:[],
