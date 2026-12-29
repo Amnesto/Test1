@@ -35,6 +35,7 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
    if(k==26){/* 意大利：白圆里三束法西斯 */float e=1.-smoothstep(1.-w,1.,r),x=abs(q.x),z=min(abs(x-.0),abs(x-.42)),b=(1.-smoothstep(.10-w,.10,z))*step(a.y,.62)*step(x,.60);b=max(b,step(.88,r));float hx=mod(q.x+.21,.42)-.21;b=max(b,step(.30,q.y)*step(q.y,.52)*step(0.,hx)*step(hx,.20)*step(x,.64));return vec4(mix(w_,n_,b),e);}
    if(k==27){float x=min(a.x,a.y);return vec4(w_*1.1,(1.-smoothstep(.22-f,.22,x))*step(max(a.x,a.y),1.));}
    if(k==29){vec3 c=q.x<-.2?rr:q.x<.2?w_:rb;return vec4(c,step(a.y,1.)*step(a.x,1.));}
+   if(k==28){/* 英国太平洋舰队：蓝圆白心，两边加白条 */float bo=(1.-smoothstep(1.-f,1.,a.x))*(1.-smoothstep(.19-f,.19,a.y)),bi=step(a.x,.955)*step(a.y,.135),ds=1.-smoothstep(.52-w,.52,r);vec3 bl=vec3(.012,.030,.105),c=mix(bl,w_*1.1,bi);c=mix(c,bl,ds);c=mix(c,w_*1.1,1.-smoothstep(.22-w,.22,r));return vec4(c,max(ds,bo));}
    if(k==30){float t=fract((q.y+1.)*3.);return vec4(t<.5?vec3(.018,.050,.24):w_,step(a.y,1.));}
   }
   return vec4(0.);}

@@ -3,48 +3,56 @@ import * as T from 'three';
 import {U} from './gfx.js';
 import {Rigs,M4} from './w1_mat.js';
 import {B,M} from './w1_geo.js';
-import * as PL from './w1_pln.js';import {CM} from './w1_pln.js';import './w2_pln.js';import {SIT,HANG,DIM} from './nv_pln.js';
+import * as PL from './w1_pln.js';import {CM,mk} from './w1_pln.js';import './w2_pln.js';import {SIT,HANG,DIM} from './nv_pln.js';
 import {Tracer,Disc} from './w1_view.js';
-import {deckOf} from './nv_air.js';
+import {deckOf} from './nv_air.js';import {WELL} from './nv_deck.js';import {FOLD,piece,hinge,farF} from './nv_fold.js';
 import {deckH} from './nv_dmg.js';
 import {NDT} from './nv_sim.js';
 import {WLIST} from './w1_snd.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,atan2,random:R}=Math,V3=T.Vector3,cl=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 远处的飞机：只剩个轮廓，机身、机翼、尾翼几块
-const FARC={swf:['#4a514c',3.6,2.4],ful:['#4a514c',4.1,2.8],f4f:['#455560',3.5,2.2],f6f:['#2f3d4c',4.0,2.8],sbd:['#455560',3.7,2.4],tbf:['#2f3d4c',4.6,3.2],a6m:['#8f9383',3.4,2.2],d3a:['#3d4936',3.7,2.4],b5n:['#444f39',4.0,2.6]};
-const farG=k=>{const b=new B,[S,Ln]=DIM[k],[c,ch]=FARC[k],o={riv:0},z0=Ln*.36,z1=-Ln*.64;for(const[a,e,w]of[[z0,z0*.1,1.15],[z0*.1,z1*.5,1.0],[z1*.5,z1,.5]])b.box([0,0,(a+e)/2],[w,w*1.15,a-e],M.paint,c,o);b.mir(b=>{b.box([S*.14,0,.4],[S*.26,.22,ch*.8],M.paint,c,o);b.box([S*.38,.12,.3],[S*.24,.16,ch*.58],M.paint,c,o)});if(k==='swf')b.box([0,1.75,.7],[S*.96,.2,ch*.6],M.paint,c,o);b.box([0,.25,z1+.8],[S*.36,.12,1.5],M.paint,c,o);b.box([0,.95,z1+.6],[.14,1.5,1.5],M.paint,c,o);b.box([0,.65,.1],[.5,.5,2.2],M.glass,'#26323a',o);return b.out()};
-const FG={},far=k=>FG[k]??=farG(k);
+const FARC={swf:['#4a514c',3.6,2.4],ful:['#4a514c',4.1,2.8],f4f:['#455560',3.5,2.2],f6f:['#2f3d4c',4.0,2.8],sbd:['#455560',3.7,2.4],tbf:['#2f3d4c',4.6,3.2],cor:['#4a514c',4.0,2.7],bar:['#4a514c',4.3,3.0],a6m:['#8f9383',3.4,2.2],d3a:['#3d4936',3.7,2.4],b5n:['#444f39',4.0,2.6]};
+const farG=(k,cut)=>{const b=new B,[S,Ln]=DIM[k],[c,ch]=FARC[k],o={riv:0},z0=Ln*.36,z1=-Ln*.64;for(const[a,e,w]of[[z0,z0*.1,1.15],[z0*.1,z1*.5,1.0],[z1*.5,z1,.5]])b.box([0,0,(a+e)/2],[w,w*1.15,a-e],M.paint,c,o);b.mir(b=>{if(cut){const w=FOLD[k].x;b.box([w/2,0,.4],[w,.24,ch*.85],M.paint,c,o);return}b.box([S*.14,0,.4],[S*.26,.22,ch*.8],M.paint,c,o);b.box([S*.38,.12,.3],[S*.24,.16,ch*.58],M.paint,c,o)});if(k==='swf')b.box([0,1.75,.7],[cut?2.3:S*.96,.2,ch*.6],M.paint,c,o);b.box([0,.25,z1+.8],[S*.36,.12,1.5],M.paint,c,o);b.box([0,.95,z1+.6],[.14,1.5,1.5],M.paint,c,o);b.box([0,.65,.1],[.5,.5,2.2],M.glass,'#26323a',o);return b.out()};
+const FG={},far=k=>FG[k]??=k.startsWith('F_')?farF(k.slice(2),farG(k.slice(2),1),FARC[k.slice(2)][0]):farG(k);
+// 升降井、升降台、拦阻网：按每艘船的尺寸现做
+const DKC={us:'#3f4b53',gb:'#575e60',jp:'#8a7a5b'};
+const well=l=>mk(b=>{const w=l.hw+.02,h=l.hl+.02,y=-WELL-.45,c='#4a5154',o={riv:0};for(const e of[1,-1]){b.box([e*(w+.08),y/2-.02,0],[.16,-y,2*h+.32],M.paint,c,o);b.box([0,y/2-.02,e*(h+.08)],[2*w,-y,.16],M.paint,c,o);b.box([0,y+1.9,e*(h-.02)],[2*w-.5,3.6,.04],M.dark,'#0c0e0f');for(const z of[-.5,.5])b.box([e*(w-.06),y/2,z*h],[.12,-y,.22],M.gun,'#2a2d2f')}b.box([0,y,0],[2*w,.1,2*h],M.paint,'#23282b',o)});
+const plat=(l,mkr)=>mk(b=>{const o={riv:0,top:DKC[mkr]||DKC.us};b.box([0,-.17,0],[2*l.hw-.10,.30,2*l.hl-.10],M.paint,'#3a4043',o);for(const e of[1,-1]){b.box([e*l.hw*.6,-.55,0],[.25,.5,2*l.hl-.6],M.gun,'#2a2d2f');b.box([0,-.55,e*l.hl*.6],[2*l.hw-.6,.5,.25],M.gun,'#2a2d2f')}});
+const net=w=>mk(b=>{for(const e of[1,-1])b.cyl([e*w,0,0],[e*w,2.75,0],.11,.08,8,M.gun,'#33383a');for(const y of[.75,1.55,2.45])b.wire([-w,y,0],[w,y,0],.022,'#6a6c6a');const n=Math.round(w/1.1);for(let i=-n+1;i<n;i++)b.wire([i/n*w,.45,0],[i/n*w,2.45,0],.014,'#6a6c6a')});
 const rows=m=>{const e=m.elements;return[e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14]]},lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 // 起落架往上收：把那几个零件压扁到机翼里
 const fold=g=>g>.98?null:[1,0,0,0,0,max(.02,g),0,-.45*(1-g),0,0,1,0];
 const WANT=new Set(['hmg','hmgF','aero','cha','heb']);
+const WG={};
 export class AirView{
- constructor(nv){this.nv=nv;const v=nv.v;this.v=v;this.S=nv.sim;this.g=new T.Group;this.rg=new Rigs(v.S);this.g.add(this.rg.group);this.tr=new Tracer(2600,60);this.dc=new Disc(240);this.g.add(this.tr.m,this.dc.m);this.pk={};this.ft=[];this.bud=[0,0];this.sp=new T.Sphere(new V3,9);
-  const K=this.K=new Set;for(const s of this.S.ships)if(s.c.cv)for(const r in s.c.cv)if(s.c.cv[r])K.add(s.c.cv[r][0])}
+ constructor(nv){this.nv=nv;const v=nv.v;this.v=v;this.S=nv.sim;this.g=new T.Group;this.rg=new Rigs(v.S);this.g.add(this.rg.group);this.tr=new Tracer(2600,60);this.dc=new Disc(240);this.g.add(this.tr.m,this.dc.m);this.ft=[];this.bud=[0,0];this.sp=new T.Sphere(new V3,9);
+  const K=this.K=new Set;for(const s of this.S.ships)if(s.c.cv)for(const r of['f','d','t'])if(s.c.cv[r])K.add(s.c.cv[r][0])}
  // 先把要用的模型算好，免得第一架起飞时卡一下
- *warm(){for(const k of this.K){PL.part(k+'/body');far(k);if(PL.PROPS[k+'_g'])PL.part(k+'_g/body');yield}}
+ *warm(){for(const k of this.K){PL.part(k+'/body');far(k);if(PL.PROPS[k+'_g'])PL.part(k+'_g/body');if(FOLD[k]){for(const w of['in','ol','or'])piece(k,w);far('F_'+k)}yield}}
  // 几种一战用过的声音：机枪、发动机、炸弹
  snd(A){if(A.nvA||A.w1)return;A.nvA=1;const Q=[];for(let i=0;i<3;i++)for(const l of WLIST)if(WANT.has(l.k)&&i<l.n)Q.push(l);const go=()=>{const l=Q.shift();if(!l)return;try{A.put({k:l.k,sr:l.sr,d:l.f()})}catch(e){}setTimeout(go,30)};go()}
  free(){this.rg.free();for(const o of[this.tr,this.dc]){o.m.removeFromParent();o.g.dispose();o.m.material.dispose()}}
- part(key,m,sd,bn=0,cap=12){const nm=key.split('/')[0].replace('_g','');this.rg.rig(key,PL.part(key),CM[nm]||{},cap).add(m.slice(0,4),m.slice(4,8),m.slice(8,12),[sd,bn,0,0])}
+ part(key,m,sd,bn=0,cap=12){const nm=key.split('/')[0].replace('_g','');this.rg.rig(key,/\/(in|ol|or)$/.test(key)?piece(nm,key.slice(-2)):PL.part(key),CM[nm]||{},cap).add(m.slice(0,4),m.slice(4,8),m.slice(8,12),[sd,bn,0,0])}
  far_(k,m,sd,bn){this.rg.rig('f_'+k,far(k),{},48).add(m.slice(0,4),m.slice(4,8),m.slice(8,12),[sd,bn,0,0])}
  // 画一架：o.g 起落架放下多少，o.run 螺旋桨在转，o.ld 挂着弹
- plane(k,m,d,o){const v=this.v;this.sp.center.set(m[3],m[7],m[11]);this.sp.radius=DIM[k][0]*.6;if(!v.fr.intersectsSphere(this.sp))return false;const px=d*this.px,sd=o.sd||0,bn=o.bn||0;if(d>(v.qn==='low'?320:700)*v.far){/* 大小一律照真的来，和船的比例远近都一样；在天上小到不足两个像素时才稍微垫一点，免得一闪一闪。认机群看标签 */const z=o.dk?1:cl(2*px/DIM[k][0],1,1.5);if(z>1){m=m.slice();for(const i of[0,1,2,4,5,6,8,9,10])m[i]*=z}this.far_(k,m,sd,bn);return true}
-  this.part(k+'/body',m,sd,bn);if(o.g>.03&&PL.PROPS[k+'_g']&&k!=='swf'){const f=k==='d3a'?null:fold(o.g);this.part(k+'_g/body',f?M4.mul(m,f):m,sd,bn)}if(o.ld&&HANG[k]){const h=HANG[k];this.part((k==='sbd'||k==='d3a'?'nbomb':'ntorp')+'/body',M4.mul(m,M4.pose(h[0],h[1],h[2],0)),sd,0)}
+ plane(k,m,d,o){const v=this.v;this.sp.center.set(m[3],m[7],m[11]);this.sp.radius=DIM[k][0]*.6;if(!v.fr.intersectsSphere(this.sp))return false;const px=d*this.px,sd=o.sd||0,bn=o.bn||0;if(d>(v.qn==='low'?320:700)*v.far){/* 大小一律照真的来，和船的比例远近都一样；在天上小到不足两个像素时才稍微垫一点，免得一闪一闪。认机群看标签 */const z=o.dk?1:cl(2*px/DIM[k][0],1,1.5);if(z>1){m=m.slice();for(const i of[0,1,2,4,5,6,8,9,10])m[i]*=z}this.far_(o.f>.5&&FOLD[k]?'F_'+k:k,m,sd,bn);return true}
+  if(o.f>.002&&FOLD[k]){const f=o.f*o.f*(3-2*o.f);this.part(k+'/in',m,sd,bn);this.part(k+'/ol',M4.mul(m,hinge(k,f,1)),sd,bn);this.part(k+'/or',M4.mul(m,hinge(k,f,-1)),sd,bn)}else this.part(k+'/body',m,sd,bn);if(o.g>.03&&PL.PROPS[k+'_g']&&k!=='swf'){const f=k==='d3a'?null:fold(o.g);this.part(k+'_g/body',f?M4.mul(m,f):m,sd,bn)}if(o.ld&&HANG[k]){const h=HANG[k];this.part((k==='sbd'||k==='d3a'?'nbomb':'ntorp')+'/body',M4.mul(m,M4.pose(h[0],h[1],h[2],0)),sd,0)}
   for(const[x,y,z,r]of PL.PROPS[k])if(o.run)this.dc.add(M4.mul(m,M4.pose(x,y,z,0)),r);else this.part(k+'/prop',M4.mul(m,M4.pose(x,y,z,0,0,sd*6)),sd,bn);return true}
- // 甲板上停着的：排队等着起飞的摆在后半段，轮到了就往前推；多出来的坐升降机下去
- park(o,dt,cp){const s=o.s,w=s.wg,S=this.S,L=this.pk[s.id]??=[],D=deckOf(s.c),want=[];if(!w.dead&&!s.gone&&!s.sink&&!o.br){for(const F of w.q)for(const p of F.pl)if(p.st==='q')want.push({id:p.id,k:p.k,ld:p.ld,f:F===w.q[0]});if(!want.length&&w.mode==='L'&&w.shut<=S.t&&!w.wt.length){const f=w.k.f;for(let i=0;i<min(6,f?f.n:0);i++)want.push({id:-1-i,k:f.k})}}
-  const cap=16,hw=D.w*.5,use=want.slice(0,cap);let z=D.z0+(D.z1-D.z0)*.30-9,z2=z;use.forEach((q,i)=>{const[sp,ln]=DIM[q.k],two=sp*2+.6<D.w+4;if(two){const l=i&1;q.x=(l?-1:1)*min(sp*.5+.3,hw-2.2);if(l){q.z=z2-ln*.5;z2-=ln+.7}else{q.z=z;z-=ln+.7}}else{q.x=(i&1?-1:1)*max(1.2,hw-sp*.5+.8);q.z=min(z,z2);z=z2=q.z-ln-.6}});
-  const ok=use.filter(q=>q.z>D.z0+5),ez=D.z0+(D.z1-D.z0)*.46;for(const e of L)e.on=0;for(const q of ok){let e=L.find(e=>e.id===q.id);if(!e){e=L.find(e=>!e.on&&e.k===q.k&&!ok.some(u=>u.id===e.id));if(e)e.id=q.id}if(!e){e={id:q.id,k:q.k,x:0,z:ez,y:this.t0?-5.5:0,sd:R()};if(!this.t0){e.x=q.x;e.z=q.z}L.push(e)}e.on=1;e.tx=q.x;e.tz=q.z;e.ld=q.ld;e.f=q.f}
-  for(let i=L.length-1;i>=0;i--){const e=L[i];if(!e.on){e.tx=0;e.tz=ez;if(hypot(e.x,e.z-ez)<2||s.gone||s.sink||o.br||w.dead){e.y-=dt*2.2;if(e.y<-5.5||s.gone||o.br){L.splice(i,1);continue}}}else e.y=min(0,e.y+dt*2.2);if(e.y>-.1||!e.on){const dx=e.tx-e.x,dz=e.tz-e.z,d=hypot(dx,dz),v=min(d,dt*7);if(d>.02){e.x+=dx/d*v;e.z+=dz/d*v}}}
-  if(!o.m||!o.vis||o.dist>2600)return;const m0=rows(o.m),shut=o.dist>900;for(const e of L){if(shut&&e.y<-1)continue;const[a,h]=SIT[e.k],m=M4.mul(m0,M4.pose(e.x,D.y+h+e.y,e.z,0,a));this.plane(e.k,m,o.dist,{dk:1,g:1,run:e.f&&e.on,ld:e.ld,sd:e.sd})}}
+ // 甲板上的：位置全照规则里排好的来，这里只管插值和画。船斜得站不住了就往低的一边滑，滑出去掉进海里
+ deck(o,dt,al){const s=o.s,w=s.wg,D=deckOf(s.c),u=o.u;u.uEh.value=0;if(!o.m||s.gone||o.br)return;const m0=rows(o.m),tx=m0[4],tz=m0[6],sl=abs(tx)>.24||abs(tz)>.26,near=o.vis&&o.dist<2600;if(!near&&!sl)return;
+  if(o.dist<1500)w.lf.forEach((l,i)=>{const y=l.py+(l.y-l.py)*al,U_=u.uEl.value[i];if(!U_)return;if(y>-.02){U_.set(0,0,0,0);return}u.uEh.value=D.y;U_.set(l.x,l.z,l.hw,l.hl);const at=y=>M4.mul(m0,M4.pose(l.x,D.y+y,l.z,0)),k=s.cls+i,mr=s.nat==='xj'?'jp':s.nat==='xb'?'gb':'us';this.rg.rig('wl'+k,WG['w'+k]??=well(l),{},2).add(...M4.rows(at(0)),[.3,0,0,0]);this.rg.rig('pf'+k,WG['p'+k]??=plat(l,mr),{},2).add(...M4.rows(at(y)),[.3,0,0,0])});
+  /* 拦阻网：降落的时候立起来，往前推飞机的时候放倒 */if(o.dist<1500){const inb=w.mode==='R'&&!w.dead&&w.shut<=this.S.t&&!w.dk.some(e=>abs(e.z-D.zb)<11&&e.y>-.3);o.net=cl((o.net||0)+(inb?dt/1.6:-dt/.9),0,1);if(o.net>.01){const k=s.cls,W=D.hw(D.zb)-.6;this.rg.rig('nt'+k,WG['n'+k]??=net(W),{},2).add(...M4.rows(M4.mul(m0,M4.pose(0,D.y+.02,D.zb,0,PI/2*(1-o.net)))),[.3,0,0,0])}}
+  const go=w.go||w.rdy!=null;for(const e of w.dk){if(e.so===2)continue;let x=e.px+(e.x-e.px)*al,z=e.pz+(e.z-e.pz)*al,y=e.py+(e.y-e.py)*al,h=e.ph+wrap(e.h-e.ph)*al,rl=0;const f=e.pf+(e.f-e.pf)*al;
+   if((sl||e.so)&&e.y>-.3&&dt>0){const g=9.8;if(!e.so){e.so=1;e.sx=e.sz=e.sy=e.vx=e.vz=e.vy=0}e.vx-=g*Math.sign(tx)*max(0,abs(tx)-.20)*dt;e.vz-=g*Math.sign(tz)*max(0,abs(tz)-.22)*dt;const X=x+e.sx+e.vx*dt,Z=z+e.sz+e.vz*dt;if(e.sy===0&&D.ob.some(b=>X>b[0]-1.5&&X<b[1]+1.5&&Z>b[2]-3&&Z<b[3]+3))e.vx=e.vz=0;else{e.sx+=e.vx*dt;e.sz+=e.vz*dt}if(abs(x+e.sx)>D.hw(z+e.sz)-.5||z+e.sz<D.z0+1||z+e.sz>D.z1-1){e.vy-=g*dt;e.sy+=e.vy*dt}}
+   if(e.so){x+=e.sx;z+=e.sz;y+=e.sy;rl=e.sy<0?cl(-e.sy*.09,0,1.3)*Math.sign(e.vx||1):0}
+   const[a,q]=SIT[e.k],m=M4.mul(m0,M4.pose(x,D.y+q+y,z,h,a,rl));if(e.so&&m[7]<-3){e.so=2;if(o.dist<4000)this.nv.v&&this.N?.column?.(m[3],m[11],1.4);continue}
+   if(near)this.plane(e.k,m,o.dist,{dk:1,g:1,f,run:e.run||!!e.p&&!!go,ld:e.ld,sd:e.sd})}}
  // 每帧：al 两步之间的插值，vt 画面时间，st 模拟时间
  draw(al,vt,st,cp,RSy){const S=this.S,nv=this.nv;this.px=RSy;this.rg.begin();const t=U.uTime.value,F=this.v.fx;this.bud[0]=min(14,this.bud[0]+vt*34);this.bud[1]=min(70,this.bud[1]+vt*190);
-  for(const o of nv.sh)if(o.s.wg)this.park(o,st,cp);this.t0=1;const near=this.near=[];
+  for(const o of nv.sh)if(o.s.wg)this.deck(o,st,al);const near=this.near=[];
   for(const F_ of S.air)for(const p of F_.pl){if(p.st==='q'||p.st==='gone')continue;const k=p.k,X=p.px+(p.x-p.px)*al,Y=p.py+(p.y-p.py)*al,Z=p.pz+(p.z-p.pz)*al,h=p.ph+wrap(p.h-p.ph)*al,pt=p.pp+(p.p-p.pp)*al,rl=p.pr+wrap(p.r-p.pr)*al,[a0,h0]=SIT[k],on=p.st==='run'||p.st==='roll',c=on||p.st==='glide'?nv.sh[p.st==='run'?F_.s:p.hm]:null;let m,D=c&&deckOf(c.s.c);
-   const w=on?1:c&&p.st==='glide'?cl(1-(D.z0+26-p.lz)/90,0,1):0;if(p.vo==null){p.vo=on?h0:0;p.vp=on?a0:0}const kv=1-exp(-st*1.3),tv=p.st==='run'?p.lv/30:p.st==='roll'?min(1,p.lv/20):1;p.vo+=((w>.5?h0:0)-p.vo)*kv;p.vp+=((on?a0*(1-cl(tv,0,1)*.75):0)-p.vp)*kv;
-   if(p.st==='run'&&p.ox===undefined){const L=this.pk[F_.s]||[],i=L.findIndex(e=>e.id===p.id);if(i>=0){p.ox=L[i].x-p.lx;p.oz=L[i].z-p.lz;L.splice(i,1)}else p.ox=p.oz=0}if(p.ox){const q=exp(-st*.9);p.ox*=q;p.oz*=q}
-   const u=t*.9+p.id*1.7,j=on?0:1;m=M4.pose(X,Y+p.vo+.18*sin(u)*j,Z,h,pt+p.vp+.010*sin(u*1.4)*j,rl+.018*sin(u*.8)*j);if(w>0&&c?.m){const dx=X-c.x,dz=Z-c.z,ch=cos(c.h),sh=sin(c.h),lx=dx*ch-dz*sh+(p.st==='run'?p.ox||0:0),lz=dx*sh+dz*ch+(p.st==='run'?p.oz||0:0),q=M4.mul(rows(c.m),M4.pose(lx,(on?D.y:Y)+p.vo,lz,wrap(h-c.h),pt+p.vp,rl));m=w>=1?q:lerp(m,q,w)}
+   const w=on?1:c&&p.st==='glide'?cl(1-(D.td-p.lz)/90,0,1):0;if(p.vo==null){p.vo=on?h0:0;p.vp=on?a0:0}const kv=1-exp(-st*1.3),tv=p.st==='run'?p.lv/30:p.st==='roll'?min(1,p.lv/20):1;p.vo+=((w>.5?h0:0)-p.vo)*kv;p.vp+=((on?a0*(1-cl(tv,0,1)*.75):0)-p.vp)*kv;
+   const u=t*.9+p.id*1.7,j=on?0:1;m=M4.pose(X,Y+p.vo+.18*sin(u)*j,Z,h,pt+p.vp+.010*sin(u*1.4)*j,rl+.018*sin(u*.8)*j);if(w>0&&c?.m){const dx=X-c.x,dz=Z-c.z,ch=cos(c.h),sh=sin(c.h),lx=dx*ch-dz*sh,lz=dx*sh+dz*ch,q=M4.mul(rows(c.m),M4.pose(lx,(on?D.y:Y)+p.vo,lz,wrap(h-c.h),pt+p.vp,rl));m=w>=1?q:lerp(m,q,w)}
    p.m=m;const d=hypot(m[3]-cp.x,m[7]-cp.y,m[11]-cp.z);p.dc=d;if(d<1500)near.push(p);const dead=p.st==='fall';this.plane(k,m,d,{dk:on||p.st==='glide',g:p.gd||0,run:!dead||p.sd<.6,ld:p.ld,sd:p.sd,bn:dead?.4:p.dm?.12:0});
    if(vt>0&&(p.dm||dead)&&d<9000){p.sm=(p.sm||0)-vt;if(p.sm<=0){p.sm=(dead?.05:.12)*(d>2500?2.5:1);F.add(m[3],m[7]+.2,m[11],(R()-.5)*2,.6,(R()-.5)*2,dead?6+R()*5:3.5,.5,dead?3.4:1.7,4,dead?.62:.34,t);if(dead&&p.sd<.75&&d<4000)F.add(m[3],m[7],m[11],0,.4,0,.4+R()*.3,.7,1.5,7,.95,t)}}}
   // 正在往下掉的炸弹、刚投下的鱼雷
@@ -54,7 +62,7 @@ export class AirView{
  // ---------- 声音 ----------
  sound(A,p,run){if(!run||!A.B.aero)return;const L=(this.near||[]).sort((a,b)=>a.dc-b.dc);for(const q of L.slice(0,3)){if(q.dc>900)break;const m=q.m,c=cos(q.p),vr=((m[3]-p.x)*sin(q.h)*c+(m[11]-p.z)*cos(q.h)*c+(m[7]-p.y)*sin(q.p))/(q.dc+1)*q.v,dp=cl(1/(1+vr/320),.8,1.25);A.loop('a'+q.id,'aero',m[3],m[11],q.st==='fall'?.7:.95,(q.A.r==='f'?1:.84)*dp*(q.st==='dive'?1.16:1),{ref:54,y:m[7]})}}
  // ---------- 事件 ----------
- event(e,N){const S=this.S,nv=this.nv,v=this.v,F=v.fx,A=N.g.audio,cp=v.cam.position,t=U.uTime.value,Dc=(x,y,z)=>hypot(x-cp.x,y-cp.y,z-cp.z),ac=A.c?.currentTime||0,once=(k,d)=>{if(N.nx[k]>ac)return false;N.nx[k]=ac+d;return true};
+ event(e,N){this.N=N;const S=this.S,nv=this.nv,v=this.v,F=v.fx,A=N.g.audio,cp=v.cam.position,t=U.uTime.value,Dc=(x,y,z)=>hypot(x-cp.x,y-cp.y,z-cp.z),ac=A.c?.currentTime||0,once=(k,d)=>{if(N.nx[k]>ac)return false;N.nx[k]=ac+d;return true};
   switch(e.k){
   case'lnd':{const p=e.p;if(p.m&&p.dc<900)for(let i=0;i<4;i++)F.add(p.m[3]+(R()-.5)*3,p.m[7]-1.6,p.m[11]+(R()-.5)*3,(R()-.5)*2,.5,(R()-.5)*2,1.5,.3,1.6,0,.35,t);return}
   case'aa':{const s=S.ships[e.s],p=e.p,o=nv.sh[e.s],a=s.c.aaf;if(!p.m||!o?.m)return;o.aaT=N.vt;const d0=Dc(s.x,10,s.z),dp=Dc(p.x,p.y,p.z),d=e.d;if(min(d0,dp)>13000)return;
