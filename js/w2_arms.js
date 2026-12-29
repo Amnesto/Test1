@@ -1,7 +1,7 @@
 // 二战的兵器。纯数据，并进 w1_arms.js 的几张表里：枪、手榴弹、战车、飞机；另有一张炮表，战车炮和反坦克炮共用。
-const rif=o=>({t:'rif',r:400,c:4.2,mag:5,ml:3.2,nb:1,p:.47,L:145,q:.022,sp:1.5,snd:'rif',...o}),semi=o=>rif({c:2.15,mag:8,ml:2.8,p:.42,snd:'gar',...o}),
+const rif=o=>({t:'rif',r:400,c:4.2,mag:5,ml:3.2,nb:1,p:.47,L:145,q:.022,sp:1.5,snd:'rif',...o}),semi=o=>rif({c:2.15,mag:8,ml:2.8,p:.42,snd:'gar',mv:.28,...o}),
  lmg=o=>({t:'lmg',r:450,c:1.45,mag:7,ml:4,nb:3,p:.29,L:180,q:.012,sp:4.2,snd:'lew',...o}),smg=o=>({t:'smg',r:120,c:.78,mag:9,ml:3.4,nb:2,p:.40,L:46,q:.004,sp:2.6,snd:'mp',mv:.6,...o}),
- kn=o=>({t:'kn',r:45,c:1.4,mag:7,ml:3,nb:1,p:.34,L:20,q:0,sp:.8,snd:'pst',mv:.5,...o}),atl=o=>({t:'atl',r:130,c:9,mag:1,ml:4.5,nb:1,p:0,L:1,q:0,sp:3,snd:'baz',heat:100,v:85,kg:1.5,R:3.2,...o}),atr=o=>rif({r:430,c:6.5,mag:5,ml:4.5,p:.6,L:260,sp:4,snd:'atr',...o});
+ kn=o=>({t:'kn',r:45,c:1.4,mag:7,ml:3,nb:1,p:.34,L:20,q:0,sp:.8,snd:'pst',...o}),atl=o=>({t:'atl',r:130,c:9,mag:1,ml:4.5,nb:1,p:0,L:1,q:0,sp:3,snd:'baz',heat:100,v:85,kg:1.5,R:3.2,...o}),atr=o=>rif({r:430,c:6.5,mag:5,ml:4.5,p:.6,L:260,sp:4,snd:'atr',...o});
 export const ARM2={
  // 英
  no4:rif({n:'李-恩菲尔德 4 号步枪',c:3.5,mag:10,ml:4.6}),bren:lmg({n:'布伦机枪',r:470,mag:7,ml:3.6,p:.32,L:195}),sten:smg({n:'司登冲锋枪',mag:8}),tho:smg({n:'汤普森冲锋枪',mag:7,p:.42,r:115}),

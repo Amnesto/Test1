@@ -100,12 +100,14 @@ export function skyFor(w,t){const f=SKF[w]||'broken';if(t){SKT[f]=t;U.uSky.value
 export function sky(){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,1,3,-1,1,-1,3,1]),3));g.boundingSphere=new T.Sphere(new V3,1e9);const m=new T.Mesh(g,mat({dw:false,v:`out vec3 vD;uniform mat4 uInv;void main(){vec4 p=uInv*vec4(position.xy,1.,1.);vD=p.xyz/p.w-uCam;gl_Position=vec4(position.xy,.99999,1.);}`,f:`in vec3 vD;void main(){vec3 d=normalize(vD);if(uUw.w>0.){oC=vec4(uwCol(d),1.);return;}vec3 c=skyDir(d,0.);c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,1.25)*1.32;float s=dot(d,uSun);if(uTod.x>1.5){/* 星星：只在没有云的地方，越靠天边越暗 */vec3 p=d*210.,i=floor(p),f=fract(p)-.5;float r=h11(dot(i,vec3(1.,57.,113.))),b=h11(dot(i,vec3(27.1,3.7,61.3)));vec2 o=(h22(i.xy+i.z*7.)-.5)*.6;float g=length(f-vec3(o,0.));c+=vec3(.75,.86,1.)*step(.986,r)*smoothstep(.20,.04,g)*(.06+.5*b*b*b*b)*(1.-skK)*smoothstep(.02,.30,d.y)*(1.-smoothstep(.80,.93,uFg.z));}
 c+=uDisc*(smoothstep(.99985,.99996,s)*9.+pow(max(s,0.),900.)*1.6+pow(max(s,0.),40.)*.12)*uFg.w;float h=smoothstep(.10,-.01,d.y);c=mix(c,mix(uFgC,uGlo,pow(max(s,0.),6.)*.55*uFg.w),h*mix(.72,1.,uFg.z));oC=vec4(c,1.);}`,u:{uInv:{value:new T.Matrix4}}}));m.frustumCulled=false;m.renderOrder=5;return m}
 // ---------- 士兵 ----------
+// 行进射击：f0 的小数是上半身朝左右转多少（0 不转），pr 的小数是后坐。腿不动，脚不打滑
+export const TWI=/* glsl */`void twi(inout vec3 p,inout vec3 n,float w,float t,float k){if(w<.01)return;k*=w;p.y+=k*.055*max(p.z-.05,0.);p.z-=k*.034;if(t<=0.)return;t=(t-.5)*3.4*w;float c=cos(t),s=sin(t);p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x);n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x);}`;
 const SK=/* glsl */`uniform highp sampler2D uBn;mat4x3 bone(int r,int j){j*=3;vec4 a=texelFetch(uBn,ivec2(j,r),0),b=texelFetch(uBn,ivec2(j+1,r),0),c=texelFetch(uBn,ivec2(j+2,r),0);return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w);}`;
 export class Troops{
  constructor(assets,anims,S,cap,old){this.clips={};this.bn={};this.S=S;this.types={};this.shm=[];this.group=new T.Group;
   for(const[anim,animBuf]of anims)for(const k in anim){const a=anim[k],w=a.bones*3,h=a.frames;if(old?.bn[k]){this.bn[k]=old.bn[k];this.clips[k]=old.clips[k];continue}const t=new T.DataTexture(new Uint16Array(animBuf,a.off,w*h*4),w,h,T.RGBAFormat,T.HalfFloatType);t.needsUpdate=true;this.bn[k]=t;this.clips[k]=a.clips}
   for(const k in assets){const a=assets[k];const L=a.meta.lods.map((e,l)=>{const g=inst(geo(a.buf,e,true),0);const c=cap[k];for(const n of['iA','iB','iC'])g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(c*4),4).setUsage(T.DynamicDrawUsage));
-    const NB=a.gun?[2,2,2,1][l]:[4,3,2,1][l],d={NB,LOD:l,HI:l<3&&!a.gun?1:0,CAV:a.cav?1:0,INF:!a.cav&&!a.gun&&!a.big?1:0,FR:/^fr_/.test(k)?1:0,BARE:/^(rw|eg|ht|my|el|az|zu|gk|mk|pe|ro|ca|se|ga|ri|de)_|_(maa|tlax|nnc)$/.test(k)?1:0,MED:/^(rw|eg|ht|my|yi|zw|nv|el|ji|cu|jn|bk_kab|gk|mk|pe|qn|zo|ro|ca|se|ga|ri|pa|de|ha|xn|mf|um|vk|ag|nm|tg|cr|ay|mo|sg|en|fq|ot|mg)_/.test(k)?1:0};const V=(sh)=>SK+`in vec4 aJ;in vec4 aW;in vec4 color;in vec4 iA;in vec4 iB;in vec4 iC;out vec3 vP;out vec3 vN;out vec2 vU;centroid out vec4 vC;out vec3 vB;flat out vec2 vI;
+    const NB=a.gun?[2,2,2,1][l]:[4,3,2,1][l],d={NB,LOD:l,HI:l<3&&!a.gun?1:0,CAV:a.cav?1:0,INF:!a.cav&&!a.gun&&!a.big?1:0,FR:/^fr_/.test(k)?1:0,BARE:/^(rw|eg|ht|my|el|az|zu|gk|mk|pe|ro|ca|se|ga|ri|de)_|_(maa|tlax|nnc)$/.test(k)?1:0,MED:/^(rw|eg|ht|my|yi|zw|nv|el|ji|cu|jn|bk_kab|gk|mk|pe|qn|zo|ro|ca|se|ga|ri|pa|de|ha|xn|mf|um|vk|ag|nm|tg|cr|ay|mo|sg|en|fq|ot|mg)_/.test(k)?1:0};const V=(sh)=>SK+TWI+`in vec4 aJ;in vec4 aW;in vec4 color;in vec4 iA;in vec4 iB;in vec4 iC;out vec3 vP;out vec3 vN;out vec2 vU;centroid out vec4 vC;out vec3 vB;flat out vec2 vI;
     mat4x3 sk(int r){ivec4 j=ivec4(aJ);mat4x3 m=bone(r,j.x)*aW.x;float s=aW.x;
     #if NB>1
     m+=bone(r,j.y)*aW.y;s+=aW.y;
@@ -117,6 +119,20 @@ export class Troops{
     m+=bone(r,j.w)*aW.w;s+=aW.w;
     #endif
     return m*(1./s);}
+    #if INF
+    float tj(float j){return j==1.?.42:(j>1.5&&j<12.5)||(j>18.5&&j<19.5)?1.:0.;}
+    float tw(){float w=tj(aJ.x)*aW.x,s=aW.x;
+    #if NB>1
+    w+=tj(aJ.y)*aW.y;s+=aW.y;
+    #endif
+    #if NB>2
+    w+=tj(aJ.z)*aW.z;s+=aW.z;
+    #endif
+    #if NB>3
+    w+=tj(aJ.w)*aW.w;s+=aW.w;
+    #endif
+    return w/s;}
+    #endif
     void main(){mat4x3 m=sk(int(iB.x));
     #if LOD<3
     if(iB.z>.01)m=m*(1.-iB.z)+sk(int(iB.y))*iB.z;
@@ -124,7 +140,11 @@ export class Troops{
     #if LOD<3
     if(iC.y>.01)m=m*(1.-iC.y)+sk(int(iC.x))*iC.y;
     #endif
-    vec3 p=m*vec4(position,1.);vec3 n=mat3(m)*normal.xyz;float s=iC.z;float cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vU=uv;vC=color;vB=position;vI=vec2(floor(iB.w),fract(iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+    vec3 p=m*vec4(position,1.);vec3 n=mat3(m)*normal.xyz;
+    #if INF
+    float ft=fract(iB.x),fk=fract(iC.x);if(ft+fk>0.)twi(p,n,tw(),ft,fk);
+    #endif
+    float s=iC.z;float cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vU=uv;vC=color;vB=position;vI=vec2(floor(iB.w),fract(iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
     const TINT=`vec3 tint(vec3 c,vec2 I){float r=smoothstep(.035,.16,c.r-max(c.g,c.b)*1.75);float l=c.r*1.0;if(I.x==1.)c=mix(c,vec3(.13,.21,.10)*l*1.25,r);else if(I.x==2.)c=mix(c,vec3(.12,.16,.33)*l*1.05,r);float h=fract(I.y*7.31);c*=.84+.30*fract(I.y*13.7);return c;}`;
     const dy=a.meta.dye,hx=q=>q.map(h=>{const c=new T.Color(h);return new V3(c.r,c.g,c.b)}),n7=q=>Array.from({length:7},(_,i)=>q[i%q.length]);d.MUS={xb:'.10',xf:'.22',xd:'.05',xu:'.03',xi:'.16',xr:'.14',xj:'.20',xc:'.05'}[String(k).slice(0,2)]||'.46';if(dy)d.DYE=1;
     // 没有统一军服的年代：贴图透明通道标出外衣与裤子（骑士是底色与纹章），按人换颜色
