@@ -39,11 +39,12 @@ def foot(ph,v,T,duty,hs,to,lift,cz,sk):
     if ph<duty: return plant(ph/duty)
     u=(ph-duty)/(1-duty); Ts=T*(1-duty); y0,z0,_=plant(1.); y1,z1,_=plant(0.); m0=-v*Ts*.10; m1=-v*Ts*.42; h=(2*u**3-3*u*u+1)*z0+(u**3-2*u*u+u)*m0+(-2*u**3+3*u*u)*z1+(u**3-u*u)*m1
     p=curve([0,.12,.45,.80,1],[to,to*1.12,to*.42,-hs*1.05,-hs],u); y=y0*(1-sm(u))+y1*sm(u)+lift*math.sin(math.pi*min(1,u**.72))**1.25; a=math.radians(p); low=min(-SOLE*math.cos(a)-z*math.sin(a) for z in(-.082,.202)); y=max(y,-low+.018*math.sin(math.pi*u)); return y,h,p
-def gait(path,t,T,v,duty,W,hs=18,to=46,lift=.05,bob=.018,lean=2,cz=.02,calm=.75,crouch=0,xw=.085,yaw=7,sk=.52,arms=None,n=None,sway=.018,post=None,tw=1.,low=.0,head=0):
+def gait(path,t,T,v,duty,W,hs=18,to=46,lift=.05,bob=.018,lean=2,cz=.02,calm=.75,crouch=0,xw=.085,yaw=7,sk=.52,arms=None,n=None,sway=.018,post=None,tw=1.,low=.0,head=0,tor=None):
     B=torso(path,*t); m=len(B); n=n or int(round(T*22)); fr=[]; L=[]
     for k in range(n):
         ph=k/n; x=ph*m; a=int(x); R=np.array([slerp(B[a%m][b],B[(a+1)%m][b],x-a) for b in range(NB)])
         for b,c,l in(('hips',.45,.5),('spine',.55,1),('chest',.6,1.1),('neck',.85,.3),('head',.92,0)): R[BI[b]]=slerp(R[BI[b]],euler(0,lean*l+(head if b=='head' else 0),0),c*calm+.12)
+        for b,(e,c) in (tor or {}).items(): R[BI[b]]=slerp(R[BI[b]],euler(*e),c)
         for s in 'LR': R[BI['clav'+s]]=slerp(R[BI['clav'+s]],R[BI['chest']],.7)
         F={s:foot(ph+(0 if s=='L' else .5),v,T,duty,hs,to,lift,cz,sk) for s in 'LR'}; hx=sway*math.sin(2*math.pi*ph+.25); hy=-bob*math.cos(4*math.pi*(ph-(duty/2 if duty<.5 else .035))); fr.append((R,F,hx,hy))
     LEG=np.linalg.norm(RJ[BI['shinL']]-RJ[BI['thighL']])+np.linalg.norm(RJ[BI['footL']]-RJ[BI['shinL']]); h0=9

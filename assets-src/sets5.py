@@ -1,5 +1,5 @@
 """一战的动作 wwi：站、蹲、趴三种姿态各自的待机、瞄准、击发、装弹，弯腰跑、匍匐，投弹，手枪、腰射，机枪手、迫击炮手、炮手。
-用法: sets5.py [-w]   -w 只重算手腕和打包"""
+用法: sets5.py [-w|-a]   -w 只重算手腕和打包；-a 只算行进射击那几段，接在贴图末尾，别的一行不动"""
 import sys; from moves import *; import moves as M
 from numpy import array as ar
 TP=2*math.pi; cs,sn=math.cos,math.sin
@@ -7,6 +7,23 @@ TP=2*math.pi; cs,sn=math.cos,math.sin
 LOW=dict(wf='chest',wp=(-.13,1.06,.17),wd=(.62,-.42,.62),wu=(.35,.8,.2),hR=('w',(0,-.03,0),(0,1,0),(-.3,.2,-1),(-1,-.5,-.6)),hL=('w',(0,.38,0),(0,1,0),(.5,0,-1),(.9,-.7,-.2)))
 TRL=dict(wf='chest',wp=(-.255,.80,.02),wd=(.06,-.10,1),wu=(0,1,.1),hR=('w',(0,.16,0),(0,1,0),(-.3,-1,-.1),(-1,.1,-.6)),hL=('c',(.213,.80,.05),(-.1,.15,1),(.05,-1,0),(.35,0,-1)))
 HLd=lambda y=.36:('w',(0,y,-.012),(.25,1,0),(.5,.0,-1),(.45,-1,-.1))
+HLw=lambda y:('w',(0,y,-.012),(.25,1,0),(.5,.0,-1),(.55,-1,-.1))
+def walkfire():
+    """行进射击：waim 抵肩走，whip/jhip/rhip 夹在腋下走、小跑、跑，swaim/sraim 举着手枪走、跑。上半身稳住，腿照走；转向目标和后坐由显卡算（gfx.js）"""
+    D={}; SH=dict(wf='abs',wp=(-.112,1.375,.262),wd=(.0,-.006,1),wu=(0,1,0),hR=('w',(0,-.03,-.012),(0,1,.25),(-.55,.2,-1),(-1,-.45,-.35)),hL=HLw(.34))
+    UA=lambda y=1.115,z=.13:dict(wf='abs',wp=(-.205,y,z),wd=(.075,-.015,1),wu=(0,1,0),hR=('w',(0,-.03,-.012),(0,1,.25),(-.5,.1,-1),(-.75,-.25,-1)),hL=HLw(.36))
+    st=lambda Q,a,b:(lambda ph:P(Q,wp=tuple(ar(Q['wp'])+[a*sn(TP*ph),b*cs(2*TP*ph-.6),0]),wd=tuple(ar(Q['wd'],float)+[.012*sn(TP*ph),.014*cs(2*TP*ph-.9),0])))
+    T1=dict(hips=((-9,4,0),.55),spine=((-20,7,0),.8),chest=((-27,9,1),.92),neck=((-10,12,-6),.9),head=((0,13,-13),.95)); T2=dict(hips=((-6,4,0),.5),spine=((-10,8,0),.75),chest=((-14,11,0),.88),neck=((-5,9,0),.85),head=((0,5,0),.9))
+    T3=lambda l:dict(hips=((-5,l*.6,0),.5),spine=((-9,l,0),.7),chest=((-12,l*1.15,0),.85),neck=((-4,l*.7,0),.8),head=((0,4,0),.9))
+    D['waim']=gait(*WALK,1.0,1.45,.60,st(SH,.004,.005),hs=14,to=50,lift=.05,bob=.013,calm=.8,crouch=.025,cz=-.10,sk=.42,sway=.014,tor=T1)
+    D['whip']=gait(*WALK,.98,1.45,.60,st(UA(),.006,.006),hs=14,to=52,lift=.05,bob=.015,calm=.8,crouch=.02,cz=-.09,sk=.42,sway=.015,tor=T2)
+    D['jhip']=gait(*JOG,.74,2.6,.42,st(UA(1.09,.14),.008,.010),hs=6,to=54,lift=.16,bob=.022,crouch=.035,cz=-.12,sk=.4,calm=.7,sway=.011,tor=T3(15))
+    D['rhip']=gait(*JOG,.66,3.7,.33,st(UA(1.07,.16),.009,.013),hs=5,to=60,lift=.26,bob=.028,crouch=.035,cz=-.15,sk=.38,calm=.65,sway=.010,tor=T3(20))
+    PG=lambda y,z,A,L0:(lambda ph:dict(wf='abs',wp=(-.10+.006*sn(TP*ph),y+.006*cs(2*TP*ph-.6),z),wd=(.02,0,1),wu=(0,1,0),hR=('w',(0,0,-.02),(0,.35,1),(-.1,1,-.2),(-.7,-1,-.2)),hL=L0(A*cs(TP*ph)))) 
+    lw=lambda q:('c',(.213,.80,.05-q),(-.1,.15,1),(.05,-1,0),(.35,0,-1)); lr=lambda q:('c',(.23,.98+.3*q,.10-q),(-.1,.5,1),(.05,-.4,1),(.5,-.3,-1))
+    T4=lambda l:dict(hips=((-7,l*.6,0),.5),spine=((-13,l,0),.75),chest=((-19,l*1.1,0),.88),neck=((-7,l*.5,-1),.85),head=((3,3,-3),.9))
+    D['swaim']=gait(*WALK,.98,1.45,.60,PG(1.41,.585,.12,lw),hs=14,to=52,lift=.05,bob=.014,calm=.8,crouch=.015,cz=-.09,sk=.42,sway=.015,tor=T4(8)); D['sraim']=gait(*JOG,.66,3.7,.33,PG(1.36,.60,.16,lr),hs=5,to=60,lift=.26,bob=.028,crouch=.03,cz=-.14,sk=.38,calm=.55,sway=.010,tor=T4(18))
+    return D
 def wwi():
     C=infantry(); C.update(falls()); O=others(); D={}; R=M.RDY
     # ---- 站 ----
@@ -105,11 +122,18 @@ def wwi():
     fF=P(c0,lay(-.45,.62,.25),hip=(.03,.13,.10),hipR=(0,86,4),spR=(4,2,4),head=(48,86,0),headabs=1,fL=(.18,.09,-.72,18,98),fR=(-.12,.09,-.74,-20,98),kuL=-1,kuR=-1,hL=G_((.34,.06,.66),(0,0,1),(1,0,0),(1,.4,-.4)),hR=G_((-.32,.06,.44),(0,0,1),(-1,0,0),(-1,.4,-.4))); f1=P(c0,hip=(0,.44,.0),hipR=(-8,34,3),spR=(2,30,4),head=(6,50,6)); D['cdieF']=K([(0,c0),(.24,f1),(.62,fF),(.74,P(fF,hip=(.03,.15,.10))),(.9,fF),(1.1,fF)],1.1,fps=18,sig=.04,ease=.25)
     bB=P(c0,lay(-.60,.10,.7),hip=(-.02,.13,-.34),hipR=(-14,-86,-4),spR=(-4,-2,-6),head=(-32,-88,0),fL=(.20,.02,.30,22,-6),fR=(-.16,.05,.44,-28,-56),hL=G_((.60,.06,-.80),(0,0,1),(1,.05,0),(1,.5,.2)),hR=G_((-.48,.06,-1.0),(0,0,1),(-.8,.05,-.6),(-1,.5,.2))); b1=P(c0,hip=(0,.42,-.20),hipR=(-14,-26,-3),spR=(-6,-14,-4),head=(-8,-26,0),hL=G_((.40,.95,.10),(0,1,0),(.5,.3,.6),(1,-.5,0))); D['cdieB']=K([(0,c0),(.18,b1),(.56,bB),(.68,P(bB,hip=(-.02,.15,-.34))),(.84,bB),(1.05,bB)],1.05,fps=18,sig=.04,ease=.25)
     zz=P(pr,lay(.02,.34,.35),hip=(.02,.13,-.44),hipR=(-6,88,2),spR=(6,0,4),head=(56,88,0),headabs=1,fL=(.26,.085,-1.27,30,92),fR=(-.16,.085,-1.29,-26,94),hL=G_((.34,.06,.42),(0,0,1),(1,0,0),(1,.4,-.4)),hR=G_((-.26,.06,.34),(0,0,1),(-1,0,0),(-1,.4,-.4))); D['pdie']=K([(0,p0),(.10,P(p0,head=(6,-26,0),spR=(4,-32,0))),(.42,zz),(.8,zz)],.8,fps=16,sig=.035,ease=.3)
+    D.update(walkfire())
     def thin(v,k): # 站着不动的隔帧取，省贴图行
         A=np.asarray(v[0])[:,:NB]; return (A[::k],)+tuple(v[1:])
     return {k:thin(v,2 if k in('hurt','gidle') else 1) for k,v in D.items()}
 if __name__=='__main__':
     from animbake import bake,wrists,clean; import json,time; t=time.time(); rw='/home/user/total-war/assets-src/raw/wwi.npy'
+    B_='/home/user/total-war/game-bin/anim-wwi.bin'; J_='/home/user/total-war/game/assets/anim-wwi.json'
+    if '-a' in sys.argv:
+        N={k:(np.asarray(v[0])[:,:NB],)+tuple(v[1:]) for k,v in clean(walkfire()).items()}; O=np.load(rw,allow_pickle=True).item(); O={k:v for k,v in O.items() if k not in N}; O.update(N); np.save(rw,O,allow_pickle=True); m=json.load(open(J_))['wwi']; nb=m['bones']
+        o=min([c['s'] for k,c in m['clips'].items() if k in N]+[m['frames']]); m['clips']={k:c for k,c in m['clips'].items() if k not in N}; A,q=bake(wrists(N,None),np.asarray(RJ)); assert A.shape[1]==nb and o+len(A)<=4096
+        for k,c in q.items(): c['s']+=o; m['clips'][k]=c
+        m['frames']=o+len(A); old=open(B_,'rb').read()[:o*nb*24]; assert len(old)==o*nb*24; open(B_,'wb').write(old+A.tobytes()); json.dump({'wwi':m},open(J_,'w'),separators=(',',':')); print(o,A.shape,m['frames'],q); sys.exit()
     if '-w' not in sys.argv: np.save(rw,clean(wwi()),allow_pickle=True)
-    C=wrists(np.load(rw,allow_pickle=True).item(),None); A,m=bake(C,np.asarray(RJ)); print(A.shape,len(m),round(time.time()-t,1)); print(sorted(((c['n'],k) for k,c in m.items()),reverse=True)[:12]); assert len(A)<=2048,A.shape
+    C=wrists(np.load(rw,allow_pickle=True).item(),None); A,m=bake(C,np.asarray(RJ)); print(A.shape,len(m),round(time.time()-t,1)); print(sorted(((c['n'],k) for k,c in m.items()),reverse=True)[:12]); assert len(A)<=4096,A.shape
     open('/home/user/total-war/game-bin/anim-wwi.bin','wb').write(A.tobytes()); json.dump({'wwi':dict(off=0,frames=len(A),bones=A.shape[1],clips=m)},open('/home/user/total-war/game/assets/anim-wwi.json','w'),separators=(',',':')); np.save('/tmp/r/wwi.npy',{k:np.asarray(v[0]).astype(np.float32) for k,v in C.items()},allow_pickle=True); print(sorted(((c['n'],k) for k,c in m.items()),reverse=True)[:14])

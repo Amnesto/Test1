@@ -10,7 +10,7 @@ export const ARM={
  atr:rif({n:'13 毫米反坦克步枪',r:420,c:9,mag:1,ml:4,p:.6,L:260,sp:4,snd:'atr',ap:22}),
  // 轻机枪
  lew:{t:'lmg',n:'刘易斯机枪',r:420,c:1.5,mag:9,ml:5.5,nb:3,p:.27,L:170,q:.012,sp:4.2,snd:'lew'},
- cha:{t:'lmg',n:'绍沙机枪',r:340,c:2.2,mag:4,ml:5,nb:2,p:.25,L:130,q:.010,sp:3.2,snd:'cha',jam:.05},
+ cha:{t:'lmg',n:'绍沙机枪',r:340,c:2.2,mag:4,ml:5,nb:2,p:.25,L:130,q:.010,sp:3.2,snd:'cha',jam:.05,mv:.3},
  m08:{t:'lmg',n:'MG 08/15',r:450,c:1.6,mag:16,ml:9,nb:3,p:.27,L:185,q:.012,sp:4.6,snd:'m08',set:1.6},
  bar:{t:'lmg',n:'勃朗宁自动步枪',r:360,c:1.4,mag:4,ml:3.4,nb:2,p:.33,L:150,q:.012,sp:3.4,snd:'bar',mv:.35},
  mad:{t:'lmg',n:'麦德森机枪',r:400,c:1.6,mag:6,ml:4.5,nb:3,p:.26,L:160,q:.012,sp:4,snd:'cha'},

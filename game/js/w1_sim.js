@@ -17,7 +17,7 @@ export class WSim extends Sim{
  tidy(){}
  tacInit(){}
  mend(){super.mend();const W=this.w,N=this.N,F=()=>new Float32Array(N);if(W.det0){W.heal();if(W.cov)W.cov.reset();else W.cov=new Cov(W);if(!W.nav||W.nvd){W.nav=new Nav(W);W.nvd=0}}
-  this.ww=1;this.cv=W.cov;this.nv=W.nav;Object.assign(this,{sta:new Uint8Array(N),stP:new Uint8Array(N),stT:F().fill(-9),gx:F(),gz:F(),fx:F(),fz:F(),lo:F(),wi:new Int16Array(N),cs:new Int32Array(N).fill(-1),on:new Uint8Array(N)/* 到位了 */,mag:new Int16Array(N),gr:new Int8Array(N)/* 身上还有几颗手榴弹 */,rgn:new Int8Array(N)/* 几发枪榴弹 */,dk:F(),up:new Uint8Array(N)/* 探身 */,tgm:new Int32Array(N).fill(-1),rgt:F(),stk:F(),wx:F(),wz:F(),mel:new Int32Array(N).fill(-1),trn:new Uint8Array(N),ab:F(),ins:Array(N).fill(null),ar:Array(N).fill(null),mp:Array(N).fill(null),mi:new Int16Array(N)});
+  this.ww=1;this.cv=W.cov;this.nv=W.nav;Object.assign(this,{sta:new Uint8Array(N),stP:new Uint8Array(N),stT:F().fill(-9),gx:F(),gz:F(),fx:F(),fz:F(),lo:F(),wi:new Int16Array(N),cs:new Int32Array(N).fill(-1),on:new Uint8Array(N)/* 到位了 */,mag:new Int16Array(N),gr:new Int8Array(N)/* 身上还有几颗手榴弹 */,rgn:new Int8Array(N)/* 几发枪榴弹 */,dk:F(),up:new Uint8Array(N)/* 探身 */,tgm:new Int32Array(N).fill(-1),wT:new Float32Array(N).fill(-1)/* 端枪走 */,wa:F(),rgt:F(),stk:F(),wx:F(),wz:F(),mel:new Int32Array(N).fill(-1),trn:new Uint8Array(N),ab:F(),ins:Array(N).fill(null),ar:Array(N).fill(null),mp:Array(N).fill(null),mi:new Int16Array(N)});
   this.lob=[];this.fires_=[];this.wrk=[];
   for(const u of this.units){const K=u.k;u.sup=0;u.hs=0;u.low=false;u.cvr=0;u.dgr=false;u.mode='auto';u.bd={g:0,t:0};u.nat2=NW[u.kind.slice(0,2)];u.lt=new Float32Array(this.units.length).fill(-99);u.ammo=K.cls==='art'?(K.mg?160:K.mo?60:48):99;u.shT=-99;u.fst=K.fst||0;u.vt=HG[u.nat2]?.vt&&(K.cls==='inf')?K.sto||K.foeV?4:2:0;
    for(let i=u.o;i<u.o+u.n0;i++){const a=armOf(K,i-u.o);this.ar[i]=a;this.mag[i]=a.mag;this.gr[i]=/* 扛机枪、火箭筒的手里腾不开，少带 */min(K.gr||0,a.t==='lmg'||a.t==='atl'?1:99);this.rgn[i]=this.rgOf(i,u)?RG[u.nat2].m:0;this.tm[i]=this.r()*2;this.gx[i]=this.x[i];this.gz[i]=this.z[i];this.sta[i]=0;this.on[i]=1;this.fx[i]=sin(u.dir);this.fz[i]=cos(u.dir)}
@@ -147,9 +147,16 @@ export class WSim extends Sim{
   /* 出了屋 */if(this.ins[i]&&!this.within(this.ins[i],nx,nz))this.ins[i]=null;
   if(mvd<sp*DT*.3){this.stk[i]+=DT;if(this.stk[i]>1.6){this.stk[i]=0;if(this.tries(i)){this.mp[i]=this.nv.path(nx,nz,this.gx[i],this.gz[i],0);this.mi[i]=0}}}else this.stk[i]=max(0,this.stk[i]-DT*.5);
   this.set(i,sp>2.2&&s===0?A.run:A.march);if(rout)return true;
-  /* 边走边打：手枪、冲锋枪、霰弹枪、勃朗宁 */this.tm[i]-=DT;const a=this.ar[i];if(a.mv&&u.tgt&&u.tgtD<a.r*.9&&this.tm[i]<=0&&s===0&&u.will)this.fire1(i,u,a,1);
+  this.tm[i]-=DT;this.walkF(i,u,s,sp);
   if(this.gr[i]>0&&(u.charge||u.k.sto)&&u.will&&(this.tick+i*7)%20===0)this.bombs(i,u);
   if(!u.path&&!last)this.on[i]=0;return true}
+ // 行进射击：不用拉栓、一个人端得动的家伙（冲锋枪、霰弹枪、手枪、卡宾枪、半自动步枪、勃朗宁、绍沙）。只打身前的人，准头打折；弹仓空了边走边换。wT 从什么时候起端着枪（-1 没端），wa 枪口朝哪
+ walkF(i,u,s,sp){const a=this.ar[i],t=this.t,e=u.tgt;const no=()=>{this.wT[i]=-1};if(!a.mv||s||!e||e.n<1||!u.will||u.guns||u.tgtD>min(a.r*.9,250)||sp>3.2&&!u.charge&&(a.t==='rif'||a.t==='lmg'))return no();
+  if(this.mag[i]<=0){no();if(this.mag[i]===0){this.mag[i]=-1;this.tm[i]=a.ml*(1.3+.3*this.r())}else if(this.tm[i]<=0)this.mag[i]=a.mag;return}
+  let j=this.tgm[i];const ok=j=>{const q=wrap(atan2(this.x[j]-this.x[i],this.z[j]-this.z[i])-this.dir[i]);return q<1.3&&q>-1};if(j>=0&&(!this.alive[j]||!ok(j)||(this.tick+i)%19===0&&!this.sees(i,j)))j=-1;
+  if(j<0){if(this.tm[i]>0&&this.wT[i]<0)return;j=this.pickMan(i,u,a);if(j<0||!ok(j)){this.tgm[i]=-1;this.tm[i]=max(this.tm[i],.4);return no()}this.tgm[i]=j}
+  this.wa[i]=atan2(this.x[j]-this.x[i],this.z[j]-this.z[i]);if(this.wT[i]<0){this.wT[i]=t;this.tm[i]=max(this.tm[i],.35+.4*this.r())}
+  if(this.tm[i]<=0)this.fire1(i,u,a,1)}
  tries(i){return(this.trc??=new Uint8Array(this.N))[i]++<6}
  wall(x0,z0,x1,z1){const n=ceil(hyp(x1-x0,z1-z0)/1.2);for(let k=1;k<n;k++){const q=this.solid(x0+(x1-x0)*k/n,z0+(z1-z0)*k/n);if(q)return q}return null}
  enter(q,T,i){return T&&(q.pb===T||q.hs?.includes(T))||this.ins[i]&&(q.pb===this.ins[i]||q.hs?.includes(this.ins[i]))}
@@ -160,7 +167,7 @@ export class WSim extends Sim{
   const q=this.solid(x+hx*1.6,z+hz*1.6)||this.solid(x+hx*.8,z+hz*.8);if(q&&!this.enter(q,T,i)){const cx=q.x-x,cz=q.z-z,sd=(cx*hz-cz*hx)>0?-1:1;ax+=hz*sd*1.6;az+=-hx*sd*1.6}
   hx+=ax;hz+=az;const l=hyp(hx,hz)||1;return[hx/l,hz/l]}
  // ---------- 待在位子上：探身、瞄、打、缩回去 ----------
- stay(i,u,dp){const t=this.t,c=this.on[i]?this.cs[i]:-1,K=c>=0?this.cv.kd(c):null,a=this.ar[i],m=u.mode,inT=dp>1.15;const crew=u.guns&&this.crewJob(i,u);if(crew)return;
+ stay(i,u,dp){this.wT[i]=-1;const t=this.t,c=this.on[i]?this.cs[i]:-1,K=c>=0?this.cv.kd(c):null,a=this.ar[i],m=u.mode,inT=dp>1.15;const crew=u.guns&&this.crewJob(i,u);if(crew)return;
   this.tm[i]-=DT;this.dk[i]-=DT;const e=u.tgt,can=u.will&&e&&e.n>0&&u.tgtD<a.r&&(!K||K.f)&&!(u.guns)&&!(inT&&!K);
   const calm=!u.dgr&&!e,q=this.rnd[i]*13.7%1;
   // 该用什么姿势
@@ -184,8 +191,8 @@ export class WSim extends Sim{
  pickMan(i,u,a){let e=u.tgt;for(let q=0;q<7;q++){if(q===4){const L=this.near[u.id].filter(q=>q.l&&q.d<a.r&&q.e.cls!=='veh');if(!L.length)return-1;e=L[this.r()*min(3,L.length)|0].e}const j=e.cls==='veh'?e.o:this.any(e);if(j<0)continue;if(this.sees(i,j))return j}return-1}
  sees(i,j){if(this.ins[j]&&this.ins[j]===this.ins[i])return true;return this.w.los(this.x[i],this.z[i],max(.55,this.eye(i)),this.x[j],this.z[j],max(.3,this.eye(j)))}
  // 打一枪（或一个短点射）
- fire1(i,u,a,mv){const t=this.t;let j=mv?this.pickMan(i,u,a):this.tgm[i];if(j<0){this.tm[i]=.5;return}const e=U_(this,j),d=hyp(this.x[j]-this.x[i],this.z[j]-this.z[i]);if(d>a.r*1.1){this.tm[i]=.8;return}
-  if(a.t==='flm')return this.flame(i,u,a,j,e,d);if(a.t==='atl')return this.launch(i,u,a,j,e,d,mv);if(!mv&&!this.sees(i,j)){this.tgm[i]=-1;this.tm[i]=.3;return}
+ fire1(i,u,a,mv){const t=this.t;const j=this.tgm[i];if(j<0){this.tm[i]=.5;return}const e=U_(this,j),d=hyp(this.x[j]-this.x[i],this.z[j]-this.z[i]);if(d>a.r*1.1){this.tm[i]=.8;return}
+  if(a.t==='flm')return this.flame(i,u,a,j,e,d);if(a.t==='atl')return this.launch(i,u,a,j,e,d,mv);if(!this.sees(i,j)){this.tgm[i]=-1;this.tm[i]=.3;return}
   if(!mv)this.set(i,A.fire);this.t0[i]=t;this.tm[i]=a.c*(.82+.36*this.r())*(u.sup>40?1.3:1);this.mag[i]--;u.shT=t;if(a.jam&&this.r()<a.jam){this.tm[i]+=5;this.mag[i]=0}
   const dir=atan2(this.x[j]-this.x[i],this.z[j]-this.z[i]);this.say({k:'ws',i,u:u.id,d:dir,r:d,a:a.snd,n:a.nb,mv});
   if(e.cls==='veh'){if(a.ap)this.vehHit(e,this.x[i],this.z[i],a.ap*exp(-d/900),a.dm||9,u);else{e.lp=t;if(e.L.op&&this.r()<e.L.op*.05*(a.nb||1)*exp(-d/170))this.hitOpen(e,u);if(this.r()<.25)this.say({k:'ping',x:this.x[j],z:this.z[j],y:1.4})}return}

@@ -1,12 +1,12 @@
 // 一战兵器的材质和批量绘制：铆钉、板缝、磨边、泥、木纹、蒙布、迷彩、机徽，全在着色器里算，不用贴图。
-import * as T from 'three';import {U,mat} from './gfx.js';
+import * as T from 'three';import {U,mat,TWI} from './gfx.js';
 const V3=T.Vector3;
 const VS=/* glsl */`in vec4 aC;in vec4 aU;in vec4 aD;out vec3 vP,vN,vL,vM;out vec4 vC,vU,vD;flat out vec4 vS;`;
 // 一个个摆的东西：三行四列矩阵。iS：随机数、烧毁程度、履带走过几块板、泥
 const RIG=VS+`in vec4 i0,i1,i2,iS;void main(){vec3 p=position;if(aC.a>1.5&&aC.a<2.5&&aD.w>.5)p+=aD.xyz*fract(iS.z);vec4 q=vec4(p,1.);vP=vec3(dot(i0,q),dot(i1,q),dot(i2,q));vN=vec3(dot(i0.xyz,normal.xyz),dot(i1.xyz,normal.xyz),dot(i2.xyz,normal.xyz));vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=iS;gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 // 拿在手里的：跟着武器骨头走，跟士兵同一套参数
-const ARMV=VS+`uniform highp sampler2D uBn;in vec4 iA,iB,iC;mat4x3 bone(int r){int j=BONE*3;vec4 a=texelFetch(uBn,ivec2(j,r),0),b=texelFetch(uBn,ivec2(j+1,r),0),c=texelFetch(uBn,ivec2(j+2,r),0);return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w);}
- void main(){mat4x3 m=bone(int(iB.x));if(iB.z>.01)m=m*(1.-iB.z)+bone(int(iB.y))*iB.z;if(iC.y>.01)m=m*(1.-iC.y)+bone(int(iC.x))*iC.y;vec3 p=m*vec4(position,1.),n=mat3(m)*normal.xyz;float s=iC.z,cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=vec4(fract(iB.w),0.,0.,.25);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
+const ARMV=VS+TWI+`uniform highp sampler2D uBn;in vec4 iA,iB,iC;mat4x3 bone(int r){int j=BONE*3;vec4 a=texelFetch(uBn,ivec2(j,r),0),b=texelFetch(uBn,ivec2(j+1,r),0),c=texelFetch(uBn,ivec2(j+2,r),0);return mat4x3(a.x,b.x,c.x,a.y,b.y,c.y,a.z,b.z,c.z,a.w,b.w,c.w);}
+ void main(){mat4x3 m=bone(int(iB.x));if(iB.z>.01)m=m*(1.-iB.z)+bone(int(iB.y))*iB.z;if(iC.y>.01)m=m*(1.-iC.y)+bone(int(iC.x))*iC.y;vec3 p=m*vec4(position,1.),n=mat3(m)*normal.xyz;twi(p,n,1.,fract(iB.x),fract(iC.x));float s=iC.z,cs=cos(iA.w),sn=sin(iA.w);mat3 R=mat3(cs,0.,-sn,0.,1.,0.,sn,0.,cs);p.y+=p.z*iC.w;p=R*(p*s);vP=p+iA.xyz;vN=R*n;vL=position;vM=normal.xyz;vC=aC;vU=aU;vD=aD;vS=vec4(fract(iB.w),0.,0.,.25);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform vec3 uSoi,uDst,uCa,uCb,uCc;uniform vec4 uCm;
  float tri(vec3 q,vec3 n){n*=n;return texture(uNoise,q.zy).g*n.x+texture(uNoise,q.xz).g*n.y+texture(uNoise,q.xy).g*n.z;}
  vec3 grain(vec3 N,vec3 p,float h){vec3 a=dFdx(p),b=dFdy(p),r=cross(b,N),q=cross(N,a);float d=dot(a,r);vec3 g=sign(d)*(dFdx(h)*r+dFdy(h)*q);return normalize(abs(d)*N-g);}
