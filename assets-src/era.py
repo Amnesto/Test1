@@ -170,9 +170,14 @@ def puff(A,lo=.52,amt=.050,top=.94):
     for s,sx in(('L',1),('R',-1)):
         p=[q for q in A if q.name=='leg'+s][0]; V=p.V.copy(); a=RJ[BI['thigh'+s]]; b=RJ[BI['shin'+s]]; t=np.clip((top-V[:,1])/(top-lo),0,1); k=np.where((V[:,1]<top)&(V[:,1]>lo),np.sin(math.pi*np.clip(t,0,1)**1.25)**.7,0); ax=a+(b-a)*np.clip((a[1]-V[:,1])/(a[1]-b[1]),0,1.2)[:,None]; d=V-ax; d[:,1]=0; l=np.maximum(np.linalg.norm(d,axis=1),1e-4); inn=np.clip(-d[:,0]*sx/l,0,1); m=amt*(1-.55*inn)*(1+.22*(fbm(V[:,0]*22+V[:,2]*20,V[:,1]*16,3,s=77)-.5)*2); V+=d/l[:,None]*(k*m)[:,None]; V[:,0]=np.where(V[:,0]*sx<.004,V[:,0]*.5+sx*.002,V[:,0]); p.V=V
     return A
-def locks(lo=-.19,r=.108):
+def locks(lo=-.19,top=-.030):
     """披肩长发"""
-    return sheet('locks',lambda u,v:(lambda a:(math.sin(a)*(r-.010+.020*v+.006*math.sin(a*9+v*6))*.92,.03+(lo-.03)*v,math.cos(a)*(r-.006+.018*v)*1.0-.018*v-.012))(math.pi+(u-.5)*3.9),20,8,'misc',(.0,.36,.26,.30),lambda V:one('head',len(V))*.75+one('chest',len(V))*.25,flip=False,T=pl)
+    from era2 import headr,ZC # 从帽沿底下贴着头皮出来，越往下越蓬，一绺一绺的，下缘参差
+    def fn(u,v):
+        a=math.pi+(u-.5)*3.7; e=abs(u-.5)*2; w=math.sin(a*8+1.3*math.sin(v*5)+v*2.2); t=v*v*(3-2*v); b=lo+.030*e**3+.012*math.sin(a*8+2.)+.008*math.sin(a*13); y=HC[1]+top+(b-top)*v
+        h=float(headr(a,max(y,1.44)))+.006; r=h*(1-t)+(.112+.012*math.cos(a+math.pi))*t+.006*w*min(1,v*2.2)*(1-.25*v)+.012*math.sin(v*math.pi)-.006*max(0,v-.8)*5
+        return (math.sin(a)*r,y,ZC+math.cos(a)*r-.010*t)
+    return sheet('locks',fn,34,10,'misc',(.0,.36,.26,.30),lambda V:(lambda t:one('head',len(V))*(1-t)+one('chest',len(V))*t)(np.clip((1.52-V[:,1])/.10,0,.55)[:,None]),flip=False,two=.006)
 def queue():
     V,F=tubeg([(0,1.565,-.075),(0,1.50,-.098),(0,1.42,-.118),(0,1.30,-.140),(0,1.20,-.146)],[.020,.017,.013,.012,.006],7); W=one('head',len(V))*.35+one('chest',len(V))*.65; return [Part('queue',V,F,planar_uv(V,F,'misc',(0,1),sub_=(.0,.36,.08,.30)),W,'misc')]
 def fcollar(r=.165):

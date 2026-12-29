@@ -2,7 +2,8 @@
 // 车身是一块块斜板拼的；负重轮、主动轮、诱导轮各自转，履带板绕着轮子走。
 import {B,M,soft,track,half,brokenTrack} from './w1_geo.js';import {M4} from './w1_mat.js';
 const {sin,cos,PI,abs,max,min,sign,hypot,atan2}=Math,GM='#26272a',GL='#3a3c3f',DK='#0b0b0a',RB='#262423',TC='#4a443c',WL='#7d5833',RU='#4a3324',P0=M.paint;
-export const COL2={gb2:'#515039',fr2:'#56603e',de2:'#8f7f52',us2:'#45462c',it2:'#8f7f55',ru2:'#3f4b2c',jp2:'#6d6236',cn2:'#4c5239'};
+export const COL2={gb2:'#515039',fr2:'#56603e',de2:'#8f7f52',us2:'#45462c',it2:'#8f7f55',ru2:'#3f4b2c',jp2:'#6d6236',cn2:'#4c5239',
+ /* 冷战 */us6:'#43462c',gb6:'#343f2a',ru6:'#3c4528',cn6:'#404c2b',vn6:'#444d2b',us8:'#465136',gb8:'#3b452e',ru8:'#4b5636',cn8:'#4f5a37'};
 const mk=f=>{const b=new B;f(b);return b.out()};
 // ---------- 拼车身的几样工具 ----------
 // 斜六面体：底 y0 前后 半宽，顶 y1 前后 半宽
@@ -19,7 +20,7 @@ const hat=(b,x,y,z,r,c)=>ht(b,x,y+.04,z,r,1)||rl(b,[x,y,z],[0,1,0],[[0,r],[.025,
 const hatq=(b,x,y,z,w,l,c)=>{ht(b,x,y+.024,z,min(w,l)/2,0);box(b,[x,y+.012,z],[w,.024,l],c,{riv:1});b.box([x,y+.034,z-l*.3],[w*.4,.018,.03],M.gun,GM)};
 const cup=(b,x,y,z,r,h,c,n=8)=>{/* 车长塔：一圈观察缝 */ht(b,x,y+h+.035,z,r,2);rl(b,[x,y,z],[0,1,0],[[0,r+.02],[h*.25,r],[h,r*.96],[h+.03,r*.7],[h+.035,0]],20,c);for(let i=0;i<n;i++){const a=(i+.5)/n*2*PI;b.in([x+sin(a)*r*.985,y+h*.55,z+cos(a)*r*.985],[a],b=>b.box([0,0,0],[r*.42,h*.22,.016],M.dark,DK))}};
 const lamp=(b,x,y,z,r=.075)=>{b.lathe([x,y,z],[0,0,1],[[-.10,.02],[-.06,r*.8],[0,r]],12,P0,'#3b3c30',{cap:'a'});b.lathe([x,y,z+.001],[0,0,1],[[-.004,0],[0,r*.92]],12,M.glass,'#8f9a9a')};
-const vis=(b,x,y,z,w,rx=0,c='#333')=>b.in([x,y,z],[0,rx],b=>{b.box([0,0,.01],[w+.07,.13,.024],P0,c,{riv:0});b.box([0,.01,.024],[w,.022,.004],M.dark,DK)});
+const vis=(b,x,y,z,w,rx=0,c='#333333')=>b.in([x,y,z],[0,rx],b=>{b.box([0,0,.01],[w+.07,.13,.024],P0,c,{riv:0});b.box([0,.01,.024],[w,.022,.004],M.dark,DK)});
 const grl=(b,x,y,z,w,l,n,c)=>{b.box([x,y+.004,z],[w,.01,l],M.dark,'#14120f');for(let i=0;i<n;i++)b.box([x,y+.018,z-l/2+(i+.5)*l/n],[w,.026,l/n*.45],P0,c,{riv:0})};
 const lnk=(b,x,y,z,n,w,rx=0,o={})=>b.in([x,y,z],[o.ry||0,rx],b=>{for(let i=0;i<n;i++){const X=(i-(n-1)/2)*(w+.02);b.box([X,0,0],[w,.14,.05],M.trk,TC);b.box([X,.03,.03],[w*.8,.03,.03],M.trk,TC)}});// 备用履带板
 const jer=(b,x,y,z,ry=0,c='#5a5a3c')=>b.in([x,y,z],[ry],b=>{b.box([0,.23,0],[.17,.46,.34],P0,c,{riv:0});for(const k of[-1,1])b.box([k*.087,.23,0],[.006,.30,.22],P0,c,{riv:0});b.box([0,.48,.0],[.03,.03,.24],M.gun,GM)});
@@ -32,6 +33,7 @@ const dec=(b,p,ry,rx,R,k,w=1)=>b.in(p,[ry,rx],b=>{const s=R*1.12;b.poly([[-s*w,-
 // ---------- 行走部分 ----------
 const rwl=(b,o)=>{/* 一只负重轮，轴沿 x，外侧朝 +x */const{r,w,t='rub',c}=o,ti=t==='stl'?0:o.ti??.055,q=r-ti;if(ti)b.lathe([-w/2,0,0],[1,0,0],[[0,q],[0,r-.008],[.012,r],[w-.012,r],[w,r-.008],[w,q]],20,M.rub,RB,{cr:.6});
  if(t==='sp'){/* 辐条：谢尔曼一类 */b.lathe([-w*.42,0,0],[1,0,0],[[0,q-.05],[0,q],[w*.84,q],[w*.84,q-.05],[0,q-.05]],20,P0,c,{cr:.5});for(let i=0;i<6;i++){const a=i/6*2*PI;b.bar([0,0,0],[0,sin(a)*(q-.03),cos(a)*(q-.03)],.075,w*.5,P0,c,[0,-cos(a),sin(a)])}b.lathe([-w*.4,0,0],[1,0,0],[[0,0],[0,r*.30],[w*.7,r*.28],[w*.95,r*.17],[w*1.0,0]],12,P0,c,{cr:.6});return}
+ if(t==='star'){/* 海星形五辐轮：苏式坦克 */b.lathe([-w/2+.006,0,0],[1,0,0],[[0,0],[0,q],[w*.94,q],[w*.94,q*.86],[w*.62,q*.80],[w*.62,q*.34],[w*.94,q*.26],[w*1.02,q*.18],[w*1.05,0]],20,P0,c,{cr:.55});for(let i=0;i<5;i++){const a=i/5*2*PI;b.bar([w*.22,sin(a)*q*.2,cos(a)*q*.2],[w*.22,sin(a)*q*.86,cos(a)*q*.86],q*.26,w*.36,P0,c,[0,-cos(a),sin(a)]);const e=a+PI/5;b.cyl([w*.12,sin(e)*q*.56,cos(e)*q*.56],[w*.135,sin(e)*q*.56,cos(e)*q*.56],q*.15,q*.15,10,M.dark,'#100f0d')}return}
  const dp=o.dp??.30;b.lathe([-w/2+.006,0,0],[1,0,0],[[0,0],[0,q],[w*.94,q],[w*.94,q*.88],[w*(.94-dp),q*.78],[w*(.94-dp),q*.36],[w*.90,q*.30],[w*1.02,q*.20],[w*1.05,0]],20,P0,c,{cr:.55});const n=o.hol??8;for(let i=0;i<n;i++){const a=(i+.5)/n*2*PI,h=o.hr||q*.10,x=w*(.44-dp)+.004;b.cyl([x,sin(a)*q*.58,cos(a)*q*.58],[x+.006,sin(a)*q*.58,cos(a)*q*.58],h,h,8,M.dark,'#100f0d',{})}for(let i=0;i<6;i++){const a=i/6*2*PI;b.cyl([w*.40,sin(a)*q*.25,cos(a)*q*.25],[w*.44,sin(a)*q*.25,cos(a)*q*.25],.014,.014,5,P0,c)}};
 const spk=(b,o)=>{/* 主动轮：齿圈加轮毂 */const{r,w,c,n=18}=o;for(const s of w>.24?[-1,1]:[0]){const x=s*w*.33;b.lathe([x-.018,0,0],[1,0,0],[[0,r*.55],[0,r*.93],[.036,r*.93],[.036,r*.55]],22,P0,c,{cr:.4});for(let i=0;i<n;i++){const a=i/n*2*PI;b.in([x,sin(a)*r*.95,cos(a)*r*.95],[0,-a,0],b=>b.box([0,0,0],[.034,.05,r*.13],M.iron,GL))}}b.lathe([-w*.36,0,0],[1,0,0],[[0,0],[0,r*.60],[w*.12,r*.62],[w*.60,r*.62],[w*.74,r*.40],[w*.86,r*.36],[w*.90,0]],16,P0,c,{cr:.6});for(let i=0;i<8;i++){const a=(i+.5)/8*2*PI;b.cyl([w*.30,sin(a)*r*.48,cos(a)*r*.48],[w*.35,sin(a)*r*.48,cos(a)*r*.48],r*.07,r*.07,6,M.dark,'#100f0d')}};
 const idl=(b,o)=>{const{r,w,c,sp=7}=o;b.lathe([-w*.4,0,0],[1,0,0],[[0,r-.07],[0,r],[w*.8,r],[w*.8,r-.07],[0,r-.07]],20,o.rub?M.rub:M.iron,o.rub?RB:GL,{cr:.5});for(let i=0;i<sp;i++){const a=i/sp*2*PI;b.bar([0,0,0],[0,sin(a)*(r-.05),cos(a)*(r-.05)],r*.20,w*.4,P0,c,[0,-cos(a),sin(a)])}b.lathe([-w*.42,0,0],[1,0,0],[[0,0],[0,r*.32],[w*.80,r*.30],[w*.92,r*.18],[w*.95,0]],12,P0,c,{cr:.6})};
@@ -124,9 +126,9 @@ V.chi={T:CHT,ex:[-1.0,1.2,-1.8],hull:(b,c)=>chiH(b,c),tur:[-.10,1.44,.18],turf:(
 V.shi={T:CHT,ex:[-1.0,1.2,-1.8],hull:(b,c)=>chiH(b,c),tur:[-.05,1.44,.18],turf:(b,c)=>{/* 新炮塔：加长，后头带尾舱 */pr(b,sy([[0,.92],[.40,.90],[.74,.30],[.76,-.62],[.52,-1.18],[0,-1.20]]),0,.62,c,{t:[.90,.93],c0:[0,-.1]});cup(b,.28,.62,-.30,.26,.16,c,6);hatq(b,-.30,.62,-.35,.42,.44,c);box(b,[0,.31,.94],[.50,.36,.16],c);b.lathe([0,.32,-1.14],[0,0,-1],[[0,.12],[.05,.11],[.09,.05],[.09,0]],12,P0,c);for(const s of[-1,1])dec(b,[s*.745,.32,-.35],s*(PI/2+.06),-.10,.13,24)},gun:[.047,1.62,{sl:[.20,2.4]}],gp:[0,.31,1.0],mg:[[0,.32,-1.24,0],[-.46,1.22,1.55]]};
 export const V2=V,has=k=>{const v=k.slice(0,k.indexOf('/'));return v==='mg'||!!V[v]};
 // 给别的车型文件用的工具
-export const KIT={hx,pr,sy,cast,box,rl,hat,hatq,cup,lamp,vis,grl,lnk,jer,roll,cable,tools,pipe,dec,fend,brk,gunb,tyre,mud,GM,GL,DK,RB,TC,WL,RU,P0};
+export const KIT={skirt,rwl,loop,hx,pr,sy,cast,box,rl,hat,hatq,cup,lamp,vis,grl,lnk,jer,roll,cable,tools,pipe,dec,fend,brk,gunb,tyre,mud,GM,GL,DK,RB,TC,WL,RU,P0};
 // ---------- 机枪 ----------
-const MGS={ball:(b,c)=>{b.lathe([0,0,-.08],[0,0,1],[[0,0],[.0,.07],[.05,.09],[.10,.05]],12,P0,c,{cr:1});b.cyl([0,0,0],[0,0,.34],.014,.011,8,M.gun,GM);b.cyl([0,0,.02],[0,0,.18],.022,.020,8,M.gun,GL)},
+export const MGS={nil:(b,c)=>b.box([0,0,-.02],[.01,.01,.02],M.dark,DK),ball:(b,c)=>{b.lathe([0,0,-.08],[0,0,1],[[0,0],[.0,.07],[.05,.09],[.10,.05]],12,P0,c,{cr:1});b.cyl([0,0,0],[0,0,.34],.014,.011,8,M.gun,GM);b.cyl([0,0,.02],[0,0,.18],.022,.020,8,M.gun,GL)},
  bren:(b,c)=>{b.box([0,0,-.12],[.05,.08,.36],M.gun,GM);b.cyl([0,.01,.05],[0,.01,.52],.014,.012,8,M.gun,GL);b.box([0,.13,-.05],[.026,.18,.08],M.gun,GL,{r:[0,.2,0]});b.box([0,-.02,-.38],[.04,.10,.20],M.wood,WL)},
  mg34:(b,c)=>{b.box([0,0,-.15],[.055,.08,.42],M.gun,GM);b.cyl([0,.01,.05],[0,.01,.60],.023,.023,10,M.gun,GL);b.box([0,-.02,-.45],[.04,.11,.22],M.gun,'#1f1e1c');b.lathe([.03,.0,-.08],[1,0,0],[[0,.055],[.07,.055]],12,M.gun,GL,{cap:'ab'})},
  mg42:(b,c)=>{b.box([0,0,-.15],[.06,.08,.44],M.gun,GM);b.box([0,.01,.32],[.045,.055,.52],M.gun,GL);b.box([0,-.02,-.46],[.04,.11,.22],M.wood,'#5a3a22');b.lathe([.03,.0,-.08],[1,0,0],[[0,.055],[.07,.055]],12,M.gun,GL,{cap:'ab'})}};
@@ -141,8 +143,8 @@ const PART={hull:(b,v,n)=>{v.hull(b,COL2[n],n);if(v.T?.ro)0},trk:(b,v)=>trk(b,v.
 // 舱口：拼模型时顺手记下来 [x, y, z, 半径, 方的?]，车长从这儿探身
 export const HT={};
 export const part=k=>{const[v,p,n,i]=k.split('/');return memo[k]??=mk(b=>{if(v==='mg')return MGS[p](b,COL2[n]);b.H=[];PART[p](b,V[v],NT(n),+i||0);if(p==='tur'||p==='hull')HT[v+'/'+p]=b.H})};
-const CM={de2:{k:1,a:COL2.de2,b:'#525c3a',c:'#6e4b33',s:.15},it2:{k:1,a:COL2.it2,b:'#62693f',c:'#7a4e36',s:.17},jp2:{k:1,a:COL2.jp2,b:'#47522f',c:'#5b3f29',s:.17},fr2:{k:1,a:COL2.fr2,b:'#7b6a45',c:'#3b3927',s:.16,e:1}};
-export const camo=k=>{const q=k.split('/');return q[0]==='mg'||/^t[rkb][klr]$/.test(q[1])||q[1]==='rl'?{}:CM[NT(q[2])]||{}};
+export const CMV={us8:{k:1,a:COL2.us8,b:'#5a4636',c:'#23241f',s:.13},gb8:{k:1,a:COL2.gb8,b:COL2.gb8,c:'#22241f',s:.12},cn8:{k:1,a:COL2.cn8,b:'#7a6c48',c:'#343c27',s:.14},ru8:{k:1,a:COL2.ru8,b:'#5a5f3d',c:'#33392a',s:.12},de2:{k:1,a:COL2.de2,b:'#525c3a',c:'#6e4b33',s:.15},it2:{k:1,a:COL2.it2,b:'#62693f',c:'#7a4e36',s:.17},jp2:{k:1,a:COL2.jp2,b:'#47522f',c:'#5b3f29',s:.17},fr2:{k:1,a:COL2.fr2,b:'#7b6a45',c:'#3b3927',s:.16,e:1}};
+export const camo=k=>{const q=k.split('/');return q[0]==='mg'||/^t[rkb][klr]$/.test(q[1])||q[1]==='rl'?{}:CMV[NT(q[2])]||{}};
 // 每件武器按 VEH2[].w 的次序：主炮在前，副炮、机枪随后
 const lay=k=>{const v=V[k];return v.lay??=(()=>{const g=[];if(v.gun)g.push(v.tur?['gun',v.gp,1]:['gun',v.g0,0]);if(v.gun2)g.push(['gun2',v.g2,0]);v.mg.forEach((m,i)=>g.push([v.mgk?'mg/'+v.mgk[i]:'mg/ball',m.slice(0,3),m.length>3?1:0]));return g})()};
 export const NG=k=>lay(k).length;

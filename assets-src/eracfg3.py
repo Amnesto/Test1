@@ -145,7 +145,7 @@ def gear3_(g,c):
         if not p or getattr(p[0],'rect',None) is None: return None
         X,Y,w,h=p[0].rect; return (xx-X)/w,(yy-Y)/h
     if k=='turban': # 帽芯：奥斯曼红色棱纹芯，其余同布色
-        put(ht,felt('#8a2420' if c.get('kavuk') else c.get('hatc','#cfc7b0')),1.,rough=.93,metal=0); w_=mk('tw'); s_=np.abs(np.sin(ah*3.5+hy*70+np.sin(ah*2)*1.2)); put(w_,hx(c.get('hatc','#cfc7b0'))*.60,ed(.05-s_*.26,.08)*.42,h=-2.2)
+        put(ht,felt('#8a2420' if c.get('kavuk') else c.get('hatc','#cfc7b0')),1.,rough=.93,metal=0); w_=mk('tw'); tv=np.interp(hy,[-.037,-.031,-.012,.018,.049,.077,.095,.102,.104],[0,.05,.22,.42,.60,.76,.88,.96,1]); tb=np.abs((ah+np.pi)%(2*np.pi)-np.pi)/np.pi; tp=(tv*5.6+1.15*tb+.12*np.sin(ah*2+1))%1.; te=np.minimum(tp,1-tp); tc=hx(c.get('hatc','#cfc7b0')); put(w_,tc*.62,.55*tp**2.2); put(w_,tc*.26,.80*ed(te-.030,.045),h=-3.2); put(w_,tc*.70,.35*ed(np.abs(np.sin(tp*np.pi*3+ah*1.3))-.10,.12),h=-1.)
     if k=='sallet': put(ht|br|tl,steel*scr,1.,rough=.30,metal=1.); put(ht,steel*.45,ed(ax-.0022,.0015)*(hy>.0)*.6,h=1.); put(ht,hx('#a8823c'),ed(np.hypot(((ah/(2*np.pi)*20)%1-.5)*.033,hy+.022)-.0040,.0015),rough=.35,metal=1.,h=1.8); t_=uv('tail2'); (put(tl,steel*.5,ed(-(t_[1]-.90),.03),h=1.) if t_ else 0)
     if k=='strad': put(ht|br,felt(c['hatc']),1.,rough=.95,metal=0); put(ht,hx('#c2a23f'),ed(np.abs(hy+.004)-.006,.002),rough=.5,h=1.)
     if k=='sennet': q=np.sin(np.hypot(x,hz)*900+hy*700); put(ht|br,hx(c['hatc'])*S1(1+.16*q+.12*mid),1.,rough=.92,metal=0); H[:]=H+(ht|br)*q*1.2; put(ht,hx('#121114'),ed(np.abs(hy+.004)-.015,.002),rough=.7,h=1.2); put(ht&fz,hx('#c2a23f'),ed(np.maximum(np.abs(hy+.004)-.005,np.abs(((x*90)%1)-.5)-.28),.05)*(ax<.045)*.8,rough=.5)

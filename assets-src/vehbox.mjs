@@ -1,5 +1,5 @@
 // 从坦克模型量出车身、履带、炮塔的外框，给命中计算用：node --import <three 的钩子> assets-src/vehbox.mjs > game/js/w1_box.js
-import {VEH} from '../game/js/w1_arms.js';
+import {VEH} from '../game/js/w1_arms.js';import '../game/js/w3_veh.js';import '../game/js/w3_vehs.js';
 import * as VE from '../game/js/w1_veh.js';
 const I=[1,0,0,0,0,1,0,0,0,0,1,0],r=v=>Math.round(v*100)/100;
 const bb=(k,mats)=>{const g=VE.part(k),X=[],Y=[],Z=[];/* 面积加权 */const P=g.p,Ix=g.i;for(let t=0;t<Ix.length;t+=3){const a=Ix[t],b=Ix[t+1],c=Ix[t+2];if(mats&&!mats.includes(g.c[a*4+3]))continue;const v=[a,b,c].map(j=>[P[j*3],P[j*3+1],P[j*3+2]]),e=(p,q)=>[q[0]-p[0],q[1]-p[1],q[2]-p[2]],u=e(v[0],v[1]),w=e(v[0],v[2]),A=Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])/2;for(const q of v){X.push([Math.abs(q[0]),A]);Y.push([q[1],A]);Z.push([q[2],A])}}

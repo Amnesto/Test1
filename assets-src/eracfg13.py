@@ -9,7 +9,7 @@ from eracfg5 import C_
 HAT13={'brod','adri','stah','bern','fura','papa','alph','bers','akap','offc','cmpg','tarc','gob'}
 _hat=E5.hat6; E5.HAT6|=HAT13; E5.hat6=lambda k,c:hat13(k,c) if k in HAT13 else _hat(k,c)
 C5.HATD5.update({'brod':(.11,.15),'adri':(.12,.13),'stah':(.11,.13),'bern':(.11,.13),'fura':(.08,.13),'papa':(.14,.13),'alph':(.12,.14),'bers':(.12,.13),'akap':(.09,.11),'offc':(.08,.13),'cmpg':(.13,.17),'tarc':(.10,.13),'gob':(.09,.12)})
-X13=(dict(pch13=150,bag13=230,spk13=240,tin13=60,lug13=40,crst13=70,fea13=80,flp13=90,jrk13=300,rol13=130,dag13=30,bino13=60,brs13=60),dict(pch13=60,bag13=60,spk13=64,tin13=20,lug13=8,crst13=24,fea13=26,flp13=30,jrk13=90,rol13=40,dag13=10,bino13=18,brs13=16),dict(pch13=16,bag13=14,spk13=18,tin13=8,crst13=8,fea13=10,flp13=8,jrk13=26,rol13=14,bino13=6))
+X13=(dict(pch13=150,bag13=230,spk13=240,tin13=60,lug13=40,crst13=70,fea13=80,flp13=210,jrk13=300,rol13=130,dag13=30,bino13=60,brs13=60),dict(pch13=60,bag13=60,spk13=64,tin13=20,lug13=8,crst13=24,fea13=26,flp13=60,jrk13=90,rol13=40,dag13=10,bino13=18,brs13=16),dict(pch13=16,bag13=14,spk13=18,tin13=8,crst13=8,fea13=10,flp13=8,jrk13=26,rol13=14,bino13=6))
 def brim13(fn,n=36,s=(0,0,1,.20)): return sheet('brim',fn,n,3,'hat',s,hd_,T=pl)
 def stahl(aus=0):
     """M16 钢盔：圆顶，前檐平伸，到鬓角一折，两侧和脑后往下外张；aus=奥匈贝恩多夫式，张得平缓，顶上一枚圆钮"""

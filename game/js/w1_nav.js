@@ -15,11 +15,16 @@ export class Nav{
    if(wr)c+=wr/4*(k===0?9:k===1?.4:k===2?1.2:k===3?40:30);if(tr)c+=k===0?.8:k===1?2.2:k===2?7:k===3?INF:14;else if(dp<-.7&&k)c+=k===1?.6:k===2?1:3;
    if(box===1)c=k===0?INF:INF;else if(box)c+=k?3:.6;if(ru)c=k===0?c+1.2:k===1?c+6:INF;if(c>1e8)c=INF;this.c[k][q]=c}}
  // 地上变了样：重算一圈
- touch(x,z,r){for(let j=max(0,floor((z-r-O)/4)-1);j<=min(N-1,floor((z+r-O)/4)+1);j++)for(let i=max(0,floor((x-r-O)/4)-1);i<=min(N-1,floor((x+r-O)/4)+1);i++)this.cell(i,j)}
+ touch(x,z,r){this.mk=null;for(let j=max(0,floor((z-r-O)/4)-1);j<=min(N-1,floor((z+r-O)/4)+1);j++)for(let i=max(0,floor((x-r-O)/4)-1);i<=min(N-1,floor((x+r-O)/4)+1);i++)this.cell(i,j)}
  idx(x,z){return clamp(floor((z-O)/4),0,N-1)*N+clamp(floor((x-O)/4),0,N-1)}
+ // 整张图连成一片的那块地（最大的一片）：四面被楼围死的院子不在里头
+ main(k){const M=this.mk??={};if(M[k])return M[k];const C=this.c[k],L=new Int32Array(N*N),Q=new Int32Array(N*N);let n=0,bn=0,bl=0;for(let s=0;s<N*N;s++){if(L[s]||C[s]>=INF)continue;let h=0,t=0;L[s]=++n;Q[t++]=s;while(h<t){const q=Q[h++],i=q%N,j=q/N|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const I=i+a,J=j+b;if(I<0||J<0||I>=N||J>=N)continue;const e=J*N+I;if(!L[e]&&C[e]<INF){L[e]=n;Q[t++]=e}}}if(t>bn){bn=t;bl=n}}const R=new Uint8Array(N*N);for(let q=0;q<N*N;q++)R[q]=L[q]===bl?1:0;return M[k]=R}
+ open(x,z,k){return this.main(k)[this.idx(x,z)]===1}
  cost(x,z,k){return this.c[k][this.idx(x,z)]}
  // 离得最近的站得住的地方
- snap(x,z,k){if(this.cost(x,z,k)<INF)return[x,z];const i=floor((x-O)/4),j=floor((z-O)/4);for(let r=1;r<26;r++){let b=null,bd=1e9;for(let a=-r;a<=r;a++)for(const[p,q]of[[a,-r],[a,r],[-r,a],[r,a]]){const I=i+p,J=j+q;if(I<0||J<0||I>=N||J>=N||this.c[k][J*N+I]>=INF)continue;const X=O+4*I+2,Z=O+4*J+2,d=hypot(X-x,Z-z);if(d<bd){bd=d;b=[X,Z]}}if(b)return b}return[x,z]}
+ snap(x,z,k){if(this.cost(x,z,k)<INF)return[x,z];let w=null;const i=floor((x-O)/4),j=floor((z-O)/4);for(let r=1;r<26;r++){let b=null,bd=1e9;for(let a=-r;a<=r;a++)for(const[p,q]of[[a,-r],[a,r],[-r,a],[r,a]]){const I=i+p,J=j+q;if(I<0||J<0||I>=N||J>=N||this.c[k][J*N+I]>=INF)continue;const X=O+4*I+2,Z=O+4*J+2,d=hypot(X-x,Z-z)+(this.wall(x,z,X,Z)?40:0);if(d<bd){bd=d;b=[X,Z]}}if(b&&(bd<40||r>3||w)){return w&&w[1]<bd?w[0]:b}if(b&&(!w||bd<w[1]))w=[b,bd]}return w?w[0]:[x,z]}
+ // 两点中间隔着墙没有
+ wall(x0,z0,x1,z1){const W=this.W,n=ceil(hypot(x1-x0,z1-z0)/.4);for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n,L=W.boxes(x,z);if(L)for(const b of L)if(!b.thin&&!b.hs?.[0]?.ru&&W.inb(b,x,z,.02))return true}return false}
  seg(k,x0,z0,x1,z1){const C=this.c[k],d=hypot(x1-x0,z1-z0),n=max(1,ceil(d/2));let s=0;for(let i=0;i<=n;i++){const c=C[this.idx(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n)];if(c>=INF)return INF;s+=c}return s/(n+1)*d}
  // 绕开危险：dg(x,z) 额外的过路费
  path(x0,z0,x1,z1,k,dg){const C=this.c[k],a=this.snap(x0,z0,k),b=this.snap(x1,z1,k),S=this.idx(a[0],a[1]),E=this.idx(b[0],b[1]);if(S===E||!dg&&this.seg(k,a[0],a[1],b[0],b[1])<hypot(a[0]-b[0],a[1]-b[1])*1.25)return[[x1,z1]];const st=++this.st,{g,fr,sp,cl,HQ,HF}=this;let hn=0;const ex=E%N,ez=E/N|0,H=q=>{const u=abs(q%N-ex),v=abs((q/N|0)-ez);return(u>v?u+.4142*v:v+.4142*u)*4*.95},push=(q,f)=>{let i=hn++;while(i){const p=(i-1)>>1;if(HF[p]<=f)break;HF[i]=HF[p];HQ[i]=HQ[p];i=p}HF[i]=f;HQ[i]=q},pop=()=>{const r=HQ[0],f=HF[--hn],q=HQ[hn];let i=0;for(;;){let c=2*i+1;if(c>=hn)break;if(c+1<hn&&HF[c+1]<HF[c])c++;if(HF[c]>=f)break;HF[i]=HF[c];HQ[i]=HQ[c];i=c}HF[i]=f;HQ[i]=q;return r};

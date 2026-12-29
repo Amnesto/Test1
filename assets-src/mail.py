@@ -3,7 +3,7 @@ import json,numpy as np,cv2,sys
 R='/home/user/total-war/assets-src/raw/';O='/home/user/total-war/game-bin/'
 lin=lambda c:(c/255.)**2.2; srgb=lambda c:np.clip(c,0,1)**(1/2.2)*255
 def run(k,go=1,T=.105):
-    J=json.load(open(O+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); im=cv2.imread(R+k+'_c.webp'); h,w=im.shape[:2]; cav=w>h; sx=.5 if cav else 1; r=(.8214*sx,.9026,.9946*sx,.9958); f=None
+    J=json.load(open(R+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); im=cv2.imread(R+k+'_c.webp'); h,w=im.shape[:2]; cav=w>h; sx=.5 if cav else 1; r=(.8214*sx,.9026,.9946*sx,.9958); f=None
     for l,e in enumerate(J['lods']):
         V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3); U=np.frombuffer(bytes(b),'<u2',e['U'][1],e['U'][0]).reshape(-1,2)/65535; y0=V[U[:,0]<.5,1].max()-1.80 if cav else 0
         m=(U[:,0]>r[0]-.002)&(U[:,0]<r[2]+.002)&(U[:,1]>r[1]-.002)&(U[:,1]<r[3]+.002)

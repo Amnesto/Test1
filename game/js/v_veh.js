@@ -17,10 +17,10 @@ const PRT={
  hch:b=>{/* 开着的圆舱口：黑洞、门圈、竖着的盖子 */b.lathe([0,0,0],[0,1,0],[[.004,0],[.004,1]],20,M.dark,DK);b.in([0,.02,-1.02],[0,-1.75,0],b=>{b.lathe([0,0,-1.0],[0,1,0],[[0,0],[0,.98],[.07,.95],[.10,0]],18,M.paint,'#777',{})})},
  hcq:b=>{b.poly([[-1,.004,-1],[-1,.004,1],[1,.004,1],[1,.004,-1]],M.dark,DK,[-1,-1]);for(const s of[-1,1])b.in([s*1.02,.02,0],[0,0,-s*1.25],b=>b.box([s*.48,.03,0],[.94,.05,1.9],M.paint,'#777',{riv:0}))},
  rng:b=>{b.lathe([0,0,0],[0,1,0],[[.012,0],[.012,1]],26,M.dark,DK);b.lathe([0,0,0],[0,1,0],[[0,1.10],[.035,1.08],[.035,1.0],[0,.98]],26,M.iron,'#4a3a2c')}};
-const memo={},part=k=>memo[k]??=mk(PRT[k]);
-const scl=(m,s)=>{const o=m.slice();for(const j of[0,1,2,4,5,6,8,9,10])o[j]*=s;return o};
+export const memo={},part=k=>memo[k]??=mk(PRT[k]);
+export const scl=(m,s)=>{const o=m.slice();for(const j of[0,1,2,4,5,6,8,9,10])o[j]*=s;return o};
 // 射线打在网格的哪个三角上：[距离, 法线]
-const cast=(g,o,d,far=5)=>{const P=g.p,I=g.i;let bt=far,bn=null;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,e1=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],e2=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]],h=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],q=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(abs(q)<1e-9)continue;const f=1/q,s=[o[0]-P[a],o[1]-P[a+1],o[2]-P[a+2]],u=f*(s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);if(u<0||u>1)continue;const k=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]],v=f*(d[0]*k[0]+d[1]*k[1]+d[2]*k[2]);if(v<0||u+v>1)continue;const x=f*(e2[0]*k[0]+e2[1]*k[1]+e2[2]*k[2]);if(x>.01&&x<bt){bt=x;bn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]]}}if(!bn)return null;const l=hypot(...bn)||1;let n=bn.map(x=>x/l);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0)n=n.map(x=>-x);return[bt,n]};
+export const cast=(g,o,d,far=5)=>{const P=g.p,I=g.i;let bt=far,bn=null;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,e1=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],e2=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]],h=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],q=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(abs(q)<1e-9)continue;const f=1/q,s=[o[0]-P[a],o[1]-P[a+1],o[2]-P[a+2]],u=f*(s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);if(u<0||u>1)continue;const k=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]],v=f*(d[0]*k[0]+d[1]*k[1]+d[2]*k[2]);if(v<0||u+v>1)continue;const x=f*(e2[0]*k[0]+e2[1]*k[1]+e2[2]*k[2]);if(x>.01&&x<bt){bt=x;bn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]]}}if(!bn)return null;const l=hypot(...bn)||1;let n=bn.map(x=>x/l);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0)n=n.map(x=>-x);return[bt,n]};
 const rot=(p,a)=>{const c=cos(a),s=sin(a);return[c*p[0]-s*p[2],p[1],s*p[0]+c*p[2]]};
 export class VehLife{
  constructor(w){this.w=w}
@@ -47,7 +47,7 @@ export class VehLife{
  // 下车接履带的两个人
  fixer(u,c,n,m,a,now,rn,kd,look){const s=u.pt.L>1?1:-1,W=u.V.wid/2+.62,z=n?-.9:.75,P=M4.pt(m,[s*W,0,z]);P[1]=this.w.fd.y(P[0],P[2]);if(!this.clip(n?'gbr':'mgL',now,rn*3))return;this.man(kd,P[0],P[1],P[2],a-s*PI/2+(n?.35:-.25),rn,look)}
  // ---------- 弃车的人 ----------
- bail(now,al,emit){const s=this.w.s,V=this.V,B=s.bo;if(!B?.length)return;this.emit=emit;for(const o of B){const X=o.px+(o.x-o.px)*al,Z=o.pz+(o.z-o.pz)*al,h=o.pa+wrap(o.a-o.pa)*al,g=this.w.fd.y(X,Z),u=s.units[o.un],kd=crewKd(o.kd,u?.vk),look=u?.k.look||0,gun=armKey('pst',u?.nat2);let Y=g;if(V.hide(u||{side:o.side})&&o.s<2&&hypot(X-V.c.x,Z-V.c.z)>260)continue;
+ bail(now,al,emit){const s=this.w.s,V=this.V,B=s.bo;if(!B?.length)return;this.emit=emit;for(const o of B){const X=o.px+(o.x-o.px)*al,Z=o.pz+(o.z-o.pz)*al,h=o.pa+wrap(o.a-o.pa)*al,g=this.w.fd.y(X,Z),u=s.units[o.un],kd=o.kp||crewKd(o.kd,u?.vk),look=u?.k.look||0,gun=armKey('pst',u?.nat2);let Y=g;if(V.hide(u||{side:o.side})&&o.s<2&&hypot(X-V.c.x,Z-V.c.z)>260)continue;
    if(o.s<0){const e=o.t-now;if(e>.55)continue;/* 从车上跳下来 */const f=1-e/.55;Y=g+o.h*(1-f*f);if(!this.clip('up',.35+f*.6))continue}
    else if(o.s===0){o.ph=fr((o.ph??o.rn)+max(0,now-(o.pn??now))*clamp(o.v/3.7,.45,1.4)/.66);o.pn=now;if(!this.clip(o.w?'scrun':'srun',o.ph*(this.V.tp.clips.wwi[o.w?'scrun':'srun']?.T||1)))continue}
    else if(o.s===1){if(!this.clip('kidle',now,o.rn*4))continue}

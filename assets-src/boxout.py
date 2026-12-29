@@ -7,7 +7,7 @@ def rad(V,y=.865):
     q=V[(abs(V[:,1]-y)<.04)]; n=np.linalg.norm(q[:,[0,2]],axis=1); d=(q[:,[0,2]]@D[[0,2]])/n; return np.percentile(n[d>.93],90) if (d>.93).sum()>3 else None
 if __name__=='__main__':
     for k in sys.argv[1:]:
-        J=json.load(open(O+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); r=None; o=[]
+        J=json.load(open(R+k+'.json')); b=bytearray(open(R+k+'.bin','rb').read()); r=None; o=[]
         for e in J['lods']:
             V=np.frombuffer(bytes(b),'<f4',e['V'][1],e['V'][0]).reshape(-1,3).copy(); N=np.frombuffer(bytes(b),'i1',e['N'][1],e['N'][0]).reshape(-1,4).copy(); U=np.frombuffer(bytes(b),'<u2',e['U'][1],e['U'][0]).reshape(-1,2)/65535
             m=(U[:,0]>.795)&(U[:,0]<.885)&(U[:,1]>.79)&(U[:,1]<.87)&(np.linalg.norm(V-C0,axis=1)<.13)

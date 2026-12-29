@@ -30,7 +30,7 @@ export const HOUSE={
     /* 敌人进了屋，屋里人手够就反过来清 */if(both&&!u.as&&u.cls==='inf'&&!u.guns&&u.mode==='auto'&&u.order.t!=='move'&&u.morale>38&&t>(u.csT||0)){u.csT=t+3;const me=B.us.filter(v=>v.side===u.side&&!v.guns).reduce((c,v)=>c+this.cntIn(v,h),0),he=B.tot[1-u.side];if(this.cntIn(u,h)>=2&&me>=he*1.25)this.storm(u,h,null,1)}}
    if(h.fire>.55)for(const u of B.us)for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]&&this.ins[i]===h&&this.r()<.014)this.kill(i,-1,{side:1-u.side,x:h.x,z:h.z,kills:0},'f')}},
  cntIn(u,h){let n=0;for(let i=u.o;i<u.o+u.n0;i++)if(this.alive[i]&&this.ins[i]===h)n++;return n},
- hname(h){const N={flat:'公寓楼',shell:'烧空的公寓',plant:'厂房',frame:'厂房废墟',depot:'仓库大楼',reich:'国会大厦',abbey:'修道院',silo:'谷仓塔',church:'教堂',chapel:'小教堂',manor:'庄园',barn:'谷仓',hall:'长屋',station:'车站',castle:'城堡',windmill:'风车',granary:'粮仓',cntemple:'庙'};return N[h.k]||'那栋房子'},
+ hname(h){const N={slab:'板楼',hut6:'营房',h1:'瓦房',h2:'小洋楼',tower8:'岗楼',tower6:'瞭望塔',chkp:'岗亭',flat:'公寓楼',shell:'烧空的公寓',plant:'厂房',frame:'厂房废墟',depot:'仓库大楼',reich:'国会大厦',abbey:'修道院',silo:'谷仓塔',church:'教堂',chapel:'小教堂',manor:'庄园',barn:'谷仓',hall:'长屋',station:'车站',castle:'城堡',windmill:'风车',granary:'粮仓',cntemple:'庙'};return N[h.k]||'那栋房子'},
  leave(u,h){const t=this.threat(u,u.x,u.z,null);let b=null,bs=-1e9;for(let q=0;q<16;q++){const a=q/16*2*PI,r=h.r+9,x=h.x+sin(a)*r,z=h.z+cos(a)*r;if(this.nv.cost(x,z,0)>9||this.solid(x,z))continue;const s=-(sin(a)*t[0]+cos(a)*t[1])*6-hyp(x-u.x,z-u.z)*.15-(this.houseAt(x,z,2)?9:0);if(s>bs){bs=s;b=[x,z]}}if(b){u.order={t:'move',x:b[0],z:b[1],run:true};this.go(u,b[0],b[1],null,true,0,null,{nohouse:1})}},
  // ---------- 进驻：谁站哪个窗口 ----------
  // 迎敌的那几面多站人，别的面也留人看着；人多了再派人守门、守楼梯。机枪手、狙击手先挑，所以好位子排前头
@@ -158,7 +158,7 @@ export const HOUSE={
  // 火焰、贴身的东西够不够得着：隔着楼板、墙就不算
  close1(a,b){const p=this.ins[a],q=this.ins[b];if(!p?.pn&&!q?.pn)return true;return p===q&&this.seeIn(a,b)&&abs(this.fl[a]-this.fl[b])<1.8},
  // 架在楼上窗口的机枪从多高打出去
- gunE(u,X,Z){const g=u.guns?.[0];return g&&g.y!=null&&g.x===X&&g.z===Z?max(1,g.y+.62-this.w.y(X,Z)):1.3},
+ gunE(u,X,Z){if(u.cls==='air')return u.gy_||20;const g=u.guns?.[0];return g&&g.y!=null&&g.x===X&&g.z===Z?max(1,g.y+.62-this.w.y(X,Z)):1.3},
  // 屋里的敌人被发现过没有
  foeSeen(h,side){for(const e of h.B?.us||[])if(e.side!==side&&e.n>0&&e.seen<20)return true;return false},
  // ---------- 界面要的 ----------

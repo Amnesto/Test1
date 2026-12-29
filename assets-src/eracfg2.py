@@ -293,7 +293,7 @@ def gear2_(g,c):
     if k in('spang','spangc','spec','great','kettle','basc','bascop','turbhelm','mam','mong','ming','tang','song'):
         hm=steel if not c.get('lamc') or hx(c['lamc']).mean()>.12 or c.get('gild') else steel*.42
         if c.get('gild') and k in('tang','song','ming','mong'): hm=np.array([.66,.56,.34])
-        put(mk('hat','brim','cheek','nasal','tail2'),hm*scr,1.,rough=.32,metal=1.)
+        put(mk('hat','brim','cheek','nasal','spec2','tail2'),hm*scr,1.,rough=.32,metal=1.)
         if k in('spang','spangc','spec'):
             rb=np.abs((ah/(2*np.pi)*4+.0)%1-.5); rb=.5-rb; put(ht,(gold if c.get('gild') or c.get('trim')=='#c2a23f' else steel*.55),np.clip(ed(rb-.055,.02)*(hy>.0)+ed(np.abs(hy+.022)-.017,.002),0,1),rough=.36,metal=1.,h=1.6); put(ht,steel*.3,ed(np.hypot(((ah/(2*np.pi)*24)%1-.5)*.028,hy+.022)-.0042,.0015),h=1.5)
         if k=='great':

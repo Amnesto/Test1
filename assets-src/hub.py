@@ -5,7 +5,7 @@ from anim import BI
 R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game-bin/'
 TY=dict(V='<f4',N='i1',U='<u2',J='u1',W='u1',C='u1')
 for k in sys.argv[1:]:
-    J=json.load(open(A+k+'.json'))
+    J=json.load(open(R+k+'.json'))
     if J.get('hub'): print(k,'已有'); continue
     b=open(R+k+'.bin','rb').read(); out=b''; log=[]
     for li,e in enumerate(J['lods']):
@@ -28,4 +28,4 @@ for k in sys.argv[1:]:
             I=np.r_[I,np.array(F,I.dtype)]; e['verts']=n+ns+1; e['tris']=len(I); log.append(ns)
         D['I']=I
         for t in 'VNUJWCI': out+=b'\0'*((-len(out))%4); a_=D[t]; e[t]=[len(out),int(a_.size)]; out+=a_.tobytes()
-    J['hub']=1; open(R+k+'.bin','wb').write(out); json.dump(J,open(A+k+'.json','w'),separators=(',',':')); print('盾帽',k,log)
+    J['hub']=1; open(R+k+'.bin','wb').write(out); json.dump(J,open(R+k+'.json','w'),separators=(',',':')); print('盾帽',k,log)

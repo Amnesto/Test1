@@ -1,5 +1,6 @@
 """500–1453 与 1853–1900 的头盔、盾牌、甲衣、兵器几何。沿用 era.py 的工具；上色在 eracfg2.py"""
 from era import *
+from man import normals
 BR=(0,0,1,.20); TL=(0,.21,1,.20)
 S_=(.35,.93,.15,.07); SC_=(.55,.93,.2,.07); SP_=(.78,.93,.2,.07)
 def dome(name,prof,n=22,sx=.90,sz=1.12,fl=0,k=0,v0=0):
@@ -15,21 +16,115 @@ def brimr(w=.05,dip=.02,n=36,front=0.,back=0.,r=.103,y=-.034,side=0.,sx=.92,sz=1
 def tail3(hw=1.35,top=-.034,lo=-.17,r=.103,fl=.030,name='tail2',n=16,sz=1.10,flare2=0.):
     """护颈帘：从盔沿垂到肩后。hw 半角（从正后方量）"""
     return sheet(name,lambda u,v:(lambda a,q:(math.sin(a)*q*.95,top+(lo-top)*v,math.cos(a)*q*sz-.018*v*v))(math.pi+(u-.5)*2*hw,r+fl*v**1.3+flare2*v**4),n,6,'hat',TL,hd_,T=pl)
-def avent(top=-.045,face=.62,r1=.150,lo=1.395,n=34,name='avent'):
-    """锁子甲护颈：脸前敞开，下摆铺在肩上"""
+_HR=None
+ZC=.050 # 量头围用的轴：过头心，竖直
+def headr(a,y):
+    """头和脖子在方位 a（0=正前）、高度 y 处离轴多远。往下多带一点：布和锁子从下巴尖直接垂下去，不会凹进喉咙"""
+    global _HR
+    if _HR is None:
+        import os,scipy.ndimage as nd
+        Z=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'head_lod.npz')); T=Z['V0'][[f for f in Z['F0']]] if 'F0' in Z.files else None; Q=Z['V0'].astype(float)
+        if T is None: Q=Z['PM'].reshape(-1,3).astype(float); Q=Q[np.isfinite(Q).all(1)&(Q[:,1]>1.38)&(Q[:,1]<1.70)&(np.abs(Q[:,0])<.12)]; Q=np.concatenate([Q,Z['V0'].astype(float)])
+        r=np.hypot(Q[:,0],Q[:,2]-ZC); ia=((np.arctan2(np.abs(Q[:,0]),Q[:,2]-ZC)/math.pi)*48).astype(int).clip(0,47); iy=((Q[:,1]-1.36)/.006).astype(int).clip(0,55); H=np.zeros((56,48)); np.maximum.at(H,(iy,ia),r)
+        for _ in range(3): H=np.where(H>0,H,nd.grey_dilation(H,(3,3),mode='nearest'))
+        H=np.maximum(H,nd.grey_dilation(H,footprint=np.array([[0],[0],[0],[1],[1]]),mode='nearest')*.985); H=np.maximum(H,nd.gaussian_filter(nd.grey_dilation(H,(3,3),mode='nearest'),1.,mode='nearest')); _HR=H
+    import scipy.ndimage as nd
+    a=np.abs((np.asarray(a)+math.pi)%(2*math.pi)-math.pi); a,y=np.atleast_1d(a),np.atleast_1d(y); r=nd.map_coordinates(_HR,[(y-1.36)/.006-.5,a/math.pi*48-.5],order=1,mode='nearest'); return r if len(r)>1 else r[0]
+def snug(P,gap=.006,lo=1.40):
+    """凡是陷进头里的点推到头皮外面"""
+    for q in P:
+        V=q.V.copy(); a=np.arctan2(V[:,0],V[:,2]-ZC); r=np.hypot(V[:,0],V[:,2]-ZC); R=headr(a,V[:,1])+gap; k=np.where((V[:,1]>lo)&(V[:,1]<1.66),np.maximum(R/np.maximum(r,1e-6),1),1); V[:,0]*=k; V[:,2]=ZC+(V[:,2]-ZC)*k; q.V=V
+    return P
+def faceop(P,hw=.060,top=1.590,bot=1.449,p=2.7,names=None,lip=1):
+    """在脸前裁出一个圆角开口（bot=None 时下面敞着），切口整齐；再从切口往里折一圈边，贴到脸上"""
+    yc=(top+(bot if bot is not None else top-.12))/2; hy=top-yc
+    def phi(v):
+        if v[2]<ZC+.012: return 1.
+        dy=(v[1]-yc)/hy
+        if bot is None: dy=max(0,dy)
+        return (abs(v[0]/hw)**p+abs(dy)**p)**(1/p)-1
+    for q in P:
+        if names and q.name not in names: continue
+        V=[np.array(v) for v in q.V]; W=[np.array(w) for w in q.W]; f=[phi(v) for v in V]; F=[];U=[]; cache={}
+        if min(f)>=0: continue
+        def cut(i,j):
+            k=(min(i,j),max(i,j))
+            if k not in cache:
+                a,b=(i,j) if f[i]>=0 else (j,i); lo_,hi=0.,1.
+                for _ in range(18):
+                    m=(lo_+hi)/2
+                    if phi(V[a]*(1-m)+V[b]*m)>=0: lo_=m
+                    else: hi=m
+                V.append(V[a]*(1-lo_)+V[b]*lo_); W.append(W[a]*(1-lo_)+W[b]*lo_); f.append(0.); cache[k]=(len(V)-1,a,lo_)
+            n,a,t=cache[k]; return n,(t if a==i else 1-t)
+        rim={}
+        for face,uv in zip(q.F,q.UV):
+            face=list(face); m=len(face)
+            if all(f[i]>=0 for i in face): F.append(face); U.append(uv); continue
+            if all(f[i]<0 for i in face): continue
+            nf=[];nu=[];ed_=[]
+            for c in range(m):
+                i,j=face[c],face[(c+1)%m]; a,b=np.asarray(uv[c],float),np.asarray(uv[(c+1)%m],float)
+                if f[i]>=0: nf.append(i);nu.append(a)
+                if (f[i]>=0)!=(f[j]>=0): n,t=cut(i,j); nf.append(n);nu.append(a*(1-t)+b*t);ed_.append((n,nu[-1],f[i]>=0))
+            if len(nf)>=3: F.append(nf);U.append(np.array(nu))
+            if lip and len(ed_)==2:
+                (n0,u0,o0),(n1,u1,_)=ed_ if ed_[0][2] else ed_[::-1]
+                for n in(n0,n1):
+                    if n not in rim: # 折边贴到脸上
+                        v=V[n]; a=math.atan2(v[0],v[2]-ZC); r=math.hypot(v[0],v[2]-ZC); R=min(r-.0015,max(float(headr(a,v[1]))-.004,r-.022)); g=np.array([v[0]*R/r,v[1],ZC+(v[2]-ZC)*R/r]); V.append(g); W.append(W[n]); f.append(0.); rim[n]=len(V)-1
+                e=.0012; F.append([n1,n0,rim[n0],rim[n1]]); U.append(np.array([u1,u0,u0+e,u1+e]))
+        used=sorted({i for a in F for i in a}); mp={i:n for n,i in enumerate(used)}; q.V=np.array([V[i] for i in used]); q.W=np.array([W[i] for i in used]); q.F=[[mp[i] for i in a] for a in F]; q.UV=U
+    return P
+def inner(P,y1=-.03):
+    """盔沿以下补一层里子，从下面、侧面看不会透空"""
+    q=P[0]; k=[i for i,f in enumerate(q.F) if max(q.V[j][1] for j in f)<HC[1]+y1]
+    if not k: return P
+    u=sorted({j for i in k for j in q.F[i]}); mp={j:n for n,j in enumerate(u)}; V=q.V[u].copy(); V[:,[0,2]]=(V[:,[0,2]]-[0,ZC])*.975+[0,ZC]; B=Part(q.name,V,[[mp[j] for j in q.F[i]][::-1] for i in k],[q.UV[i][::-1] for i in k],q.W[u],q.reg); return P+[B]
+def fine(prof,d=.016):
+    """侧影加密"""
+    o=[prof[0]]
+    for a,b in zip(prof,prof[1:]):
+        n=max(1,int(math.hypot(b[0]-a[0],b[1]-a[1])/d+.5)); o+=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n) for i in range(1,n+1)]
+    return o
+def flap(a,w,top,bot,rr=.108,taper=.25,gap=.007,nu=8,nv=8,name='flp13',two=.0055):
+    """护耳、护颈片：上缘塞在盔沿里，往下顺着头面贴住。a 片中心的方位（0 正前、pi 正后），w 半宽（弧度）；a 不在正后时左右各一片"""
+    O=[]
+    for sg in((1,) if abs(a-math.pi)<.01 else (1,-1)):
+        def fn(u,v,sg=sg):
+            b=a+(u-.5)*2*w*(1-taper*v)*sg; y=top+(bot-top)*v; e=1/math.hypot(math.sin(b)/(.915*rr),math.cos(b)/(1.10*rr))-.003; h=float(headr(b,HC[1]+y))+gap; t=min(1,v/.45); t=t*t*(3-2*t); r=max(h,e+(h-e)*t); return (sg*math.sin(b)*r if a<math.pi-.01 else math.sin(b)*r,HC[1]+y,ZC+math.cos(b)*r)
+        O+=sheet(name,fn,nu,nv,'hat',TL,hd_,two=two,flip=sg<0)
+    return O
+def cowl(prof,top=1.590,hw=.066,gap=.005,n=38):
+    """包住耳朵和后颈的软盔：整块往下延，脸前裁开，下缘敞着"""
+    return inner(faceop(snug(dome('hat',fine(prof),n),gap),hw,top,None,2.6),-.03)
+def avent(top=-.045,r1=.150,lo=1.395,n=44,name='avent',op=1,bot=1.449,hw=.060):
+    """锁子甲护颈（或兜帽的下半截）：从下巴底下整圈围住脖子，铺到肩上；op 时脸前裁出开口"""
     def fn(u,v):
-        a=face*(1-.45*v)+u*(2*math.pi-2*face*(1-.45*v)); r=.100+.010*math.sin(v*math.pi)+(r1-.100)*max(0,(v-.45)/.55)**1.3; y0=HC[1]+top-.055*math.exp(-((a if a<math.pi else 2*math.pi-a)/.75)**2); y=y0+(lo-y0)*v-.012*v*max(0,math.cos(a)); return (math.sin(a)*r*(.96+.24*max(0,(v-.5)*2)),y,HC[2]-.014-.012*v+math.cos(a)*r*(1.08-.20*max(0,(v-.5)*2)))
-    def w(V): t=np.clip((1.50-V[:,1])/.08,0,1)[:,None]; return one('head',len(V))*(1-t)+(one('chest',len(V))*.7+one('neck',len(V))*.3)*t
-    return sheet(name,fn,n,8,'misc',(.55,.36,.44,.62),w,flip=True)
+        a=(math.pi+u*2*math.pi)%(2*math.pi); c=math.cos(a); r=.101+.008*math.sin(v*math.pi)+(r1-.101)*max(0,(v-.45)/.55)**1.3; y0=HC[1]+top-.055*math.exp(-((a if a<math.pi else 2*math.pi-a)/.75)**2)*(1 if op else .3); y=y0+(lo-y0)*v-.016*v*max(0,c); return (math.sin(a)*r*(.96+.24*max(0,(v-.5)*2)),y,HC[2]-.014-.012*v+c*r*(1.08-.12*max(0,(v-.5)*2)))
+    def w(V): f=np.clip((V[:,2]-.05)/.06,0,1)*.030; t=np.clip((1.50-f-V[:,1])/.08,0,1)[:,None]; return one('head',len(V))*(1-t)+(one('chest',len(V))*.7+one('neck',len(V))*.3)*t
+    P=snug(sheet(name,fn,n,10,'misc',(.55,.36,.44,.62),w,flip=True,two=0),.008,1.41); q=P[0]; q.F=[[i-n*11 if i>=n*11 else i for i in f] for f in q.F]; N=normals(q.V,q.F); B=Part(name,q.V-N*.004,[f[::-1] for f in q.F],[u[::-1] for u in q.UV],q.W,'misc'); B.rect=q.rect; P.append(B)
+    return faceop(P,hw,1.62,bot,lip=0) if op else P
 def coif(r1=.155,lo=1.385):
     """锁子甲头罩：整个头包住，只露脸"""
-    P=dome('hat',[(.088,-.09),(.098,-.06),(.102,-.01),(.099,.04),(.082,.078),(.048,.099),(0,.104)],22); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; m=(z>.03)&(y<.022); V[m,2]-=.09; V[m,0]*=.62; P[0].V=V; return P+avent(-.02,.60,r1,lo)
+    P=snug(dome('hat',fine([(.092,-.09),(.098,-.06),(.102,-.01),(.099,.04),(.082,.078),(.048,.099),(0,.104)]),34)); return faceop(P,.060,1.592,1.449)+avent(-.02,r1,lo)
 def wrapt(r=.108,y=.0,h=.045,n=3,th=.024,name='tw'):
     """一圈圈缠上去的头巾"""
     P=[]
     for i in range(n):
-        t=2*math.pi*np.linspace(0,1,17); s=(i-(n-1)/2)*.35; R=r+.006*math.sin(i*2); V,F=tubeg([(math.sin(a)*R*.94,y+i*h/max(1,n-1)+.018*math.sin(a+i*2.1)*s,math.cos(a)*R*1.12) for a in t],[(th*.72,th)]*17,8,False); P.append(Part(name,pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.32-y-h-.045,v1=.32-y-h-.045+(h+.09)/.40),hd_(V),'hat'))
+        t=math.pi+2*math.pi*np.linspace(0,1,17); s=(i-(n-1)/2)*.35; R=r+.006*math.sin(i*2); V,F=tubeg([(math.sin(a)*R*.94,y+i*h/max(1,n-1)+.018*math.sin(a+i*2.1)*s,math.cos(a)*R*1.12) for a in t],[(th*.72,th)]*17,8,False); P.append(Part(name,pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.32-y-h-.045,v1=.32-y-h-.045+(h+.09)/.40),hd_(V),'hat'))
     return joinp(P)
+def turb(big=1.,kav=0,n=44,m=24):
+    """整块缠头：一层压一层的斜褶，在额前交成人字；一张面，不是几根管子互相穿"""
+    Y=[-.037,-.031,-.012,.018,.048,.074,.092,.101,.103]; Q=[.101,.119,.133,.137,.126,.101,.067,.030,.0]; V=[];F=[]
+    if kav: Y=[-.037,-.031,-.012,.018,.050,.082,.099,.103,.092]; Q=[.101,.119,.133,.137,.130,.110,.086,.070,.060]
+    Q=[q if i in(0,8) else q*(1+(big-1)*math.sin(i/8*math.pi)) for i,q in enumerate(Q)]
+    for j in range(m+1):
+        v=j/m; y=np.interp(v,[0,.05,.22,.42,.60,.76,.88,.96,1],Y); q=np.interp(v,[0,.05,.22,.42,.60,.76,.88,.96,1],Q); fd=min(1,v/.10)*min(1,(1-v)/.12)
+        for i in range(n): a=math.pi+2*math.pi*i/n; b=abs((a+math.pi)%(2*math.pi)-math.pi)/math.pi; ph=(v*5.6+1.15*b+.12*math.sin(a*2+1))%1.; r=q+fd*(.0045*(1-ph)**.8-.0015)+.002*fd*math.sin(a*3+1.7); V.append((math.sin(a)*r*.95,y+.006*math.cos(a)*(1-v)-.004*math.cos(2*a)*(1-v),math.cos(a)*r*1.09))
+    for j in range(m):
+        for i in range(n): F.append([j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i])
+    V=np.array(V); return [Part('tw',pl(V),F,cyl_uv(V,F,(0,.32,0),(0,-.05,0),'hat',(0,0,1),v0=.17,v1=.17+.235/.40),hd_(V),'hat')]
 def hat3(k,c={}):
     from era3 import HAT4,hat4
     if k in HAT4: return hat4(k,c)
@@ -38,8 +133,8 @@ def hat3(k,c={}):
         P+=dome('hat',[(.099,-.040),(.105,-.040),(.107,-.015),(.103,.030),(.088,.078),(.060,.120),(.026,.152),(.008,.166),(0,.170)],22)
         if k!='spec': P+=plume([(0,-.030,.119),(0,-.055,.128),(0,-.092,.130)],[(.011,.003),(.009,.003),(.012,.003)],'nasal',SP_,6)
         else:
-            for sx in(1,-1): t=np.linspace(-.3,math.pi+.3,9); P+=plume([(sx*.034+.030*math.cos(a)*sx,-.045-.030*math.sin(a),.118-.35*abs(sx*.034+.030*math.cos(a)*sx)**1.3) for a in t],.0055,'nasal',SP_,5)
-            P+=plume([(0,-.030,.121),(0,-.085,.130)],[(.010,.003),(.012,.003)],'nasal',SP_,6)
+            for sx in(1,-1): P+=sheet('spec2',lambda u,v,sx=sx:(lambda a,r:(lambda x,y:(x,y,.1255-.42*abs(x)**1.45))(.0335*sx+r*math.sin(a)*1.10*sx,-.047+r*math.cos(a)*.92))(u*2*math.pi,.0185+.0125*v),14,1,'hat',SP_,hd_,flip=sx<0,T=pl,two=.003)
+            P+=plume([(0,-.030,.124),(0,-.060,.129),(0,-.090,.133)],[(.008,.003),(.007,.003),(.010,.003)],'nasal',SP_,6)
         if k=='spangc':
             for sx in(1,-1): P+=sheet('cheek',lambda u,v:(sx*(.097-.010*v),-.040-.095*v,-.020+.080*u*(1-.30*v)+.018*v),4,5,'hat',(0 if sx>0 else .5,0,.5,.20),hd_,flip=sx<0,T=pl)
             P+=tail3(1.25,-.038,-.150)
@@ -48,19 +143,18 @@ def hat3(k,c={}):
     elif k=='kettle':
         P+=dome('hat',[(.098,-.036),(.105,-.036),(.108,-.012),(.107,.030),(.098,.072),(.074,.105),(.036,.122),(0,.127)],24); P+=brimr(.062,.034,front=.010,back=.014)
     elif k in('basc','bascop'):
-        P+=dome('hat',[(.092,-.115),(.100,-.10),(.104,-.05),(.107,-.01),(.105,.035),(.092,.085),(.064,.132),(.028,.172),(.006,.190),(0,.192)],24,.94,1.14); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; V[:,2]-=.10*np.clip(y,0,.2); 
-        if k=='bascop': m=(z>.045)&(y<.012); V[m,2]-=.10; V[m,0]*=.62
-        P[0].V=V; P+=avent(-.075 if k=='bascop' else -.10,.70 if k=='bascop' else .10,.165,1.36)
+        q=snug(dome('hat',fine([(.092,-.112),(.100,-.10),(.104,-.05),(.107,-.01),(.105,.035),(.094,.078),(.070,.118),(.038,.150),(.012,.169),(0,.171)]),34,.94,1.14),.007); V=q[0].V; V[:,2]-=.10*np.clip(V[:,1]-HC[1],0,.2); q[0].V=V
+        P+=inner(faceop(q,.060,1.590,None)) if k=='bascop' else q; P+=avent(-.060,.165,1.36,bot=1.462,hw=.062) if k=='bascop' else avent(-.085,.165,1.36,op=0)
         if k=='basc': # 猪嘴面罩
             def fn(u,v):
                 a=(u-.5)*2.5; q=math.exp(-((v-.55)/.30)**2)*max(0,math.cos(a))**2.2; r=.110+.082*q; return (math.sin(a)*r*.92,.022-.150*v,math.cos(a)*r*1.10+.004)
             P+=sheet('cheek',fn,18,10,'hat',(0,.0,1,.20),hd_,T=pl,two=.004)
     elif k=='turban':
-        P+=dome('hat',[(.094,-.03),(.100,-.02),(.104,.03),(.090,.075),(.050,.100),(0,.106)],18); P+=wrapt(.112,.004,.052,3,.030)
+        P+=turb()
         if c.get('tailc'): P+=plume([(-.03,-.0,-.118),(-.045,-.07,-.140),(-.05,-.16,-.150),(-.05,-.22,-.150)],[(.020,.012),(.028,.008),(.032,.006),(.020,.004)],'bag',SP_)
     elif k in('turbhelm','mam'):
         P+=dome('hat',[(.100,-.034),(.105,-.034),(.106,.0),(.100,.050),(.080,.100),(.050,.142),(.020,.178),(.006,.215),(0,.220)],24,fl=.012,k=16); P+=wrapt(.110,-.018,.020,2,.020,'tw')
-        P+=avent(-.030,.72,.160,1.385)
+        P+=avent(-.030,.160,1.385)
         if k=='mam': P+=plume([(0,.210,0),(0,.250,.0),(0,.300,-.012),(0,.330,-.045)],[.005,.012,.018,.006])
     elif k in('mong','ming','tang','song'):
         prof={'mong':[(.100,-.034),(.107,-.034),(.108,-.010),(.103,.034),(.086,.080),(.056,.118),(.022,.146),(.010,.160),(0,.162)],'ming':[(.098,-.034),(.106,-.034),(.107,-.010),(.104,.040),(.088,.085),(.058,.118),(.022,.138),(.008,.152),(0,.154)],'tang':[(.100,-.034),(.106,-.034),(.109,-.005),(.107,.040),(.092,.085),(.062,.114),(.026,.128),(0,.132)],'song':[(.100,-.034),(.106,-.034),(.109,-.005),(.107,.040),(.092,.085),(.062,.114),(.026,.128),(0,.132)]}[k]; P+=dome('hat',prof,24)
@@ -114,7 +208,7 @@ def hat3(k,c={}):
         else: # 暖帽，卷起的黑绒檐
             V,F=lathe([(.096,-.034),(.112,-.034),(.128,.012),(.130,.030),(.118,.030),(.104,.0)],22,.94,1.08); P.append(Part('band2',pl(V),F,planar_uv(V,F,'hat',(0,1),sub_=(0,0,1,.20)),hd_(V),'hat')); P+=dome('hat',[(.106,.006),(.098,.045),(.066,.080),(.020,.096),(0,.100)],20); P+=plume([(0,.09,0),(0,.120,0),(0,.132,0)],[.008,.011,.003],'crest',SC_,7); V,F=lathe([(.012,.102),(.045,.094),(.088,.056),(.092,.050),(.050,.076),(.010,.094)],18,.96,1.06); P.append(Part('plume',pl(V),F,planar_uv(V,F,'hat',(0,1),sub_=S_),hd_(V),'hat')); P+=plume([(0,.085,-.03),(0,.06,-.13),(0,-.02,-.20)],[(.006,.006),(.012,.008),(.018,.005)],'bag',SP_)
     elif k=='hood':
-        P+=dome('hat',[(.088,-.09),(.100,-.06),(.106,-.01),(.105,.04),(.090,.085),(.058,.112),(.018,.126),(0,.128)],20); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; m=(z>.03)&(y<.030); V[m,2]-=.09; V[m,0]*=.60; V[:,2]-=.35*np.clip(y-.05,0,1); P[0].V=V; P+=avent(-.02,.62,.170,1.375,name='hoodc'); P+=plume([(0,.11,-.045),(0,.09,-.105),(-.01,.02,-.145),(-.015,-.06,-.155)],[.030,.022,.014,.005],'bag',SP_)
+        q=snug(dome('hat',fine([(.092,-.09),(.100,-.06),(.106,-.01),(.105,.04),(.090,.085),(.058,.112),(.018,.126),(0,.128)]),34)); V=q[0].V; V[:,2]-=.35*np.clip(V[:,1]-HC[1]-.05,0,1); q[0].V=V; P+=faceop(q,.061,1.594,1.449); P+=avent(-.02,.170,1.375,name='hoodc',hw=.061); P+=plume([(0,.11,-.045),(0,.09,-.105),(-.01,.02,-.145),(-.015,-.06,-.155)],[.030,.022,.014,.005],'bag',SP_)
     elif k in('coif','coift'): P+=coif()
     elif k=='fut': # 幞头：前低后高，脑后两条软脚
         P+=dome('hat',[(.095,-.034),(.101,-.034),(.103,.0),(.102,.040),(.094,.075),(.070,.112),(.040,.130),(0,.132)],22); V=P[0].V; y=V[:,1]-HC[1]; V[:,2]-=.22*np.clip(y,0,.2); V[:,0]*=1+.10*np.clip((y-.07)/.06,0,1)
@@ -122,7 +216,7 @@ def hat3(k,c={}):
     elif k=='bicorne19':
         P+=hat('bicorne'); V,F=lathe([(0,.10),(.050,.11),(.080,.13),(.070,.17),(.030,.19),(0,.19)],12,2.0,.8); P.append(Part('plume',pl(V),F,planar_uv(V,F,'hat',(0,1),sub_=(.35,.93,.15,.07)),hd_(V),'hat'))
     elif k in('bare','wolf'):
-        P+=dome('hat',[(.080,-.115),(.100,-.06),(.104,-.01),(.101,.04),(.084,.078),(.05,.098),(0,.102)],20); V=P[0].V; z=V[:,2]-HC[2]; y=V[:,1]-HC[1]; m=(z>.03)&(y<.040); V[m,2]-=.08; V[m,0]*=.55; P[0].V=V
+        import era5; P+=era5.open5(dome('hat',fine([(.080,-.112),(.100,-.06),(.104,-.01),(.101,.04),(.084,.078),(.05,.098),(0,.102)]),30))
         if k=='wolf': # 披在头上的狼头皮
             P+=plume([(0,.085,.060),(0,.092,.120),(0,.080,.170),(0,.070,.182)],[(.074,.040),(.050,.032),(.030,.022),(.012,.012)],'beak',(0,.0,.5,.20),12); P+=sheet('ear',lambda u,v:(lambda a,q:(math.sin(a)*q,.115-.14*v,math.cos(a)*q*1.05-.012))(math.pi*.5+u*math.pi,.070+.050*v),14,6,'hat',TL,hd_,T=pl)
             for sx in(1,-1): P+=plume([(sx*.055,.110,.030),(sx*.066,.150,.022),(sx*.070,.172,.018)],[(.022,.010),(.015,.008),(.003,.003)],'ear',(.55 if sx>0 else .75,0,.18,.20))

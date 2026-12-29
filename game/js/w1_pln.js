@@ -66,11 +66,14 @@ function foil2(b,y,z,hs,c){b.mir(b=>foil(b,{x1:hs,y:y-.02,zl:z+.28,ch:.60,tl:.1,
 export const prop=(b,r,c,n=2,sp)=>{for(let i=0;i<n;i++)b.in([0,0,0],[0,0,i/n*2*PI],b=>b.loft([[.05,.07,.06,.9],[.18*r,.11,.05,.75],[.45*r,.17,.035,.45],[.75*r,.17,.022,.28],[.94*r,.12,.014,.2],[r,.03,.008,.2]].map(([y,w,t,a])=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[(u*w/2)*cos(a)-(v*t/2)*sin(a),y,(u*w/2)*sin(a)+(v*t/2)*cos(a)])),M.wood,'#5f4026',{cap:'ab',cr:.6}));b.lathe([0,0,-.06],[0,0,1],sp?[[0,.20],[.10,.18],[.24,.10],[.32,0]]:[[0,.09],[.12,.09],[.13,.05],[.15,0]],12,sp?M.paint:M.gun,c||GL,{cap:'a'})};
 const R={cam:[[0,0,1.42,1.32]],dh4:[[0,.02,2.42,1.32,4]],dhu:[[0,.02,2.42,1.5]],spa:[[0,.02,1.70,1.25]],bre:[[0,.10,2.52,1.45]],dva:[[0,.08,1.74,1.38]],hal:[[0,0,1.98,1.38]],han:[[0,0,1.50,1.25]],nie:[[0,0,1.45,1.23]],alb:[[0,.02,1.70,1.38]],bra:[[0,.12,2.18,1.42]],cap:[[2.55,.35,2.55,1.30],[-2.55,.35,2.55,1.30],[0,0,-.95,1.25]],ily:[[2.4,.18,3.16,1.35],[4.9,.18,3.16,1.35],[-2.4,.18,3.16,1.35],[-4.9,.18,3.16,1.35]]};
 const memo={};export const part=k=>{const[v,p]=k.split('/');return memo[k]??=mk(b=>p==='prop'?PROP[v]?PROP[v](b):prop(b,R[v][0][3],null,R[v][0][4]||2):v==='dhu'?P.dh4(b,1):P[v](b))};
+// 陆战里的飞机：座舱罩看得穿，座位上坐真人。返回 {g 网格, s 座位 [头顶x,y,z,朝向,枪手?], f 机身 [半宽, 下, 上]}
+const mr={};export const real=k=>{if(mr[k])return mr[k];const b=new B;b.real=1;b.seats=[];(k==='dhu'?P.dh4(b,1):P[k](b));const S=b.seats,L=S.filter((q,i)=>!q[5]||!S.some((o,j)=>j!==i&&!o[5]&&!o[4]&&Math.cos(o[3])>.5&&abs(o[2]-q[2])<1.5&&abs(o[1]-q[1])<.6));return mr[k]={g:b.out(),s:L.map(q=>q.slice(0,5)),f:b.fw||null}};
 // 涂装：法国五色迷彩（去掉黑的四色）、德国菱形蒙布、奥匈的斑纹
 export const FR={k:1,a:'#6b5c3e',b:'#38482a',c:'#4f3a28',s:.12,e:-1,o:3};export const CM={spa:FR,bre:{...FR,s:.10},dva:{k:2},hal:{k:2},han:{k:1,a:'#6b6440',b:'#3f5030',c:'#5d4630',s:.13,e:-1},alb:{k:1,a:'#8f8558',b:'#5a6238',c:'#6d4a2c',s:.30,e:-1},bra:{k:1,a:'#a89a70',b:'#9a8c62',c:'#8a7c56',s:.2,e:-1}};
 export const camo=k=>k.endsWith('/prop')?{}:CM[k.split('/')[0]]||{};
 export const PROPS=R;
 // 螺旋桨转起来就不画桨叶，由画面那边画一片模糊的圆盘；停车（坠毁）时画桨叶
-export function pose(k,m,o={}){const O=[[k+'/body',m]];if(!o.run)for(const[x,y,z]of R[k])O.push([k+'/prop',M4.mul(m,M4.pose(x,y,z,0,0,o.spin||0))]);return O}
+export const POSE={};/* 直升机另有一套装配 */
+export function pose(k,m,o={}){if(POSE[k])return POSE[k](k,m,o);const O=[[k+'/body',m]];if(!o.run)for(const[x,y,z]of R[k])O.push([k+'/prop',M4.mul(m,M4.pose(x,y,z,0,0,o.spin||0))]);return O}
 // 炸弹挂在哪
 export const RACK={cam:[[.12,-.62,.2]],spa:[[.5,-.55,.2]],han:[[.5,-.55,.1]],nie:[[.5,-.5,.1]],alb:[[.4,-.6,.1]]},rack=k=>RACK[k]||[[1.4,-.66,.5],[1.0,-.66,.5]];

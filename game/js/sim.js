@@ -95,7 +95,7 @@ export class Sim{
   this.moveMen();this.shots();this.fly();
   if(T%10===0){if(this.fires.length)this.burn();this.objectives()}
  }
- hash(){const H=this.head,N=this.next,G=this.GW;H.fill(-1);for(let i=0;i<this.N;i++){if(!this.alive[i])continue;const a=(this.x[i]+720)>>2,b=(this.z[i]+720)>>2;if(a<0||b<0||a>=G||b>=G)continue;const k=b*G+a;N[i]=H[k];H[k]=i}}
+ hash(){const H=this.head,N=this.next,G=this.GW;H.fill(-1);for(let i=0;i<this.N;i++){if(!this.alive[i]||this.vin&&this.vin[i])continue;const a=(this.x[i]+720)>>2,b=(this.z[i]+720)>>2;if(a<0||b<0||a>=G||b>=G)continue;const k=b*G+a;N[i]=H[k];H[k]=i}}
  vis(){const U=this.units;if(this.tac)for(const u of U)if(u.n>0&&!u.wait)this.ground(u);for(const u of U){this.near[u.id].length=0}for(const u of U){if(u.n<1)continue;u.seen+=.5;const eu=u.cls==='inf'?1.7:u.cls==='art'?1.6:2.7;for(const e of U){if(e.side===u.side||e.n<1||e.id<u.id&&false)continue;const d=hyp(e.x-u.x,e.z-u.z);/* 夜里：枪口的火光会暴露位置，弓弩不会 */if(d>(this.sc.sight||900)&&!(this.sc.nt&&d<FLASH&&!e.k.proj&&this.t-(e.shT??-99)<3))continue;let l=d<45||this.w.los(u.x,u.z,eu,e.x,e.z,e.cls==='inf'?1.2:2.0);
    if(!l&&d<420){const c=cos(e.dir)*e.hw*.8,s=-sin(e.dir)*e.hw*.8;l=this.w.los(u.x,u.z,eu,e.x+c,e.z+s,1.4)||this.w.los(u.x,u.z,eu,e.x-c,e.z-s,1.4)}
    if(l&&e.hid&&d>e.hid*(u.k.skirm?1.2:1))l=false;if(l){this.near[u.id].push({e,d,l});e.seen=0}else if(d<120)this.near[u.id].push({e,d,l})}this.near[u.id].sort((a,b)=>a.d-b.d)}}

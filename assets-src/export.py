@@ -59,6 +59,10 @@ def dec(p,tgt,ang=55):
     for i,v in enumerate(q.vertices):
         for g in v.groups: W[i,names[g.group]]=g.weight
     bpy.data.objects.remove(o); return V[vi],N,uv,W[vi],len(q.polygons)
+HEADN=('head','eyel','eyer'); _HZ=None
+def headpart(L,n):
+    """头和眼珠：用 headlod.py 减好的那份，别让通用减面把嘴撕开"""
+    global _HZ; _HZ=_HZ if _HZ is not None else np.load(os.path.dirname(os.path.abspath(__file__))+'/head_lod.npz'); c=np.r_[0,np.cumsum(_HZ[f'n{L}'])]*3; i=HEADN.index(n); s=slice(c[i],c[i+1]); return tuple(_HZ[f'{q}{L}'][s].astype(float) for q in 'VNUW')+(int(_HZ[f'n{L}'][i]),)
 T0=dict(kilt=420,torso=760,cuirass=420,armL=360,armR=360,legL=460,legR=460,shoeL=120,shoeR=120,bootL=260,bootR=260,handL=190,handR=190,head=820,eyel=16,eyer=16,collar=70,tailL=60,tailR=60,hat=260,visor=44,front=70,pom=36,plume=36,crest=40,mane=44,pack=110,roll=90,cbox=12,scab=14,canteen=50,haver=12,stock=110,barrel=40,band=18,lock=12,cock=12,guard=24,rod=6,sock=12,bay=14,blade=30,grip=16,hilt=26,linst=16,sponge=40)
 T1=dict(kilt=110,torso=190,cuirass=110,armL=92,armR=92,legL=120,legR=120,shoeL=26,shoeR=26,bootL=60,bootR=60,handL=28,handR=28,head=130,collar=24,tailL=12,tailR=12,hat=72,visor=12,front=20,pom=10,plume=14,crest=14,mane=14,pack=30,roll=26,cbox=12,canteen=14,haver=12,stock=28,barrel=14,bay=6,blade=12,hilt=8,linst=10,sponge=14)
 T2=dict(kilt=36,torso=46,cuirass=30,armL=22,armR=22,legL=28,legR=28,shoeL=6,shoeR=6,bootL=14,bootR=14,handL=6,handR=6,head=26,tailL=4,tailR=4,hat=30,front=6,pom=4,plume=6,crest=6,mane=6,pack=14,roll=10,cbox=6,stock=10,barrel=6,bay=3,blade=4,linst=6,sponge=6)
@@ -204,7 +208,7 @@ def paint_horse(parts,kind,S):
     if bd.any() and CFG[kind].get('bardk')=='lam':
         lc=hx(CFG[kind]['lamc']); r_=y/.055; f=1-r_%1; w=(z/.030+.5*(np.floor(r_)%2)); q=np.abs(w%1-.5); C=np.where(bd[...,None],lc*(.62+.55*f+.06*f1)[...,None],C); C=np.where((bd&((q>.44)|(f<.10)))[...,None],lc*.2,C); C=np.where((bd&(np.abs(q)<.10)&(np.abs(f-.45)<.14))[...,None],hx('#8a2a20'),C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.42,Rg); H+=bd*f*2.
     elif bd.any():
-        st=np.array([.58,.59,.61])*(1+.06*f1+.12*f3+.10*f2)[...,None]; C=np.where(bd[...,None],st,C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.32,Rg); ln=np.abs((np.hypot(z-.55,y-1.2)*9)%1-.5)<.035; C=np.where((bd&ln&(z<1.0))[...,None],st*.35,C); H+=bd*ln*-2.; gd=hx(CFG[kind].get('lace','#b08a3a')); di=distance_transform_edt(bd)*(2048/S); e=bd&(di>5)&(di<13); C=np.where(e[...,None],gd*(1+.2*f1)[...,None],C); Rg=np.where(e,.38,Rg)
+        st=np.array([.58,.59,.61])*(1+.06*f1+.12*f3+.10*f2)[...,None]; C=np.where(bd[...,None],st,C); Mt=np.where(bd,1.,Mt); Rg=np.where(bd,.32,Rg); ln=np.abs((np.hypot(z-.55,y-1.2)*9)%1-.5)<.035; C=np.where((bd&ln&(z<1.0))[...,None],st*.35,C); H+=bd*ln*-2.; gd=hx(CFG[kind].get('lace','#b08a3a')); di=distance_transform_edt(bd)*(2048/S); e=bd&(di>5)&(di<13)&(np.abs(x)>np.where((z>.45)&(y<1.5),.13,np.where(z<-.2,.10,.020))); C=np.where(e[...,None],gd*(1+.2*f1)[...,None],C); Rg=np.where(e,.38,Rg)
     miss=ID<0; _,(iy,ix)=distance_transform_edt(miss,return_indices=True); C,H,Rg,Mt=C[iy,ix],H[iy,ix],Rg[iy,ix],Mt[iy,ix]; H=gaussian_filter(H,.8); gy,gx=np.gradient(H); n=np.stack([-gx*.5,gy*.5,np.ones_like(gx)],-1); n/=np.linalg.norm(n,axis=-1,keepdims=True); return np.clip(C,0,1),n,np.clip(Rg,.05,1),Mt
 def lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def pack_lod(chunks,nb,col=None):
@@ -242,10 +246,10 @@ def main(kind,S):
     for L in range(4):
         ch=[]; tn=0
         for si,(P_,TT,o,C_,*_) in enumerate(sets):
-            if L<3: src=[(p,TT[L][p.name]) for p in P_ if p.name in TT[L]]
+            if L<3: src=[(p,TT[L].get(p.name,0)) for p in P_ if p.name in TT[L] or(si==0 and L<2 and p.name in HEADN)]
             else: src=[(p,9999) for p in (lod3(kind,mounted) if si==0 else [q for q in lod3h(CFG[kind].get('capar')) if kind!='ca_num' or q.name!='shab'])]
             for p,tg in src:
-                V,N,uv,W,k=dec(p,tg,55 if L<2 else 75); tn+=k
+                hl=si==0 and L<2 and p.name in HEADN; V,N,uv,W,k=headpart(L,p.name) if hl else dec(p,tg,55 if L<2 else 75); tn+=k
                 if L>=2:
                     q=refs[si].get(p.name) or refs[si].get(dict(shab='shab').get(p.name,'torso')); pv=np.concatenate([a for a,_ in q]); gv=np.concatenate([b for _,b in q]); dd,ii=cKDTree(pv).query(V,k=min(12,len(pv))); w=1/(dd+.01); col=(gv[ii]*w[...,None]).sum(1)/w.sum(1)[:,None]
                     if p.name=='hat' and L==3: pass

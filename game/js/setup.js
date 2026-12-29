@@ -1,5 +1,5 @@
 // 遭遇战设置：两边的国家与兵种、战场、规则
-import {TOD,nightSee} from './hours.js';const LATE={ww:1,w2:1},GUN={dis:1,tyw:1,syw:1,nap:1,in:1,bx:1};
+import {TOD,nightSee} from './hours.js';const LATE={ww:1,w2:1,c6:1,c8:1},GUN={dis:1,tyw:1,syw:1,nap:1,in:1,bx:1};
 import {KIND,NAT,ERA,FAME,nats,inEra,kinds} from './data.js';import {WX,PRE,MAXU,cost,count,total,men,fill,build,zone,point,mapOf} from './skirm.js';import {lid} from './maps1.js';import {chart,listen,want} from './chart.js';import {icon,$,el} from './ui.js';import {MAXW,PREW,kindOf} from './w1_sk.js';import * as W1 from './w1_ui.js';
 const {PI,max,min,round,sin,cos,hypot}=Math,OPT={time:[[12,'12 分钟'],[20,'20 分钟'],[30,'30 分钟']],funds:[[5000,'5,000'],[8000,'8,000'],[10000,'10,000'],[14000,'14,000']],size:[[.6,'精简'],[1,'标准'],[1.4,'加强']],tod:Object.entries(TOD),wx:Object.entries(WX).map(([k,v])=>[k,v.name]),diff:[['easy','从容'],['std','标准'],['hard','严酷']]};
 export const ATTX=1; // 攻方资金倍数。实测相等时攻守各半；当年攻方兵力压倒守方的几张二战地图另给（地图条目里的 ax）
@@ -40,7 +40,7 @@ export class Setup{
   else if(b.dataset.p){this.fo=i;c.army[i]=b.dataset.p==='clr'?{}:this.fl(i,b.dataset.p);this.up(1)}
   else if(b.dataset.k){const k=b.dataset.k,A=c.army[i];if(b.dataset.d==='i'){const r=b.closest('.ur'),o=r.classList.toggle('op1');b.setAttribute('aria-expanded',o);if(o)this.peek(k,i);return}if(b.dataset.d==='+'){if(count(A)>=maxU(c.era)){this.say(`一边最多 ${maxU(c.era)} 支部队`);return}if(cost(A)+KIND[k].cost>this.budget(i)){this.say(`${i?'敌军':'我军'}资金不够，还差 ${num(cost(A)+KIND[k].cost-this.budget(i))}`);return}A[k]=(A[k]||0)+1}else{if(!A[k])return;if(!--A[k])delete A[k]}this.fo=i;this.up(1)}}
  // 换年代：国家按钮跟着换
- era(){const c=this.c,W=isW(c.era);for(const i of[0,1])$('#pre'+i).innerHTML=Object.entries(W?PREW:PRE).map(([k,p])=>`<button data-p="${k}">${p.name}</button>`).join('')+'<button data-p="clr">清空</button>';{const z=$('#sk-size');if(z)z.closest('label').hidden=W/* 班的人数是固定的 */}for(const i of[0,1])$('#nat'+i).innerHTML=nats(c.era).map(k=>`<button data-v="${k}">${NAT[k].short}</button>`).join('');const w=$('#skw');if(w){w.innerHTML=FAME[c.era].map((f,i)=>`<button data-w="${i}"><canvas width="248" height="248"></canvas><b>${f.n}</b><small>${f.y<0?'前 '+-f.y:f.y} 年</small></button>`).join('');w.scrollLeft=0}}
+ era(){const c=this.c,W=isW(c.era);for(const i of[0,1])$('#pre'+i).innerHTML=Object.entries(W?PREW:PRE).filter(([k,p])=>!p.cw||ERA[c.era].cw).map(([k,p])=>`<button data-p="${k}">${p.name}</button>`).join('')+'<button data-p="clr">清空</button>';{const z=$('#sk-size');if(z)z.closest('label').hidden=W/* 班的人数是固定的 */}for(const i of[0,1])$('#nat'+i).innerHTML=nats(c.era).map(k=>`<button data-v="${k}">${NAT[k].short}</button>`).join('');const w=$('#skw');if(w){w.innerHTML=FAME[c.era].map((f,i)=>`<button data-w="${i}"><canvas width="248" height="248"></canvas><b>${f.n}</b><small>${f.y<0?'前 '+-f.y:f.y} 年</small></button>`).join('');w.scrollLeft=0}}
  // 地形跟着地图走。刚换年代：先给一张和两边国家对得上的
  first(){const c=this.c,L=FAME[c.era],w=L.find(w=>w.nat.join()===c.nat.join())||L.find(w=>w.nat.includes(c.nat[0])||w.nat.includes(c.nat[1]))||L[0];Object.assign(c,{map:w.n,wx:w.wx||'clear'})}
  map(){return FAME[this.c.era].find(w=>w.n===this.c.map)}

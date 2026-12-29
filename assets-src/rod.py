@@ -3,7 +3,7 @@ import json,os,sys,numpy as np,math
 R='/home/user/total-war/assets-src/raw/'; A='/home/user/total-war/game-bin/'; BONE=22
 ID=dict(V=('<f4',3),N=('i1',4),U=('<u2',2),J=('u1',4),W=('u1',4),C=('u1',4))
 for k in(sys.argv[1:] or ('br_line','fr_line')):
-    J=json.load(open(A+k+'.json'))
+    J=json.load(open(R+k+'.json'))
     if J.get('rod'): print(k,'已有'); continue
     if not os.path.exists(R+k+'_norod.bin'): open(R+k+'_norod.bin','wb').write(open(R+k+'.bin','rb').read()); json.dump(J,open(R+k+'_norod.json','w'))
     b=open(R+k+'.bin','rb').read(); out=b''
@@ -20,4 +20,4 @@ for k in(sys.argv[1:] or ('br_line','fr_line')):
             jj=np.zeros((m,4),'u1'); jj[:,0]=BONE; ww=np.zeros((m,4),'u1'); ww[:,0]=255; D['J']=np.concatenate([D['J'],jj]); D['W']=np.concatenate([D['W'],ww]); I=np.concatenate([I,(np.array(F).ravel()+n0).astype(I.dtype)]); e['tris']+=len(F); e['verts']+=m
         D['I']=I
         for t in 'VNUJWCI': out+=b'\0'*((-len(out))%4); a=D[t]; e[t]=[len(out),int(a.size)]; out+=a.tobytes()
-    open(R+k+'.bin','wb').write(out); J['rod']=1; J['bones']=23; json.dump(J,open(A+k+'.json','w'),separators=(',',':')); print(k,[(e['tris'],e['verts']) for e in J['lods']],len(out))
+    open(R+k+'.bin','wb').write(out); J['rod']=1; J['bones']=23; json.dump(J,open(R+k+'.json','w'),separators=(',',':')); print(k,[(e['tris'],e['verts']) for e in J['lods']],len(out))
