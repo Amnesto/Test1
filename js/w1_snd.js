@@ -65,6 +65,8 @@ export const WS={
   if(k==='str'){const d=D(e.x,e.z);if(d<90&&!(a.nx.st>t)){a.nx.st=t+.09;a.play('dirt',e.x,e.z,.26,{ref:14,rate:1.9,nd:1});a.play('zip',e.x,e.z,.2,{ref:12,nd:1})}return 1}
   if(k==='ping'){const d=D(e.x,e.z);if(d<150&&!(a.nx.pi>t)){a.nx.pi=t+.06;a.play('ping',e.x,e.z,.34,{ref:12,var:.3})}return 1}
   if(k==='thr'){if(D(s.x[e.i],s.z[e.i])<40)a.play('grunt',s.x[e.i],s.z[e.i],.20,{ref:8,bus:'vox',var:.2,t:.25});return 1}
+  if(k==='kick'){if(D(e.x,e.z)<110){a.play('wood',e.x,e.z,.75,{ref:14,rate:.5+R()*.1,nd:1});if(R()<.35)a.play('grunt',e.x,e.z,.22,{ref:8,bus:'vox',var:.2,t:.05})}return 1}
+  if(k==='door'){if(D(e.x,e.z)<140){if(e.brk){a.play('wood',e.x,e.z,1.0,{ref:18,rate:.42});a.play('debr',e.x,e.z,.35,{ref:14,rate:1.5,t:.04})}else a.play('wood',e.x,e.z,.28,{ref:8,rate:.72})}return 1}
   if(k==='mel'){const x=s.x[e.i],z=s.z[e.i];if(D(x,z)<90){a.play(pick(['wood','steel','wood']),x,z,.3,{ref:10,nd:1});if(R()<.6)a.play(R()<.6?'grunt':'yell',x,z,.3,{ref:10,bus:'vox',var:.2});if(R()<.4)a.play('flesh',x,z,.26,{ref:9,t:.1})}return 1}
   if(k==='flame'){const x=s.x[e.i],z=s.z[e.i];a.play('flam',x,z,1.0,{ref:22,pri:1});return 1}
   if(k==='cannon'){a.last=s.t;const K=s.units[e.u]?.k||{};if(e.mo){a.play('tube',e.x,e.z,1.0,{ref:36,pri:1,rate:cl(1.15-(K.kg||5)*.02,.8,1.15)});return 1}const r=e.up?1.18:e.vh?cl(1.75-(e.cal||57)*.006,.95,1.6):K.lob?.86:1.28,n=cl((240-D(e.x,e.z))/140,0,1);if(n>0)a.play('can',e.x,e.z,(e.vh?.95:1.4)*sqrt(n),{ref:46,pri:1,wet:.5,rate:r});if(n<1)a.play('canF',e.x,e.z,(e.vh?.6:.95)*sqrt(1-n),{ref:60,pri:1,wet:.4,rate:r});if(!e.vh&&!e.up&&D(e.x,e.z)<50)a.play('steel',e.x,e.z,.22,{ref:10,rate:.6,t:.9});return 1}
