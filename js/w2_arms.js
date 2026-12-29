@@ -40,7 +40,7 @@ export const GUN2={
  j37:g('37 毫米九四式',37,42,3200,[.7,2.7,.45],700),j57:g('57 毫米九七式',57,30,3400,[2.4,4.6,.56],420),j47:g('47 毫米一式',47,82,2700,[1.4,3.8,.52],810),
  v47:g('47 毫米维克斯短炮',47,40,2600,[1.5,3.9,.52],488)};
 // 载具。字段和一战的一样；arm 是算上倾角的等效厚度。g 指 GUN2
-const MG=(p,a,h,o)=>({k:'mg',p,a,h,r:480,c:1.35,nb:4,q:.21,...o}),G=(g,p,r,c,o)=>({k:'gun',g,p,a:0,h:3.2,r,c,tur:1,...o}),CX=(p,o)=>MG(p,0,3.2,{tur:1,...o}),BOW=(p,o)=>MG(p,0,.45,o),V=o=>({trk:1,tr:2.2,w2:1,...o}),C=o=>({whl:1,tr:.6,w2:1,...o});
+const MG=(p,a,h,o)=>({k:'mg',p,a,h,r:480,c:1.35,nb:4,q:.21,...o}),G=(g,p,r,c,o)=>({k:'gun',g,p,a:0,h:3.2,r,c,tur:1,...o}),CX=(p,o)=>MG(p,0,3.2,{tur:1,...o}),BOW=(p,o)=>MG(p,0,.45,o),AAM=(p,o)=>MG(p,0,3.2,{tur:1,q:.21,r:680,...o}),V=o=>({trk:1,tr:2.2,w2:1,...o}),C=o=>({whl:1,tr:.6,w2:1,...o});
 export const VEH2={
  // 英
  car:V({len:3.65,wid:2.06,hgt:1.57,arm:[10,7,7],v:10,vr:5.4,tr:1.6,turn:.95,hp:40,crew:4,wt:3.8,w:[MG([.45,1.35,.75],0,1.0),MG([-.5,1.45,-.35],0,2.6)]}),
@@ -86,7 +86,16 @@ export const VEH2={
  shi:V({len:5.52,wid:2.33,hgt:2.38,arm:[28,25,20],v:7.2,vr:4.2,tr:2.4,turn:.6,hp:72,crew:5,wt:15.8,w:[G('j47',[0,1.95,.95],860,4.4),MG([0,1.95,-.95],PI(),3.2,{tur:1}),MG([-.5,1.45,1.7],0,.5)]}),
  // 中（T-26、M4A4 和盟友同型）
  vic:V({len:4.55,wid:2.41,hgt:2.16,arm:[14,13,9],v:6.2,vr:3.6,tr:1.85,turn:.6,hp:50,crew:3,wt:7.4,w:[G('v47',[-.2,1.8,.55],700,4),CX([.05,1.8,.5])]}),
- m3a3:V({len:5.03,wid:2.52,hgt:2.57,arm:[48,28,25],v:9.4,vr:5.4,tr:1.7,turn:.75,hp:66,crew:4,wt:14.7,w:[G('m6',[0,2.05,.65],760,3.2),CX([.22,2.05,.6]),BOW([.5,1.5,1.5])]})};
+ m3a3:V({len:5.03,wid:2.52,hgt:2.57,arm:[48,28,25],v:9.4,vr:5.4,tr:1.7,turn:.75,hp:66,crew:4,wt:14.7,w:[G('m6',[0,2.05,.65],760,3.2),CX([.22,2.05,.6]),BOW([.5,1.5,1.5])]}),
+ /* 防空车。aa：r 对空射程 p 一个点射打中的把握 d 打中掉多少 l 随距离衰减 c 间隔 n 一次几发。打地面照机枪算 */
+ m16:V({len:6.5,wid:2.2,hgt:2.5,arm:[14,8,7],v:11,vr:4.8,tr:1.9,turn:.5,hp:52,crew:5,wt:9,ht:1,aa:{g:'12.7 毫米机枪',b:4,r:720,p:.42,d:[6,10],l:330,c:.42,n:8},w:[AAM([0,1.85,-1.35],{c:.95,nb:11,ap:21,iv:.075,r:640})]}),
+ cruaa:V({len:5.98,wid:2.64,hgt:2.24,arm:[52,24,22],v:10,vr:5.4,tr:2.2,turn:.7,hp:76,crew:4,wt:19,aa:{g:'20 毫米厄利空机关炮',b:2,r:820,p:.30,d:[9,14],l:360,c:.42,n:5,sh:1},w:[AAM([0,1.9,.3],{c:1.1,nb:6,ap:32,cn:20,iv:.13})]}),
+ sdk7:V({len:6.55,wid:2.35,hgt:2.9,arm:[8,3,3],v:10,vr:4.4,tr:1.9,turn:.45,hp:52,crew:6,wt:11.5,ht:1,aa:{g:'20 毫米机关炮',b:4,r:820,p:.36,d:[9,14],l:360,c:.42,n:7,sh:1},w:[AAM([0,1.9,-1.3],{c:1.1,nb:10,ap:34,cn:20,iv:.085})]}),
+ laf:C({len:5.4,wid:2.05,hgt:2.1,arm:[4,3,3],v:13,vr:4.4,turn:.5,hp:38,crew:4,wt:4.6,aa:{g:'13.2 毫米机枪',b:2,r:640,p:.28,d:[6,10],l:310,c:.42,n:5},w:[AAM([0,1.85,-1.3],{c:1.2,nb:6,ap:20,iv:.12,r:600})]}),
+ gaz:C({len:5.34,wid:2.04,hgt:2.1,arm:[4,3,3],v:12,vr:3.8,turn:.45,hp:38,crew:4,wt:4,aa:{g:'7.62 毫米马克沁机枪',b:4,r:500,p:.55,d:[3,7],l:250,c:.42,n:10},w:[AAM([0,2.1,-1.2],{c:1.0,nb:14,iv:.06,r:520})]}),
+ t94a:C({len:5.4,wid:1.9,hgt:2.3,arm:[4,3,3],v:12,vr:4.0,turn:.45,hp:38,crew:5,wt:5,aa:{g:'九八式 20 毫米机关炮',b:1,r:800,p:.17,d:[9,14],l:350,c:.5,n:2,sh:1},w:[AAM([0,2.0,-1.3],{c:1.25,nb:3,ap:32,cn:20,iv:.3})]}),
+ dov:C({len:5.0,wid:2.1,hgt:2.4,arm:[4,3,3],v:11,vr:4.2,turn:.45,hp:38,crew:5,wt:5.5,aa:{g:'布雷达 20 毫米机关炮',b:1,r:800,p:.18,d:[9,14],l:350,c:.5,n:2,sh:1},w:[AAM([0,2.05,-1.2],{c:1.2,nb:3,ap:32,cn:20,iv:.28})]}),
+ frd:C({len:5.5,wid:2.1,hgt:2.2,arm:[4,3,3],v:12,vr:3.2,turn:.45,hp:36,crew:5,wt:4.4,aa:{g:'苏罗通 20 毫米机关炮',b:1,r:780,p:.16,d:[9,14],l:340,c:.5,n:2,sh:1},w:[AAM([0,1.95,-1.25],{c:1.25,nb:3,ap:32,cn:20,iv:.3})]})};
 function PI(){return Math.PI}
 for(const k in VEH2)for(const w of VEH2[k].w)if(w.g){const q=GUN2[w.g];w.cal=q.cal;w.he=q.he?q.he[2]:0;w.ap=q.ap}
 // 飞机。速度按比例收过：真按实速，一眨眼就飞出地图了。rk 火箭弹 [公斤, 几枚]
@@ -95,8 +104,16 @@ export const AIR2={
  d52:{n:'德瓦蒂纳 D.520',v:82,hp:27,gun:3,am:9,bomb:0,turn:.60,span:10.2,len:8.6,seat:1},b69:{n:'布雷盖 Br.693',v:76,hp:36,gun:3,am:8,bomb:[50,8],turn:.40,span:15.4,len:9.7,seat:2,bm:1},
  b109:{n:'Bf 109 G',v:90,hp:28,gun:3,am:9,bomb:[250,1],turn:.56,span:9.9,len:8.95,seat:1},f190:{n:'Fw 190 F',v:87,hp:40,gun:4,am:10,bomb:[250,1],turn:.50,span:10.5,len:8.95,seat:1,atk:1},stu:{n:'Ju 87“斯图卡”',v:68,hp:34,gun:2,am:8,bomb:[250,1],b2:[50,4],turn:.44,span:13.8,len:11,seat:2,bm:1,dive:1},
  p51:{n:'P-51D“野马”',v:90,hp:32,gun:6,am:9,bomb:[227,2],turn:.56,span:11.3,len:9.8,seat:1},p47:{n:'P-47D“雷电”',v:86,hp:48,gun:8,am:9,bomb:[227,2],rk:[24,6],turn:.46,span:12.4,len:11,seat:1,atk:1},
- c202:{n:'马基 MC.202',v:87,hp:27,gun:2,am:10,bomb:[50,2],turn:.60,span:10.6,len:8.85,seat:1},s79:{n:'SM.79“雀鹰”',v:66,hp:80,gun:2,am:8,bomb:[100,12],turn:.24,span:20.2,len:16.2,seat:5,bm:1,big:1},
+ c202:{n:'马基 MC.202',v:87,hp:27,gun:2,am:10,bomb:[50,2],turn:.60,span:10.6,len:8.85,seat:1},s79:{n:'SM.79“雀鹰”',v:66,hp:80,gun:2,am:8,bomb:[100,12],turn:.24,span:20.2,len:16.2,seat:5,bm:1,big:1,ct:2},
  yak:{n:'雅克-9',v:86,hp:28,gun:2,am:9,bomb:0,turn:.64,span:9.74,len:8.55,seat:1},il2:{n:'伊尔-2“强击机”',v:70,hp:68,gun:4,am:10,bomb:[100,4],rk:[7,8],turn:.40,span:14.6,len:11.6,seat:2,bm:1,low:1},
  ki43:{n:'一式战“隼”',v:80,hp:20,gun:2,am:11,bomb:[30,2],turn:.74,span:10.8,len:8.9,seat:1},a6m:{n:'零式舰战',v:82,hp:21,gun:4,am:9,bomb:[60,2],turn:.70,span:12,len:9.1,seat:1},ki51:{n:'九九式袭击机',v:70,hp:30,gun:3,am:10,bomb:[50,4],turn:.50,span:12.1,len:9.2,seat:2,bm:1,low:1},
- p40:{n:'P-40“战鹰”',v:82,hp:34,gun:6,am:9,bomb:[113,2],turn:.54,span:11.4,len:9.7,seat:1},haw:{n:'“霍克”III',v:66,hp:24,gun:2,am:12,bomb:[113,1],turn:.66,span:9.6,len:7.2,seat:1},sb2:{n:'СБ-2 轰炸机',v:72,hp:50,gun:2,am:8,bomb:[100,6],turn:.28,span:20.3,len:12.6,seat:3,bm:1,big:1}};
+ p40:{n:'P-40“战鹰”',v:82,hp:34,gun:6,am:9,bomb:[113,2],turn:.54,span:11.4,len:9.7,seat:1},haw:{n:'“霍克”III',v:66,hp:24,gun:2,am:12,bomb:[113,1],turn:.66,span:9.6,len:7.2,seat:1},sb2:{n:'СБ-2 轰炸机',v:72,hp:50,gun:2,am:8,bomb:[100,6],turn:.28,span:20.3,len:12.6,seat:3,bm:1,big:1,ct:2},
+ /* 战略轰炸机 hv：高空水平投弹，一条航线铺三百来米；alt 高度 stk 弹带长 rea 回去补多久 */
+ lan:{n:'“兰开斯特”',v:64,hp:135,gun:4,am:0,bomb:[454,14],turn:.16,span:31.1,len:21.1,seat:7,bm:1,big:1,hv:1,ct:3,stk:320},b17:{n:'B-17G“空中堡垒”',v:63,hp:175,gun:8,am:0,bomb:[227,12],turn:.16,span:31.6,len:22.7,seat:10,bm:1,big:1,hv:1,ct:3,stk:250},
+ h177:{n:'He 177“鹰狮”',v:67,hp:120,gun:4,am:0,bomb:[500,10],turn:.17,span:31.4,len:22,seat:6,bm:1,big:1,hv:1,ct:3,stk:260},pe8:{n:'佩-8',v:62,hp:150,gun:4,am:0,bomb:[250,16],turn:.14,span:39.1,len:23.2,seat:11,bm:1,big:1,hv:1,ct:2,stk:290},
+ p108:{n:'P.108B',v:62,hp:135,gun:4,am:0,bomb:[250,14],turn:.16,span:32,len:22.3,seat:7,bm:1,big:1,hv:1,ct:2,stk:270},f222:{n:'法曼 F.222',v:52,hp:92,gun:2,am:0,bomb:[200,12],turn:.15,span:36,len:21.5,seat:5,bm:1,big:1,hv:1,stk:230},
+ /* 战术轰炸机：两机一队 */
+ mos:{n:'“蚊”FB.VI',v:90,hp:46,gun:7,am:9,bomb:[227,4],turn:.46,span:16.5,len:12.5,seat:2,bm:1,low:1,ct:2},b25:{n:'B-25J“米切尔”',v:71,hp:76,gun:6,am:0,bomb:[227,6],turn:.28,span:20.6,len:16.1,seat:6,bm:1,alt:215,stk:130,ct:2},
+ j88:{n:'Ju 88 A-4',v:74,hp:64,gun:2,am:0,bomb:[250,4],b2:[50,10],turn:.32,span:20.1,len:14.4,seat:4,bm:1,alt:200,stk:120,ct:2},pe2:{n:'佩-2',v:78,hp:54,gun:2,am:0,bomb:[250,4],turn:.40,span:17.1,len:12.7,seat:3,bm:1,dive:1,ct:2},
+ leo:{n:'LeO 451',v:76,hp:54,gun:2,am:0,bomb:[200,7],turn:.30,span:22.5,len:17.2,seat:4,bm:1,alt:150,stk:130,ct:2},ki21:{n:'九七式重爆 II 型',v:71,hp:56,gun:3,am:0,bomb:[100,10],turn:.28,span:22.5,len:16,seat:7,bm:1,alt:215,stk:140,ct:2}};
 for(const k in AIR2)AIR2[k].w2=1;

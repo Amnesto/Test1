@@ -1,5 +1,5 @@
 // 一战的坦克和装甲车模型。车身、履带、炮塔、枪炮、轮子各自一件，拼起来摆；履带板真的往前滚，轮子会转、会打方向。
-import {B,M,soft,track,sub} from './w1_geo.js';import {M4} from './w1_mat.js';import * as W2 from './w2_veh.js';
+import {B,M,soft,track,sub,half,brokenTrack} from './w1_geo.js';import './w2_aa.js';import {M4} from './w1_mat.js';import * as W2 from './w2_veh.js';
 const {sin,cos,PI,abs,max,min}=Math,GM='#26272a',GL='#3a3c3f',DK='#0b0b0a',WL='#7d5833';
 const mk=f=>{const b=new B;f(b);return b.out()},rv=P=>P.map(p=>[-p[0],p[1]]);
 // 俯视轮廓 [x,z] 拉高；t 顶面收缩
@@ -59,7 +59,9 @@ const G={
  'w1'(b){b.wheel([0,0,0],.44,.13,{sp:10,n:22,rub:1,ty:.05,rm:.085,wd:M.paint,wc:'#5d6552',hm:M.paint,hc:'#5d6552',hr:.085,sw:.055,st:.045})},
  'w2'(b){for(const x of[-.09,.09])b.wheel([x,0,0],.44,.12,{sp:10,n:22,rub:1,ty:.05,rm:.085,wd:M.paint,wc:'#5d6552',hm:M.paint,hc:'#5d6552',hr:.085,sw:.055,st:.045})}};
 const memo={};
-export const part=k=>{if(W2.has(k))return W2.part(k);const[v,p,n,f]=k.split('/');const g=G[v+'/'+p]?G[v+'/'+p]:G[v],a=G[v+'/'+p]?[n,f]:[p];return memo[k]??=mk(b=>g(b,...a))};
+const TK={mk5:[MKP,.80,1.31,{t:.05,c:'#4c4338'}],whi:[WHP,.80,1.31,{t:.05,c:'#4c4338'}],ft:[FTP,.53,.87,{t:.045,step:.21,c:'#4a4137',grs:.03}],sch:[SCP,.58,.93,{t:.045,step:.20,c:'#4a4137',grs:.025}],a7v:[A7P,.63,1.13,{t:.05,step:.25,c:'#4c4338',grs:.03}]};
+export const HT=W2.HT,V2=W2.V2,COL2=W2.COL2,gunAt=W2.gunAt;
+export const part=k=>{if(W2.has(k))return W2.part(k);const[v,p,n,f]=k.split('/');if(TK[v]&&/^t[kb][lr]$/.test(p))return memo[k]??=mk(b=>half(b,p[2]==='l'?1:-1,b=>(p[1]==='k'?track:brokenTrack)(b,...TK[v])));const g=G[v+'/'+p]?G[v+'/'+p]:G[v],a=G[v+'/'+p]?[n,f]:[p];return memo[k]??=mk(b=>g(b,...a))};
 // 涂装：法军四色块、德军 A7V 色块；英国坦克是单一的褐色
 const CM={fr:{k:1,a:'#6d6a45',b:'#4c5a34',c:'#7a5a36',s:.15,e:1},a7:{k:1,a:'#5f5a45',b:'#4f5a40',c:'#6e4a34',s:.13},lan:{},jun:{k:1,a:'#5f665a',b:'#6f6a4a',c:'#4a4f44',s:.15}};
 export const camo=k=>W2.has(k)?W2.camo(k):k.startsWith('ft')||k.startsWith('sch')||k==='g37'||k==='g75'?CM.fr:k.startsWith('a7v')||k==='g57a'||k==='mgm/de'?CM.a7:k.startsWith('jun')?CM.jun:{};
@@ -75,9 +77,9 @@ const HF=[0,.0];const C={
  aus:n=>({tur:[[-.5,1.84,-.1],[.5,1.84,-1.15]],g:[['mgm',[0,.26,.46],0],['mgm',[0,.26,.46],1]],wh:[[.86,1.38],[.88,-1.55]]}),
  jun:n=>({g:[['mgm',[0,1.70,1.02]],['mgm',[.92,1.52,-1.35]],['mgm',[-.92,1.52,-1.35]]],wh:[[.86,1.70],[.94,-1.65]]})};
 // 拼一辆车：m 车身位姿；ang 每件武器的朝向；odo 走过的路；st 前轮转角
-export function pose(k,m,o={}){if(W2.V2[k])return W2.pose(k,m,o);const n=o.nat||{ft:'fr',ftm:'fr',sch:'fr',a7v:'de',lan:'lan',aus:'aus',jun:'jun'}[k]||'gb',f=k==='mk5f',b=f?'mk5':k==='ftm'?'ft':k,D=C[k](n),O=[],A=o.ang||[];O.push([`${b}/hull/${n}${f?'/f':''}`,m]);if(D.st)O.push([`${b}/trk`,m,(o.odo||0)/D.st]);
- const T=(D.tur||[]).map((p,i)=>{const w=D.g.findIndex(g=>g[2]===i),t=M4.mul(m,M4.pose(...p,A[w]||0));O.push([`${b}/tur`,t,0,.12]);return t});
- D.g.forEach(([g,p,t],i)=>{const r=o.rec?.[i]||0,u=t!==undefined?M4.mul(T[t],M4.pose(...p,0)):M4.mul(m,M4.pose(...p,A[i]||0));O.push([g==='mgh'?'mgh/'+(n==='us'?'gb':n):g==='mgm'?'mgm/'+n:g==='g57'?'g57/'+(n==='de'?'de':'gb'):g,r?M4.mul(u,M4.pose(0,0,-r,0)):u,0,.12])});
- if(D.wh)D.wh.forEach(([x,z],i)=>{for(const s of[1,-1])O.push([i?'w2':'w1',M4.mul(M4.mul(m,M4.pose(s*x,.44,z,i?0:o.st||0)),M4.pose(0,0,0,0,-(o.odo||0)/.44))])});return O}
+export function pose(k,m,o={}){if(W2.V2[k])return W2.pose(k,m,o);const n=o.nat||{ft:'fr',ftm:'fr',sch:'fr',a7v:'de',lan:'lan',aus:'aus',jun:'jun'}[k]||'gb',f=k==='mk5f',b=f?'mk5':k==='ftm'?'ft':k,D=C[k](n),O=[],A=o.ang||[];O.push([`${b}/hull/${n}${f?'/f':''}`,m]);if(D.st){const K=o.brk;if(K&&(K[0]||K[1])){for(const[q,x]of[['l',K[0]],['r',K[1]]])O.push([`${b}/t${x?'b':'k'}${q}`,m,x?0:(o.odo||0)/D.st])}else O.push([`${b}/trk`,m,(o.odo||0)/D.st])}
+ const T=(D.tur||[]).map((p,i)=>{const w=D.g.findIndex(g=>g[2]===i),t=!i&&o.tm||M4.mul(m,M4.pose(...p,A[w]||0));if(!i)O.t=t;O.push([`${b}/tur`,t,0,.12]);return t});
+ D.g.forEach(([g,p,t],i)=>{const r=o.rec?.[i]||0,dr=o.dr?.[i]||0,u=t!==undefined?M4.mul(T[t],M4.pose(...p,0,dr)):M4.mul(m,M4.pose(...p,A[i]||0,dr));O.push([g==='mgh'?'mgh/'+(n==='us'?'gb':n):g==='mgm'?'mgm/'+n:g==='g57'?'g57/'+(n==='de'?'de':'gb'):g,r?M4.mul(u,M4.pose(0,0,-r,0)):u,0,.12])});
+ if(D.wh)D.wh.forEach(([x,z],i)=>{for(const s of[1,-1])if(!i&&o.brk?.[s>0?0:1])O.push(['w1',M4.mul(o.gm||m,M4.pose(s*(x+.62),.09,z+.35,.4,0,PI/2*s))]);else O.push([i?'w2':'w1',M4.mul(M4.mul(m,M4.pose(s*x,.44,z,i?0:o.st||0)),M4.pose(0,0,0,0,-(o.odo||0)/.44))])});return O}
 // 画枪口焰用：武器口在哪（车身坐标下的前伸量）
 export const TIP={g57:1.42,g57a:1.22,g37:.58,g75:.82,mgh:.62,mgm:.66};
