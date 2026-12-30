@@ -3,7 +3,7 @@
 import {B,M,soft,track,half,brokenTrack,cache} from './w1_geo.js';import {M4} from './w1_mat.js';
 const {sin,cos,PI,abs,max,min,sign,hypot,atan2}=Math,GM='#26272a',GL='#3a3c3f',DK='#0b0b0a',RB='#262423',TC='#4a443c',WL='#7d5833',RU='#4a3324',P0=M.paint;
 export const COL2={gb2:'#515039',fr2:'#56603e',de2:'#8f7f52',us2:'#45462c',it2:'#8f7f55',ru2:'#3f4b2c',jp2:'#6d6236',cn2:'#4c5239',
- /* 冷战 */us6:'#43462c',gb6:'#343f2a',ru6:'#3c4528',cn6:'#404c2b',vn6:'#444d2b',us8:'#465136',gb8:'#3b452e',ru8:'#4b5636',cn8:'#4f5a37'};
+ /* 冷战 */us6:'#43462c',gb6:'#343f2a',ru6:'#3c4528',cn6:'#404c2b',vn6:'#444d2b',us8:'#41473a',usm:'#46483d',gb8:'#424637',ru8:'#4b5636',cn8:'#4f5a37',cnp:'#4f5a37'};
 const mk=f=>{const b=new B;f(b);return b.out()};
 // ---------- 拼车身的几样工具 ----------
 // 斜六面体：底 y0 前后 半宽，顶 y1 前后 半宽
@@ -134,6 +134,8 @@ export const MGS={nil:(b,c)=>b.box([0,0,-.02],[.01,.01,.02],M.dark,DK),ball:(b,c
  mg42:(b,c)=>{b.box([0,0,-.15],[.06,.08,.44],M.gun,GM);b.box([0,.01,.32],[.045,.055,.52],M.gun,GL);b.box([0,-.02,-.46],[.04,.11,.22],M.wood,'#5a3a22');b.lathe([.03,.0,-.08],[1,0,0],[[0,.055],[.07,.055]],12,M.gun,GL,{cap:'ab'})}};
 // ---------- 拆成一件件 ----------
 const NT=n=>COL2[n]?n:'us2',memo=cache();
+// 同一国、同一时期，涂法也不全一样：美军老车还是七十年代的褐绿漆（usm），新车才是北约三色；中国只有新坦克涂黄绿两色（cnp）
+const PNT={m60a3:{us8:'usm'},m163:{us8:'usm'},t79:{cn8:'cnp'}},NK=(v,n)=>PNT[v]?.[n]||NT(n);
 const PART={hull:(b,v,n)=>{v.hull(b,COL2[n],n);if(v.T?.ro)0},trk:(b,v)=>trk(b,v.T),...Object.fromEntries([['l',1],['r',-1]].flatMap(([q,s])=>[['tk'+q,(b,v)=>half(b,s,b=>track(b,loop(v.T),v.T.x,v.T.x+v.T.w,{t:v.T.th,step:v.T.st||.15,c:v.T.c||TC,grs:v.T.gr??.018}))],['tb'+q,(b,v)=>half(b,s,b=>brokenTrack(b,loop(v.T),v.T.x,v.T.x+v.T.w,{t:v.T.th,step:v.T.st||.15,c:v.T.c||TC,grs:v.T.gr??.018}))]])),tur:(b,v,n)=>v.turf(b,COL2[n],n),gun:(b,v,n)=>v.gunf?v.gunf(b,COL2[n],n):gunb(b,COL2[n],...v.gun),gun2:(b,v,n)=>gunb(b,COL2[n],...v.gun2),
  rw:(b,v,n)=>{const T=v.T;axle(b,T,b=>{if(T.il)b.in([T.il[0]-T.w/2,0,0],[],b=>rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol}));else rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol})})},
  rx:(b,v,n)=>{const T=v.T;axle(b,T,b=>b.in([T.il[1]-T.w/2,0,0],[],b=>rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol})))},
@@ -142,9 +144,10 @@ const PART={hull:(b,v,n)=>{v.hull(b,COL2[n],n);if(v.T?.ro)0},trk:(b,v)=>trk(b,v.
  whl:(b,v,n,i)=>tyre(b,v.wh[i][2],v.wh[i][3],COL2[n])};
 // 舱口：拼模型时顺手记下来 [x, y, z, 半径, 方的?]，车长从这儿探身
 export const HT={};
-export const part=k=>{const[v,p,n,i]=k.split('/');return memo()[k]??=mk(b=>{if(v==='mg')return MGS[p](b,COL2[n]);b.H=[];PART[p](b,V[v],NT(n),+i||0);if(p==='tur'||p==='hull')HT[v+'/'+p]=b.H})};
-export const CMV={us8:{k:1,a:COL2.us8,b:'#5a4636',c:'#23241f',s:.13},gb8:{k:1,a:COL2.gb8,b:COL2.gb8,c:'#22241f',s:.12},cn8:{k:1,a:COL2.cn8,b:'#7a6c48',c:'#343c27',s:.14},ru8:{k:1,a:COL2.ru8,b:'#5a5f3d',c:'#33392a',s:.12},de2:{k:1,a:COL2.de2,b:'#525c3a',c:'#6e4b33',s:.15},it2:{k:1,a:COL2.it2,b:'#62693f',c:'#7a4e36',s:.17},jp2:{k:1,a:COL2.jp2,b:'#47522f',c:'#5b3f29',s:.17},fr2:{k:1,a:COL2.fr2,b:'#7b6a45',c:'#3b3927',s:.16,e:1}};
-export const camo=k=>{const q=k.split('/');return q[0]==='mg'||/^t[rkb][klr]$/.test(q[1])||q[1]==='rl'?{}:CMV[NT(q[2])]||{}};
+export const part=k=>{const[v,p,n,i]=k.split('/');return memo()[k]??=mk(b=>{if(v==='mg')return MGS[p](b,COL2[n]);b.H=[];PART[p](b,V[v],NK(v,n),+i||0);if(p==='tur'||p==='hull')HT[v+'/'+p]=b.H})};
+// 冷战这几套照当年的规定：苏军、中国一般的车都是一色绿，不涂花
+export const CMV={us8:{k:1,a:COL2.us8,b:'#4d413b',c:'#2e2f30',s:.085},usm:{k:.6,a:COL2.usm,b:'#5f4d38',c:'#2e2f2e',s:.11},gb8:{k:1.12,a:COL2.gb8,b:COL2.gb8,c:'#2b2c2a',s:.085},cnp:{k:1,a:COL2.cnp,b:'#7a6c48',c:COL2.cnp,s:.10},de2:{k:1,a:COL2.de2,b:'#525c3a',c:'#6e4b33',s:.15},it2:{k:1,a:COL2.it2,b:'#62693f',c:'#7a4e36',s:.17},jp2:{k:1,a:COL2.jp2,b:'#47522f',c:'#5b3f29',s:.17},fr2:{k:1,a:COL2.fr2,b:'#7b6a45',c:'#3b3927',s:.16,e:1}};
+export const camo=k=>{const q=k.split('/'),n=NK(q[0],q[2]);return q[0]==='mg'||/^t[rkb][klr]$/.test(q[1])||q[1]==='rl'||/* 北约的规矩：轮子只刷底色 */(n==='us8'||n==='gb8')&&/^(rw|rx|sp|id|whl)$/.test(q[1])?{}:CMV[n]||{}};
 // 每件武器按 VEH2[].w 的次序：主炮在前，副炮、机枪随后
 const lay=k=>{const v=V[k];return v.lay??=(()=>{const g=[];if(v.gun)g.push(v.tur?['gun',v.gp,1]:['gun',v.g0,0]);if(v.gun2)g.push(['gun2',v.g2,0]);v.mg.forEach((m,i)=>g.push([v.mgk?'mg/'+v.mgk[i]:'mg/ball',m.slice(0,3),m.length>3?1:0]));return g})()};
 export const NG=k=>lay(k).length;

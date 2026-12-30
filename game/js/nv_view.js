@@ -7,7 +7,7 @@ import {Sea,Waves,WAVE,WV} from './nv_sea.js';
 import {geoFor} from './nv_geo.js';
 import {PAINT} from './nv_data.js';
 import {cls} from './nv_fleet.js';
-import {stern,sternOld,flagT,ZI} from './nv_deco.js';
+import {tidy,stern,sternOld,flagT,ZI} from './nv_deco.js';
 import {Coast} from './nv_coast.js';
 import {Plumes} from './nv_smoke.js';import {numGeo} from './nv_num.js';
 import {build,innards,stuff} from './nv_str.js';
@@ -127,8 +127,10 @@ export class NavalView{constructor(v){this.v=v;this.on=false;this.tmp=new T.Matr
  light(){this.light0();apply(this.sim.sc.tod,this.sim.sc.wx||'clear')}
  light0(){const L=T.LinearSRGBColorSpace,sc=this.sim.sc,wx=sc.wx;skyFor(wx||'clear');if(wx&&wx!=='clear'){const big=sc.R>7000;const q={sun:[1,[.34,.06,0,1],[3.75,3.36,2.72],[.24,.41,.80],[.50,.60,.74],[.52,.66,.84]],dull:[0,[1.05,.42,.80,.0],[.95,.96,.96],[.50,.54,.60],[.50,.52,.55],[.47,.50,.54]],mist:[0,[this.sim.E?.ww?(sc.vis>9000?1.5:2.6):big?6:15,this.sim.E?.ww?1:big?3:20,.93,.0],[1.05,1.0,.92],[.58,.61,.65],[.60,.615,.63],[.64,.655,.665]]}[wx];/* 北海的薄霾：近处看得清，八九公里外才化进灰天里 */if(sc.era==='ww'&&wx==='mist'&&sc.vis>9000)Object.assign(q,[0,[.85,1.15,.93,.0],[1.45,1.36,1.20],[.43,.475,.54],[.50,.53,.565],[.515,.545,.58]]);U.uClr.value=q[0];U.uFg.value.set(...q[1]);U.uSunC.value.setRGB(...q[2],L);U.uZen.value.setRGB(...q[3],L);U.uHor.value.setRGB(...q[4],L);U.uFgC.value.setRGB(...q[5],L);return}U.uClr.value=.72;U.uFg.value.set(.42,.10,0,.9);U.uSunC.value.setRGB(3.35,3.0,2.45,L);U.uZen.value.setRGB(.27,.40,.70,L);U.uHor.value.setRGB(.50,.57,.68,L);U.uFgC.value.setRGB(.56,.66,.78,L)}
  // 搭好了却没用上：把已经放进影子场景的东西拿掉
- drop(){const v=this.v;this.av?.free();this.hv?.free();this.pu?.free();this.cr?.tp.free(v.S);for(const o of this.sh)for(const p of o.sd.flat())p.parent?.remove(p);if(this.co&&this.co!==CO&&!this.co.on)this.co.free();this.g.traverse(o=>{if(o.material)o.material.dispose()})}
- leave(){const v=this.v;if(!this.on)return;this.on=false;reset();this.av?.free();this.av=null;this.hv?.free();this.gl?.free();this.spo?.free();this.dp?.free();v.c.uw=0;if(this.co){this.g.remove(this.co.g);this.co.on=false;if(this.co!==CO)this.co.free()}for(const o of this.hid)o.visible=true;v.S.stale();v.sc.remove(this.g);this.pu?.free();this.cr?.tp.free(v.S);for(const o of this.sh)for(const p of o.sd.flat())p.parent?.remove(p);U.uHT.value=this.ht;v.fx.W=this.fw;v.fx.n=0;v.fx.head=0;v.cam.far=14000;U.uWind.value.set(1.15,.10,-.42);U.uSoft.value=0;v.bio=undefined;this.g.traverse(o=>{if(o.material)o.material.dispose()});this.rr?.dispose();this.rr=null}
+ drop(){const v=this.v;this.av?.free();this.hv?.free();this.pu?.free();this.cr?.tp.free(v.S);for(const o of this.sh)for(const p of o.sd.flat())p.parent?.remove(p);if(this.co&&this.co!==CO&&!this.co.on)this.co.free();this.sweep()}
+ // 船型的网格留着下一仗用，海面、旗、尾迹、碎块这些每仗现做的一并扔掉
+ sweep(){tidy();if(this.co)this.g.remove(this.co.g);const K=new Set([...GEO.values()].flatMap(g=>[g.foam,...g.lod.flatMap(l=>[l.hull,l.sail,l.rig])]));this.g.traverse(o=>{o.material?.dispose();if(o.geometry&&!K.has(o.geometry))o.geometry.dispose()})}
+ leave(){const v=this.v;if(!this.on)return;this.on=false;reset();this.av?.free();this.av=null;this.hv?.free();this.gl?.free();this.spo?.free();this.dp?.free();v.c.uw=0;if(this.co){this.g.remove(this.co.g);this.co.on=false;if(this.co!==CO)this.co.free()}for(const o of this.hid)o.visible=true;v.S.stale();v.sc.remove(this.g);this.pu?.free();this.cr?.tp.free(v.S);for(const o of this.sh)for(const p of o.sd.flat())p.parent?.remove(p);if(U.uHT.value!==this.ht)U.uHT.value.dispose();U.uHT.value=this.ht;v.fx.W=this.fw;v.fx.n=0;v.fx.head=0;v.cam.far=14000;U.uWind.value.set(1.15,.10,-.42);U.uSoft.value=0;v.bio=undefined;this.sweep();this.rr?.dispose();this.rr=null}
  // 某门炮的世界位置
  gun(o,g,out=1.2){const p=new V3(g.x+g.nx*out,g.y,g.z+g.nz*out).applyMatrix4(o.m);return p}
  at(o,x,y,z){return new V3(x,y,z).applyMatrix4(o.m)}

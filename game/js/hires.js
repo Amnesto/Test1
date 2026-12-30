@@ -1,6 +1,6 @@
 // 把模型加细：三角形一分为四，新点按法线和轮廓线鼓成曲面（PN 三角形的边中点），人马的轮廓、帽檐、炮轮就不再是折线
 // 接缝两边的点按位置焊在一起算，位移取同一个值，不会裂缝；折角（枪托、炮架、甲片的棱）保持原样
-import * as T from 'three';
+import {Geo,Attr} from './kit_geo.js';
 const {sqrt,abs,min,max,hypot,round}=Math;
 // g：网格 at{名:{a 数组,n 每点几个,s 归一化分母}}；返回一样的东西，三角形多四倍
 export function refine(g){const P=g.P,N=g.N,nv=P.length/3,I=g.I,nt=I.length/3,nx=N.length/nv|0;
@@ -27,7 +27,7 @@ export function refine(g){const P=g.P,N=g.N,nv=P.length/3,I=g.I,nt=I.length/3,nx
   if(nb){/* 骨骼权重：两头的骨头并起来，取最重的几根 */const S=new Map;for(const q of[i,j]){let sm=0;for(let u=0;u<nb;u++)sm+=W0[q*nb+u];for(let u=0;u<nb;u++){const w=W0[q*nb+u]/(sm||1);if(w)S.set(J0[q*nb+u],(S.get(J0[q*nb+u])||0)+w)}}const L=[...S].sort((a,b)=>b[1]-a[1]).slice(0,nb);for(let u=0;u<nb;u++){out.x.aJ[v*nb+u]=L[u]?L[u][0]:0;out.x.aW[v*nb+u]=L[u]?round(L[u][1]*127):0}}}
  return out}
 // BufferGeometry 进、出；lv 细分几遍
-export function hires(g,lv=1){const A=g.attributes,f=(a)=>a.array instanceof Float32Array?a.array:null;let q={P:Float32Array.from(A.position.array),N:f(A.normal)||A.normal.array,I:Uint32Array.from(g.index.array),x:{}};for(const k in A)if(k!=='position'&&k!=='normal')q.x[k]=A[k].array;for(let i=0;i<lv;i++)q=refine(q);const o=new T.BufferGeometry,nv=q.P.length/3;o.setAttribute('position',new T.BufferAttribute(q.P,3));o.setAttribute('normal',new T.BufferAttribute(q.N,4,true));for(const k in q.x)o.setAttribute(k,new T.BufferAttribute(q.x[k],A[k].itemSize,A[k].normalized));o.setIndex(new T.BufferAttribute(nv>65535?q.I:new Uint16Array(q.I),1));return o}
+export function hires(g,lv=1){const A=g.attributes,f=(a)=>a.array instanceof Float32Array?a.array:null;let q={P:Float32Array.from(A.position.array),N:f(A.normal)||A.normal.array,I:Uint32Array.from(g.index.array),x:{}};for(const k in A)if(k!=='position'&&k!=='normal')q.x[k]=A[k].array;for(let i=0;i<lv;i++)q=refine(q);const o=new Geo,nv=q.P.length/3;o.setAttribute('position',new Attr(q.P,3));o.setAttribute('normal',new Attr(q.N,4,true));for(const k in q.x)o.setAttribute(k,new Attr(q.x[k],A[k].itemSize,A[k].normalized));o.setIndex(new Attr(nv>65535?q.I:new Uint16Array(q.I),1));return o}
 const HC=new WeakMap;
 // 兵种包里的某一档加细，结果留着，重建编成时不用再算
 export function heroOf(buf,e,mk,lv,post){let m=HC.get(buf);if(!m)HC.set(buf,m={});return m[e.I[0]+'_'+lv]??=(g=>post?post(g):g)(hires(mk(),lv))}
