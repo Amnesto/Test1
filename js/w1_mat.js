@@ -1,5 +1,5 @@
 // 一战兵器的材质和批量绘制：铆钉、板缝、磨边、泥、木纹、蒙布、迷彩、机徽，全在着色器里算，不用贴图。
-import * as T from 'three';import {U,mat,TWI} from './gfx.js';
+import * as T from 'three';import {U,mat,TWI} from './gfx.js';import {bevel} from './bevel.js';
 const V3=T.Vector3;
 const VS=/* glsl */`in vec4 aC;in vec4 aU;in vec4 aD;out vec3 vP,vN,vL,vM;out vec4 vC,vU,vD;flat out vec4 vS;`;
 // 一个个摆的东西：三行四列矩阵。iS：随机数、烧毁程度、履带走过几块板、泥
@@ -59,7 +59,7 @@ const FS=/* glsl */`in vec3 vP,vN,vL,vM;in vec4 vC,vU,vD;flat in vec4 vS;uniform
   if(m==0){ro=.58;me=0.;float e=9.,rv=0.;if(vU.z>0.){vec2 q=min(vU.xy,vU.zw-vU.xy);e=min(q.x,q.y);vec2 t=q.x<q.y?vec2(q.x-.032,vU.y):vec2(q.y-.032,vU.x);float s=.078;vec2 z=vec2(t.x,(fract(t.y/s)-.5)*s);rv=length(z);}
    else if(vU.z>-.5){vec2 q=abs(fract(vU.xy/vec2(1.04,1.6)+.5)-.5)*vec2(1.04,1.6);e=min(q.x,q.y);vec2 t=q.x<q.y?vec2(abs(q.x)-.034,vU.y):vec2(abs(q.y)-.034,vU.x);rv=length(vec2(t.x,(fract(t.y/.078)-.5)*.078));}else rv=9.;
    if(vU.z>-.5){float dome=1.-smoothstep(.006,.013,rv);h+=dome*.004;c*=1.+.22*dome*k1-.35*k1*(1.-smoothstep(.013,.022,rv))*(1.-dome);c*=1.-.45*(1.-smoothstep(.0,.006,e))*k1;}
-   float wr=smoothstep(.56,.70,fin*.6+mid*.4+(1.-smoothstep(0.,.03,e))*.13);c=mix(c,vec3(.10,.095,.088),wr*.6*k1);me=wr*.5*k1;c*=.80+.42*mid;c=mix(c,vec3(.13,.058,.026),smoothstep(.60,.76,big*.45+fin*.55)*.55);/* 雨水淌痕 */c*=1.-.22*smoothstep(.55,.75,texture(uNoise,vec2(vL.x+vL.z,vL.y*.13)*1.7).g)*(1.-abs(ml.y));mud=1.;}
+   float wr=smoothstep(.56,.70,fin*.6+mid*.4+(1.-smoothstep(0.,.03,e))*.13);if(vU.w<-6.5){/* 倒角：棱上的漆先磨掉，露出底漆和铁 */float w=smoothstep(.40,.62,fin*.55+mid*.45);wr=max(wr,w*.95);c*=1.10;ro=.46;}c=mix(c,vec3(.10,.095,.088),wr*.6*k1);me=wr*.5*k1;c*=.80+.42*mid;c=mix(c,vec3(.13,.058,.026),smoothstep(.60,.76,big*.45+fin*.55)*.55);/* 雨水淌痕 */c*=1.-.22*smoothstep(.55,.75,texture(uNoise,vec2(vL.x+vL.z,vL.y*.13)*1.7).g)*(1.-abs(ml.y));mud=1.;}
   else if(m==1){ro=.36+.25*fin;me=.85;c*=.75+.6*mid;}
   else if(m==2){float e=min(vU.y,1.)*0.;ro=.55;me=.45;c=mix(c,vec3(.30,.28,.26),smoothstep(.55,.72,fin)*.5);mud=1.6;vec2 q=abs(fract(vU.xy*vec2(1./max(.05,vU.z),1.))-.5);c*=1.-.4*smoothstep(.40,.49,q.x);}
   else if(m==3){float g=texture(uNoise,vec2(vL.x*9.+vL.y*7.,vL.z*.7+vL.y*.3)).g,f=texture(uNoise,vec2(vL.x*40.+vL.y*31.,vL.z*1.9)).g;c*=.62+.5*g+.35*f;c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.72)*.74;ro=.50;h+=f*.0006;mud=.35;}
@@ -100,9 +100,9 @@ export class Rigs{
  constructor(S){this.S=S;this.group=new T.Group;this.b={}}
  has(k){return!!this.b[k]}
  // 摆放用的一批；p 涂装
- rig(k,g,p,cap=4){if(this.b[k])return this.b[k];const t=twin(g);if(t)g=t[0];const o=this.b[k]=new Bat(this,geom(g),IR,mat({u:paint(p),side:T.DoubleSide,v:RIG,f:FS}),mat({side:T.DoubleSide,v:RIG,f:'void main(){oC=vec4(1.);}'}),cap);if(t){const w=this.b[k+'~']=new Bat(this,geom(t[1]),IR,mat({side:T.DoubleSide,tr:1,dw:false,blend:'over',v:RIG,f:GLASS}),null,cap);w.me.renderOrder=4;o.tw=w}return o}
+ rig(k,g,p,cap=4){if(this.b[k])return this.b[k];const t=twin(g);if(t)g=t[0];const o=this.b[k]=new Bat(this,geom(bevel(g)),IR,mat({u:paint(p),side:T.DoubleSide,v:RIG,f:FS}),mat({side:T.DoubleSide,v:RIG,f:'void main(){oC=vec4(1.);}'}),cap);if(t){const w=this.b[k+'~']=new Bat(this,geom(t[1]),IR,mat({side:T.DoubleSide,tr:1,dw:false,blend:'over',v:RIG,f:GLASS}),null,cap);w.me.renderOrder=4;o.tw=w}return o}
  // 拿在手里的一批；tex 动作贴图；bone 跟哪根骨头
- arm(k,g,tex,bone=19,cap=16){return this.b[k]??=new Bat(this,geom(g),IA,mat({def:{BONE:bone},u:{uBn:{value:tex},...paint()},side:T.DoubleSide,v:ARMV,f:FS}),mat({def:{BONE:bone},u:{uBn:{value:tex}},side:T.DoubleSide,v:ARMV,f:'void main(){oC=vec4(1.);}'}),cap)}
+ arm(k,g,tex,bone=19,cap=16){return this.b[k]??=new Bat(this,geom(bevel(g,.0035)),IA,mat({def:{BONE:bone},u:{uBn:{value:tex},...paint()},side:T.DoubleSide,v:ARMV,f:FS}),mat({def:{BONE:bone},u:{uBn:{value:tex}},side:T.DoubleSide,v:ARMV,f:'void main(){oC=vec4(1.);}'}),cap)}
  begin(){for(const k in this.b)if(!this.b[k].st)this.b[k].n=0}
  end(){for(const k in this.b){const b=this.b[k];if(b.st){if(!b.dirty)continue;b.dirty=0}b.flush()}}
  free(){for(const k in this.b)this.b[k].free();this.b={};this.group.removeFromParent()}

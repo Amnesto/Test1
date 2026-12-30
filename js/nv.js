@@ -25,7 +25,7 @@ export class Naval{
  again(){return this.start(this.side,this.diff,this.sk?scen(this.sc.cfg):this.sc)}
  stop(){if(!this.on)return;this.on=false;U.uWorn.value=0;this.nv.leave();this.ui.end();for(const q of[...this.g.audio.lo.values()])this.g.audio.stop(q)}
  // 换画质后显卡资源全没了：重新搭一遍
- async rebuild(){const o=this.nv;o.on=false;const nv=this.nv=new NavalView(this.v);nv.me=this.side;for(const p of nv.build(this.sim));nv.hv.on=this;nv.hv.take(o);o.leave_?.();nv.enter();nv.wv.t=o.wv.t;nv.balls=[]}
+ async rebuild(){const o=this.nv;o.on=false;const nv=this.nv=new NavalView(this.v);nv.me=this.side;for(const p of nv.build(this.sim));nv.hv.on=this;nv.hv.take(o);o.leave_?.();if(o.co&&o.co!==nv.co)o.co.free();nv.enter();nv.wv.t=o.wv.t;nv.balls=[]}
  // 跟着一队飞机
  followA(F){this.fol=null;this.fa={F,p:null}}
  follow(s){this.fol=s;const c=this.v.c;if(this.fa){this.fa=null;c.tp=max(c.tp,.05)}if(s){c.tx=s.x;c.tz=s.z;this.fx=s.x;this.fz=s.z}}

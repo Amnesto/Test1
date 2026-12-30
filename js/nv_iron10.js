@@ -1,5 +1,6 @@
 // 冷战军舰的零件：封闭炮塔、导弹发射架和发射箱、垂直发射井盖、近防炮、火箭深弹、各式雷达、桁架桅、方烟囱、直升机甲板和机库、斜角飞行甲板、核潜艇围壳
-import {K} from './nv_ship.js';
+import {K,SQ} from './nv_ship.js';
+import {bay,flat10} from './nv_flat.js';
 import {EXM,circ,rrect,mx} from './nv_yard.js';
 import {PART} from './nv_iron.js';
 import {foot} from './nv_sit.js';
@@ -177,11 +178,11 @@ export const edge=(P,z,j)=>{if(z<=P[0][0])return P[0][j];for(let i=1;i<P.length;
 const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
 const fd0=PART.fd;
 PART.fd=(Y,o)=>{if(!o.P)return fd0(Y,o);const{F,hi}=Y,P=Y.c.pl,y=F.fb+o.h,Q=o.P,A=[...Q.map(q=>[-q[1],q[0]]),...[...Q].reverse().map(q=>[q[2],q[0]])],gd=o.gd??4.4,dc=o.dc||P.dk,wt='#c3c4bd',yl='#a98c3a';
- const[a0,b0,w0]=o.hg;Y.prism(rrect(a0,b0,w0,2,hi?3:1),F.fb-.05,y-gd+.1,P.hu,K.PAINT,{sm:1,top:0});if(hi)for(const e of[1,-1])for(const[z,l]of o.dr||[])Y.box(e*(w0+.02),(F.fb+y-gd)/2+.4,z,.05,(y-gd-F.fb)*.42,l,'#14191b');
+ const[a0,b0,w0]=o.hg;Y.prism(rrect(a0,b0,w0,2,hi?3:1),F.fb-.05,y-gd+.1,P.hu,K.PAINT,{sm:1,top:0});if(hi)for(const e of[1,-1])for(const[z,l]of o.dr||[])SQ.k?bay(Y,e*(w0+.02),(F.fb+y-gd)/2+.4,z,e,(y-gd-F.fb)*.42,l,round(abs(z))+(e>0?1:3),P.hu):Y.box(e*(w0+.02),(F.fb+y-gd)/2+.4,z,.05,(y-gd-F.fb)*.42,l,'#14191b');
  /* 舷侧从机库那么宽往外抹到甲板边 */const lo=A.map(([x,z])=>{const e=x>0?1:-1,h=min(w0,F.half(cl(z/F.L2,-.995,.985),F.fb)*(z>b0?.9:1));return[e*min(abs(x),max(h,abs(x)*(o.gk??.62))),cl(z,Q[0][0]+3,Q.at(-1)[0]-(o.nz??7))]});Y.prism(lo,y-gd,y-.7,P.hu,K.PAINT,{U:A,sm:0,top:0,bot:1,bc:'#3b4144'});Y.prism(A,y-.7,y,P.hu,K.PAINT,{tc:dc,tk:K.PAINT});
  F.lv.push([Q[0][0]/F.L2,min(.99,Q.at(-1)[0]/F.L2),y+.03]);
  const ln=(x0,z0,x1,z1,w,c,up=.02)=>{const l=hypot(x1-x0,z1-z0)/2;Y.box((x0+x1)/2,y+up,(z0+z1)/2,w,.012,l,c,K.PAINT,atan2(x1-x0,z1-z0))};
- for(const[z,l,w,x=0]of o.lf||[]){if(abs(x)+w>edge(Q,z,x<0?1:2)+1){/* 舷侧升降机：一块伸在外面的平台，机库侧壁上开着大门 */Y.box(x,y-.36,z,w,.35,l,'#3a4043');Y.box(x,y-.005,z,w,.01,l,dc);const e=x<0?-1:1,X=w0+.03,zc=cl(z,a0+l*.8,b0-l*.8);Y.box(e*X,(F.fb+y-gd)/2+.3,zc,.05,(y-gd-F.fb)*.47,l*.82,'#101415');if(hi)for(const t of[-1,1])for(const q of[-.55,.55])Y.tube([[x+q*w,y-.7,z+t*l*.9],[e*(edge(Q,z,x<0?1:2)-1),y-gd*.9,z+t*l*.86]],.16,P.hu,5);continue}for(const e of[1,-1]){ln(x+e*w,z-l,x+e*w,z+l,.07,'#23282a');ln(x-w,z+e*l,x+w,z+e*l,.07,'#23282a')}}
+ for(const[z,l,w,x=0]of o.lf||[]){if(abs(x)+w>edge(Q,z,x<0?1:2)+1){/* 舷侧升降机：一块伸在外面的平台，机库侧壁上开着大门 */Y.box(x,y-.36,z,w,.35,l,'#3a4043');Y.box(x,y-.005,z,w,.01,l,dc);const e=x<0?-1:1,X=w0+.03,zc=cl(z,a0+l*.8,b0-l*.8);SQ.k?bay(Y,e*X,(F.fb+y-gd)/2+.3,zc,e,(y-gd-F.fb)*.47,l*.82,round(abs(z)/7)*2,P.hu):Y.box(e*X,(F.fb+y-gd)/2+.3,zc,.05,(y-gd-F.fb)*.47,l*.82,'#101415');if(hi)for(const t of[-1,1])for(const q of[-.55,.55])Y.tube([[x+q*w,y-.7,z+t*l*.9],[e*(edge(Q,z,x<0?1:2)-1),y-gd*.9,z+t*l*.86]],.16,P.hu,5);continue}for(const e of[1,-1]){ln(x+e*w,z-l,x+e*w,z+l,.07,'#23282a');ln(x-w,z+e*l,x+w,z+e*l,.07,'#23282a')}}
  if(o.an){const n=o.an,dx=n.x1-n.x0,dz=n.z1-n.z0,L=hypot(dx,dz),ux=dx/L,uz=dz/L,at=(t,u)=>[n.x0+ux*t+uz*u,n.z0+uz*t-ux*u];for(const e of[1,-1]){const p=at(2,e*n.w),q=at(L-1,e*n.w);ln(...p,...q,.13,wt)}for(let t=3;t<L-6;t+=9){const p=at(t,0),q=at(t+5,0);ln(...p,...q,.16,wt)}for(const e of[1,-1]){const p=at(4,-n.w),q=at(4,n.w);if(e>0)ln(...p,...q,.3,wt)}
   /* 拦阻索 */if(n.wr!==0)for(let i=0;i<(n.wr||4);i++){const t=L*.20+i*(n.gp||11),p=at(t,-n.w*.96),q=at(t,n.w*.96);Y.line([p[0],y+.09,p[1]],[q[0],y+.09,q[1]],.06);for(const s of[p,q])Y.box(s[0],y+.05,s[1],.5,.05,.35,'#2b3032')}
   /* 斜角甲板外侧的警戒线 */const p=at(L*.14,-n.w-1.4),q=at(L*.98,-n.w-1.4);if(n.fl!==0)ln(...p,...q,.10,'#8e4a3a')}
@@ -191,5 +192,5 @@ PART.fd=(Y,o)=>{if(!o.P)return fd0(Y,o);const{F,hi}=Y,P=Y.c.pl,y=F.fb+o.h,Q=o.P,
  if(o.cl)ln(o.cl[0],o.cl[1],o.cl[0],o.cl[2],.16,wt);
  /* 船头的大舷号 */if(o.nb!=null&&hi&&!Y.c.cw){/* 冷战的由 nv_num.js 按舰名画 */const S=String(o.nb),W=2.2,Hh=7.5,zc=o.nz1??Q.at(-1)[0]-22,X0=o.nx??0;[...S].forEach((d,i)=>{const cx=X0-(i-(S.length-1)/2)*(W*2+2.0)*1,g=SEG[d]||'',r=Hh/2,s=(x0,z0,x1,z1)=>ln(cx-x0,zc+z0,cx-x1,zc+z1,.42,wt,.022);/* 从船尾往前看是正的 */if(g.includes('a'))s(-W,r,W,r);if(g.includes('b'))s(W,0,W,r);if(g.includes('c'))s(W,-r,W,0);if(g.includes('d'))s(-W,-r,W,-r);if(g.includes('e'))s(-W,-r,-W,0);if(g.includes('f'))s(-W,0,-W,r);if(g.includes('g'))s(-W,0,W,0)})}
  /* 舷边走道和安全网 */if(hi)for(let i=1;i<Q.length;i++)for(const j of[1,2]){const e=j===1?-1:1,a=Q[i-1],b=Q[i];if(abs(b[0]-a[0])<4)continue;const p=[e*a[j],a[0]],q=[e*b[j],b[0]];Y.tube([[p[0]+e*.9,y-.9,p[1]],[q[0]+e*.9,y-.9,q[1]]],.06,GRAY,4);const n=round(hypot(q[0]-p[0],q[1]-p[1])/4);for(let k=0;k<=n;k++){const x=mx(p[0],q[0],k/n),z=mx(p[1],q[1],k/n);Y.tube([[x,y-.75,z],[x+e*.95,y-.9,z]],.045,GRAY,3)}}
- Y.fdy=y};
+ if(SQ.k)flat10(Y,o,Q,y);Y.fdy=y};
 export {RAD,BX,ML,GM,fr,obox,otub,ball,dish,mesh};

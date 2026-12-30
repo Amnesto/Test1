@@ -13,7 +13,7 @@ const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n
 const KP=64,qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]],rot=(q,v)=>{const c=[q[1]*v[2]-q[2]*v[1]+q[3]*v[0],q[2]*v[0]-q[0]*v[2]+q[3]*v[1],q[0]*v[1]-q[1]*v[0]+q[3]*v[2]];return[v[0]+2*(q[1]*c[2]-q[2]*c[1]),v[1]+2*(q[2]*c[0]-q[0]*c[2]),v[2]+2*(q[0]*c[1]-q[1]*c[0])]};
 const DM=()=>mat({side:T.DoubleSide,u:{uPT:{value:null}},v:PTV+`void main(){vec3 n=vec3(0.,1.,0.);float h;gl_Position=projectionMatrix*viewMatrix*vec4(pcs(position,n,h),1.);}`,f:`void main(){oC=vec4(1.);}`});
 export class Wreck{
- constructor(V){this.V=V;this.O=new Map;this.B=[];this.act=[];this.q=[];this.log=[];const s={low:0,mid:1,high:2,ultra:3}[V.qn]??2;/* 同时在飞的碎块上限：超过的直接落定 */this.cap=[140,300,520,800][s];this.dn=[.5,.75,1,1.15][s];this.g=new T.Group;V.sc.add(this.g);this.crumbs([300,700,1400,2200][s]);this.src=null;this.ms=0}
+ constructor(V){this.V=V;this.O=new Map;this.B=[];this.act=[];this.q=[];this.log=[];const s={low:0,mid:1,high:2,ultra:3}[V.qn]??2;/* 同时在飞的碎块上限：超过的直接落定 */this.cap=[180,420,800,1300][s];this.dn=[.6,.9,1.25,1.5][s];this.g=new T.Group;V.sc.add(this.g);this.crumbs([450,1100,2200,3600][s]);this.src=null;this.ms=0}
  // 换地图：记下新图的房子各占哪段网格
  bind(M,P){this.clear();this.src=M?{rec:M.B.rec||[],mp:mpOf(M.keys),M,P}:null}
  clear(){this.ep=(this.ep||0)+1;for(const b of this.B)this.shut(b);this.B=[];this.O.clear();this.act.length=0;this.q.length=0;this.log.length=0;this.cN=this.cH=0;this.cA.length=0;this.cE=[];if(this.cg)this.cg.instanceCount=0;this.V.amb?.mend()}

@@ -8,11 +8,11 @@ const WALLS=[[.60,.47,.31],[.48,.45,.30],[.56,.41,.25],[.46,.43,.36],[.62,.52,.3
 const DM=()=>mat({side:T.DoubleSide,v:`void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}`,f:`void main(){oC=vec4(1.);}`});
 const rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 export class HView{
- constructor(V){this.V=V;this.O=new Map;this.g=new T.Group;V.sc.add(this.g);this.cap={low:8,mid:14,high:24,ultra:40}[V.qn]??20;this.want=new Map;this.t=0}
+ constructor(V){this.V=V;this.O=new Map;this.g=new T.Group;V.sc.add(this.g);this.cap={low:12,mid:24,high:44,ultra:72}[V.qn]??20;this.want=new Map;this.t=0}
  free(){for(const e of this.O.values())this.shut(e);this.O.clear();this.g.removeFromParent()}
  // 还没显示过的敌人不能因为窗户开了洞就暴露
  known(B){const V=this.V;for(const u of B.us)if(u.side===V.side||!V.hide(u))return true;for(const u of V.sim.units)if(u.side===V.side&&u.n>0&&(u.as?.h===B.h||u.hin===B.h))return true;return false}
- step(dt){const V=this.V,s=V.sim,cp=V.cam.position;if(!s?.ah||!V.wr?.src)return;this.dt=dt;if((this.t-=dt)<=0){this.t=.2;const L=[];for(const B of s.ah){const h=B.h;if(h.gone||B.P.hull||!this.known(B))continue;const d=hypot(h.x-cp.x,h.z-cp.z);if(d<620)L.push([d-(this.want.has(h)?999:0),B])}for(const h of this.want.keys())if(h.pn&&!h.pn.hull&&!h.gone&&!L.some(l=>l[1].h===h))L.push([-999,h.B||{h,P:h.pn,ext:h.pn.ext,us:[],side:-1}]);L.sort((a,b)=>a[0]-b[0]);
+ step(dt){const V=this.V,s=V.sim,cp=V.cam.position;if(!s?.ah||!V.wr?.src)return;this.dt=dt;if((this.t-=dt)<=0){this.t=.2;const L=[];for(const B of s.ah){const h=B.h;if(h.gone||B.P.hull||!this.known(B))continue;const d=hypot(h.x-cp.x,h.z-cp.z);if(d<620*this.V.fd)L.push([d-(this.want.has(h)?999:0),B])}for(const h of this.want.keys())if(h.pn&&!h.pn.hull&&!h.gone&&!L.some(l=>l[1].h===h))L.push([-999,h.B||{h,P:h.pn,ext:h.pn.ext,us:[],side:-1}]);L.sort((a,b)=>a[0]-b[0]);
    for(const[,B]of L.slice(0,this.cap))if(!this.O.has(B.h)){try{this.O.set(B.h,this.open(B))}catch(e){console.error('hview',e);this.O.set(B.h,null)}}
    if(this.O.size>this.cap*1.6){const K=new Set(L.slice(0,this.cap).map(l=>l[1].h));for(const[h,e]of this.O)if(!K.has(h)){if(e)this.shut(e);this.O.delete(h)}}
    for(const e of this.O.values())if(e)this.look(e)}

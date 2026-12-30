@@ -10,7 +10,7 @@ import {wear,tear,gash,scorch} from './nv_tear.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,floor,ceil,cbrt,random:R}=Math,V3=T.Vector3,cl=(x,a,b)=>x<a?a:x>b?b:x,iron=c=>c.fam==='iron'&&!c.wd,fbOf=c=>c.fb??(1.9+2.1*(c.d||1));
 export const NH=40;
 // 每档画质：同时在动的大件、零碎板条、单独投影的件
-const CAP={low:[14,170,0],mid:[30,420,6],high:[60,900,16],ultra:[90,1500,30]};
+const CAP={low:[18,240,0],mid:[40,620,8],high:[80,1300,22],ultra:[120,2200,40]};
 const o3=[0,0,0],M4=new T.Matrix4,M5=new T.Matrix4,Qt=new T.Quaternion,ONE=new V3(1,1,1),VA=new V3,VB=new V3;
 const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255].map(v=>Math.pow(v/255,2.2))};
 // 一条船身上要送给着色器的东西
@@ -43,7 +43,7 @@ const flat=(q,a,nx,nz,k)=>{const h=sin(a/2),c=cos(a/2),tx=nz/2,tz=-nx/2;let A=[t
 export class Havoc{
  constructor(nv){this.nv=nv;const v=nv.v;this.cap=CAP[v.qn]||CAP.mid;this.g=new T.Group;this.bits=new Bits(this.cap[1]);this.g.add(this.bits.g);this.B=[];this.fx=v.fx;this.cp=v.cam.position;this.wy=(x,z)=>nv.wv.y(x,z,4);const w=nv.sim.wind,a=(w.from+180)*PI/180;this.wx=sin(a)*w.kn*.5;this.wz=-cos(a)*w.kn*.5;this.sm=[]}
  far(x,z){return hypot(x-this.cp.x,this.cp.y,z-this.cp.z)}
- splash(x,z,k){/* 东西落水、断口冒水：贴着水面的一圈水花 */const F=this.fx,t=U.uTime.value,y=this.wy(x,z),n=k>.4?8:4;if(this.far(x,z)>1400)return;for(let i=0;i<n;i++){const a=R()*6.28,v=(1+R()*2.2)*sqrt(k);F.add(x+cos(a)*k*.6,y+.05,z+sin(a)*k*.6,cos(a)*v,(1.6+R()*3.4)*sqrt(k)*1.3,sin(a)*v,.45+R()*.55*(1+k),.12+.25*k,.35+1.5*k,6,.34,t)}}
+ splash(x,z,k){/* 东西落水、断口冒水：贴着水面的一圈水花 */const F=this.fx,t=U.uTime.value,y=this.wy(x,z),n=k>.4?8:4;if(this.far(x,z)>1400*this.nv.v.fd)return;for(let i=0;i<n;i++){const a=R()*6.28,v=(1+R()*2.2)*sqrt(k);F.add(x+cos(a)*k*.6,y+.05,z+sin(a)*k*.6,cos(a)*v,(1.6+R()*3.4)*sqrt(k)*1.3,sin(a)*v,.45+R()*.55*(1+k),.12+.25*k,.35+1.5*k,6,.34,t)}}
  toL(o,x,y,z){VB.set(x,y,z).applyMatrix4(M4.copy(o.m).invert());return[VB.x,VB.y,VB.z]}
  // 这一点陷进甲板多深
  deck(o,x,y,z,mx=2.2){if(o.br||o.s.gone)return null;const e=o.m.elements,X=x-e[12],Y=y-e[13],Z=z-e[14],lx=e[0]*X+e[1]*Y+e[2]*Z,ly=e[4]*X+e[5]*Y+e[6]*Z,lz=e[8]*X+e[9]*Y+e[10]*Z,h=o.G.st.hat(lx,lz)-ly;if(h<0||h>mx)return null;const H=o.x_||[0,0];DK.d=h;DK.n=[e[4],e[5],e[6]];DK.v=[H[0],0,H[1]];return DK}
@@ -55,7 +55,7 @@ export class Havoc{
   M5.copy(o.m).invert();const G0=P0?VA.set(P0.x,P0.y,P0.z).applyMatrix4(M5):VA.set((tsd?-1:1)*160,8,q.z*c.L+(R()-.5)*60);let gx=G0.x,gy=G0.y,gz=G0.z;const sk=(id,x,y,z)=>this.dead(o,id,x,y,z);let r=null,D=null;{/* 打高了的：舰桥、烟囱、小艇、炮房这些露在上面的东西，谁露出来的面积大谁挨得多 */const fb=fbOf(c);if(!q.arm&&(y0>fb||c.prop==='steam'&&R()<cl((y0/fb-.25)*.95,0,.65))){const L=[];let w=0;for(let i=1;i<st.pt.length;i++){const u=st.pt[i];if(this.off(o,i)||u.c[1]+u.h[1]<fb+.3)continue;const k=(u.h[1]+.1)*(u.h[2]+.1)*exp(-abs(u.c[2]-q.z*c.L)/(c.L*.12));w+=k;L.push(u,k)}w*=R();for(let i=0;i<L.length;i+=2)if((w-=L[i+1])<=0){const u=L[i],X=u.c[0]*(1-.4*R()),Y=max(fb+.1,u.c[1]+(R()-.5)*1.7*u.h[1]),Z=u.c[2]+(R()-.5)*1.7*u.h[2],dx=X-gx,dy=Y-gy,dz=Z-gz,l=hypot(dx,dy,dz)||1;D=[dx/l,dy/l,dz/l];r=st.ray(gx,gy,gz,D[0],D[1],D[2],sk);break}}}
   if(!r)for(const y of[y0,min(y0,fbOf(c)*.7),fbOf(c)*.35]){const dx=0-gx,dy=y-gy,dz=q.z*c.L-gz,l=hypot(dx,dy,dz)||1;D=[dx/l,dy/l,dz/l];r=st.ray(gx,gy,gz,D[0],D[1],D[2],sk);if(r)break}
   if(!r){/* 这一处早打空了：炮弹从洞里穿过去 */const p=VA.set(0,max(.4,y0),q.z*c.L).applyMatrix4(o.m);return{X:p.x,Y:p.y,Z:p.z}}
-  const p=[r[1],r[2],r[3]],he=q.am==='shl',rad=q.r??bite(c,14,1,'sol',.16),d=o.dist??1e9,near=fx&&d<1500;
+  const p=[r[1],r[2],r[3]],he=q.am==='shl',rad=q.r??bite(c,14,1,'sol',.16),d=o.dist??1e9,near=fx&&d<1500*this.nv.v.fd;
   if(q.arm){this.dent(o,p,max(.18,rad*1.4));wear(this,o,p,D,rad,q,r[4],near)}else if(rad>.02){if(rad>.33&&!(r[4]&&r[4]<255)&&near){/* 口子够大：那一片船壳整块飞出去 */if(q.mk!=null)o.xh[q.mk]++;tear(this,o,p,D,rad,{near,he,k:he?1:.5,q})}else{this.hole(o,p,rad,he?1:q.am==='ap'?.5:0,r[4],q.mk);wear(this,o,p,D,rad,q,r[4],near)}if(!he&&rad>.05){/* 实心弹从另一边穿出去，出口更大、更碎 */const e=st.ray(p[0]+D[0]*.6,p[1]+D[1]*.6,p[2]+D[2]*.6,D[0],D[1],D[2],sk);if(e&&wall(c)<.2&&!(iron(c)&&c.ar)){const p2=[e[1],e[2],e[3]];this.hole(o,p2,rad*1.35,0,e[4]);wear(this,o,p2,D,rad,q,e[4],near,1);if(near)this.spray(o,p2,D,rad*1.2,0)}}
    if(near)this.spray(o,p,D,rad,he?1:0);this.shake(o,p,D,max(rad,q.bl||0),he||q.bl>0,near,r[4])}
   const w=VA.set(p[0],p[1],p[2]).applyMatrix4(o.m);if(he&&rad>.35&&near)this.sm.push({o,p,t:3+R()*4,k:min(1,rad)});return{X:w.x,Y:max(w.y,.25),Z:w.z,L:p}}
@@ -79,7 +79,7 @@ export class Havoc{
  loose(o,i,p,D,v,near){const st=o.G.st,q=st.pt[i];if(this.off(o,i))return;o.u.uOf.value[i>>5]|=1<<(i&31);for(let k=0;k<(o.G.fn||[]).length;k++){const f=o.G.fn[k];if(abs(f.x-q.c[0])<q.h[0]+.6&&abs(f.z-q.c[2])<q.h[2]+.6&&q.b[1]>f.y-3&&q.h[1]>.8){/* 烟囱没了，烟从断口冒 */(o.fy??={})[k]=min(o.fy[k]??1e9,max(q.a[1],1))}}if(!near)return;let vx=0,vy=0,vz=0;if(p){const x=q.c[0]-p[0],y=q.c[1]-p[1]+.5*q.d+.3,z=q.c[2]-p[2],l=hypot(x,y,z)||1;vx=(x/l+(D?D[0]*.5:0))*v;vy=(y/l*.8+.35)*v;vz=(z/l+(D?D[2]*.5:0))*v}this.part(o,q,[vx,vy,vz],v)}
  // 同时在动的大件有上限：先扔掉漂了很久的、小的
  room(d){while(this.B.length>=this.cap[0]){let k=-1,b=1e9;this.B.forEach((e,i)=>{if(!e.ch&&e.q.d-(e.b.t>12?20:0)<b){b=e.q.d-(e.b.t>12?20:0);k=i}});if(k<0||b>d)return false;this.kill(k)}return true}
- puff(x,y,z,r,fe){const F=this.fx,t=U.uTime.value;if(this.far(x,z)<900)for(let i=0;i<2;i++)F.add(x,y,z,(R()-.5)*2,.4+R(),(R()-.5)*2,1.6+R()*1.4,.3*r,1.7*r,4,fe?.18:.30,t)}
+ puff(x,y,z,r,fe){const F=this.fx,t=U.uTime.value;if(this.far(x,z)<900*this.nv.v.fd)for(let i=0;i<2;i++)F.add(x,y,z,(R()-.5)*2,.4+R(),(R()-.5)*2,1.6+R()*1.4,.3*r,1.7*r,4,fe?.18:.30,t)}
  part(o,q,v,sp){if(q.d<.9&&this.B.length>this.cap[0]*.6||!this.room(q.d))return;
   const e=o.m.elements,t=o.tua?.(q.tur)||0,c=VB.set(...q.c).applyMatrix4(o.m);Qt.setFromRotationMatrix(o.m);const b=body({h:q.h,n:q.n,m:q.m,V:q.V,fl:q.fe?.13:1.45,leak:q.fe?.35:.12,mix:1.2,p:[c.x,c.y,c.z],q:[Qt.x,Qt.y,Qt.z,Qt.w],v:[e[0]*v[0]+e[4]*v[1]+e[8]*v[2]+(o.s.vx||0),e[1]*v[0]+e[5]*v[1]+e[9]*v[2],e[2]*v[0]+e[6]*v[1]+e[10]*v[2]+(o.s.vz||0)],w:[(R()-.5)*(.6+sp*.5),(R()-.5)*(.3+sp*.3),(R()-.5)*(.6+sp*.5)].map(x=>x/(1+q.d*.12))});/* 甲板下面的炮掉下来是掉进舱里、掉出口子，不会被上面的甲板托住 */const E=this.mesh(o,b,q,q.s0,q.s1,-2);if(o.G.st.hat(q.c[0],q.c[2])-q.c[1]>.9)E.nd=1}
  mesh(o,b,q,s0,s1,pi,ch){const g=new T.BufferGeometry,h=o.G.lod[0].hull;for(const k in h.attributes)g.setAttribute(k,h.attributes[k]);g.setIndex(h.index);g.setDrawRange(s0,s1-s0);g.boundingSphere=h.boundingSphere;const m=new T.Mesh(g,o.mk('H',pi));m.matrixAutoUpdate=false;m.frustumCulled=false;m.renderOrder=2;this.g.add(m);const L=[m],E={b,q,o,L,ch:!!ch,g,sh:[]};if(ch||this.B.filter(e=>e.sh.length).length<this.cap[2]&&q.d>1.5){const S=this.nv.v.S.scene;for(let i=0;i<(ch?2:1);i++){const z=new T.Mesh(g,o.mk('Z',pi));z.matrixAutoUpdate=false;z.frustumCulled=false;S[i].add(z);E.sh.push(z)}}this.B.push(E);return E}
@@ -110,7 +110,12 @@ export class Havoc{
   for(const e of this.B){const b=e.b,c=e.q.c;M4.compose(VA.set(...b.p),Qt.set(...b.q),ONE).multiply(M5.makeTranslation(-c[0],-c[1],-c[2]));const vis=this.far(b.p[0],b.p[2])<(e.ch?6000:1800);for(const m of e.L){m.visible=vis;m.matrix.copy(M4);m.matrixWorld.copy(M4)}for(const m of e.sh){m.visible=vis;m.matrix.copy(M4);m.matrixWorld.copy(M4)}}
   this.bits.step(vt>0?min(vt,.09):0,this)}
  // 换画质重搭以后，把已经打出来的伤接过来
- take(old){old.sh.forEach((a,i)=>{const b=this.nv.sh[i];for(const k of['uHl','uHk','uNh','uOf'])b.u[k].value=a.u[k].value;for(const k of['xh','hm','pc','fy','mfl','dl','wp','fh'])if(a[k])b[k]=a[k];if(a.br)b.br={B:[],t:0}})}
+ take(old){old.sh.forEach((a,i)=>{const b=this.nv.sh[i];for(const k of['uHl','uHk','uNh','uOf'])b.u[k].value=a.u[k].value;for(const k of['xh','hm','pc','fy','mfl','dl','wp','fh'])if(a[k])b[k]=a[k];if(a.br)b.br={B:[],t:0};if(a.G!==b.G&&a.G?.st&&b.G?.st)this.same(a,b)})}
+ // 两档画质的船模粗细不同，零件编号对不上：按位置、大小找回原来那一件，把“打没了”“打伤了”记到新编号上
+ same(a,b){const O=a.G.st.pt,N=b.G.st.pt,U=new Uint32Array(8),pc=a.pc?{}:null,f=a.u.uOf.value;if(!pc&&!f.some(v=>v))return;for(let i=1;i<N.length;i++){const p=N[i];let q=0,bv=1e9;for(let j=1;j<O.length;j++){const o=O[j];if((o.tur||0)!==(p.tur||0))continue;let v=0;for(let k=0;k<3;k++)v+=abs(o.c[k]-p.c[k])+abs(o.h[k]-p.h[k]);if(v<bv){bv=v;q=j}}
+   if(!p.tur&&bv>.5+p.d*.35){/* 新加的小零件：长在哪件大家伙上，就跟着那件 */q=0;let s=1e9;for(let j=1;j<O.length;j++){const o=O[j];if(o.tur||[0,1,2].some(k=>abs(o.c[k]-p.c[k])>o.h[k]+.15))continue;const v=o.h[0]*o.h[1]*o.h[2];if(v<s){s=v;q=j}}}
+   if(!q)continue;if(f[q>>5]>>>(q&31)&1)U[i>>5]|=1<<(i&31);if(pc?.[q])pc[i]=pc[q]}
+  if(a.pc){const P={};for(let i=1;i<N.length;i++)if(pc[i])P[i]=pc[i];b.pc=P}b.u.uOf.value=U}
  free(){while(this.B.length)this.kill(0)}}
 const DK={d:0,n:[0,1,0],v:[0,0,0]};
 // ---------- 着色器里的几段 ----------

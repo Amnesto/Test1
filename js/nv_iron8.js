@@ -1,5 +1,7 @@
 // 第一次世界大战的军舰零件：高低错开的炮塔、三脚桅、美国的笼式桅、探照灯、能转的鱼雷发射管、防雷网撑杆、潜艇围壳
 import {foot} from './nv_sit.js';
+import {SQ} from './nv_ship.js';
+import {turfit} from './nv_fine.js';
 import {K} from './nv_ship.js';
 import {EXM,circ,rrect,mx} from './nv_yard.js';
 import {PART} from './nv_iron.js';
@@ -13,7 +15,7 @@ EXM.tur=({Y,m,set,off,x,z,y0,hi,ln,R,G,g})=>{const P=Y.c.pl,tc=P.tr,s=ST[g.st||P
  Y.prism(A,y+.06,y+h*s.k,tc,K.PLATE,{U:B,sl:.05,top:0,bot:1,bc:'#2c2e2f'});Y.prism(B,y+h*s.k,y+h,tc,K.PLATE,{U:C,sl:.55,tc:P.trt||tc});
  if(hi){/* 瞄准罩、测距仪、梯子 */for(const e of n<2?[.5]:[-.62,.62])Y.prism(circ(x+e*T*wx*.8,z+T*.30,.34,8),y+h-.02,y+h+.42,tc,K.PAINT,{sm:1});if(G.cal>=230){Y.box(x,y+h+.28,z-T*.72,T*.98,.20,.24,tc);for(const e of[-1,1])Y.box(x+e*T*.98,y+h+.28,z-T*.72,.16,.26,.30,'#23272a')}Y.box(x+T*wx*.62,y+h*.42,z-T*1.30*(s.p.at(-1)[1]/-1.42),.18,h*.36,.05,'#3b3e3e')}
  const yb=y+h*(G.cal>=230?.50:.52),fz=T*(s.p[0][1]-.10),L=fz+ln*.60,col=P.bc||tc,X=n>3?[-sp,-sp*.36,sp*.36,sp]:n>2?[-sp,0,sp]:n>1?[-sp/2,sp/2]:[0];
- for(const q of X){set(0);m.set('#2f3131',K.PAINT);m.tube([[x+q,yb,z+fz-.5],[x+q,yb,z+fz+.55]],[R*3.0,R*2.3],hi?9:5);set(1);m.set(col,K.PAINT);const f=t=>[x+q,yb,z+t];m.tube([f(fz-.6),f(fz+(L-fz)*.18),f(fz+(L-fz)*.20),f(fz+(L-fz)*.52),f(fz+(L-fz)*.96),f(L)],[R*2.0,R*1.95,R*1.72,R*1.5,R*1.12,R*1.24],hi?10:5);m.set('#050505',K.PAINT);m.tube([f(L+.005),f(L+.01)],[R*.95,R*.9],hi?8:4)}
+ if(SQ.k){set(0);turfit(Y,{x,z,y,h,T,wx,s,tc,R,yb,fz,X,big:G.cal>=230})}for(const q of X){set(0);if(!SQ.k){m.set('#2f3131',K.PAINT);m.tube([[x+q,yb,z+fz-.5],[x+q,yb,z+fz+.55]],[R*3.0,R*2.3],hi?9:5)}set(1);m.set(col,K.PAINT);const f=t=>[x+q,yb,z+t];m.tube([f(fz-.6),f(fz+(L-fz)*.18),f(fz+(L-fz)*.20),f(fz+(L-fz)*.52),f(fz+(L-fz)*.96),f(L)],[R*2.0,R*1.95,R*1.72,R*1.5,R*1.12,R*1.24],hi?10:5);m.set('#050505',K.PAINT);m.tube([f(L+.005),f(L+.01)],[R*.95,R*.9],hi?8:4)}
  return[yb,L,sp]};
 // 露天的基座炮：没有护盾（潜艇、小艇）
 EXM.opn=({Y,m,set,off,x,z,y0,hi,ln,R,G})=>{const s=G.cal/150,yb=y0+1.15;off();m.set('#4a4e50',K.PAINT);m.tube([[x,y0-.05,z],[x,yb-.2,z]],[.42*s+.12,.26*s+.05],hi?8:4);set(0);m.box(x,yb-.05,z-.1,.26*s+.05,.22*s+.05,.5*s+.2);set(1);m.set('#3a3d3f',K.PAINT);const f=t=>[x,yb,z+t];m.tube([f(-.9*s-.2),f(.2),f(ln*.40),f(ln*.70)],[R*1.9,R*1.9,R*1.35,R*1.2],hi?8:4);return[yb,ln*.70]};

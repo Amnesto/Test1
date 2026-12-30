@@ -1,5 +1,5 @@
 // 舰载机折翼：把整架飞机的网格在铰链处切开，分成机身和左右外翼，外翼绕铰链转过去。涂装、标志跟着原来的位置走，不用另做模型
-import {B,M} from './w1_geo.js';import * as PL from './w1_pln.js';import {SIT,DIM} from './nv_pln.js';
+import {B,M,cache} from './w1_geo.js';import * as PL from './w1_pln.js';import {SIT,DIM} from './nv_pln.js';
 const {sin,cos,min,max,abs,PI,atan2,sqrt}=Math;
 // m 1 往后折，贴到机身两边、前缘朝下（格鲁曼、“管鸥”）；2 双翼整个往后转（“剑鱼”）；3 往上折，a 左右各折多少度（日本的左右交叠）。x 铰链离中线，y z 铰链位置，zc 从这往后是尾巴不切
 export const FOLD={swf:{m:2,x:1.12,y:0,z:-.28,zc:-3,yc:-.74,c:'#5b6a4a'},ful:{m:1,x:2.12,y:-.20,z:.25,zc:-3,c:'#5b6a4a'},f4f:{m:1,x:1.78,y:.18,z:.15,zc:-3,c:'#6f7440'},f6f:{m:1,x:2.02,y:-.25,z:.15,zc:-3.4,c:'#6f7440'},tbf:{m:1,x:2.30,y:.02,z:.10,zc:-3.9,c:'#6f7440'},bar:{m:1,x:2.35,y:.62,z:.20,zc:-3.9,c:'#5b6a4a'},
@@ -7,9 +7,9 @@ export const FOLD={swf:{m:2,x:1.12,y:0,z:-.28,zc:-3,yc:-.74,c:'#5b6a4a'},ful:{m:
 const KE=['p','n','c','u','d'],W={p:3,n:4,c:4,u:4,d:4};
 const pack=A=>{const n=A.p.length/3;return{p:new Float32Array(A.p),n:new Int8Array(A.n),c:new Float32Array(A.c),u:new Float32Array(A.u),d:new Float32Array(A.d),i:n>65535?new Uint32Array(A.i):new Uint16Array(A.i),nv:n}};
 const push=(A,g)=>{const o=A.p.length/3;for(const k of KE)for(const v of g[k])A[k].push(v);for(const i of g.i)A.i.push(i+o)};
-const memo={};
+const memo_=cache();
 // 三块：in 机身和内翼，ol 左外翼（+x），or 右外翼
-function cut(k){if(memo[k])return memo[k];const g=PL.part(k+'/body'),F=FOLD[k],O=[0,1,2].map(()=>({p:[],n:[],c:[],u:[],d:[],i:[],mp:new Map})),rim=[[],[]];
+function cut(k){const memo=memo_();if(memo[k])return memo[k];const g=PL.part(k+'/body'),F=FOLD[k],O=[0,1,2].map(()=>({p:[],n:[],c:[],u:[],d:[],i:[],mp:new Map})),rim=[[],[]];
  const get=i=>{const v={};for(const a of KE)v[a]=Array.from(g[a].subarray(i*W[a],i*W[a]+W[a]));v.i=i;return v},put=(q,v)=>{const A=O[q];if(v.i!=null){const h=A.mp.get(v.i);if(h!=null)return h}const n=A.p.length/3;for(const a of KE)for(const x of v[a])A[a].push(x);if(v.i!=null)A.mp.set(v.i,n);return n};
  const mixv=(a,b,t)=>{const v={i:null};for(const k of KE)v[k]=a[k].map((x,i)=>x+(b[k][i]-x)*t);return v};
  for(let t=0;t<g.i.length;t+=3){const V=[g.i[t],g.i[t+1],g.i[t+2]],X=V.map(i=>g.p[i*3]),Z=V.map(i=>g.p[i*3+2]),Y=V.map(i=>g.p[i*3+1]),s=max(...X)>F.x?1:min(...X)<-F.x?-1:0;if(!s||min(...Z)<F.zc||F.yc!=null&&min(...Y)<F.yc||max(...Z)>2.2){for(const i of V)O[0].i.push(put(0,get(i)));continue}

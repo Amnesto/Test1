@@ -4,22 +4,26 @@ import {K,rigPlan,spars,sails,rigging} from './nv_ship.js';
 import {circ,rrect,mounts,mx,ss,cl,BLK} from './nv_yard.js';
 import {beak,staff,hatch} from './nv_wood.js';
 import {foot} from './nv_sit.js';
+import {SQ} from './nv_ship.js';
+import {stack,cowl,wdoor,ladder,brfit,tint} from './nv_fine.js';
 const {sin,cos,min,max,abs,hypot,PI,pow,ceil,round}=Math;
 const G2='#d8d2c0';
+// 甲板室四面墙上的东西：门、直梯、沿墙的电缆管；房顶记下来，回头往上摆零碎
+export function room(Y,x,z0,z1,w,y,h,col){const l=z1-z0;Y.roofs.push([x,z0,z1,w,y+h]);if(h<1.9||l<3)return;for(const e of[1,-1]){const n=l>17?2:1;for(let i=0;i<n;i++)wdoor(Y,x+e*w,y+.18,z0+(n>1?l*(.20+.55*i):min(l*.32,2.2))+(e>0?0:.6),e,0,col);if(l>5)ladder(Y,x+e*w,z1-min(l*.22,2.6),e,0,y+.1,y+h,tint(col,.72));Y.tube([[x+e*(w+.05),y+h*.86,z0+1.3],[x+e*(w+.05),y+h*.86,z1-1.3]],.035,tint(col,.86),4)}if(w>2.4)wdoor(Y,x+w*.5,y+.18,z0,0,-1,col)}
 // 甲板以上各件的画法。lay 每项 [种类, …]
 export const PART={
  // 上层建筑：z0 z1 半宽 高 底高（离主甲板） 颜色
- s(Y,z0,z1,w,h,b=0,col,r=1.2){const P=Y.c.pl,y=Y.F.fb+b,cc=col||P.sup;Y.prism(rrect(z0,z1,w,r,Y.hi?3:1),y,y+h,cc,K.PAINT,{sm:1,tk:K.DECK,tc:P.dk||'#a58f6b'});if(Y.hi){const n=round((z1-z0)/2.6);for(const e of[1,-1])for(let i=0;i<n;i++)Y.box(e*(w+.01),y+h*.62,z0+(i+.5)/n*(z1-z0),.03,.17,.17,'#101214');Y.prail(rrect(z0+.1,z1-.1,w-.1,r,1),y+h,.95)}},
+ s(Y,z0,z1,w,h,b=0,col,r=1.2){const P=Y.c.pl,y=Y.F.fb+b,cc=col||P.sup;Y.prism(rrect(z0,z1,w,r,Y.hi?3:1),y,y+h,cc,K.PAINT,{sm:1,tk:K.DECK,tc:P.dk||'#a58f6b'});if(Y.hi){const n=round((z1-z0)/2.6);for(const e of[1,-1])for(let i=0;i<n;i++)Y.box(e*(w+.01),y+h*.62,z0+(i+.5)/n*(z1-z0),.03,.17,.17,'#101214');Y.prail(rrect(z0+.1,z1-.1,w-.1,r,1),y+h,.95);if(SQ.k)room(Y,0,z0,z1,w,y,h,cc)}},
  // 烟囱：z x 顶高（离主甲板）半径 纵向半径
- f(Y,z,x,h,r,rz=r,b=0,col){const P=Y.c.pl,y=Y.F.fb+b,t=Y.F.fb+h,cc=col||P.fun||'#c08a3a',n=Y.hi?18:9;Y.prism(circ(x,z,r*1.18,n,rz*1.18),y,mx(y,t,.22),cc,K.PAINT,{sm:1});Y.prism(circ(x,z,r,n,rz),mx(y,t,.2),t-.9*r,cc,K.PAINT,{sm:1,top:0});for(const[k,cb]of P.fb||[])Y.prism(circ(x,z,r*1.012,n,rz*1.012),mx(y,t,k),mx(y,t,k)+.8,cb,K.PAINT,{sm:1,top:0});Y.prism(circ(x,z,r*1.03,n,rz*1.03),t-.9*r,t,P.fcap||'#17171a',K.PAINT,{sm:1,tc:'#040404',top:.75});if(Y.hi){Y.tube([[x,y,z+rz*1.2],[x,t+.3,z+rz*1.2]],.10,cc,6);for(const[a,c]of[[1,1],[-1,1],[1,-1],[-1,-1]])Y.line([x+a*r,mx(y,t,.85),z+c*rz],[x+a*min(5.5,r*3.2+1.4),y,z+c*(rz+3.4)],.03)}Y.fn.push({x,y:t,z,r:(r+rz)/2})},
+ f(Y,z,x,h,r,rz=r,b=0,col){const P=Y.c.pl,y=Y.F.fb+b,t=Y.F.fb+h,cc=col||P.fun||'#c08a3a',n=Y.hi?18:9;Y.prism(circ(x,z,r*1.18,n,rz*1.18),y,mx(y,t,.22),cc,K.PAINT,{sm:1});Y.prism(circ(x,z,r,n,rz),mx(y,t,.2),t-.9*r,cc,K.PAINT,{sm:1,top:0});for(const[k,cb]of P.fb||[])Y.prism(circ(x,z,r*1.012,n,rz*1.012),mx(y,t,k),mx(y,t,k)+.8,cb,K.PAINT,{sm:1,top:0});Y.prism(circ(x,z,r*1.03,n,rz*1.03),t-.9*r,t,P.fcap||'#17171a',K.PAINT,{sm:1,tc:'#040404',top:.75});if(SQ.k)stack(Y,x,z,y,t,r,rz,cc,{cap:P.fcap});if(Y.hi){if(!SQ.k)Y.tube([[x,y,z+rz*1.2],[x,t+.3,z+rz*1.2]],.10,cc,6);for(const[a,c]of[[1,1],[-1,1],[1,-1],[-1,-1]])Y.line([x+a*r,mx(y,t,.85),z+c*rz],[x+a*min(5.5,r*3.2+1.4),y,z+c*(rz+3.4)],.03)}Y.fn.push({x,y:t,z,r:(r+rz)/2})},
  // 舰桥：z 半宽 离甲板高 深
- b(Y,z,w,h,l=1.6,box=1){const P=Y.c.pl,y=Y.F.fb+h;Y.box(0,y,z,w,.08,l,P.dk||'#a58f6b',K.PAINT);for(const e of[1,-1])for(const t of[-.8,.8])Y.tube([[e*w*.92,Y.F.fb,z+t*l],[e*w*.92,y,z+t*l]],.06,P.sup||G2,4);if(box){Y.prism(rrect(z-l*.7,z+l*.7,min(w*.5,1.9),.5,2),y+.08,y+2.2,P.sup||G2,K.PAINT,{sm:1});for(const u of[-.9,-.3,.3,.9])if(abs(u)<w*.5)Y.box(u*min(1,w*.3),y+1.55,z+l*.7+.02,.22,.26,.03,'#131619')}Y.prail([[w,z-l],[w,z+l],[-w,z+l],[-w,z-l]],y+.08,1);Y.spots.push({k:'off',ab:[w*.62,y+.1,z+l*.55],a:0,w0:1},{k:'off',ab:[-w*.7,y+.1,z+l*.3],a:-.3})},
+ b(Y,z,w,h,l=1.6,box=1){const P=Y.c.pl,y=Y.F.fb+h;Y.box(0,y,z,w,.08,l,P.dk||'#a58f6b',K.PAINT);for(const e of[1,-1])for(const t of[-.8,.8])Y.tube([[e*w*.92,Y.F.fb,z+t*l],[e*w*.92,y,z+t*l]],.06,P.sup||G2,4);if(box){Y.prism(rrect(z-l*.7,z+l*.7,min(w*.5,1.9),.5,2),y+.08,y+2.2,P.sup||G2,K.PAINT,{sm:1});for(const u of[-.9,-.3,.3,.9])if(abs(u)<w*.5)Y.box(u*min(1,w*.3),y+1.55,z+l*.7+.02,.22,.26,.03,'#131619')}if(SQ.k)brfit(Y,z,w,y+.08,l,P.sup||G2,box);Y.prail([[w,z-l],[w,z+l],[-w,z+l],[-w,z-l]],y+.08,1);Y.spots.push({k:'off',ab:[w*.62,y+.1,z+l*.55],a:0,w0:1},{k:'off',ab:[-w*.7,y+.1,z+l*.3],a:-.3})},
  // 司令塔
  c(Y,z,r,h,b=0){const y=Y.F.fb+b;Y.prism(circ(0,z,r,16),y,y+h,Y.c.pl.tr||Y.c.pl.sup,K.PLATE,{sm:1});Y.prism(circ(0,z,r*1.01,16),y+h*.72,y+h*.84,'#0b0b0c',K.PAINT,{sm:1,top:0})},
  // 通风筒：成对
- v(Y,z,x,h=2.6,b=0){const P=Y.c.pl,y=Y.F.fb+b;for(const e of x?[1,-1]:[1])Y.tube([[e*x,y,z],[e*x,y+h*.75,z],[e*x,y+h*.95,z+.12],[e*x,y+h,z+.55]],[.28,.28,.34,.52],P.sup||G2,8)},
+ v(Y,z,x,h=2.6,b=0){const P=Y.c.pl,y=Y.F.fb+b;for(const e of x?[1,-1]:[1])if(SQ.k)cowl(Y,e*x,y,z,h+.5,.28,P.sup||G2,z<0?PI:0);else Y.tube([[e*x,y,z],[e*x,y+h*.75,z],[e*x,y+h*.95,z+.12],[e*x,y+h,z+.55]],[.28,.28,.34,.52],P.sup||G2,8)},
  // 救生艇：x 0 放甲板上，否则两侧各一条挂吊柱
- o(Y,z,x,l=4,b=.4){const P=Y.c.pl,dv=x>Y.F.B2*.72,y0=Y.F.fb+b,y=!dv&&Y.c.ww?min(y0,(foot(Y.m,x,z,y0)??y0)+.4):y0;for(const e of x?[1,-1]:[1]){Y.boat(e*x,y,z,l,1.05,P.boat||'#e2dccb');if(dv)Y.davit(e*x,y,z,l)}},
+ o(Y,z,x,l=4,b=.4){const P=Y.c.pl,dv=x>Y.F.B2*.72,y0=Y.F.fb+b,y=!dv&&Y.c.ww?min(y0,(foot(Y.m,x,z,y0)??y0)+.4):y0;for(const e of x?[1,-1]:[1]){Y.boat(e*x,y,z,l,1.05,P.boat||'#e2dccb');if(SQ.k&&!dv)for(const t of[-.45,.45])Y.box(e*x,y-.24,z+t*l,.62,.17,.07,P.sup||G2);if(dv)Y.davit(e*x,y,z,l)}},
  // 明轮
  w(Y,z,r,w){const P=Y.c.pl,B=Y.F.B2;for(const e of[1,-1]){const x0=e*(B-.1),x1=e*(B+w),A=[],n=Y.hi?14:7;for(let i=0;i<=n;i++){const a=-.25+i/n*(PI+.5);A.push([cos(a)*r,1.2+sin(a)*r])}Y.m.set(P.wh||P.hu,K.PAINT);for(let i=0;i<n;i++)Y.m.quad([x0,A[i][1],z+A[i][0]],[x1,A[i][1],z+A[i][0]],[x1,A[i+1][1],z+A[i+1][0]],[x0,A[i+1][1],z+A[i+1][0]]);const c0=Y.m.v(x1,1.2,z,e,0,0),b0=Y.m.n;for(const p of A)Y.m.v(x1,p[1],z+p[0],e,0,0);for(let i=0;i<n;i++)Y.m.I.push(c0,b0+i,b0+i+1);if(Y.hi){Y.m.set(P.wt||'#b58a3c',K.PAINT);for(let i=2;i<n-1;i++){const p=A[i];Y.m.quad([x1+e*.03,1.6+(p[1]-1.2)*.35,z+p[0]*.35-.06],[x1+e*.03,1.6+(p[1]-1.2)*.35,z+p[0]*.35+.06],[x1+e*.03,p[1]*.92,z+p[0]*.9+.09],[x1+e*.03,p[1]*.92,z+p[0]*.9-.09])}}}},
  // 斜壁装甲盒子（弗吉尼亚号式）：z0 z1 底半宽 高 收进
@@ -52,4 +56,4 @@ export function steamShip(Y,GUN){const{c,F,m,hi}=Y,P=c.pl,qd=c.fb,kh=c.wd&&!c.cw
  // 人
  const cr=c.cr||[12,10];for(let i=0;i<cr[0];i++){const s=mx(-.86,.86,(i+.5)/cr[0]);sp.push({k:'hand',s,x:(i%2?1:-1)*(.62+.25*((i*37%11)/11))})}for(let i=0;i<cr[1];i++)sp.push({k:'mar',s:mx(-.8,.8,(i+.5)/cr[1]),rail:1});if(c.wd)sp.push({k:'off',s:-.55,x:1},{k:'helm',s:-.8,x:.3})}
 // 挂全套方帆的蒸汽舰沿用战列舰那套桅帆
-export function fullRig(Y){const{c,F,m,lod}=Y,k=c.H/62.5,c2={...c,L:56*k*(c.bsk||1),ch:F.fb+.6,poop:false,mz:c.mz.map(z=>z*c.L)},F2=Object.create(F);F2.L2=min(F.L2,-c2.mz[2]+11*k);F2.qT=F.top(-.8)+1;F2.qP=F.top(-.6);const M=rigPlan(c2,F2);M.forEach(q=>{q.dk=F.fb-1.5});const X=spars(c2,F2,M,m,lod);return{M,X,sail:l=>sails(c2,F2,M,X,l),rope:l=>rigging(c2,F2,M,X,l)}}
+export function fullRig(Y){const{c,F,m,lod}=Y,k=c.H/62.5,c2={...c,L:56*k*(c.bsk||1),ch:F.fb+.6,poop:false,mz:c.mz.map(z=>z*c.L)},F2=Object.create(F);F2.L2=min(F.L2,-c2.mz[2]+11*k);F2.qT=F.top(-.8)+1;F2.qP=F.top(-.6);const M=rigPlan(c2,F2);M.forEach(q=>{q.dk=F.fb-1.5});const X=spars(c2,F2,M,m,lod);return{M,X,c2,F2,sail:l=>sails(c2,F2,M,X,l),rope:l=>rigging(c2,F2,M,X,l)}}

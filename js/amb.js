@@ -51,7 +51,7 @@ function sails(L){const P=[],C=[],I=[],box=(a,b,w,h,c)=>{const d=[b[0]-a[0],b[1]
 // ---------- 总装 ----------
 // B：house.js 搭房子时顺手记下的烟囱、营火、风车
 export class Amb{
- constructor(v,W,D,P,B){const g=this.g=new T.Group,low=v.qn==='low',c=[],gp=D.gp||'eu';this.v=v;this.W=W;this.sh=[];g.userData.sh=this.sh;this.E=[...(B.ch||[]).map(p=>({p,k:'ch',on:R()<.62})),...(B.fi||[]).map(p=>({p,k:'fi',on:1}))].filter(e=>e.on).map(e=>({...e,t:R()*2,d:0,q:.7+R()*.6}));this.nE=low?5:v.qn==='mid'?10:16;this.st=0;this.near=[];
+ constructor(v,W,D,P,B){const g=this.g=new T.Group,low=v.qn==='low',c=[],gp=D.gp||'eu';this.v=v;this.W=W;this.sh=[];g.userData.sh=this.sh;this.E=[...(B.ch||[]).map(p=>({p,k:'ch',on:R()<.62})),...(B.fi||[]).map(p=>({p,k:'fi',on:1}))].filter(e=>e.on).map(e=>({...e,t:R()*2,d:0,q:.7+R()*.6}));this.nE=low?8:v.qn==='mid'?16:v.qn==='high'?26:36;this.st=0;this.near=[];
   // 鸟：树林上空的乌鸦，海边、河口的鸥，旱地上打转的鸢
   const wd=(W.D?.wd||[]).filter(w=>typeof w[1]==='number'),at=(k,n,r,h)=>{const w=wd.length&&R()<.7?wd[R()*wd.length|0]:null,x=w?w[1]:R()*700-350,z=w?w[2]:R()*700-350,X=clamp(isFinite(x)?x:0,-420,420),Z=clamp(isFinite(z)?z:0,-420,420);c.push([k,low?n>>1:n,X,W.y(X,Z)+h,Z,r])};
   if(W.sea||/hol/.test(gp)){at('gull',16,70,30);at('gull',10,45,22)}
@@ -64,8 +64,8 @@ export class Amb{
  wx(w){if(!this.f)return;const a=this.sn?{sun:0,clear:.10,dull:.75,mist:1}[w]??.1:w==='mist'?.4:1;this.f.material.uniforms.uAm.value=a;this.f.visible=a>0}
  step(dt,cp,fx){if(this.w)for(const e of this.w.userData.w){e.t+=dt*e.v;for(const m of e.m)m.rotation.z=e.t}if(!(dt>0))return;
   // 只给近处的烟囱和营火出烟，每秒重排一次远近
-  this.st-=dt;if(this.st<0){this.st=1;for(const e of this.E)e.d=hypot(e.p[0]-cp.x,e.p[2]-cp.z);this.near=this.E.filter(e=>e.d<950&&!e.no).sort((a,b)=>a.d-b.d).slice(0,this.nE)}
-  const t=U.uTime.value;for(const e of this.near){e.t-=dt;if(e.t>0)continue;const[x,y,z]=e.p,r=()=>R()-.5;if(e.k==='fi'){e.t=.13+R()*.10;if(e.d<260)fx.add(x+r()*.35,y+.12,z+r()*.35,r()*.15,.9+R()*.6,r()*.15,.55+R()*.35,.16,.34,7,.85,t);if(R()<.28)fx.add(x+r()*.2,y+.7,z+r()*.2,r()*.2,1.0+R()*.5,r()*.2,8+R()*5,.22,1.5+R()*.8,4,.17,t)}
+  this.st-=dt;if(this.st<0){this.st=1;for(const e of this.E)e.d=hypot(e.p[0]-cp.x,e.p[2]-cp.z);this.near=this.E.filter(e=>e.d<950*this.v.fd&&!e.no).sort((a,b)=>a.d-b.d).slice(0,this.nE)}
+  const t=U.uTime.value;for(const e of this.near){e.t-=dt;if(e.t>0)continue;const[x,y,z]=e.p,r=()=>R()-.5;if(e.k==='fi'){e.t=.13+R()*.10;if(e.d<260*this.v.fd)fx.add(x+r()*.35,y+.12,z+r()*.35,r()*.15,.9+R()*.6,r()*.15,.55+R()*.35,.16,.34,7,.85,t);if(R()<.28)fx.add(x+r()*.2,y+.7,z+r()*.2,r()*.2,1.0+R()*.5,r()*.2,8+R()*5,.22,1.5+R()*.8,4,.17,t)}
    else{e.t=(.42+R()*.35)/e.q*(e.d>400?1.7:1);fx.add(x+r()*.15,y,z+r()*.15,r()*.15,1.25+R()*.7,r()*.15,9+R()*6,.20,1.7+R()*.9,R()<.75?0:4,.15*e.q*(e.d>400?1.5:1),t)}}}
  // 房子烧了、塌了：烟囱不再冒炊烟，风车的翼跟着没了
  stop(x,z,r,w){for(const e of this.E)if(e.k==='ch'&&hypot(e.p[0]-x,e.p[2]-z)<r)e.no=1;this.st=0;if(w&&this.w)for(const e of this.w.userData.w){const p=e.m[0].position;if(hypot(p.x-x,p.z-z)<r)for(const m of e.m)m.visible=false}}
