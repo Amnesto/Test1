@@ -17,18 +17,20 @@ export class Disc{constructor(n=120){const N=this.N=n,g=this.g=new T.InstancedBu
  up(){this.g.instanceCount=this.n;for(const a of this.A)a.needsUpdate=true;this.n=0}}
 const crate=()=>{const b=new B;for(const[x,y,z,r]of[[0,.12,0,0],[0,.36,-.03,.12]]){b.box([x,y,z],[.62,.235,.46],M.wood,'#6d6440',{r:[0,r,0]});for(const s of[-1,1])b.box([x+s*.24,y,z],[.05,.245,.47],M.wood,'#5f5838',{r:[0,r,0]})}return b.out()};
 export class WView{
- constructor(V,s){this.V=V;this.s=s;this.rg=V.pk.rg;this.fd=V.pk.fd;this.tr=new Tracer;this.dc=new Disc;V.sc.add(this.tr.m);V.sc.add(this.dc.m);this.q=[];this.G={};this.mz={};this.sm_={};this.tk={};this.vl=new VehLife(this);this.ar=new AirLife(this);this.hv=new HView(V)}
+ constructor(V,s){this.V=V;this.s=s;this.rg=V.pk.rg;this.fd=V.pk.fd;this.tr=new Tracer;this.dc=new Disc;V.sc.add(this.tr.m);V.sc.add(this.dc.m);this.q=[];this.G={};this.lg={};this.hb=0;this.mz={};this.sm_={};this.tk={};this.vl=new VehLife(this);this.ar=new AirLife(this);this.hv=new HView(V)}
  free(){this.hv.free();for(const o of[this.tr,this.dc]){o.m.removeFromParent();o.g.dispose();o.m.material.dispose()}}
  later(d,f){this.q.push([U.uTime.value+d,f])}
  gun(k){return this.G[k]??=gunGeo(k)}
  // 摆一件东西；太远又不在影子范围里就不画
  put(key,geo,paint,m,seed=0,burn=0,tk=0,mud=1,cap){const b=this.rg.b[key]||this.rg.rig(key,(g=>{const h=/^v_(\w+)\/hull/.exec(key);return h&&BQ.bev&&!SV[h[1]]&&W2K.has(h[1])?stow(g,h[1]):g})(geo()),paint,cap);b.add([m[0],m[1],m[2],m[3]],[m[4],m[5],m[6],m[7]],[m[8],m[9],m[10],m[11]],[seed,burn,tk,mud])}
- arm(key,V){return this.rg.b['a_'+key]||this.rg.arm('a_'+key,key==='pack'?armGeo('pack'):armGeo(key),V.tp.bn.wwi,key==='pack'?2:19,32)}
+ arm(key,V){return this.rg.b['a_'+key]||this.rg.arm('a_'+key,this.lg[key]??=armGeo(key),V.tp.bn.wwi,key==='pack'?2:19,32)}
+ // 手里的东西：离镜头约 18 米内（随画质档）换精细的那份，影子还用简单的。精细的走近了才现做，隔几帧做一支，没做好之前照旧
+ hold(key,V,D,P){const r=this.rg,h='a_h_'+key,hq=V.tp.hd*1.06;let b=null;if(D<hq*1.5&&!(b=r.b[h])&&this.hb<=0){this.hb=3;const o=key==='pack'?2:19;b=r.arm(h,armGeo('h_'+key),V.tp.bn.wwi,o,8,0);b.noSh();b.q=r.arm('q_'+key,this.lg[key]??=armGeo(key),V.tp.bn.wwi,o,8);b.q.me.removeFromParent()}if(b&&D<hq){b.add(...P);b.q.add(...P)}else this.arm(key,V).add(...P)}
  seen(x,y,z,r,near){const V=this.V;return V.frustS(x,y,z,r)||hypot(x-this.fx,z-this.fz)<near}
  // 贴着地面的姿态
  lie(x,z,h,e=1){const W=this.s.w,y=(a,b)=>PY.call(W,a,b),n=[-(y(x+e,z)-y(x-e,z))/(2*e),1,-(y(x,z+e)-y(x,z-e))/(2*e)],l=hypot(...n);return M4.lay(x,y(x,z),z,h,n.map(v=>v/l))}
  // ---------- 每帧 ----------
- troops(al,gdt){const V=this.V,s=this.s,tp=V.tp,W=V.W,q=V.q,ac=V.act,cp=V.cam.position,fd=this.fd,rg=this.rg,now=s.t-DT+al*DT,t=U.uTime.value,{x,z,px,pz,dir,pdir,v,alive,rnd,sta}=s,G=gdt>0?gdt:0,c=V.c;tp.hd=(q.hero||0)*min(1.4,V.far);tp.begin();V.fl.begin();rg.begin();this.now=now;this.hv.step(G);
+ troops(al,gdt){const V=this.V,s=this.s,tp=V.tp,W=V.W,q=V.q,ac=V.act,cp=V.cam.position,fd=this.fd,rg=this.rg,now=s.t-DT+al*DT,t=U.uTime.value,{x,z,px,pz,dir,pdir,v,alive,rnd,sta}=s,G=gdt>0?gdt:0,c=V.c;tp.hd=(q.hero||0)*min(1.4,V.far);tp.begin();V.fl.begin();rg.begin();this.hb--;this.now=now;this.hv.step(G);
   if(this.q.length){const Q=this.q;this.q=[];for(const e of Q)e[0]<=t?e[1]():this.q.push(e)}
   const zoom=40/V.cam.fov,L=q.lod.map(a=>a*zoom*V.far*clamp(V.h/1000,.75,1.7)),fx=this.fx=cp.x+(c.x-cp.x)*.75,fz=this.fz=cp.z+(c.z-cp.z)*.75,r0=clamp(c.d*.55,18,q.sh0*2.4)*1.35,r1=this.r1=max(q.sh1*(c.d>250?1.5:1),r0)*1.25;let corp=0;const C=tp.clips;ac.cx=cp.x;ac.cz=cp.z;ac.cr=max(0,70-max(0,cp.y-W.y(cp.x,cp.z)-8)*1.6);if(ac.snd.length>40)ac.snd.length=0;
   const TV=s.units.some(u=>u.sp_)&&C.drv?V.tv:null,emit=V.emitter(tp,W,ac,cp,L,fx,fz,r0,r1);this.TV=TV;TV?.begin(G);
@@ -45,8 +47,8 @@ export class WView{
     ac.play(i,'wwi',n,now,rnd[i]);ac.twist(i,n,dd,now,G);const F0=ac.f0+ac.tf,PR=ac.pr+ac.kf;const sc=.955+.085*rnd[i],ts=look+rnd[i]*.98,dx=X-cp.x,dz=Z-cp.z,dy=Y+1-cp.y,dist=sqrt(dx*dx+dy*dy+dz*dz);let l=-1;if(V.frustS(X,Y+.9,Z,1.7+(dead?.8:0)))l=dist<L[0]?0:dist<L[1]?1:dist<L[2]?2:3;const f=hypot(X-fx,Z-fz);let s0=-1,s1=-1;if(f<r0)s0=dist<26?1:2;if(f<r1)s1=dist<75?2:3;if(l<0&&s0<0&&s1<0)continue;
     let sl=0;if(ih===null&&dist<min(L[1],90)*1.6&&W.deep(X,Z)<.4){const lg=dead||sta[i]===2?.8:.45,a=sin(dd)*lg,b=cos(dd)*lg;sl=clamp((W.y(X+a,Z+b)-W.y(X-a,Z-b))/(2*lg),-.6,.6);if(dead||sta[i]===2)Y=max(Y,(W.y(X+a,Z+b)+W.y(X-a,Z-b))*.5-.05)}
     tp.put(k,l,X,Y,Z,dd,F0,ac.f1,ac.mx,ts,PR,ac.pw,sc,s0,s1,sl);
-    if(l>=0||f<r0){const ar=s.ar[i],far=dist>L[1]*1.15;if(!BARE.has(n)&&(!dead||age<150||dist<90)){const key=far?'lo':armKey(ALIAS[ar.key]||ar.key,nw),P=[[X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl]];if(!(far&&ar.t==='pst')){this.arm(key,V).add(...P);if(!far&&ar.t==='rif'&&(u.charge||u.engaged>0||ac.clip[i]===ac.ix.wwi.guard)&&dist<L[0]*3.4){const b=BAY(ar.key);if(b)this.arm(b,V).add(...P)}}}
-     if(ar.t==='flm'&&!far)this.arm('pack',V).add([X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl])}
+    if(l>=0||f<r0){const ar=s.ar[i],far=dist>L[1]*1.15;if(!BARE.has(n)&&(!dead||age<150||dist<90)){const key=far?'lo':armKey(ALIAS[ar.key]||ar.key,nw),P=[[X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl]];if(!(far&&ar.t==='pst')){far?this.arm(key,V).add(...P):this.hold(key,V,dist,P);if(!far&&ar.t==='rif'&&(u.charge||u.engaged>0||ac.clip[i]===ac.ix.wwi.guard)&&dist<L[0]*3.4){const b=BAY(ar.key);if(b)this.hold(b,V,dist,P)}}}
+     if(ar.t==='flm'&&!far)this.hold('pack',V,dist,[[X,Y,Z,dd],[F0,ac.f1,ac.mx,ts],[PR,ac.pw,sc,sl]])}
     if(!dead&&ih===null&&G>0&&v[i]>.9&&R()<G*v[i]*.2&&hypot(dx,dz)<150){const a=W.at(X,Z);if(a===3||a===5||a===4)V.fx.wade(X,Y+.1,Z,sin(dd)*v[i],cos(dd)*v[i],t,1);else if(a!==7&&R()<(V.dry||.15)*.38)V.fx.puff(X,Z,t,1,.06)}}
    if(g&&!(hid&&!g.lost))this.piece(u,g,al,now,G,dist_(cp,g.x,g.z))}
   TV?.end(emit);this.vehs(al,now,G,cp,emit);this.vl.bail(now,al,emit);this.ar.fly(al,now,G,emit,cp);this.wrecks(now,G,cp);this.missiles(al,now);if(s.HL?.length||s.msl?.length||this.fls?.length){this.msls(al,now,G);this.wash(al,G);this.flrs(G)}this.flares(now,G);this.glow(now,G);

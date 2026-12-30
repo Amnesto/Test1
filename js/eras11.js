@@ -36,7 +36,7 @@ export const KIND11={
  vb_par:sq(['l7','l7','stl','stl','stl',...R('slr',5)],{fst:1,label:'伞兵班',mor:114,acc:1.12,atk:1.5,gr:5,run:1.05,w:.5,sto:1}),
  vb_jgl:sq(['l7','stl','stl',...R('m16',3),...R('slr',2)],{label:'丛林巡逻班',mor:100,acc:1.10,run:1.06,hill:1,w:.45}),
  vb_cg:sq(['cg','slr','stl'],{label:'“卡尔·古斯塔夫”小组',model:'vb_rif',w:.4,foeV:1,gr:3,mor:90}),
- vb_snp:sq(['snp','slr'],{label:'狙击组',model:'vb_jgl',w:.2,snp:1,acc:1.18,range:680}),
+ vb_snp:sq(['snp','slr'],{label:'狙击组',model:'vb_rif',w:.2,snp:1,acc:1.18,range:680}),
  vb_gpm:mg({gun:'vb_gpm',model:'vb_crw',label:'L7 机枪（三脚架）',snd:'m60',nb:7,su:4}),
  vb_81:mor({gun:'vb_81',model:'vb_crw',label:'L16 81 毫米迫击炮',reload:3.1,range:920}),
  vb_wom:rcl('wom',{gun:'vb_wom',model:'vb_crw',label:'“战蝽”120 毫米无后坐力炮',range:900,reload:8}),
@@ -100,8 +100,8 @@ export const KIND11={
  za_tow:msl('tow2',{gun:'za_tow',model:'za_crw',label:'“陶”式反坦克导弹组',w:.7}),
  za_155:how({gun:'za_m198',model:'za_crw',label:'M198 155 毫米榴弹炮',reload:12,R:18.5,kp:.8,kg:43,cal:.155,W:6,su:20,near:230,w:.5}),
  za_113:veh('m113a',{label:'M113A3 装甲运兵车',w:.6}),za_m2b:veh('m2b',{label:'M2A1“布雷德利”步兵战车'}),za_60:veh('m60a3',{label:'M60A3 坦克',w:.6}),za_m1:veh('m1',{label:'M1A1“艾布拉姆斯”坦克',w:.8}),za_aa:veh('m163',{label:'M163“火神”防空车',w:.35}),
- za_uh:hel('uh60',{label:'UH-60A“黑鹰”',w:.8}),za_ch:hel('ch47',{label:'CH-47D“支奴干”',an:'CH-47D“支奴干”',w:.4}),za_ah:hel('ah64',{label:'AH-64A“阿帕奇”',w:.45}),
- za_f16:air('f16',{label:'F-16C 战斗机',n:2}),za_a10:air('a10',{label:'A-10A 攻击机'}),za_111:air('f111',{label:'F-111F 战术轰炸机'}),za_b52:air('b52',{label:'B-52G 战略轰炸机',an:'B-52G“同温层堡垒”',w:.25}),za_hq:hq(['m162','m162','m162','m203']),
+ za_uh:hel('uh60',{label:'UH-60A“黑鹰”',w:.8}),za_ch:hel('ch47d',{label:'CH-47D“支奴干”',an:'CH-47D“支奴干”',w:.4}),za_ah:hel('ah64',{label:'AH-64A“阿帕奇”',w:.45}),
+ za_f16:air('f16',{label:'F-16C 战斗机',n:2}),za_a10:air('a10',{label:'A-10A 攻击机'}),za_111:air('f111',{label:'F-111F 战术轰炸机'}),za_b52:air('b52g',{label:'B-52G 战略轰炸机',an:'B-52G“同温层堡垒”',w:.25}),za_hq:hq(['m162','m162','m162','m203']),
  // 英国
  zb_rif:sq(['l86','l86',...R('l85',6)],{rg:1,fst:2,label:'装甲步兵班',mor:92,acc:1.10}),
  zb_par:sq(['l7','l7','stl',...R('slr',6)],{fst:3,label:'伞兵班（1982）',mor:120,acc:1.16,atk:1.65,gr:6,run:1.05,w:.5,sto:1}),
@@ -113,7 +113,7 @@ export const KIND11={
  zb_118:how({gun:'zb_l118',model:'zb_crw',label:'L118 105 毫米轻型榴弹炮',reload:6.4,range:1400,R:13,kg:16,su:14}),
  zb_432:veh('f432',{label:'FV432 装甲运兵车',w:.5}),zb_war:veh('war',{label:'“武士”步兵战车'}),zb_scm:veh('scm',{label:'“弯刀”侦察车',w:.5}),zb_chf:veh('chf10',{label:'“酋长”Mk 10 坦克',w:.6}),zb_ch1:veh('ch1',{label:'“挑战者”1 坦克',w:.7}),zb_aa:veh('rap',{label:'履带式“轻剑”防空导弹车',w:.35}),
  zb_ch:hel('ch47b',{label:'“支奴干”HC.1',w:.5}),zb_lyn:hel('lyn',{label:'“山猫”反坦克直升机',w:.6}),
- zb_har:air('har',{label:'“鹞”GR.3 攻击机'}),zb_tor:air('tor',{label:'“狂风”GR.1 战术轰炸机'}),zb_vul:air('vul',{label:'“火神”战略轰炸机',w:.25}),zb_hq:hq(['l85','l85','l85','l85']),
+ zb_har:air('har',{label:'“鹞”GR.3 攻击机'}),zb_tor:air('tor',{label:'“狂风”GR.1 战术轰炸机'}),zb_vul:air('vul8',{label:'“火神”战略轰炸机',w:.25}),zb_hq:hq(['l85','l85','l85','l85']),
  // 苏联
  zr_rif:sq(['rpk7','rpg7','a74g',...R('ak74',6)],{rg:1,fst:1,label:'摩托化步兵班',mor:84,acc:.97}),
  zr_vdv:sq(['rpk7','pkm','rpg7','a74g',...R('a74s',5)],{rg:1,fst:2,label:'空降兵班',mor:112,acc:1.08,atk:1.55,gr:5,run:1.05,w:.5,sto:1}),
@@ -127,7 +127,7 @@ export const KIND11={
  zr_t12:at('mt12',{gun:'zr_t12',model:'zr_crw',label:'МТ-12 100 毫米反坦克炮',n:6,range:1250,w:.5}),
  zr_d30:how({gun:'zr_d30',model:'zr_crw',label:'Д-30А 122 毫米榴弹炮',reload:9,R:14.8,kg:21.8,cal:.122,W:3.6,su:17}),
  zr_btr:veh('b80',{label:'БТР-80 装甲运兵车',w:.7}),zr_bmp:veh('bmp2',{label:'БМП-2 步兵战车'}),zr_62:veh('t62m',{label:'Т-62М 坦克',w:.4}),zr_72:veh('t72',{label:'Т-72Б 坦克'}),zr_80:veh('t80',{label:'Т-80БВ 坦克',w:.6}),zr_aa:veh('z4',{label:'ЗСУ-23-4М“石勒喀”',w:.35}),zr_tun:veh('tung',{label:'2С6“通古斯卡”',w:.2}),
- zr_mi8:hel('mi8',{label:'米-8МТ 运输直升机',an:'米-8МТ',w:.7}),zr_mi24:hel('mi24',{label:'米-24В“雌鹿”',w:.6}),
+ zr_mi8:hel('mi8m',{label:'米-8МТ 运输直升机',an:'米-8МТ',w:.7}),zr_mi24:hel('mi24',{label:'米-24В“雌鹿”',w:.6}),
  zr_m29:air('m29',{label:'米格-29 战斗机',n:2}),zr_su25:air('su25',{label:'苏-25 攻击机'}),zr_su24:air('su24',{label:'苏-24М 战术轰炸机'}),zr_t22:air('t22m',{label:'图-22М3 战略轰炸机',w:.3}),zr_hq:hq(['a74s','a74s','a74s','a74s']),
  // 中国
  zc_rif:sq(['t81l','t69r',...R('t81',9)],{label:'步兵班',mor:98,acc:1.0,atk:1.15,gr:4}),

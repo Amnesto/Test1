@@ -24,10 +24,16 @@ vec3 fog(vec3 c,vec3 w){vec3 v=w-uCam;float d=length(v);v/=max(d,1e-3);if(uUw.w>
 /* 天边：远处（镜头低八千米起，高三万米起）化进那个方向的天色里，海天、陆天之间不留硬边（配色和天空那边一致） */vec3 hzn(vec3 o,vec3 w){vec3 v=w-uCam;float d=length(v),a=clamp(uCam.y*7.,8e3,3e4);if(d<a||uUw.w>0.)return o;vec3 h=normalize(vec3(v.x,0.,v.z)),c=skyDir(h,0.);c=mix(vec3(dot(c,vec3(.3,.5,.2))),c,1.25)*1.32;float s=max(dot(h,uSun),0.);c+=uDisc*pow(s,40.)*.12*uFg.w;c=mix(c,mix(uFgC,uGlo,pow(s,6.)*.55*uFg.w),.977*mix(.72,1.,uFg.z));return mix(o,c,smoothstep(a,a*5.,d));}
 /* 夜里的火光：近的亮，到照得着的边上归零 */vec3 lamp(vec3 w,vec3 N){vec3 s=vec3(0.);for(int i=0;i<uLn;i++){vec3 v=uLp[i].xyz-w;float r=uLp[i].w,d=dot(v,v)/(r*r);if(d>=1.)continue;float q=1.-d;s+=uLc[i]*(max(dot(N,v)/sqrt(dot(v,v)+.01),0.)*.75+.25)*q*q/(1.+d*22.);}return s;}
 vec3 shade(vec3 alb,vec3 N,vec3 V,float ro,float me,float sh,float ao,vec3 w){if(uUw.w>0.){/* 水面把阳光聚成晃动的光网，越深越淡，立面上看不大出来 */sh*=mix(1.,caus(w.xz-uSun.xz/max(uSun.y,.35)*w.y),exp(min(w.y,0.)*.055)*(.22+.78*max(N.y,0.)));ro=max(ro,.6);}float nl=max(dot(N,uSun),0.);vec3 H=normalize(uSun+V);float nh=max(dot(N,H),0.),vh=max(dot(V,H),0.),nv=max(dot(N,V),.02);vec3 F0=mix(vec3(.04),alb,me);float a=ro*ro,a2=a*a;float D=a2/(3.14159*pow(nh*nh*(a2-1.)+1.,2.));float k=(ro+1.)*(ro+1.)/8.;float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k));vec3 F=F0+(1.-F0)*pow(1.-vh,5.);vec3 sp=min(D*G*.25,24.)*F;vec3 df=alb*(1.-me);
- vec3 c=(df/3.14159*2.9+sp)*uSunC*nl*sh;vec3 R=reflect(-V,N);vec3 Fr=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);vec3 env=mix(uGnd*1.2,skyDir(vec3(R.x,max(R.y,.02),R.z),2.+ro*7.),smoothstep(-.12,.20+ro*.3,R.y));if(uUw.w>0.)env=uwCol(R);
+ vec3 c=(df/3.14159*2.9+sp)*uSunC*nl*sh;vec3 R=reflect(-V,N);vec3 Fr=F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.);float lo=2.+ro*7.;
+ #ifdef MED
+ lo=max(lo,5.7+ro*2.2);/* 手工打的铁皮没有镜子那么平，云影糊成一片亮暗，不会一朵朵映出来 */
+ #endif
+ vec3 env=mix(uGnd*1.2,skyDir(vec3(R.x,max(R.y,.02),R.z),lo),smoothstep(-.12,.20+ro*.3,R.y));if(uUw.w>0.)env=uwCol(R);
  #ifdef MED
  #if MED
  if(me>.5)env=mix(vec3(dot(env,vec3(.3,.55,.15))),env,.35)*vec3(1.22,1.18,1.12);/* 铁是灰的，不把蓝天原样映出来 */
+ #else
+ env=mix(vec3(dot(env,vec3(.3,.55,.15))),env,.38)*vec3(1.08,1.04,1.);/* 别的年代的铠甲、枪管、漆皮帽檐也一样，不然像刷了蓝漆 */
  #endif
  #endif
  c+=(df*amb(N)+env*Fr*(1.-ro*.55))*ao;if(uLn>0)c+=df*lamp(w,N);return c;}

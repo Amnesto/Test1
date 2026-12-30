@@ -40,6 +40,6 @@ export function ev3(WS,a,e){const k=e.k,t=a.c.currentTime,s=a.v.sim;
  if(k==='step'){if(!(a.nx.stp>t)&&a.at(e.x,e.z)[0]<70){a.nx.stp=t+.16;a.play('wood',e.x,e.z,.20,{ref:8,rate:rr(.6,.9),nd:1});a.play('steel',e.x,e.z,.06,{ref:6,rate:.8,nd:1})}return 1}
  return 0}
 // 旋翼、发动机一直响着
-const RT={uh1:'rot2',uh1c:'rot2',ah1:'rot2',ch47:'rotB',ch47b:'rotB',mi4:'rotB',mi4v:'rotB',z5:'rotB',mi8:'rotB',mi24:'rotB'};
+const RT={uh1:'rot2',uh1c:'rot2',ah1:'rot2',ch47:'rotB',ch47b:'rotB',ch47d:'rotB',mi8m:'rotB',mi4:'rotB',mi4v:'rotB',z5:'rotB',mi8:'rotB',mi24:'rotB'};
 export function loops(a,s,Dv,p){const L=[];for(const u of s.units)if(u.A?.hel&&u.pl)for(const q of u.pl)if(q.on&&(q.rpm??1)>.2&&!(q.gnd&&a.v.hide(u)))L.push([Dv(q.x,q.z,q.y),q,u]);L.sort((x,y)=>x[0]-y[0]);for(const[,q,u]of L.slice(0,4)){const k=RT[u.k.ac]||'rot4',r=q.rpm??1,vr=((q.x-p.x)*(q.vx||0)+(q.z-p.z)*(q.vz||0))/(hypot(q.x-p.x,q.z-p.z)+1),dp=cl(1/(1+vr/330),.88,1.14);a.loop('p'+q.i,k,q.x,q.z,(q.gnd?.75:1.05)*(.35+.65*r)*(u.A.big?1.25:1),(.55+.45*r)*dp*(q.hp<=0?.85:1),{ref:54,y:q.y})}
  let n=0;for(const m of s.msl||[]){if(m.on===0||n>=2)continue;m.hs??=a.msN=(a.msN||0)+1;const d=Dv(m.x,m.z,m.y);if(d>220)continue;n++;a.loop('ms'+m.hs,'hiss',m.x,m.z,.6,1,{ref:22,y:m.y})}}

@@ -1,18 +1,27 @@
 // 草和庄稼。草是一根一根的叶片，按远近铺三圈：越往外叶片越少、越宽、段数越少；麦子也是一根根带穗的。
 // 只有一人多高的玉米、高粱用贴图
 import * as T from 'three';
-import {mat,HGT} from './gfx.js';
-const V3=T.Vector3,{sin,cos,min,max}=Math;
+import {mat,HGT,U} from './gfx.js';import {World} from './sim.js';
+const V3=T.Vector3,{sin,cos,min,max,abs,hypot,floor}=Math;
+// 每圈切成 16×16 格一块，每帧只把镜头里看得见的块送进显卡，由近到远排好
+const TL=16,QV=new Float64Array(4096),WY=World.prototype.y;
 // 几圈共用的开头：这一格在哪、地面长什么、多高
 const HEAD=`uniform vec2 uCen,uCo;uniform float uIR;uniform sampler2D uGC,uGM,uTr;
  vec3 tint(vec2 p,vec2 gu){vec3 mc=bio(textureLod(uGC,gu,3.).rgb,p);if(uBio.z>.5){/* 白垩土边上的草别跟着泛白 */float lu=dot(mc,vec3(.3,.6,.1));mc=mix(mc,lu*vec3(.84,1.06,.44),.62)*mix(1.,.72,smoothstep(.10,.30,lu));}return mc;}
  #define KILL {gl_Position=vec4(2.,2.,2.,0.);return;}
 `;
+// 哪里长着玉米、高粱、芦苇这些一人多高的东西：地面贴图铺好以后读一遍，整张地图分成 88×88 块，每块记下最高的有多高。每张地图只读一次
+const HN=88,HI=new WeakMap;let HP=null;
+function high(R,gm){let H=HI.get(gm);if(H)return H;H=new Uint8Array(HN*HN*4);
+ if(!HP){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));const m=new T.ShaderMaterial({glslVersion:T.GLSL3,vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`precision highp float;uniform sampler2D a;out vec4 oC;void main(){ivec2 s=textureSize(a,0),c=ivec2(gl_FragCoord.xy),l=max(c*s/${HN}-1,ivec2(0)),h=min((c+1)*s/${HN}+1,s-1);float m=0.;for(int y=l.y;y<=h.y;y++)for(int x=l.x;x<=h.x;x++)m=max(m,texelFetch(a,ivec2(x,y),0).r);oC=vec4(m,0.,0.,1.);}`,uniforms:{a:{value:null}},depthTest:false,depthWrite:false}),e=new T.Mesh(g,m),sc=new T.Scene;e.frustumCulled=false;sc.add(e);HP={sc,m,cam:new T.Camera}}
+ const rt=new T.WebGLRenderTarget(HN,HN,{depthBuffer:false,generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}),was=R.getRenderTarget();HP.m.uniforms.a.value=gm;R.setRenderTarget(rt);R.render(HP.sc,HP.cam);R.readRenderTargetPixels(rt,0,0,HN,HN,H);R.setRenderTarget(was);HP.m.uniforms.a.value=null;rt.dispose();HI.set(gm,H);return H}
+const tall=(H,x,z,r)=>{const k=HN/1400,i0=max(0,floor((x-r+700)*k)),i1=min(HN-1,floor((x+r+700)*k)),j0=max(0,floor((z-r+700)*k)),j1=min(HN-1,floor((z+r+700)*k));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(H[(j*HN+i)*4]>=204)return true;return false};
 // B 根叶片，每根 S 段：x 左右，y 从根到尖，z 第几根
 function clump(B,S){const P=[],I=[];for(let b=0;b<B;b++){const o=P.length/3;for(let s=0;s<S;s++)P.push(-1,s/S,b,1,s/S,b);P.push(0,1,b);for(let s=0;s<S-1;s++){const a=o+s*2;I.push(a,a+1,a+3,a,a+3,a+2)}I.push(o+S*2-2,o+S*2-1,o+S*2)}return[P,I]}
-const inst=(P,I,n,uv)=>{const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));if(uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(I);g.instanceCount=n*n;g.boundingSphere=new T.Sphere(new V3,1e6);return g};
-const BV=/* glsl */`out vec3 vP,vN;centroid out vec3 vC;out vec2 vU;flat out float vT;
- void main(){vP=vN=vC=vec3(0.);vU=vec2(0.);vT=1.;float id=float(gl_InstanceID);vec2 ij=vec2(mod(id,NN),floor(id/NN))-NN*.5,cell=floor(uCen/CC)+ij,r=h22(cell+31.7),r2=h22(cell*1.7+5.3),p=(cell+.5+(r-.5)*1.1)*CC;
+const inst=(P,I,n,uv)=>{const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));if(uv)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(I);const m=2*Math.ceil(n/2/TL),a=new T.InstancedBufferAttribute(new Float32Array(m*m*2),2,false,TL*TL);a.setUsage(T.DynamicDrawUsage);g.setAttribute('iT',a);g.instanceCount=0;g.boundingSphere=new T.Sphere(new V3,1e6);return g};
+const IJ='in vec2 iT;vec2 gij(){int i=gl_InstanceID&255;return iT+vec2(float(i&15),float(i>>4));}';
+const BV=IJ+/* glsl */`out vec3 vP,vN;centroid out vec3 vC;out vec2 vU;flat out float vT;
+ void main(){vP=vN=vC=vec3(0.);vU=vec2(0.);vT=1.;vec2 ij=gij(),cell=floor(uCen/CC)+ij,r=h22(cell+31.7),r2=h22(cell*1.7+5.3),p=(cell+.5+(r-.5)*1.1)*CC;
   float R=NN*.5*CC,fo=1.-smoothstep(R*.70,R*.98,length(p-uCen)),fi=uIR>0.?smoothstep(uIR*.70,uIR*.98,length(p-uCo)):1.;if(fo<=0.||fi<=0.||max(abs(p.x),abs(p.y))>598.)KILL
   float gy=hgt(p);{vec4 q=projectionMatrix*viewMatrix*vec4(p.x,gy+.3,p.y,1.);if(q.w<-1.5||abs(q.x)>q.w*1.06+2.5||q.y>q.w*1.06+3.||q.y<-q.w*1.06-3.)KILL}/* 画面外的趁早扔掉 */
   vec2 gu=(p+700.)/1400.;vec4 m=textureLod(uGM,gu,0.);m.x=mix(m.x,uBi2.z*(.35+.9*textureLod(uNoise,p/41.,0.).g),uBi2.x);m.yz*=uBi2.y;vec2 t2=textureLod(uTr,gu,0.).rg;float tr=t2.x,h=m.x*1.8*step(t2.y,.82)/* 弹坑、壕沟里一根不剩 */;
@@ -48,8 +57,8 @@ const BF=/* glsl */`in vec3 vP,vN;centroid in vec3 vC;in vec2 vU;flat in float v
  if(vT<.5&&vU.y>.81)al*=.78+.40*abs(sin(vU.y*150.+vU.x*1.6))*(1.-fr);/* 麦粒一排排 */
  float tl=pow(max(dot(-V,uSun),0.),3.);vec3 c=al*(uSunC*sh*(max(dot(N,uSun),0.)*.62+.22+(.30+.75*tl)*rt*max(0.,.35-dot(F,uSun)*.5))+amb(N)*mix(mix(.45,1.,rt),.95,fr)+lamp(vP,N));c+=uSunC*sh*pow(max(dot(N,normalize(V+uSun)),0.),34.)*.045*rt*(1.-fr);oC=vec4(fog(c,vP),1.);}`;
 // 高庄稼：两片贴图交叉
-const CV_=/* glsl */`out vec2 vU;out vec3 vP;centroid out vec3 vC;out float vY;flat out float vT;
-  void main(){float id=float(gl_InstanceID);vec2 ij=vec2(mod(id,NN),floor(id/NN))-NN*.5;vec2 cell=floor(uCen/CC)+ij;vec2 r=h22(cell+31.7),r2=h22(cell*1.7+5.3);vec2 p=(cell+.5+(r-.5)*1.1)*CC;vec2 gu=(p+700.)/1400.;vec4 m=textureLod(uGM,gu,0.);m.x=mix(m.x,uBi2.z*(.35+.9*textureLod(uNoise,p/41.,0.).g),uBi2.x);m.yz*=uBi2.y;vec2 t2=textureLod(uTr,gu,0.).rg;float tr=t2.x;float h=m.x*1.8*step(t2.y,.82);float R=NN*.5*CC;float fade=1.-smoothstep(R*.62,R*.97,length(p-uCen));
+const CV_=IJ+/* glsl */`out vec2 vU;out vec3 vP;centroid out vec3 vC;out float vY;flat out float vT;
+  void main(){vec2 ij=gij();vec2 cell=floor(uCen/CC)+ij;vec2 r=h22(cell+31.7),r2=h22(cell*1.7+5.3);vec2 p=(cell+.5+(r-.5)*1.1)*CC;vec2 gu=(p+700.)/1400.;vec4 m=textureLod(uGM,gu,0.);m.x=mix(m.x,uBi2.z*(.35+.9*textureLod(uNoise,p/41.,0.).g),uBi2.x);m.yz*=uBi2.y;vec2 t2=textureLod(uTr,gu,0.).rg;float tr=t2.x;float h=m.x*1.8*step(t2.y,.82);float R=NN*.5*CC;float fade=1.-smoothstep(R*.62,R*.97,length(p-uCen));
   float on=step(BL,h)*(1.-uBi2.x);float H=h*(.74+.46*r2.x)*(1.-.88*tr);float ty=h>1.02?0.:1.;float wd=1.34;if(uBio.x>.5){ty=h>1.71?7.:h>1.62?5.:h>1.45?4.:h>1.22?0.:h>1.?6.:1.;if(ty>3.5&&ty<4.5||ty>6.5)wd=1.75;}
   /* 麦子、谷子都是一根根的，这里只剩玉米、高粱 */if(BL>1.&&uBio.x<.5)on=0.;
   if(on*fade<.02||max(abs(p.x),abs(p.y))>598.||m.y>.6||m.z>.3)KILL
@@ -60,11 +69,19 @@ const CV_=/* glsl */`out vec2 vU;out vec3 vP;centroid out vec3 vC;out float vY;f
   vC=mc*(.82+.36*r2.y);vY=position.y;vT=ty;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 const CF=/* glsl */`in vec2 vU;in vec3 vP;centroid in vec3 vC;in float vY;flat in float vT;uniform sampler2D uCrop;void main(){vec4 t=texture(uCrop,vU);float a=t.a;float lod=length(fwidth(vU*vec2(2048.,1024.)));a*=1.+lod*.10;if(a<.38)discard;vec3 V=normalize(uCam-vP);vec3 N=normalize(vec3(.0,1.,.0)+uSun*.35);float sh=shadow(vP,.7)*cloudSh(vP.xz);vec3 mean=vT<.5?vec3(.124,.104,.033):vT<1.5?vec3(.081,.090,.0215):vT<4.5?vec3(.0244,.0385,.0068):vT<5.5?vec3(.0480,.0451,.0124):vT<6.5?vec3(.0806,.0634,.0119):vec3(.0234,.0315,.0055);vec3 dt=t.rgb/mean;dt=mix(vec3(dot(dt,vec3(.33))),dt,vT>3.5?.85:.5);float far_=smoothstep(50.,260.,length(uCam-vP))*.85;vec3 vc=mix(vec3(dot(vC,vec3(.33))),vC,.86)*.90;vec3 al=vc*clamp(mix(vec3(1.),dt,mix(vT>3.5?.86:.55,.12,far_)),.2,2.4)*mix(mix(.60,1.14,smoothstep(0.,.85,vY)),1.,far_*.75)*GAL;if(uBio.x>.5){/* 熟麦子是金的，不是白的；根部挤在一起发暗 */if(vT<1.5||vT>5.5&&vT<6.5)al*=mix(vec3(.98,.86,.62),vec3(1.),far_);al*=mix(mix(.62,1.05,smoothstep(0.,.6,vY)),1.,far_);}vec3 c=al*(uSunC*sh*(.62+.55*pow(max(dot(-V,uSun),0.),3.))+amb(N)*.95+lamp(vP,N));oC=vec4(fog(c,vP),clamp((a-.38)/max(fwidth(a),.001)+.5,0.,1.));}`;
 export function crops(tx,q){const G=new T.Group,M=[],R=[],bl=q.blades||0;
- const add=(k,n,c,g,o)=>{const m=mat({u:tx,side:T.DoubleSide,...o,d:HGT+(o.d||''),def:{NN:n+'.',CC:c.toFixed(3),...o.def}});m.uniforms.uCen={value:new T.Vector2};m.uniforms.uCo={value:new T.Vector2};m.uniforms.uIR={value:0};const e=new T.Mesh(g,m);e.frustumCulled=false;e.userData={k,R:n*.5*c};G.add(e);return e};
+ const add=(k,n,c,g,o)=>{const m=mat({u:tx,side:T.DoubleSide,...o,d:HGT+(o.d||''),def:{NN:n+'.',CC:c.toFixed(3),...o.def}});m.uniforms.uCen={value:new T.Vector2};m.uniforms.uCo={value:new T.Vector2};m.uniforms.uIR={value:0};const e=new T.Mesh(g,m);e.frustumCulled=false;e.userData={k,R:n*.5*c,c,n2:Math.ceil(n/2/TL)};G.add(e);return e};
  /* 三圈草：[每边多少格, 格子多大, 每格几根, 每根几段, 加宽] */
  if(bl)[[q.bladeN,.25,bl,5,1],[q.grassN,.5,max(5,bl*.62|0),2,1.5],[q.tuftN,1.1,max(6,bl*.66|0),1,1.5]].forEach(([n,c,B,S,w],i)=>{const[P,I]=clump(B,S);R.push(add('g'+i,n,c,inst(P,I,n),{d:HEAD,v:BV,f:BF,def:{RG:i,WD:w.toFixed(2)}}))});
  let C=null;if(q.cropN){const P=[],Uv=[],I=[];for(let i=0;i<2;i++){const a=i/2*Math.PI+.4,c=cos(a)*.5,s=sin(a)*.5,o=P.length/3;P.push(-c,0,-s,c,0,s,c,1,s,-c,1,-s);Uv.push(0,1,1,1,1,0,0,0);I.push(o,o+1,o+2,o,o+2,o+3)}C=add('c',q.cropN,.74,inst(P,I,q.cropN,Uv),{a2c:true,d:HEAD,v:CV_,f:CF,def:{BL:bl?'1.451':'.34'}})}
  /* 每一圈按自己的半径往镜头前面推；外圈给内圈让位，要知道内圈的圆心和半径。镜头升高了内圈就不画，外圈补进来 */
- G.userData.cen=(px,pz,ux,uz,l,h)=>{let pv=null;for(const m of[...R,...C?[C]:[]]){const r=m.userData.R,near=m.userData.k==='g0',k=min(r*.72,max(l,near?r*.72:20))+min(h*.2,20);m.material.uniforms.uCen.value.set(px+ux*k,pz+uz*k)}
-  R.forEach((m,i)=>{const r=m.userData.R,on=m.visible=i===2||h<r*1.35,u=m.material.uniforms;u.uIR.value=pv?pv.userData.R:0;if(pv)u.uCo.value.copy(pv.material.uniforms.uCen.value);pv=on?m:null});}
+ const cut=(m,px,pz,fr,W,H)=>{const{k,R,c,n2}=m.userData,u=m.material.uniforms,a=m.geometry.attributes.iT,A=a.array,cx=u.uCen.value.x,cz=u.uCen.value.y,ox=floor(cx/c),oz=floor(cz/c),hd=TL*c*.7072+c*2,ir=u.uIR.value*.7,ex=u.uCo.value.x,ez=u.uCo.value.y,r=hd*1.25+(k==='c'?4.6:3.2),w=n2*2;let N=0;
+  for(let j=0;j<w;j++)for(let i=0;i<w;i++){const x=(ox+(i-n2+.5)*TL)*c,z=(oz+(j-n2+.5)*TL)*c;if(hypot(x-cx,z-cz)-hd>R||abs(x)-hd>598||abs(z)-hd>598||ir>0&&hypot(x-ex,z-ez)+hd<ir)continue;
+   if(H&&!tall(H,x,z,hd))continue;
+   if(fr){const y=WY.call(W,x,z)+.6,P=fr.planes;let o=0;for(let q=0;q<4;q++){const e=P[q].normal;if(e.x*x+e.y*y+e.z*z+P[q].constant<-r){o=1;break}}if(o)continue}
+   QV[N++]=floor(((x-px)*(x-px)+(z-pz)*(z-pz))*4)*4096+j*w+i}
+  QV.subarray(0,N).sort();for(let q=0;q<N;q++){const t=QV[q]%4096;A[q*2]=(t%w-n2)*TL;A[q*2+1]=(floor(t/w)-n2)*TL}
+  a.clearUpdateRanges();if(N){a.addUpdateRange(0,N*2);a.needsUpdate=true}m.geometry.instanceCount=N*TL*TL};
+ G.userData.cen=(px,pz,ux,uz,l,h,fr,W,R_)=>{let pv=null;for(const m of[...R,...C?[C]:[]]){const r=m.userData.R,near=m.userData.k==='g0',k=min(r*.72,max(l,near?r*.72:20))+min(h*.2,20);m.material.uniforms.uCen.value.set(px+ux*k,pz+uz*k)}
+  R.forEach((m,i)=>{const r=m.userData.R,on=m.visible=i===2||h<r*1.35,u=m.material.uniforms;u.uIR.value=pv?pv.userData.R:0;if(pv)u.uCo.value.copy(pv.material.uniforms.uCen.value);pv=on?m:null});
+  /* 只有玉米、高粱用贴图，别的地方整层不画 */if(C)C.visible=!bl||U.uBio.value.x>.5&&U.uBi2.value.x<.99;for(const m of G.children)if(m.visible)cut(m,px,pz,fr,W,bl&&m===C&&fr?high(R_,U.uGM.value):null)}
  return G}

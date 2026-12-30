@@ -4,12 +4,12 @@ import {DT,A} from './sim.js';
 const {PI,sin,cos,min,max,hypot:hyp,abs,atan2}=Math;const clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 直升机从哪儿上下：[x,z]，机身坐标
 export const EXIT={uh1:[[1.6,.3],[-1.6,.3]],ch47:[[0,-7.0]],ch47b:[[0,-7.0]],uh60:[[1.6,.1],[-1.6,.1]],wes:[[-1.6,.7]],sco:[[1.3,-.1],[-1.3,-.1]],lyn:[[1.5,.2],[-1.5,.2]],mi4:[[0,-4.4],[1.6,1.1]],mi4v:[[0,-4.4],[1.6,1.1]],z5:[[0,-4.4],[1.6,1.1]],mi8:[[0,-4.9],[1.7,2.9]],mi24:[[1.4,1.0],[-1.4,1.0]],z9:[[1.5,.1],[-1.5,.1]],gz:[[1.4,-.1],[-1.4,-.1]]};
-EXIT.s70=EXIT.uh60;
+EXIT.s70=EXIT.uh60;EXIT.ch47d=EXIT.ch47;EXIT.mi8m=EXIT.mi8;
 // 舱门机枪架在哪儿：[x,y,z,朝向,枪]
 export const DG={uh1:[[1.18,1.42,-.42,PI/2,'m60'],[-1.18,1.42,-.42,-PI/2,'m60']],uh1c:[[1.18,1.42,.10,PI/2,'m60'],[-1.18,1.42,.10,-PI/2,'m60']],ch47:[[-1.24,1.72,3.85,-PI/2,'m60']],ch47b:[[-1.24,1.72,3.85,-PI/2,'gpm']],uh60:[[1.18,1.42,1.45,PI/2,'m60'],[-1.18,1.42,1.45,-PI/2,'m60']],wes:[[-1.02,1.62,1.02,-PI/2,'gpm']],lyn:[],mi8:[[1.24,1.55,2.9,PI/2,'pkm']],mi4:[],mi4v:[],z5:[],mi24:[]};
-DG.s70=[];
+DG.s70=[];DG.ch47d=DG.ch47;DG.mi8m=DG.mi8;
 // 有尾门的：开门放人之前要等门放下来
-export const RAMP={ch47:1,ch47b:1,mi4:1,mi4v:1,z5:1,mi8:1};
+export const RAMP={ch47:1,ch47b:1,ch47d:1,mi8m:1,mi4:1,mi4v:1,z5:1,mi8:1};
 export const capOf=u=>(u?.cls==='veh'?u.V?.cap:u?.cls==='air'?u.A?.cap:0)||0;
 // 能坐车的：步兵班、连部，还有扛得动的机枪、迫击炮、导弹组
 export const canRide=u=>(u.cls==='inf'||u.cls==='gen'||u.cls==='art'&&!u.sp_&&!u.k.aag&&(u.k.mg||u.k.mo||u.k.msl||u.k.ags))&&u.state==='ok'&&u.n>0;

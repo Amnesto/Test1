@@ -4,6 +4,8 @@ import {lis,crown,eagle,burg,dragon} from './fx.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt}=Math;
 // 船艉图：窗、壁柱、雕饰、船名
 const STC=new Map;
+// 船尾画一船一张，每张两兆上下：散场时只留最近的四十张
+export const tidy=()=>{for(const[k,t]of STC){if(STC.size<=40)break;t.dispose();STC.delete(k)}};
 export function sternOld(q,c,P,n){const k=q.en+q.side+q.cls;if(STC.has(k))return STC.get(k);const W=768,H=512,e=document.createElement('canvas');e.width=W;e.height=H;const x=e.getContext('2d'),S=.72*W,gold=n==='fr'?'#c9a24a':n==='sp5'?'#caa03e':'#cdaa5c',base=P.band[0]===P.base?'#242222':P.base;x.fillStyle=base;x.fillRect(0,0,W,H);const rows=c.d>2?3:c.d>1?2:1,wn=c.d>2?9:c.d>1?7:5;
  const win=(X,Y,w,h)=>{x.globalAlpha=1;x.fillStyle='#cfc6ac';x.fillRect(X-2,Y-3,w+4,h+6);x.globalAlpha=.4;x.globalCompositeOperation='source-over';x.fillStyle='#1b2a35';x.clearRect(X,Y,w,h);x.globalAlpha=.45;x.fillStyle='#31485a';x.fillRect(X,Y,w,h);x.globalAlpha=1;x.fillStyle='#d8d0b8';for(let i=1;i<3;i++)x.fillRect(X+w*i/3-1,Y,2,h);for(let i=1;i<4;i++)x.fillRect(X,Y+h*i/4-1,w,2)};
  const top=H*.10,bot=H*.80,rh=(bot-top)/ (rows+.35);for(let r=0;r<rows;r++){const Y=bot-rh*(r+1)+rh*.18,h=rh*.62;x.fillStyle=gold;x.fillRect(S*.02,Y-rh*.14,S*.96,5);x.fillRect(S*.02,Y+h+rh*.08,S*.96,7);x.fillStyle=P.band[0]===P.base?'#2c2a28':P.band[0];x.fillRect(S*.02,Y-rh*.10,S*.96,h+rh*.16);for(let i=0;i<wn;i++){const cw=S*.94/wn,X=S*.03+cw*i;win(X+cw*.16,Y,cw*.68,h);x.fillStyle=gold;x.fillRect(X-2,Y-4,5,h+8)}x.fillRect(S*.97-3,Y-4,5,h+8);
