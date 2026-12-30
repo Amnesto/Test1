@@ -6,6 +6,11 @@ export const M={paint:0,gun:1,trk:2,wood:3,cloth:4,rub:5,glass:6,brass:7,lea:8,s
 const {sin,cos,min,max,abs,PI,hypot:hyp,sqrt,atan2,round,ceil}=Math;
 export const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=hyp(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]},mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const LC={},GLC=[.045,.060,.062];export const hex=h=>typeof h==='string'?LC[h]??=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}):h;
+import {BQ} from './bevel.js';
+// 零件缓存：换了画质档，圆件的分段数不一样，旧的作废
+export const cache=()=>{let s=0,m={};return()=>{if(s!==BQ.seg){s=BQ.seg;m={}}return m}};
+// 圆件的分段：三四边的是故意的方杆、细丝，别动；给每一面单独指定颜色、材料的也不动
+const sg=(n,o)=>n<5||o.mf||o.cols||o.hard?n:min(72,max(n,round(n*BQ.seg/2)*2));
 export class B{
  constructor(){this.v=[];this.I=[];this.S=[];this.X=[1,0,0,0,0,1,0,0,0,0,1,0];this.f=1;this.dc=[0,0,0,0]}
  // 位移、转向(左右 俯仰 侧倾)、缩放
@@ -25,11 +30,11 @@ export class B{
   const L=[0];for(let k=1;k<K;k++)L.push(L[k-1]+hyp(...sub(R[k][0],R[k-1][0])));const len=L[K-1],C=o.cols;for(let k=0;k<K-1;k++){let s=0;for(let i=0;i<NS;i++){const n0=fn[k][i],i1=(i+1)%N,w=hyp(...sub(R[k][i],R[k][i1])),J=[],mm=o.mf?o.mf(k,i):m;if(mm>=0&&(n0[0]||n0[1]||n0[2])){for(const[kk,ii,uu]of[[k,i,s],[k,i1,s+w],[k+1,i1,s+w],[k+1,i,s]]){let n=[0,0,0];for(const a of[kk-1,kk])for(const b of[ii-1,ii]){if(a<0||a>=K-1)continue;let q=b;if(q<0){if(!cl)continue;q+=NS}if(q>=NS)continue;const g=fn[a][q];if(dot(g,n0)>cr)n=add(n,g)}n=n.map(v=>v*sg);const p=R[kk][ii];J.push(this.vtx(p,n,mm,mm===21?GLC:C?hex(C(kk,ii,p,k,i)):c,[uu,L[kk],...(o.wh||[-1,-1])],o.dec?o.dec(p,n0.map(v=>v*sg)):this.dc))}if(sg>0){this.tri(J[0],J[1],J[2]);this.tri(J[0],J[2],J[3])}else{this.tri(J[0],J[2],J[1]);this.tri(J[0],J[3],J[2])}}s+=w}}
   /* 封口：逆着环走的那一面朝外 */const cap=(r,fl)=>{const P=fl?r:r.slice().reverse();this.poly(P,o.cm??m,o.cc??col,[-1,-1])};if(o.cap?.includes('a'))cap(R[0],sg<0);if(o.cap?.includes('b'))cap(R[K-1],sg>0);return this}
  // 管子、圆锥
- cyl(a,b,r0,r1,n,m,col,o={}){const d=nrm(sub(b,a)),u=nrm(crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d)),v=crs(d,u),ring=(p,r)=>Array.from({length:n},(_,i)=>{const t=(i+(o.ph||0))/n*2*PI;return add(add(p,u,cos(t)*r),v,sin(t)*r)});return this.loft([ring(a,r0),ring(b,r1)],m,col,{cap:'ab',...o})}
+ cyl(a,b,r0,r1,n,m,col,o={}){n=sg(n,o);const d=nrm(sub(b,a)),u=nrm(crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d)),v=crs(d,u),ring=(p,r)=>Array.from({length:n},(_,i)=>{const t=(i+(o.ph||0))/n*2*PI;return add(add(p,u,cos(t)*r),v,sin(t)*r)});return this.loft([ring(a,r0),ring(b,r1)],m,col,{cap:'ab',...o})}
  // 旋转体：沿轴 (a 起点, d 方向) 的一串 [距离, 半径]
- lathe(a,d,P,n,m,col,o={}){d=nrm(d);const u=nrm(crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d)),v=crs(d,u),e=o.el||[1,1];return this.loft(P.map(([t,r])=>Array.from({length:n},(_,i)=>{const q=(i+(o.ph||0))/n*2*PI;return add(add(add(a,d,t),u,cos(q)*r*e[0]),v,sin(q)*r*e[1])})),m,col,{cr:o.cr??.9,...o})}
+ lathe(a,d,P,n,m,col,o={}){n=sg(n,o);d=nrm(d);const u=nrm(crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d)),v=crs(d,u),e=o.el||[1,1];return this.loft(P.map(([t,r])=>Array.from({length:n},(_,i)=>{const q=(i+(o.ph||0))/n*2*PI;return add(add(add(a,d,t),u,cos(q)*r*e[0]),v,sin(q)*r*e[1])})),m,col,{cr:o.cr??.9,...o})}
  // 折线管
- tube(P,r,n,m,col,o={}){const R=[];let u0=null;for(let k=0;k<P.length;k++){const d=nrm(sub(P[min(k+1,P.length-1)],P[max(k-1,0)]));let u=u0?sub(u0,d.map(v=>v*dot(u0,d))):crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d);u=nrm(u);u0=u;const v=crs(d,u),q=Array.isArray(r)?r[k]:r;R.push(Array.from({length:n},(_,i)=>{const t=i/n*2*PI;return add(add(P[k],u,cos(t)*q),v,sin(t)*q)}))}return this.loft(R,m,col,{cap:'ab',cr:1.2,...o})}
+ tube(P,r,n,m,col,o={}){n=sg(n,o);const R=[];let u0=null;for(let k=0;k<P.length;k++){const d=nrm(sub(P[min(k+1,P.length-1)],P[max(k-1,0)]));let u=u0?sub(u0,d.map(v=>v*dot(u0,d))):crs(abs(d[1])>.9?[1,0,0]:[0,1,0],d);u=nrm(u);u0=u;const v=crs(d,u),q=Array.isArray(r)?r[k]:r;R.push(Array.from({length:n},(_,i)=>{const t=i/n*2*PI;return add(add(P[k],u,cos(t)*q),v,sin(t)*q)}))}return this.loft(R,m,col,{cap:'ab',cr:1.2,...o})}
  // 扁条：两端点、宽(顺着 ref 方向)、厚
  bar(a,b,w,t,m,col,ref=[0,0,1]){const d=nrm(sub(b,a));let u=sub(ref,d.map(v=>v*dot(ref,d)));if(hyp(...u)<.05)u=crs(d,[1,0,0]);u=nrm(u);const v=crs(d,u),R=p=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(q=>add(add(p,u,q[0]*w/2),v,q[1]*t/2));return this.loft([R(a),R(b)],m,col,{cap:'ab'})}
  wire(a,b,r=.005,col='#4a4a48'){return this.cyl(a,b,r,r,3,1,col,{cap:''})}

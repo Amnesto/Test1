@@ -112,8 +112,8 @@ gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,f:/* glsl */`precis
 in vec4 vT;/* 采光、翻土、积水、细起伏 */
 #endif
 uniform sampler2D uGC,uGM,uTr,uGN,uFC,uGL;uniform sampler2DArray uLC,uLN;uniform vec3 uMn[7];uniform float uSnw;
- vec2 PX,PY;float FD;vec3 det(int l,vec2 p,float s,vec2 w,float sat){vec3 a=textureGrad(uLC,vec3(p/s+w,l),PX/s,PY/s).rgb/uMn[l];float s2=s*3.7;vec2 q=vec2(p.y,-p.x);vec3 b=textureGrad(uLC,vec3(q/s2+w*.6+.37,l),vec2(PX.y,-PX.x)/s2,vec2(PY.y,-PY.x)/s2).rgb/uMn[l];vec3 d=mix(b,a*.62+b*.38,FD);return mix(vec3(dot(d,vec3(.333))),d,sat);}
- vec2 nrm(int l,vec2 p,float s,vec2 w){return textureGrad(uLN,vec3(p/s+w,l),PX/s,PY/s).xy*2.-1.;}
+ vec2 PX,PY;float FD,FN,CH;/* CH：底色越灰（火山灰、雪、碎石），细节里的杂色越要压住，不然草叶间的泥点会泛紫 */vec3 det(int l,vec2 p,float s,vec2 w,float sat){vec3 a=textureGrad(uLC,vec3(p/s+w,l),PX/s,PY/s).rgb/uMn[l];float s2=s*3.7;vec2 q=vec2(p.y,-p.x);vec3 b=textureGrad(uLC,vec3(q/s2+w*.6+.37,l),vec2(PX.y,-PX.x)/s2,vec2(PY.y,-PY.x)/s2).rgb/uMn[l];vec3 d=mix(b,a*.62+b*.38,FD);/* 凑近了再叠一层更细的，免得糊 */if(FN>.01){vec3 e=textureGrad(uLC,vec3(q*4.3/s+.19,l),vec2(PX.y,-PX.x)*4.3/s,vec2(PY.y,-PY.x)*4.3/s).rgb/uMn[l];d*=mix(vec3(1.),.45+.55*clamp(e,.2,2.2),FN);}return mix(vec3(dot(d,vec3(.333))),d,sat*CH);}
+ vec2 nrm(int l,vec2 p,float s,vec2 w){vec2 n=textureGrad(uLN,vec3(p/s+w,l),PX/s,PY/s).xy*2.-1.;if(FN>.01){vec2 e=textureGrad(uLN,vec3(vec2(p.y,-p.x)*4.3/s+.19,l),vec2(PX.y,-PX.x)*4.3/s,vec2(PY.y,-PY.x)*4.3/s).xy*2.-1.;n+=vec2(-e.y,e.x)*.7*FN;}return n;}
  float lum(vec3 c){return dot(c,vec3(.333));}
  void main(){vec2 p=vP.xz;vec2 gu=(p+700.)/1400.;
 #ifdef FINE
@@ -130,8 +130,8 @@ float dist=length(vP-uCam);float inn=smoothstep(698.,672.,max(abs(p.x),abs(p.y))
 N=normalize(mix(N,normalize(vN),vT.w));gn.z=max(gn.z*(1.-vT.y*.6),vT.z);gm.x*=1.-smoothstep(.1,.5,vT.y);gm.y=max(gm.y,vT.y);gm.z*=1.-vT.y;gm.a=mix(gm.a,.5,vT.y);L.rb*=1.-vT.y;L.a*=1.-vT.y;mac=mix(mac,uSo*(.78+.5*texture(uNoise,p/9.7).g),vT.y*.9);
 #endif
  float wet=gn.z*inn,dirt=clamp(gm.y+trp.r*.72*(1.-uSnw*.4),0.,1.),cob=smoothstep(.35,.65,gm.z),crop=gm.x*(1.-trp.r);
- FD=1.-smoothstep(200.,900.,dist);float fn=1.-smoothstep(60.,320.,dist);
- vec2 w=(texture(uNoise,p/60.).rg-.5)*.45;float big=texture(uNoise,p/210.).g*.5+texture(uNoise,p/37.).b*.5;mac=mix(vec3(lum(mac)),mac,1.10)*GAL*(.80+.40*big);
+ FD=1.-smoothstep(200.,900.,dist);FN=1.-smoothstep(9.,34.,dist);float fn=1.-smoothstep(60.,320.,dist);
+ vec2 w=(texture(uNoise,p/60.).rg-.5)*.45;float big=texture(uNoise,p/210.).g*.5+texture(uNoise,p/37.).b*.5;mac=mix(vec3(lum(mac)),mac,1.10)*GAL*(.80+.40*big);{float hi=max(mac.r,max(mac.g,mac.b)),lo=min(mac.r,min(mac.g,mac.b));CH=smoothstep(.12,.42,(hi-lo)/max(hi,.001));}
  vec3 dg=det(0,p,3.1,w,.5);dg=pow(max(dg,0.),vec3(1.55));vec3 a=mac*mix(vec3(1.),clamp(dg,.2,2.6),.85*FD+.15);vec2 nb=nrm(0,p,3.1,w)*.9;float ro=.93;float hg=lum(dg);
  // 翻土、踩踏
  float dk=smoothstep(.25,.75,dirt+(hg-1.)*-.25+(big-.5)*.5);if(dk>.004){vec3 dd=det(1,p,2.7,w*.5,.6);vec3 tr_=mix(mac,vec3(.130,.094,.060)*(.7+.6*lum(mac)/.13*.5),clamp(trp.r*1.1-gm.y,0.,1.)*.8*(1.-uSnw*.55));vec3 straw=vec3(.235,.185,.092)*(.55+.55*hg)*(.8+.4*big);vec3 mud=mix(tr_*dd,straw,.55*trp.r*smoothstep(.1,.4,gm.x)*(1.-gm.y)*smoothstep(.25,.62,texture(uNoise,p/5.3).g+.12));a=mix(a,mud,dk*.94);nb=mix(nb,nrm(1,p,2.7,w*.5)*1.1,dk);ro=mix(ro,.86,dk);}

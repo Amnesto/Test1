@@ -1,5 +1,5 @@
 // 坦克装甲车上的人和伤：敞顶车里坐着的车组、探出舱口的车长、下车接履带的、弃车逃命的；钢板上的弹孔、掀飞的炮塔、真从坏掉的地方冒出来的火和烟。
-import {U} from './gfx.js';import {World} from './sim.js';import {M4} from './w1_mat.js';import {B,M} from './w1_geo.js';import * as VE from './w1_veh.js';import {armKey} from './w1_gun.js';import {LAY} from './w1_dmg.js';import {BOX} from './w1_box.js';import {crewKd} from './w1_arms.js';
+import {U} from './gfx.js';import {World} from './sim.js';import {M4} from './w1_mat.js';import {B,M,cache} from './w1_geo.js';import * as VE from './w1_veh.js';import {armKey} from './w1_gun.js';import {LAY} from './w1_dmg.js';import {BOX} from './w1_box.js';import {crewKd} from './w1_arms.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,floor,random:R}=Math,PY=World.prototype.y,clamp=(x,a,b)=>x<a?a:x>b?b:x,fr=x=>x-floor(x),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 看得见的座位：[动作, x, 脚底 y, z, 朝向, 在炮塔里?]；'mg' 跟着第几挺机枪转；0 看不见。次序同 w1_dmg.js 里的座位
 export const SV={car:[['gsit',-.42,.30,.26,0],['gsit',.45,.30,.30,0],['mg',1],['gsit',-.62,.32,-1.1,-.5]],s251:[0,['mg',0],['mg',1],['gsit',-.60,.72,-1.25,1.45]],m8:[['mgS',-.34,-.80,-.18,-.1,1],['gsit',.32,-.42,-.12,.1,1],0,0],m10:[['mgS',-.42,-.46,-.55,-.1,1],['gsit',.44,-.10,-.05,.1,1],['ld',-.42,-.44,.12,.5,1],0,0],s222:[0,['mgS',.22,-.93,-.16,0,1],['gsit',-.24,-.58,-.10,0,1]],su76:[['bino',-.72,.42,-.95,0],['gsit',.55,.80,-.52,-.15],['ld',.60,.40,-1.45,-.3],0],
@@ -17,7 +17,7 @@ const PRT={
  hch:b=>{/* 开着的圆舱口：黑洞、门圈、竖着的盖子 */b.lathe([0,0,0],[0,1,0],[[.004,0],[.004,1]],20,M.dark,DK);b.in([0,.02,-1.02],[0,-1.75,0],b=>{b.lathe([0,0,-1.0],[0,1,0],[[0,0],[0,.98],[.07,.95],[.10,0]],18,M.paint,'#777',{})})},
  hcq:b=>{b.poly([[-1,.004,-1],[-1,.004,1],[1,.004,1],[1,.004,-1]],M.dark,DK,[-1,-1]);for(const s of[-1,1])b.in([s*1.02,.02,0],[0,0,-s*1.25],b=>b.box([s*.48,.03,0],[.94,.05,1.9],M.paint,'#777',{riv:0}))},
  rng:b=>{b.lathe([0,0,0],[0,1,0],[[.012,0],[.012,1]],26,M.dark,DK);b.lathe([0,0,0],[0,1,0],[[0,1.10],[.035,1.08],[.035,1.0],[0,.98]],26,M.iron,'#4a3a2c')}};
-export const memo={},part=k=>memo[k]??=mk(PRT[k]);
+export const memo=cache(),part=k=>memo()[k]??=mk(PRT[k]);
 export const scl=(m,s)=>{const o=m.slice();for(const j of[0,1,2,4,5,6,8,9,10])o[j]*=s;return o};
 // 射线打在网格的哪个三角上：[距离, 法线]
 export const cast=(g,o,d,far=5)=>{const P=g.p,I=g.i;let bt=far,bn=null;for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,e1=[P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],e2=[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]],h=[d[1]*e2[2]-d[2]*e2[1],d[2]*e2[0]-d[0]*e2[2],d[0]*e2[1]-d[1]*e2[0]],q=e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];if(abs(q)<1e-9)continue;const f=1/q,s=[o[0]-P[a],o[1]-P[a+1],o[2]-P[a+2]],u=f*(s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);if(u<0||u>1)continue;const k=[s[1]*e1[2]-s[2]*e1[1],s[2]*e1[0]-s[0]*e1[2],s[0]*e1[1]-s[1]*e1[0]],v=f*(d[0]*k[0]+d[1]*k[1]+d[2]*k[2]);if(v<0||u+v>1)continue;const x=f*(e2[0]*k[0]+e2[1]*k[1]+e2[2]*k[2]);if(x>.01&&x<bt){bt=x;bn=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]]}}if(!bn)return null;const l=hypot(...bn)||1;let n=bn.map(x=>x/l);if(n[0]*d[0]+n[1]*d[1]+n[2]*d[2]>0)n=n.map(x=>-x);return[bt,n]};
@@ -29,7 +29,7 @@ export class VehLife{
  clip(n,t,ph=0){const ac=this.V.act,C=this.V.tp.clips.wwi?.[n];if(!C)return false;let f;if(C.loop){f=fr(t/C.T+ph)*C.n;ac.f0=C.s+(f|0);ac.f1=C.s+((f|0)+1)%C.n}else{f=clamp(t/C.T,0,1)*(C.n-1);ac.f0=C.s+(f|0);ac.f1=C.s+min(C.n-1,(f|0)+1)}ac.mx=f-(f|0);ac.pr=ac.f0;ac.pw=0;return true}
  man(kd,X,Y,Z,h,rn,look=0,gun){const w=this.w,V=this.V,ac=V.act;if(!V.tp.types[kd])return;const sc=.955+.085*rn,ts=look+rn*.98,l=this.emit(kd,X,Y,Z,h,1.15,ts,sc,false,false,1.9);if(gun&&l>=0&&l<3)w.arm(gun,V).add([X,Y,Z,h],[ac.f0,ac.f1,ac.mx,ts],[ac.pr,ac.pw,sc,0])}
  // ---------- 车里的人 ----------
- crew(u,m,O,ang,now,G,emit,dist){this.emit=emit;if(dist>420||!u.cr)return;const L=u.L,k=u.vk,S=SV[k],kd=crewKd(u.kind,k),a=u._v.a,nat=u.nat2,T=O.t,look=u.k.look||0,on=c=>c.s>0||c.t!==undefined&&now-c.t<.8,hid=u.fix?2:0;let fixn=0;
+ crew(u,m,O,ang,now,G,emit,dist){this.emit=emit;if(dist>420*this.V.fd||!u.cr)return;const L=u.L,k=u.vk,S=SV[k],kd=crewKd(u.kind,k),a=u._v.a,nat=u.nat2,T=O.t,look=u.k.look||0,on=c=>c.s>0||c.t!==undefined&&now-c.t<.8,hid=u.fix?2:0;let fixn=0;
   for(const c of u.cr){if(!on(c))continue;const rn=fr(u.id*.377+c.i*.619),q=S?.[c.at],mv=u.rd[c.at]>u_t(this)&&u.hd[c.at]===c.i;/* 正在换位子：看不见 */if(mv&&!S)continue;
    if(hid&&fixn<hid&&c.s>0&&c.at!==L.C.w[0]&&(c.at!==L.cm||u.cr.filter(q=>q.s>0).length<4)){this.fixer(u,c,fixn++,m,a,now,rn,kd,look);continue}
    const dy=c.s>0?0:-sm((now-c.t)/.7)*.75;

@@ -1,5 +1,5 @@
 // 一战的坦克和装甲车模型。车身、履带、炮塔、枪炮、轮子各自一件，拼起来摆；履带板真的往前滚，轮子会转、会打方向。
-import {B,M,soft,track,sub,half,brokenTrack} from './w1_geo.js';import './w2_aa.js';import {M4} from './w1_mat.js';import * as W2 from './w2_veh.js';
+import {B,M,soft,track,sub,half,brokenTrack,cache} from './w1_geo.js';import './w2_aa.js';import {M4} from './w1_mat.js';import * as W2 from './w2_veh.js';
 const {sin,cos,PI,abs,max,min}=Math,GM='#26272a',GL='#3a3c3f',DK='#0b0b0a',WL='#7d5833';
 const mk=f=>{const b=new B;f(b);return b.out()},rv=P=>P.map(p=>[-p[0],p[1]]);
 // 俯视轮廓 [x,z] 拉高；t 顶面收缩
@@ -58,10 +58,10 @@ const G={
  'mgm'(b,n){const c=COL[n]||COL.de;b.lathe([0,0,-.06],[0,0,1],[[0,0],[0,.10],[.05,.12],[.10,.09]],14,M.paint,c,{cr:1});b.cyl([0,0,.0],[0,0,.56],.050,.050,14,M.paint,c,{cr:1});b.lathe([0,0,.56],[0,0,1],[[0,.05],[.02,.03],[.05,.018],[.09,.026]],10,M.gun,GM,{cap:'b'})},
  'w1'(b){b.wheel([0,0,0],.44,.13,{sp:10,n:22,rub:1,ty:.05,rm:.085,wd:M.paint,wc:'#5d6552',hm:M.paint,hc:'#5d6552',hr:.085,sw:.055,st:.045})},
  'w2'(b){for(const x of[-.09,.09])b.wheel([x,0,0],.44,.12,{sp:10,n:22,rub:1,ty:.05,rm:.085,wd:M.paint,wc:'#5d6552',hm:M.paint,hc:'#5d6552',hr:.085,sw:.055,st:.045})}};
-const memo={};
+const memo=cache();
 const TK={mk5:[MKP,.80,1.31,{t:.05,c:'#4c4338'}],whi:[WHP,.80,1.31,{t:.05,c:'#4c4338'}],ft:[FTP,.53,.87,{t:.045,step:.21,c:'#4a4137',grs:.03}],sch:[SCP,.58,.93,{t:.045,step:.20,c:'#4a4137',grs:.025}],a7v:[A7P,.63,1.13,{t:.05,step:.25,c:'#4c4338',grs:.03}]};
 export const HT=W2.HT,V2=W2.V2,COL2=W2.COL2,gunAt=W2.gunAt;
-export const part=k=>{if(W2.has(k))return W2.part(k);const[v,p,n,f]=k.split('/');if(TK[v]&&/^t[kb][lr]$/.test(p))return memo[k]??=mk(b=>half(b,p[2]==='l'?1:-1,b=>(p[1]==='k'?track:brokenTrack)(b,...TK[v])));const g=G[v+'/'+p]?G[v+'/'+p]:G[v],a=G[v+'/'+p]?[n,f]:[p];return memo[k]??=mk(b=>g(b,...a))};
+export const part=k=>{if(W2.has(k))return W2.part(k);const[v,p,n,f]=k.split('/');if(TK[v]&&/^t[kb][lr]$/.test(p))return memo()[k]??=mk(b=>half(b,p[2]==='l'?1:-1,b=>(p[1]==='k'?track:brokenTrack)(b,...TK[v])));const g=G[v+'/'+p]?G[v+'/'+p]:G[v],a=G[v+'/'+p]?[n,f]:[p];return memo()[k]??=mk(b=>g(b,...a))};
 // 涂装：法军四色块、德军 A7V 色块；英国坦克是单一的褐色
 const CM={fr:{k:1,a:'#6d6a45',b:'#4c5a34',c:'#7a5a36',s:.15,e:1},a7:{k:1,a:'#5f5a45',b:'#4f5a40',c:'#6e4a34',s:.13},lan:{},jun:{k:1,a:'#5f665a',b:'#6f6a4a',c:'#4a4f44',s:.15}};
 export const camo=k=>W2.has(k)?W2.camo(k):k.startsWith('ft')||k.startsWith('sch')||k==='g37'||k==='g75'?CM.fr:k.startsWith('a7v')||k==='g57a'||k==='mgm/de'?CM.a7:k.startsWith('jun')?CM.jun:{};

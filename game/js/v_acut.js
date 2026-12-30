@@ -1,5 +1,5 @@
 // 把飞机从断口处切开：机翼断了、机尾掉了，剩下的那截和掉下来的那截都是真从模型上切出来的，断口露出黑洞、骨架和撕开的蒙皮。
-import {B,M} from './w1_geo.js';import * as PL from './w1_pln.js';import {AB} from './air_box.js';
+import {B,M,cache} from './w1_geo.js';import * as PL from './w1_pln.js';import {AB} from './air_box.js';
 const {abs,min,max,hypot,floor,round}=Math,fr=x=>x-floor(x);
 const NC={p:3,n:4,c:4,u:4,d:4},KS=Object.keys(NC);
 // 只留 keep*(坐标-v)≥0 的一边；S 收集切口上的线段
@@ -16,7 +16,7 @@ function torn(S,ax,v,o,wd){const a=ax===0?2:0,b=1,nb=new B,at=(u,w,h)=>{const p=
   /* 梁和桁条 */const n=2+min(6,round(A*3));for(let i=0;i<n;i++){const r=R(),e=H[floor(R()*H.length)],k=.25+.6*r,u=cx+(e[0]-cx)*k,w=cy+(e[1]-cy)*k,h=.08+.42*R()*min(1.3,.5+A);nb.bar(at(u,w,-.06),at(u+(R()-.5)*.10,w+(R()-.5)*.10,h),wd?.045:.05,.02,wd?M.wood:M.gun,wd?'#7a5a34':'#7f8180',[0,0,1])}}
  return nb.out()}
 const WD=k=>/^(cam|dh4|spa|bre|dva|hal|dhu|han|cap|nie|ily|alb|bra)$/.test(k)?1:0;
-const memo={},src=k=>PL.real(k).g;
+const memo_=cache(),src=k=>PL.real(k).g;
 // 第 bit 样掉了没有：1 左翼 2 右翼 4 机尾。body 返回剩下的机身，piece 返回掉下来的那一块
-export const body=(k,m)=>{if(!m)return src(k);const q=AB[k],key=k+'-'+m;if(memo[key])return memo[key];const g=src(k),wd=WD(k),S=[];let F=clip(g,2,q.c[1],1,m&4?S:null),K=m&4?torn(S,2,q.c[1],-1,wd):clip(g,2,q.c[1],-1);const C=[];for(const[b,s]of[[1,1],[2,-1]])if(m&b){const T=[];F=clip(F,0,s*q.c[0],-s,T);C.push(torn(T,0,s*q.c[0],s,wd))}return memo[key]=join(F,K,...C)};
-export const piece=(k,b)=>{const q=AB[k],key=k+'+'+b;if(memo[key])return memo[key];const g=src(k),wd=WD(k),S=[];if(b===4){const F=clip(g,2,q.c[1],-1,S);return memo[key]=join(F,torn(S,2,q.c[1],1,wd))}const s=b===1?1:-1,F=clip(clip(g,2,q.c[1],1),0,s*q.c[0],s,S);return memo[key]=join(F,torn(S,0,s*q.c[0],-s,wd))};
+export const body=(k,m)=>{if(!m)return src(k);const memo=memo_(),q=AB[k],key=k+'-'+m;if(memo[key])return memo[key];const g=src(k),wd=WD(k),S=[];let F=clip(g,2,q.c[1],1,m&4?S:null),K=m&4?torn(S,2,q.c[1],-1,wd):clip(g,2,q.c[1],-1);const C=[];for(const[b,s]of[[1,1],[2,-1]])if(m&b){const T=[];F=clip(F,0,s*q.c[0],-s,T);C.push(torn(T,0,s*q.c[0],s,wd))}return memo[key]=join(F,K,...C)};
+export const piece=(k,b)=>{const memo=memo_(),q=AB[k],key=k+'+'+b;if(memo[key])return memo[key];const g=src(k),wd=WD(k),S=[];if(b===4){const F=clip(g,2,q.c[1],-1,S);return memo[key]=join(F,torn(S,2,q.c[1],1,wd))}const s=b===1?1:-1,F=clip(clip(g,2,q.c[1],1),0,s*q.c[0],s,S);return memo[key]=join(F,torn(S,0,s*q.c[0],-s,wd))};

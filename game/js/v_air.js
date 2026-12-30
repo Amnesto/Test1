@@ -1,14 +1,14 @@
 // 飞机、直升机的画面：座位上坐着真人，机身中弹的地方有弹孔，断掉的机翼、机尾、旋翼真的从机身上掉下来，跳伞的人挂在伞下飘。
-import {U} from './gfx.js';import {World} from './sim.js';import {M4} from './w1_mat.js';import {B,M} from './w1_geo.js';import * as PL from './w1_pln.js';import {shGeo,armKey} from './w1_gun.js';import {RKP} from './w2_pln.js';import {AB} from './air_box.js';import * as AC from './v_acut.js';import {LAYA,pltKd} from './w1_adm.js';import {cast,part as dprt,scl} from './v_veh.js';import {ROT,PAX,DG,CRW} from './w3_hel.js';import {NOZ} from './w3_pln.js';
+import {U} from './gfx.js';import {World} from './sim.js';import {M4} from './w1_mat.js';import {B,M,cache} from './w1_geo.js';import * as PL from './w1_pln.js';import {shGeo,armKey} from './w1_gun.js';import {RKP} from './w2_pln.js';import {AB} from './air_box.js';import * as AC from './v_acut.js';import {LAYA,pltKd} from './w1_adm.js';import {cast,part as dprt,scl} from './v_veh.js';import {ROT,PAX,DG,CRW} from './w3_hel.js';import {NOZ} from './w3_pln.js';
 const {sin,cos,min,max,abs,hypot,PI,sqrt,exp,floor,atan2,random:R}=Math,PY=World.prototype.y,clamp=(x,a,b)=>x<a?a:x>b?b:x,fr=x=>x-floor(x),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)},wrap=a=>{a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a};
 // 前射机枪的枪口
 const GP={b109:[.10,.42,2.2],f190:[.8,-.2,1.9],c202:[.11,.44,2.1],yak:[.10,.46,2.2],ki43:[.14,.46,1.8],haw:[.16,.52,1.6],s79:[0,1.4,1.7],sb2:[.07,0,5.4],spi:[2.35,-.15,1.6],typ:[2.25,-.4,2.2],stu:[2.9,-.62,1.6],il2:[2.75,-.38,2.4],b69:[.22,-.3,2.2],ki51:[2.4,-.28,1.3],mos:[.26,-.40,3.6],f4:[0,-.75,8.4],a1:[2.9,-.1,1.6],hun:[.35,-.6,5.2],m21:[.2,-.6,4.4],m21v:[.2,-.6,4.4],j7:[.2,-.6,4.4],su7:[1.0,-.05,2.6],m17:[.42,-.55,3.6],j6:[1.0,-.1,2.4],q5:[1.0,-.1,2.2],f16:[.8,.25,3.4],a10:[0,-.55,8.3],har:[.42,-.95,1.6],tor:[.5,-.4,6.2],m29:[.9,.1,4.4],su25:[-.3,-.5,7.2],su24:[.4,-.9,4]};
 // 小零件：伞衣、伞绳、弹射座椅
-const mk=f=>{const b=new B;f(b);return b.out()},memo={};
+const mk=f=>{const b=new B;f(b);return b.out()},memo=cache();
 const chute=(c1,c2)=>b=>{const n=24,ring=(r,y,f)=>Array.from({length:n},(_,i)=>{const a=i/n*2*PI,k=1-f*.10*(i%2);return[cos(a)*r*k,y,sin(a)*r*k]}),P=[[.35,6.95],[1.5,6.72],[2.6,6.1],[3.35,5.2],[3.6,4.3],[3.35,3.75]].map(([r,y],i)=>ring(r,y,i/5)),sg=(i)=>(i>>2)%2?c2:c1;b.loft(P,M.cloth,c1,{cr:1.2,cols:(k,i)=>sg(i)});b.loft(P.map(L=>L.map(([x,y,z])=>[x*.985,y-.03,z*.985])).reverse(),M.cloth,c1,{cr:1.2,cols:(k,i)=>sg(i)});for(let i=0;i<n;i+=2){const p=P[5][i],s=p[0]>0?1:-1;b.tube([p,[s*.17,.75,.02]],.010,3,M.cloth,'#b9b49c')}for(const s of[-1,1])b.tube([[s*.17,.75,.02],[s*.20,-.02,.02]],.020,4,M.cloth,'#6b6644')};
 const PRT={chu:chute('#d9d5c4','#cfcab6'),chm:chute('#6d7250','#646a49'),cho:chute('#d8d3c4','#c9672c'),cht:b=>b.loft([[.10,3.4],[.24,3.0],[.20,1.7],[.05,.7]].map(([r,y])=>Array.from({length:8},(_,i)=>{const a=i/8*2*PI;return[cos(a)*r,y,sin(a)*r]})),M.cloth,'#d5d0be',{cr:1}),
  est:b=>{b.box([0,.18,0],[.46,.16,.44],M.paint,'#2e302c');b.box([0,.70,-.24],[.46,.95,.12],M.paint,'#33352f');b.box([0,1.24,-.20],[.30,.20,.12],M.lea,'#23211d');for(const s of[-1,1])b.box([s*.24,.42,-.02],[.03,.30,.40],M.paint,'#3a3c36')}};
-const prt=k=>memo[k]??=mk(PRT[k]);
+const prt=k=>memo()[k]??=mk(PRT[k]);
 // 掉下来的一块：质心在哪儿（按包围盒估）
 const PC={},pcen=(k,b)=>PC[k+b]??=(q=>b===8?[0,q.h[2]+.5,0]:b===16?[0,q.h[2],q.z[0]+.4]:b===4?[0,(q.h[1]+q.h[2])/2,(q.z[0]+q.c[1])/2]:[(b===1?1:-1)*(q.c[0]+q.w[0])/2,(q.w[3]+q.w[4])/2,(q.w[1]+q.w[2])/2])(AB[k]);
 export class AirLife{
@@ -19,7 +19,7 @@ export class AirLife{
  fly(al,now,G,emit,cp){const w=this.w,s=w.s,V=this.V,t=U.uTime.value;this.emit=emit;this.now=now;for(const u of s.units){if(u.cls!=='air')continue;const k=u.k.ac,D=u.A;for(const p of u.pl){if(!p.on)continue;if(D.hel&&p.hp>0&&V.hide(u))continue;const X=p.px+(p.x-p.px)*al,Y=p.py+(p.y-p.py)*al,Z=p.pz+(p.z-p.pz)*al,h=p.ph_+wrap(p.h-p.ph_)*al,pt=p.pp+wrap(p.p-p.pp)*al,bk=p.pb+(p.b-p.pb)*al,tt=now+p.i*1.7,dead=p.hp<=0,q=dead||p.gnd?0:D.hel?.35:1,m=M4.pose(X,Y+(D.hel?.10:.25)*sin(tt*.9)*(p.gnd?0:1),Z,h,pt+.012*sin(tt*1.3)*q,-bk+.02*sin(tt*.7)*q);p.m=m;const M=p.dm,mk_=M?.mk||0,d=hypot(X-cp.x,Y-cp.y,Z-cp.z),b8=mk_&7,L=D.hel?AB[k].z[1]-AB[k].z[0]:max(D.span,D.len);
     const bn=p.burn?min(.55,.1+(p.fall||0)*.05):M?.fir?min(.4,(now-M.fir)*.03):0,sd=p.i*.17%1;
     if(V.frustS(X,Y,Z,L*.7)||p.y<90&&hypot(X-w.fx,Z-w.fz)<w.r1){if(D.hel)this.heli(u,p,k,D,m,mk_,b8,sd,bn,G,now,d);else{const[key,geo]=this.body(k,b8);w.put('p_'+key,geo,PL.camo(k+'/body'),m,sd,bn,0,0,4);this.props(k,m,p,M,mk_,dead,now,sd);if(!b8||!(b8&3))this.load(u,p,k,D,m)}
-     if(d<460)this.crew(u,p,k,D,m,d,now,sd);if(d<320&&M?.hol.length)this.holes(M.hol,k,m,sd,mk_)}
+     if(d<460*this.V.fd)this.crew(u,p,k,D,m,d,now,sd);if(d<320*this.V.fd&&M?.hol.length)this.holes(M.hol,k,m,sd,mk_)}
     if(G>0)this.fumes(u,p,k,D,m,M,dead,h,pt,now,G,t,d)}}
   this.debris(now,G);this.chutes(al,now,G)}
  // 螺旋桨：发动机停了就看得见桨叶
@@ -30,14 +30,14 @@ export class AirLife{
  heli(u,p,k,D,m,mk_,b8,sd,bn,G,now,d){const w=this.w,rt=ROT[k],pw=p.rpm??1;p._sp??=rt.map((r,i)=>i*1.1+p.i);if(G>0)rt.forEach((r,i)=>p._sp[i]=(p._sp[i]+r[7]*2*PI*pw*G)%(2*PI));
   for(const[key,mm,ri,q,Rr,tl]of PL.POSE[k](k,m,{sp:p._sp,rm:p.rm||0,mk:mk_,gr:p.gnd||p.y-PY.call(w.s.w,p.x,p.z)<14?1:0})){if(ri===undefined){const bd=key===k+'/body';if(bd&&b8){const[ky,geo]=this.body(k,b8);w.put('p_'+ky,geo,PL.camo(k+'/body'),mm,sd,bn,0,0,4)}else w.put('p_'+key,()=>PL.part(key),PL.camo(k+'/body'),mm,sd,bd?bn:0,0,0,bd?4:4)}
    else{w.put('p_'+key,()=>PL.part(key),{},mm,sd,0,0,0,8);if(pw>.35)w.dc.add(M4.mul(q,tl?M4.pose(0,0,0,PI/2):M4.pose(0,0,0,0,PI/2)),Rr,(tl?.8:.42)*pw)}}
-  /* 舱门机枪 */if(d<420)for(const[i,g]of(DG[k]||[]).entries()){const y=g[4]==='pkm'?'pkm':g[4]==='gpm'?'l7':'m60',a=p.dga?.[i];w.put('dg_'+y,()=>dgun(y),{},M4.mul(m,M4.pose(g[0],g[1],g[2],a?a[0]:g[3],a?a[1]:-.12)),sd,0,0,0,8)}
-  if(G>0&&pw>.6){/* 下洗气流：离地不高就卷起一圈尘土、草叶 */const W=w.s.w,g=PY.call(W,p.x,p.z),h=p.y-g;if(h<16&&d<700&&R()<G*34*(1-h/16)*pw){const a=R()*2*PI,r=ROT[k][0][4]*(.5+R()*.7),x=p.x+cos(a)*r,z=p.z+sin(a)*r,at=W.at(x,z),v=5+R()*6;if(at===4)this.V.fx.wade(x,PY.call(W,x,z),z,cos(a)*v,sin(a)*v,U.uTime.value,1.6);else this.V.fx.add(x,PY.call(W,x,z)+.25,z,cos(a)*v,.5+R()*1.1,sin(a)*v,1.5+R()*1.4,.4,1.7+R(),3,.10+.5*(this.V.dry||.15),U.uTime.value)}}}
+  /* 舱门机枪 */if(d<420*this.V.fd)for(const[i,g]of(DG[k]||[]).entries()){const y=g[4]==='pkm'?'pkm':g[4]==='gpm'?'l7':'m60',a=p.dga?.[i];w.put('dg_'+y,()=>dgun(y),{},M4.mul(m,M4.pose(g[0],g[1],g[2],a?a[0]:g[3],a?a[1]:-.12)),sd,0,0,0,8)}
+  if(G>0&&pw>.6){/* 下洗气流：离地不高就卷起一圈尘土、草叶 */const W=w.s.w,g=PY.call(W,p.x,p.z),h=p.y-g;if(h<16&&d<700*this.V.fd&&R()<G*34*(1-h/16)*pw){const a=R()*2*PI,r=ROT[k][0][4]*(.5+R()*.7),x=p.x+cos(a)*r,z=p.z+sin(a)*r,at=W.at(x,z),v=5+R()*6;if(at===4)this.V.fx.wade(x,PY.call(W,x,z),z,cos(a)*v,sin(a)*v,U.uTime.value,1.6);else this.V.fx.add(x,PY.call(W,x,z)+.25,z,cos(a)*v,.5+R()*1.1,sin(a)*v,1.5+R()*1.4,.4,1.7+R(),3,.10+.5*(this.V.dry||.15),U.uTime.value)}}}
  // ---------- 座位上的人 ----------
  man(kd,m,x,y,z,h,c,rn,look=0,gun){const w=this.w,V=this.V,ac=V.act;if(!V.tp.types[kd])return;const sc=.955+.085*rn,T=M4.seat(m,x,y,z,h,c),ts=look+rn*.98,l=this.emit(kd,T[0],T[1],T[2],T[3],1.3,ts,sc,false,false,1.6,T[4]);if(gun&&l>=0&&l<3)w.arm(gun,V).add([T[0],T[1],T[2],T[3]],[ac.f0,ac.f1,ac.mx,ts],[ac.pr,ac.pw,sc,T[4]])}
  crew(u,p,k,D,m,d,now,sd){const vl=this.w.vl,Y=LAYA(k,D),q=AB[k],M=p.dm,kd=pltKd(u.kind,D),gn=M?.gone;Y.S.forEach((s,j)=>{if(s.v<0||gn?.[j])return;const e=q.s[s.v],al=M?M.cr[j]:1,rn=fr(p.i*.377+j*.619),dt=al<=0?min(1,(now-(M.ct?.[j]??-9))/.8):0;
    if(D.hel){const g=e[4]==='G',n=e[5];if(!vl.clip(n,now,rn*7))return;const a=g?p.dga?.[s.g_??0]:null;this.slump(kd,m,e[0],e[1],e[2],e[3],n==='gsit'?.55:.9,dt,rn,0)}
    else{const back=cos(e[3])<.5&&e[4];/* 敞开的后座枪手站着打，别的都坐着 */const n=back?'mgS':'gsit';if(!vl.clip(n,now,rn*7))return;const sc=.955+.085*rn;this.slump(kd,m,e[0],e[1]-(back?1.70:1.38)*sc,e[2]+(back?-.02:.05),e[3],back?.95:.55,dt,rn,back?2:1)}});
-  if(D.hel&&u.car?.length&&d<300)this.pax(u,p,k,m,now)}
+  if(D.hel&&u.car?.length&&d<300*this.V.fd)this.pax(u,p,k,m,now)}
  // 中弹的人往前一栽，靠在安全带上
  slump(kd,m,x,y,z,h,hip,dt,rn,c){if(!dt)return this.man(kd,m,x,y,z,h,c,rn);const f=sm(dt),b=M4.mul(M4.mul(m,M4.pose(x,y+hip,z,h)),M4.pose(0,0,0,0,-.62*f,(rn-.5)*.9*f));this.man(kd,b,0,-hip-.03*f,0,0,c,rn)}
  // 舱里坐着的步兵
@@ -47,7 +47,7 @@ export class AirLife{
  // ---------- 枪口焰、尾烟、火 ----------
  fumes(u,p,k,D,m,M,dead,h,pt,now,G,t,d){const w=this.w,V=this.V,fx=V.fx,s=w.s,P=(q,j=0)=>M4.pt(m,j?q.map(x=>x+(R()-.5)*j):q),vx=(p.x-p.px)/.02*.0;
   if(p.fire&&!dead&&(p.ft=(p.ft||0)-G)<=0){p.ft=.07;const gp=GP[k]||(D.w2?[2.3,-.3,1.4]:[.16,.55,1.5]),q=P([gp[0]*(R()<.5?1:-1),gp[1],gp[2]]);fx.flash(q[0],q[1],q[2],h,D.jet?1.2:.9,14,pt);if(p.ax!==undefined&&p.ph==='run')w.tr.add(q[0],q[1],q[2],p.ax+(R()-.5)*5,PY.call(s.w,p.ax,p.az),p.az+(R()-.5)*5,t,560);else if(p.ph!=='run')w.tr.add(q[0],q[1],q[2],q[0]+sin(h)*260*cos(pt)+(R()-.5)*8,q[1]+sin(pt)*260+(R()-.5)*8,q[2]+cos(h)*260*cos(pt)+(R()-.5)*8,t,620)}
-  const E=AB[k].e;/* 喷气机的尾喷口：老发动机拖一条淡黑烟 */if(D.jet&&!dead&&d<1500){p.jt=(p.jt||0)-G;if(p.jt<=0){p.jt=.05;const N=NOZ[k];if(N)for(const n of N)for(const sg of n[0]?[1,-1]:[1]){const j=N.length*(n[0]?2:1)===M?.en.length?(sg>0?0:1):0;if(M?.en[j]>=1)continue;const q=P([n[0]*sg,n[1],n[2]-.4]);if(D.smk)fx.add(q[0],q[1],q[2],0,.2,0,2.2+R()*1.4,n[3]*.9,n[3]*3,4,.10*D.smk,t)}}}
+  const E=AB[k].e;/* 喷气机的尾喷口：老发动机拖一条淡黑烟 */if(D.jet&&!dead&&d<1500*this.V.fd){p.jt=(p.jt||0)-G;if(p.jt<=0){p.jt=.05;const N=NOZ[k];if(N)for(const n of N)for(const sg of n[0]?[1,-1]:[1]){const j=N.length*(n[0]?2:1)===M?.en.length?(sg>0?0:1):0;if(M?.en[j]>=1)continue;const q=P([n[0]*sg,n[1],n[2]-.4]);if(D.smk)fx.add(q[0],q[1],q[2],0,.2,0,2.2+R()*1.4,n[3]*.9,n[3]*3,4,.10*D.smk,t)}}}
   if(!M)return;
   M.en.forEach((e,j)=>{if(e<.45&&!(M.fir&&M.fw==='eng'&&M.fj===j))return;const c=E[j]||E[0]||[0,0,0];const on=M.fir&&(M.fw!=='eng'||M.fj===j);const n=on?2:1;for(let i=0;i<n;i++)if(R()<G*(on?26:e>=1?16:9)){const q=P(c,.5);fx.add(q[0],q[1],q[2],(R()-.5)*1.5,.7,(R()-.5)*1.5,(on?5:3)+R()*3,.32,(on?2.4:1.5)+R(),on||e>=1?4:0,on?.55:.34,t)}});
   if(M.fir){const c=M.fw==='eng'?E[M.fj]||E[0]:LAYA(k,D).T[M.fj]||[0,0,0],f=min(1,(now-M.fir)/2);for(let i=0;i<2;i++)if(R()<G*34){const q=P(c,.7);fx.add(q[0],q[1]+.1,q[2],(R()-.5)*1.2,.8,(R()-.5)*1.2,.35+R()*.35,.35,(1.0+R()*.7)*f,7,.95,t)}if(R()<G*18){const q=P(c,.4);fx.add(q[0],q[1],q[2],(R()-.5),.8,(R()-.5),5+R()*4,.5,2.6+R(),4,.55,t)}}
@@ -68,7 +68,7 @@ export class AirLife{
  wreck(c,now,G,bn,sd,cp){const w=this.w,k=c.vk;if(!AB[k])return false;const D=w.s.units[c.id]?.A||{},H=c.hel,mk_=c.mk||0;if(!c._m){const y=PY.call(w.s.w,c.x,c.z);c._m=c.ok?w.lie(c.x,c.z,c.a,2.2):M4.pose(c.x,y+(H?-.05:.62),c.z,c.a,H?-.06:-.22,c.rl+(c.rl<0?-.14:.14)+(H&&!c.ok?(c.id%2?.55:-.55):0));if(c.ok&&!H){const q=AB[k];c._m=M4.mul(c._m,M4.pose(0,-min(q.h[1],q.w?q.w[3]:0)*.9,0,0,.02,c.rl))}}
   const m=c._m;if(H){for(const[key,mm,ri]of PL.POSE[k](k,m,{sp:[.7,1.1],rm:.9,mk:mk_|(c.ok?0:8),gr:c.ok?1:0})){const bd=key===k+'/body';if(bd&&mk_&4){const[ky,geo]=this.body(k,4);w.put('p_'+ky,geo,PL.camo(k+'/body'),mm,sd,bn,0,.6,4)}else w.put('p_'+key,()=>PL.part(key),ri===undefined?PL.camo(k+'/body'):{},mm,sd,ri===undefined?bn:.1,0,.4,ri===undefined?4:8)}}
   else{const[key,geo]=this.body(k,mk_&7);w.put('p_'+key,geo,PL.camo(k+'/body'),m,sd,bn,0,c.ok?.3:.8,4);if(!(PL.PROPS[k]||[]).some(q=>0))for(const[x,y,z]of PL.PROPS[k]||[]){const q=AB[k];if(x>q.c[0]&&mk_&1||x<-q.c[0]&&mk_&2)continue;w.put('p_'+k+'/prop',()=>PL.part(k+'/prop'),{},M4.mul(m,M4.pose(x,y,z,0,0,.7)),sd,bn,0,.3,8)}}
-  const d=hypot(c.x-cp.x,c.z-cp.z);if(d<260&&c.cr&&D.n){/* 没爬出来的人还在座位上 */const Y=LAYA(k,D),q=AB[k],kd=pltKd(c.kind,D);Y.S.forEach((s,j)=>{if(s.v<0||c.cr[j]>0||!(c.dead_??=c.cr.map(x=>x<=0))[j])return})}if(d<260&&c.hol?.length)this.holes(c.hol,k,m,sd,mk_);return true}
+  const d=hypot(c.x-cp.x,c.z-cp.z);if(d<260*this.V.fd&&c.cr&&D.n){/* 没爬出来的人还在座位上 */const Y=LAYA(k,D),q=AB[k],kd=pltKd(c.kind,D);Y.S.forEach((s,j)=>{if(s.v<0||c.cr[j]>0||!(c.dead_??=c.cr.map(x=>x<=0))[j])return})}if(d<260*this.V.fd&&c.hol?.length)this.holes(c.hol,k,m,sd,mk_);return true}
 }
 const i_=e=>7;
 // 门上架着的机枪：借步兵手里那挺，去掉人手的位置，枪身中点当转轴

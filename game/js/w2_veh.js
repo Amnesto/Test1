@@ -1,6 +1,6 @@
 // 二战的坦克、突击炮、半履带车、装甲车模型。尺寸照各车的四面图：车长、宽、高、轮子数和半径、履带宽、炮管长。
 // 车身是一块块斜板拼的；负重轮、主动轮、诱导轮各自转，履带板绕着轮子走。
-import {B,M,soft,track,half,brokenTrack} from './w1_geo.js';import {M4} from './w1_mat.js';
+import {B,M,soft,track,half,brokenTrack,cache} from './w1_geo.js';import {M4} from './w1_mat.js';
 const {sin,cos,PI,abs,max,min,sign,hypot,atan2}=Math,GM='#26272a',GL='#3a3c3f',DK='#0b0b0a',RB='#262423',TC='#4a443c',WL='#7d5833',RU='#4a3324',P0=M.paint;
 export const COL2={gb2:'#515039',fr2:'#56603e',de2:'#8f7f52',us2:'#45462c',it2:'#8f7f55',ru2:'#3f4b2c',jp2:'#6d6236',cn2:'#4c5239',
  /* 冷战 */us6:'#43462c',gb6:'#343f2a',ru6:'#3c4528',cn6:'#404c2b',vn6:'#444d2b',us8:'#465136',gb8:'#3b452e',ru8:'#4b5636',cn8:'#4f5a37'};
@@ -133,7 +133,7 @@ export const MGS={nil:(b,c)=>b.box([0,0,-.02],[.01,.01,.02],M.dark,DK),ball:(b,c
  mg34:(b,c)=>{b.box([0,0,-.15],[.055,.08,.42],M.gun,GM);b.cyl([0,.01,.05],[0,.01,.60],.023,.023,10,M.gun,GL);b.box([0,-.02,-.45],[.04,.11,.22],M.gun,'#1f1e1c');b.lathe([.03,.0,-.08],[1,0,0],[[0,.055],[.07,.055]],12,M.gun,GL,{cap:'ab'})},
  mg42:(b,c)=>{b.box([0,0,-.15],[.06,.08,.44],M.gun,GM);b.box([0,.01,.32],[.045,.055,.52],M.gun,GL);b.box([0,-.02,-.46],[.04,.11,.22],M.wood,'#5a3a22');b.lathe([.03,.0,-.08],[1,0,0],[[0,.055],[.07,.055]],12,M.gun,GL,{cap:'ab'})}};
 // ---------- 拆成一件件 ----------
-const NT=n=>COL2[n]?n:'us2',memo={};
+const NT=n=>COL2[n]?n:'us2',memo=cache();
 const PART={hull:(b,v,n)=>{v.hull(b,COL2[n],n);if(v.T?.ro)0},trk:(b,v)=>trk(b,v.T),...Object.fromEntries([['l',1],['r',-1]].flatMap(([q,s])=>[['tk'+q,(b,v)=>half(b,s,b=>track(b,loop(v.T),v.T.x,v.T.x+v.T.w,{t:v.T.th,step:v.T.st||.15,c:v.T.c||TC,grs:v.T.gr??.018}))],['tb'+q,(b,v)=>half(b,s,b=>brokenTrack(b,loop(v.T),v.T.x,v.T.x+v.T.w,{t:v.T.th,step:v.T.st||.15,c:v.T.c||TC,grs:v.T.gr??.018}))]])),tur:(b,v,n)=>v.turf(b,COL2[n],n),gun:(b,v,n)=>v.gunf?v.gunf(b,COL2[n],n):gunb(b,COL2[n],...v.gun),gun2:(b,v,n)=>gunb(b,COL2[n],...v.gun2),
  rw:(b,v,n)=>{const T=v.T;axle(b,T,b=>{if(T.il)b.in([T.il[0]-T.w/2,0,0],[],b=>rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol}));else rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol})})},
  rx:(b,v,n)=>{const T=v.T;axle(b,T,b=>b.in([T.il[1]-T.w/2,0,0],[],b=>rwl(b,{r:T.rr,w:T.ww,t:T.wt,ti:T.ti,c:COL2[n],dp:T.dp,hol:T.hol})))},
@@ -142,7 +142,7 @@ const PART={hull:(b,v,n)=>{v.hull(b,COL2[n],n);if(v.T?.ro)0},trk:(b,v)=>trk(b,v.
  whl:(b,v,n,i)=>tyre(b,v.wh[i][2],v.wh[i][3],COL2[n])};
 // 舱口：拼模型时顺手记下来 [x, y, z, 半径, 方的?]，车长从这儿探身
 export const HT={};
-export const part=k=>{const[v,p,n,i]=k.split('/');return memo[k]??=mk(b=>{if(v==='mg')return MGS[p](b,COL2[n]);b.H=[];PART[p](b,V[v],NT(n),+i||0);if(p==='tur'||p==='hull')HT[v+'/'+p]=b.H})};
+export const part=k=>{const[v,p,n,i]=k.split('/');return memo()[k]??=mk(b=>{if(v==='mg')return MGS[p](b,COL2[n]);b.H=[];PART[p](b,V[v],NT(n),+i||0);if(p==='tur'||p==='hull')HT[v+'/'+p]=b.H})};
 export const CMV={us8:{k:1,a:COL2.us8,b:'#5a4636',c:'#23241f',s:.13},gb8:{k:1,a:COL2.gb8,b:COL2.gb8,c:'#22241f',s:.12},cn8:{k:1,a:COL2.cn8,b:'#7a6c48',c:'#343c27',s:.14},ru8:{k:1,a:COL2.ru8,b:'#5a5f3d',c:'#33392a',s:.12},de2:{k:1,a:COL2.de2,b:'#525c3a',c:'#6e4b33',s:.15},it2:{k:1,a:COL2.it2,b:'#62693f',c:'#7a4e36',s:.17},jp2:{k:1,a:COL2.jp2,b:'#47522f',c:'#5b3f29',s:.17},fr2:{k:1,a:COL2.fr2,b:'#7b6a45',c:'#3b3927',s:.16,e:1}};
 export const camo=k=>{const q=k.split('/');return q[0]==='mg'||/^t[rkb][klr]$/.test(q[1])||q[1]==='rl'?{}:CMV[NT(q[2])]||{}};
 // 每件武器按 VEH2[].w 的次序：主炮在前，副炮、机枪随后
@@ -158,3 +158,5 @@ export function pose(k,m,o={}){const v=V[k],n=NT(o.nat),O=[],A=o.ang||[],T=v.T,o
 // 第 i 件武器装在车身的哪儿
 export const gunAt=(k,i)=>lay(k)[i]?.[1]||[0,1.5,0];
 export const EX2=k=>V[k].ex;
+// 这个文件里自己的车（冷战的车后来也登记到同一张表里，那些零碎已经装好了）
+export const W2K=new Set(Object.keys(V2));

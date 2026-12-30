@@ -54,6 +54,9 @@ h1,h2,h3{font-family:var(--serif);margin:0;line-height:1.15}
 .opt{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;color:var(--dim);max-width:860px}.opt label{display:flex;gap:8px;align-items:center}
 select{background:#2a2822;border:1px solid var(--ln);height:44px;padding:0 10px;font-size:16px}
 .lnk{text-decoration:underline;text-underline-offset:4px;min-height:44px;color:var(--ink)}
+/* 左上角的帧数：打仗时才显示，别的东西往下让一行 */
+#fps{display:none;position:fixed;z-index:29;left:calc(12px + var(--l));top:calc(env(safe-area-inset-top,0px) + 6px);font:600 14px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
+body.play{--t:calc(env(safe-area-inset-top,0px) + 18px)}body.play #fps{display:block}
 /* 战场界面 */
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}#hud>*{pointer-events:auto}
 #bns{position:absolute;inset:0;z-index:0;isolation:isolate;pointer-events:none!important}#top,#log,#pau,#bot{z-index:2}#box{z-index:1}
@@ -101,6 +104,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 </head>
 <body>
 <canvas id="cv" tabindex="-1" aria-label="战场"></canvas>
+<div id="fps" aria-hidden="true"></div>
 
 <div id="load" class="scr"><h1>千年战阵</h1><div class="bar"><div id="lb"></div></div><p id="lt">正在布置战场</p></div>
 
@@ -152,7 +156,7 @@ kbd{font:500 11px/1 system-ui;position:absolute;right:4px;top:4px;opacity:.6}
 <div id="tip" hidden></div>
 </div>
 
-<div id="set" class="pop" hidden><button class="x" aria-label="关闭">×</button><h3>设置</h3><label>画质<select id="qual"><option value="low">流畅</option><option value="mid">均衡</option><option value="high">精细</option><option value="ultra">极致</option></select></label><label>细节距离<select id="far"><option value="0">自动</option><option value=".6">近</option><option value="1">标准</option><option value="1.6">远</option><option value="2.6">最远</option></select></label><label>音量<input id="vol" type="range" min="0" max="100" value="80"></label><label>部队旗标<input id="bnr" type="checkbox" checked></label><div class="cl"><claude-share></claude-share><claude-comment></claude-comment></div><button id="bquit">退出这场战斗</button></div>
+<div id="set" class="pop" hidden><button class="x" aria-label="关闭">×</button><h3>设置</h3><label>画质<select id="qual"><option value="low">流畅</option><option value="mid">均衡</option><option value="high">精细</option><option value="ultra">极致</option></select></label><label>细节距离<select id="far"><option value="0">自动</option><option value=".6">近</option><option value="1">标准</option><option value="1.6">远</option><option value="2.6">很远</option><option value="4">最远</option></select></label><label>音量<input id="vol" type="range" min="0" max="100" value="80"></label><label>部队旗标<input id="bnr" type="checkbox" checked></label><div class="cl"><claude-share></claude-share><claude-comment></claude-comment></div><button id="bquit">退出这场战斗</button></div>
 
 <div id="help" class="pop" hidden><button class="x" aria-label="关闭">×</button><h3>怎么操作</h3>
 <dl><dt>左键</dt><dd>选部队；拖动框选；Shift 加选；双击选同类</dd><dt>右键</dt><dd>点地面行军，点敌军交战，点农庄进驻</dd><dt>B 炮击地面</dt><dd>选中火炮后按 B：点地面轰那一片，按住拖动改大小；点房子、院子就专打它；右键取消</dd><dt>火炮牵引</dt><dd>命令走得远，马队自己过来挂炮，牵着走比人推快；挂着马不能开炮，到地方会自动卸下来</dd><dt>右键拖动</dt><dd>画出战线的宽度和朝向</dd><dt>WASD / QE</dt><dd>移动镜头 / 转向</dd><dt>滚轮 / 中键</dt><dd>远近 / 自由转动；按住中键一直往上推能抬头看天</dd><dt>编队</dt><dd>选几支部队点「编成一队」，或按 Ctrl+数字；按 Shift+数字选回来。卡片能拖到别的队</dd><dt>空格</dt><dd>暂停，暂停中照样下令</dd><dt>触屏</dt><dd>单指移动，双指缩放转向，点选部队再点目标</dd><dt>白色弧线</dt><dd>选中部队的射程；短虚线以内命中高</dd><dt>停在敌军上</dt><dd>看打不打得着、是正面还是侧翼</dd><dt>设置</dt><dd>画质、细节距离、音量、旗标，主菜单、选战役、配兵时和战斗里都能打开</dd></dl>
